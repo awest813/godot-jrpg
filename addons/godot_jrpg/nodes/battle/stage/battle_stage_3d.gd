@@ -19,17 +19,12 @@ var cursors: Array[TargetCursor3D] = []
 
 func setup(players: Array[Player], enemies: Array[Enemy], enemy_settings: Array[EnemySettings]) -> void:
 	for i in players.size():
-		add_view(players[i], party_center, get_slot(i, players.size()), 1.0)
+		add_view(players[i], party_center, BattleFormation.get_slot(i, players.size(), spacing, curve), 1.0)
 	for i in enemies.size():
-		var slot := get_slot(enemies.size() - 1 - i, enemies.size()) + enemy_settings[i].offset
+		var slot := BattleFormation.get_enemy_slot(i, enemies.size(), spacing, curve) + enemy_settings[i].offset
 		add_view(enemies[i], enemy_center, slot, enemy_settings[i].model_scale)
 	camera.setup(party_center.global_position, enemy_center.global_position)
 	camera.make_current()
-
-## The place of a battler in its side, seen from the marker, which looks to -Z.
-func get_slot(index: int, count: int) -> Vector3:
-	var x := index - (count - 1) / 2.0
-	return Vector3(x * spacing, 0.0, x * x * curve)
 
 func add_view(battler: Battler, center: Marker3D, slot: Vector3, model_scale: float) -> void:
 	var view := BattlerView3D.new()

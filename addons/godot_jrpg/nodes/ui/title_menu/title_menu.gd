@@ -5,6 +5,7 @@ class_name TitleMenu extends Control
 @onready var load_game_button = %LoadGame
 @onready var settings_button = %Settings
 @onready var exit_button = %Exit
+@onready var title_label: Label = $Title
 
 @export var settings_scene: PackedScene
 @export var load_scene: PackedScene
@@ -14,6 +15,8 @@ var menu: Node
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.TITLE)
+	if ProjectOptions.get_text(ProjectOptions.TITLE):
+		title_label.text = ProjectOptions.get_text(ProjectOptions.TITLE)
 	if SceneFlow.is_changing:
 		await SceneFlow.transition_finished
 	
@@ -39,7 +42,7 @@ func handle_back() -> bool:
 
 func _on_new_game_button_pressed():
 	GameManager.start_new_game()
-	SceneFlow.change_scene(first_map, 4.0)
+	SceneFlow.change_scene(ProjectOptions.get_resource(ProjectOptions.FIRST_MAP, first_map) as PackedScene, 4.0)
 
 func _on_load_game_button_pressed():
 	menu = load_scene.instantiate()

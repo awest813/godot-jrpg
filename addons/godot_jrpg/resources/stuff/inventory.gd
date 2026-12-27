@@ -16,6 +16,9 @@ func remove_item(item: Stuff, amount: int = 1):
 	elif item is ItemEquippable:
 		remove_from_dict(equippables, item, amount)
 
+func get_amount(item: Stuff) -> int:
+	return items.get(item, 0) if item is Item else equippables.get(item, 0)
+
 func remove_from_dict(dict: Dictionary, item: Stuff, amount: int):
 	if dict.has(item):
 		dict[item] -= amount

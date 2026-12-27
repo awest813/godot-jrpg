@@ -50,6 +50,7 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 	players.assign(party.players)
 	for enemy_settings in settings.enemies:
 		var enemy: Enemy = enemy_settings.enemy.create_runtime_copy()
+		enemy.fill_up()
 		for status in enemy.status:
 			status.roll_duration(rng)
 		enemies.append(enemy)

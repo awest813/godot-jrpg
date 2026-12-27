@@ -1,38 +1,70 @@
 @tool
 extends EditorPlugin
 
-var database_ui: Control
+const Database := preload("res://addons/godot_jrpg/editor/database/database.gd")
+const EventEditor := preload("res://addons/godot_jrpg/editor/events/event_editor.gd")
+const EventPlacer := preload("res://addons/godot_jrpg/editor/events/event_placer.gd")
 
-func _enable_plugin() -> void:
-	# Add autoloads here.
-	add_autoload_singleton("VFXManager", "res://addons/godot_jrpg/nodes/autoloads/vfx_manager.tscn")
-	add_autoload_singleton("Audio", "res://addons/godot_jrpg/nodes/autoloads/audio.tscn")
-	
-func _disable_plugin() -> void:
-	# Remove autoloads here.
-	remove_autoload_singleton("VFXManager")
-	remove_autoload_singleton("Audio")
+var database: Database
+var event_editor: EventEditor
+var event_dock: EditorDock
+var event_placer: EventPlacer
 
 func _enter_tree() -> void:
-	# Initialization of the plugin goes here.
-	database_ui = preload("res://addons/godot_jrpg/editor/database/database_ui.tscn").instantiate()
-	get_editor_interface().get_editor_main_screen().add_child(database_ui)
+	JRPGProjectSetup.register_settings()
+	database = Database.new()
+	database.name = "Database"
+	EditorInterface.get_editor_main_screen().add_child(database)
 	_make_visible(false)
 
+	event_editor = EventEditor.new()
+	event_dock = EditorDock.new()
+	event_dock.title = "Event"
+	event_dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
+	event_dock.available_layouts = EditorDock.DOCK_LAYOUT_HORIZONTAL | EditorDock.DOCK_LAYOUT_FLOATING
+	event_dock.add_child(event_editor)
+	add_dock(event_dock)
+	event_editor.attention_requested.connect(event_dock.make_visible)
+
+	event_placer = EventPlacer.new()
+	add_control_to_container(CONTAINER_SPATIAL_EDITOR_MENU, event_placer)
+	set_input_event_forwarding_always_enabled()
+	scene_changed.connect(_on_scene_changed)
+	_on_scene_changed(EditorInterface.get_edited_scene_root())
+
 func _exit_tree() -> void:
-	# Clean-up of the plugin goes here.
-	if database_ui:
-		database_ui.queue_free()
-		
+	database.queue_free()
+	remove_dock(event_dock)
+	event_dock.queue_free()
+	remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, event_placer)
+	event_placer.queue_free()
+
 func _has_main_screen() -> bool:
 	return true
 
-func _make_visible(visible: bool) -> void:
-	if database_ui:
-		database_ui.visible = visible
+func _make_visible(is_visible: bool) -> void:
+	if database:
+		database.visible = is_visible
 
 func _get_plugin_name() -> String:
 	return "Database"
 
-func _get_plugin_icon():
-	return get_editor_interface().get_base_control().get_theme_icon("Object", "EditorIcons")
+func _get_plugin_icon() -> Texture2D:
+	return EditorInterface.get_editor_theme().get_icon("ResourcePreloader", "EditorIcons")
+
+## Ctrl+S also saves the database.
+func _save_external_data() -> void:
+	if database:
+		database.save_all()
+
+func _get_unsaved_status(for_scene: String) -> String:
+	if for_scene == "" and database and database.get_edited():
+		return "Save the changes in the Database before closing?"
+	return ""
+
+func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
+	return AFTER_GUI_INPUT_STOP if event_placer.handle_input(camera, event) else AFTER_GUI_INPUT_PASS
+
+func _on_scene_changed(root: Node) -> void:
+	event_placer.cancel()
+	event_placer.visible = JRPGLibrary.is_a(root, &"Map3D")

@@ -18,10 +18,10 @@
 [ext_resource type="Resource" uid="uid://btt80kmbm4sa" path="res://addons/godot_jrpg/demo/battle/road_4.tres" id="e16"]
 [ext_resource type="PackedScene" uid="uid://bckln232j4eo" path="res://addons/godot_jrpg/demo/characters/skeleton_mage.tscn" id="e17"]
 [ext_resource type="Resource" uid="uid://bcffc17jdhe6" path="res://addons/godot_jrpg/demo/battle/road_5.tres" id="e18"]
-[ext_resource type="Resource" uid="uid://ba30ncwjlhst" path="res://addons/godot_jrpg/demo/items/iron_axe.tres" id="e19"]
+[ext_resource type="Resource" uid="uid://biue5te4rtc6" path="res://addons/godot_jrpg/demo/items/iron_axe.tres" id="e19"]
 [ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e20"]
-[ext_resource type="Resource" uid="uid://bg1ehcixw3v5" path="res://addons/godot_jrpg/demo/items/swift_boots.tres" id="e21"]
-[ext_resource type="Resource" uid="uid://b7o7slos3br5" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="e22"]
+[ext_resource type="Resource" uid="uid://b7bj7fvgtm6i" path="res://addons/godot_jrpg/demo/items/swift_boots.tres" id="e21"]
+[ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="e22"]
 [ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e23"]
 
 [sub_resource type="Resource" id="r1"]

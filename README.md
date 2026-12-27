@@ -21,7 +21,8 @@ Godot game engine, inspired by RPG Maker.
 ## What Godot JRPG is not?
 
 - A "one-size-fits-all" tool for building RPGs. It isn't made for action RPGs, for example. You can use it as a base and extend the code;
-- A maker without code, yet. The [plan](docs/PS2_JRPG_MAKER_PLAN.md) says what comes next.
+- A finished maker, yet. A small game can be made [without code](addons/godot_jrpg/editor/README.md), and the
+  [plan](docs/PS2_JRPG_MAKER_PLAN.md) says what comes next.
 
 ## Play the demo
 
@@ -35,6 +36,12 @@ its files are in `addons/godot_jrpg/demo/`. It has no music yet.
 | Camera | Q and E | Right stick |
 | Talk, open, confirm | Enter, Space or C | A |
 | Menu, cancel | Esc, X or Backspace | B |
+
+## Make a game
+
+The [editor tools](addons/godot_jrpg/editor/README.md) have a step-by-step for a first game with two maps and a boss.
+
+![The event editor](addons/godot_jrpg/assets/screenshots/editor_events.png)
 
 ## Install
 
@@ -64,6 +71,7 @@ The project is structured in:
 
 ## Features
 
+- Tools inside Godot: a database, an event editor, a battle editor, and a check that finds mistakes
 - 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
 - Events made of commands, switches, and dialogues with choices
 - Turn-based battles where fast actions bring the next turn closer, with a preview of the turn order

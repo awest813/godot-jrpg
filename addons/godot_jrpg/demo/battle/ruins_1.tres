@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://borkg7a5247n"]
 
 [ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="1_a4vbd"]
-[ext_resource type="Resource" uid="uid://bs023sulmq8e" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="2_vdi60"]
-[ext_resource type="Resource" uid="uid://b3yimaogjqr2" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="3_ro4br"]
-[ext_resource type="Resource" uid="uid://bct55irprpkb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="4_ccbuy"]
+[ext_resource type="Resource" uid="uid://br2l6wrxe0ne" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="2_vdi60"]
+[ext_resource type="Resource" uid="uid://b4pgy01ukk30" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="3_ro4br"]
+[ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="4_ccbuy"]
 [ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="5_habpl"]
 [ext_resource type="PackedScene" uid="uid://bgfk5jhub1mq" path="res://addons/godot_jrpg/demo/battle/stage_ruins.tscn" id="6_le7f6"]
 

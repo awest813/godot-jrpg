@@ -1,5 +1,8 @@
 class_name CommandPlaySFX extends Command
 
+const EDITOR_MENU := "Screen and sound/Play a sound"
+const EDITOR_TEXT := "Play the sound {sfx}"
+
 @export var sfx: SFX
 @export_range(-80.0, 6.0) var volume_db: float = 0.0
 @export_range(-0.01, 4.0) var pitch_scale: float = 1.0

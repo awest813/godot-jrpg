@@ -276,6 +276,9 @@ Still open: run the benchmark on integrated graphics, to fix the renderer and bu
   controller, at the M1 performance target on integrated graphics. **Then remove the 2D map and battle code.**
 
 ### M4 - Complete JRPG feature set (M)
+**Status: started.** Done, because the event editor needed them: variables, if/else with conditions, choices, loops, shared
+events, comments. Missing: move route, party change, shop, inn, animation, and the second line below.
+
 - Commands: switches and variables, if/else, choices, loops, call common event, move route, transfer, camera,
   give item/money, party change, shop, inn, animation, wait.
 - Section 2.3 features, enemy skill AI with conditions, escape, revive, random encounters, chests, quest log,
@@ -283,6 +286,13 @@ Still open: run the benchmark on integrated graphics, to fix the renderer and bu
 - **Done when:** the slice can be rebuilt with commands and data only, with no custom script.
 
 ### M5 - The maker tools (L)
+**Status: built; nobody else has tried them yet.** `addons/godot_jrpg/editor/README.md` explains them. Decisions:
+
+- An event has one list of commands, not pages. *If* with a switch does the same, and an event can still depend on a switch.
+- The form of the database is Godot's own inspector, so a new class works without a screen of its own.
+- The first map, the party and the title of a game are project settings (`ProjectOptions`), so a game changes nothing in the addon.
+- The check found a real mistake in the first run: the item Venom had no effects. A test keeps the demo free of problems.
+
 - **Database:** create, duplicate, search, delete-with-reference-check and undo for characters, classes,
   enemies, skills, items, status, elements, encounters. Build it generically from resource properties, not
   one hand-made screen per type.

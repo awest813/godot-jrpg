@@ -1,5 +1,9 @@
 class_name CommandSetSwitch extends Command
 
+const EDITOR_MENU := "Story/Set a switch"
+const EDITOR_TEXT := "Switch \"{switch_name}\" = {value}"
+const EDITOR_REQUIRED: PackedStringArray = ["switch_name"]
+
 @export var switch_name: String
 @export var value: bool = true
 

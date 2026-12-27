@@ -1,6 +1,9 @@
 ## Gives things or money to the party and tells the player.
 class_name CommandGive extends Command
 
+const EDITOR_MENU := "Party/Give items or money"
+const EDITOR_TEXT := "Give[ {stuff} x{amount}][ {money} money]"
+
 @export var stuff: Stuff
 @export var amount: int = 1
 @export var money: int = 0

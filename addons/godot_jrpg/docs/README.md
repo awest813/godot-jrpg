@@ -591,7 +591,11 @@ The framework already provides fundamental commands that serve as templates for 
     
 - `CommandStartDialogue`, `CommandShowMessage`: Open the dialogue balloon and wait until it closes.
     
-- `CommandSetSwitch`: Changes a switch.
+- `CommandSetSwitch`, `CommandSetVariable`: Change a switch or a number.
+    
+- `CommandIf`, `CommandShowChoices`, `CommandLoop`: Have their own lists inside. `CommandBreak` leaves the loop, and `CommandStop` ends the event.
+    
+- `CommandRunList`: Runs a list saved as a file, which many events can share.
     
 - `CommandGive`, `CommandHealParty`: Give an item or money, and heal everybody.
     
@@ -605,6 +609,10 @@ The framework already provides fundamental commands that serve as templates for 
 For the event system to create a cohesive narrative, it needs memory. The game needs to know if the chest has already been opened or if the King has already been saved. This is managed by the Switches system.
 
 - **Global Storage:** `GameManager.get_switch(name)` and `set_switch(name, value)`. They are part of the save, and `switch_changed` tells when one changes.
+    
+- **Numbers:** `GameManager.get_variable(name)` and `set_variable(name, value)`, with `variable_changed`. One that was never set is 0.
+    
+- **Conditions:** `CommandIf` and the choices use a `Condition`: `ConditionSwitch`, `ConditionVariable`, `ConditionHasStuff` or `ConditionAll`. Extend `Condition` for more.
     
 - **Logical Branching:** An event can appear or disappear with a switch (see 14.2), and a dialogue can ask for one: `if GameManager.get_switch("mission")`.
     

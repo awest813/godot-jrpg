@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="ui_button"]
 [ext_resource type="PackedScene" uid="uid://bv1preurt15al" path="res://addons/godot_jrpg/nodes/ui/title_menu/load_menu/menu_load.tscn" id="load"]
 [ext_resource type="PackedScene" uid="uid://bo4md13rj6wq" path="res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn" id="settings"]
-[ext_resource type="PackedScene" uid="uid://b3p1xxryrdvl" path="res://addons/godot_jrpg/demo/maps/town.tscn" id="map"]
+[ext_resource type="PackedScene" uid="uid://bktoq14jlp6b" path="res://addons/godot_jrpg/demo/maps/town.tscn" id="map"]
 [ext_resource type="PackedScene" uid="uid://b7h6yegvoxf1" path="res://addons/godot_jrpg/demo/world/backdrop.tscn" id="backdrop"]
 
 [node name="MainMenu" type="Control"]

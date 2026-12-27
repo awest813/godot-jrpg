@@ -1,7 +1,56 @@
-# Editor
+# Editor tools
 
-This directory is reserved for the editor tools, mainly the Database window.
+Enable the plugin "Godot JRPG" in the project settings. It adds the screen **Database** next to 2D, 3D and Script, the
+panel **Event** at the bottom, and the button **Add event** above the 3D view of a map.
+
+![The event editor below a map](../assets/screenshots/editor_events.png)
+
+## Your first game, without code
+
+1. **New game** (Database, bottom left): choose the title, the first character and a folder. It makes the character, a
+   party and an empty map, and the project starts with them. The demo stays there, and its models and enemies can be used.
+2. **Add event > Person**, and click on the ground. Select the person: the panel *Event* has what they say.
+3. **New map**, for the second one. Save both.
+4. On the first map, **Add event > Exit to > your second map**. Make another exit to come back.
+   *Spawn Point*, in the inspector, is the name of the place where the player appears. **Add event > Place to arrive** makes one.
+5. Database > **Enemies** > New, then choose its *Visual* and its *Stats*.
+6. Database > **Battles** > New, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate 200** says
+   how often a party that chooses at random wins.
+7. On the second map, **Add event > Enemy > your battle**. Turn off *Comes Back* for a boss.
+8. **Check the project**, and press F5.
 
 ## Database
 
-The database window is used to create resources and to define settings in the game like enemies, players, classes, status, skills, items, vocabulary, etc.
+- **New**, **Duplicate** and **Delete** work on files. Deleting says first who uses the file, and moves it to the trash
+  of the computer.
+- `(*)` marks what is not saved. **Save**, or Ctrl+S, saves everything. Ctrl+Z works.
+- New things go next to the others of their type, or to `res://game/`. Don't put yours in `addons/`: an update would
+  replace them.
+- **Import character** makes a character from a 3D model (`.glb`, `.gltf`, `.fbx`), which must already be in the project.
+  It guesses the animations by their names, sets the height, and changes the materials for the PS2 ones.
+- **Check the project** finds exits to nowhere, battles without enemies, missing files, animations and dialogue parts,
+  maps without a way in, and switches that nothing changes. It looks at the saved files.
+
+![A battle in the Database](../assets/screenshots/editor_battles.png)
+
+## Events
+
+- A command goes after the selected one, or inside the selected branch. Drag it, or use the arrows, to move it.
+- *If*, *Ask with choices* and *Repeat* have their own commands inside.
+- The commands of a save point come with its scene. *Change it only here* makes a copy for this map.
+- To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
+- For conversations with many answers, use *Start a dialogue* with a file made in the screen Dialogue.
+
+## Adding to the tools
+
+They are made from the classes of the project, so most things need no change here.
+
+- **A command or condition:** extend `Command` or `Condition`. `EDITOR_MENU`, `EDITOR_TEXT` and `EDITOR_REQUIRED` say where
+  it is in the menu, how it reads and what can't be empty. See `resources/events/commands/command.gd`.
+- **A type in the Database:** add it to `TABS` in `database/database.gd`, and what a new one starts with to
+  `JRPGLibrary.create_filled()`.
+- **A rule of the check:** `validator/validator.gd`.
+
+The scripts of the game are not `@tool`, so in the editor their objects only have their exported values: read and write
+them with `get()` and `set()`, and never call their methods. `library.gd`, `validator.gd`, `project_setup.gd` and
+`character_import.gd` don't need the editor, and `tests/unit/` tests them.

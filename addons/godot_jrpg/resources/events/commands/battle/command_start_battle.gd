@@ -1,5 +1,9 @@
 class_name CommandStartBattle extends Command
 
+const EDITOR_MENU := "Battle/Start a battle"
+const EDITOR_TEXT := "Battle: {settings}"
+const EDITOR_REQUIRED: PackedStringArray = ["settings"]
+
 @export var settings: BattleSettings
 @export var fade_pattern: Texture2D
 

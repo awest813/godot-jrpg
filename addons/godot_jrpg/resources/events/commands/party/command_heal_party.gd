@@ -1,6 +1,9 @@
 ## Restores everyone: HP, MP and status. Also the fallen.
 class_name CommandHealParty extends Command
 
+const EDITOR_MENU := "Party/Heal everybody"
+const EDITOR_TEXT := "Heal everybody"
+
 func execute(_context: CommandContext) -> void:
 	for player in GameManager.party.players:
 		player.status.clear()

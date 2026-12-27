@@ -1,5 +1,8 @@
 class_name CommandCameraShake extends Command
 
+const EDITOR_MENU := "Screen and sound/Shake the camera"
+const EDITOR_TEXT := "Shake the camera for {duration} s"
+
 ## In metres.
 @export var intensity: float = 0.15
 @export var duration: float = 0.5

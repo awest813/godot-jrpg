@@ -1,5 +1,8 @@
 class_name CommandWait extends Command
 
+const EDITOR_MENU := "Flow/Wait"
+const EDITOR_TEXT := "Wait {duration} s"
+
 @export var duration: float = 1.0
 
 static func create(_duration: float) -> CommandWait:

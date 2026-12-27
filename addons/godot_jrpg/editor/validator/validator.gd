@@ -1,0 +1,264 @@
+## Looks for mistakes in the game data that Godot doesn't complain about: an exit to nowhere, a battle
+## without enemies, a switch with a typo.
+##
+## Like [JRPGLibrary], it only reads properties, so it works in the editor and in the tests.
+##
+## A script can say which of its properties can't be empty:
+## [code]const EDITOR_REQUIRED: PackedStringArray = ["settings"][/code]
+@tool
+class_name JRPGValidator extends RefCounted
+
+enum Severity {ERROR, WARNING}
+
+const TITLE_SCENE := "res://addons/godot_jrpg/nodes/ui/title_menu/title_menu.tscn"
+
+## Each one has the severity, a text, the file, and the path of the node inside a map.
+var problems: Array[Dictionary] = []
+## Where each switch and variable is read, and which ones something changes.
+var read_names: Dictionary[String, Dictionary] = {}
+var written_names: Dictionary[String, bool] = {}
+## The places to arrive in each map, and the exits: path of the target and where the exit is.
+var spawns: Dictionary[String, PackedStringArray] = {}
+var visuals: Dictionary[String, bool] = {}
+## Where the check is now.
+var path: String = ""
+var place: String = ""
+
+func check_project() -> Array[Dictionary]:
+	check_files()
+	for type: StringName in [&"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"CommandList"]:
+		for file in JRPGLibrary.find_resources(type):
+			# What is broken was already found in the files.
+			path = file
+			place = ""
+			var resource := load(file) as Resource
+			if resource:
+				check_resource(resource)
+	var maps := JRPGLibrary.find_scenes(&"Map3D")
+	for file in maps:
+		spawns[file] = find_spawns(file)
+	var reached: Dictionary[String, bool] = {}
+	for file in maps:
+		if not is_template(file):
+			check_map(file, reached)
+	check_reachable(maps, reached)
+	check_names()
+	problems.sort_custom(func(a: Dictionary, b: Dictionary): return a.severity < b.severity)
+	return problems
+
+func add(severity: Severity, text: String) -> void:
+	var problem := {severity = severity, text = text, path = path, node = place}
+	if not problems.has(problem):
+		problems.append(problem)
+
+static func to_text(problem: Dictionary) -> String:
+	return "%s: %s (%s%s)" % ["Error" if problem.severity == Severity.ERROR else "Warning", problem.text,
+			problem.path.get_file(), " / " + problem.node if problem.node else ""]
+
+## The map that the others inherit.
+func is_template(file: String) -> bool:
+	return file.begins_with("res://addons/godot_jrpg/nodes/")
+
+# --- Files ---
+## Files that mention others that don't exist.
+func check_files() -> void:
+	var expression := RegEx.create_from_string("\\[ext_resource [^\\n]*path=\"([^\"]+)\"")
+	for file in JRPGLibrary.find_files(["tscn", "tres"]):
+		path = file
+		place = ""
+		for found in expression.search_all(FileAccess.get_file_as_string(file)):
+			var target := found.get_string(1)
+			var id := found.get_string().get_slice(" uid=\"", 1).get_slice("\"", 0)
+			var is_moved := id.begins_with("uid://") and ResourceUID.has_id(ResourceUID.text_to_id(id))
+			if not is_moved and not ResourceLoader.exists(target):
+				add(Severity.ERROR, "Uses %s, which doesn't exist" % target)
+
+# --- Resources ---
+func check_resource(resource: Resource) -> void:
+	check_required(resource)
+	if JRPGLibrary.is_a(resource, &"BattleSettings"):
+		check_battle(resource)
+	elif JRPGLibrary.is_a(resource, &"Battler"):
+		check_battler(resource)
+	elif JRPGLibrary.is_a(resource, &"Party"):
+		var players: Array = resource.get("players")
+		if players.is_empty() or players.has(null):
+			add(Severity.ERROR, "The party is empty or has an empty place")
+	elif JRPGLibrary.is_a(resource, &"Skill") or JRPGLibrary.get_class_of(resource) == &"Item":
+		var effects: Resource = resource.get("effects")
+		if resource.get("targets") == null:
+			add(Severity.ERROR, "It has no targets, so it can't be used")
+		if effects == null or (effects.get("entries") as Array).is_empty():
+			add(Severity.WARNING, "It has no effects, so it does nothing")
+	elif JRPGLibrary.is_a(resource, &"CommandList"):
+		check_commands(resource)
+
+func check_required(object: Object) -> void:
+	for property: String in JRPGLibrary.get_constant(object.get_script(), "EDITOR_REQUIRED", PackedStringArray()):
+		if not object.get(property):
+			add(Severity.ERROR, "%s: \"%s\" is empty" % [JRPGLibrary.humanize(JRPGLibrary.get_class_of(object)), property.capitalize()])
+
+func check_battle(settings: Resource) -> void:
+	var enemies: Array = settings.get("enemies")
+	if enemies.is_empty():
+		add(Severity.ERROR, "The battle has no enemies")
+	for entry: Resource in enemies:
+		if entry == null or entry.get("enemy") == null:
+			add(Severity.ERROR, "The battle has an empty place in its enemies")
+
+func check_battler(battler: Resource) -> void:
+	for property: String in ["stats", "controller", "traits"]:
+		if battler.get(property) == null:
+			add(Severity.ERROR, "\"%s\" is empty" % property.capitalize())
+	var controller: Resource = battler.get("controller")
+	if JRPGLibrary.has_property(controller, "brain") and controller.get("brain") == null:
+		add(Severity.ERROR, "The controller has no brain, so it can't choose")
+	if JRPGLibrary.is_a(battler, &"Player") and battler.get("player_class") == null:
+		add(Severity.WARNING, "Without a class, levels don't make this character stronger")
+	var visual: PackedScene = battler.get("visual")
+	if visual == null:
+		add(Severity.WARNING, "It has no \"Visual\", so battles show a stand-in")
+	else:
+		check_visual(visual.resource_path)
+
+func check_visual(file: String) -> void:
+	if visuals.has(file):
+		return
+	visuals[file] = true
+	var before := path
+	path = file
+	var visual := (load(file) as PackedScene).instantiate()
+	if not JRPGLibrary.is_a(visual, &"CharacterVisual3D"):
+		add(Severity.ERROR, "A \"Visual\" needs a CharacterVisual3D as its root")
+	else:
+		var player := visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var missing: PackedStringArray = []
+		for animation in ["idle", "attack", "hit", "ko"]:
+			if player == null or not player.has_animation(visual.get("animation_names").get(StringName(animation), animation)):
+				missing.append(animation)
+		if missing:
+			add(Severity.WARNING, "The model has no animation called %s" % ", ".join(missing))
+	visual.free()
+	path = before
+
+# --- Maps ---
+func find_spawns(file: String) -> PackedStringArray:
+	var found: PackedStringArray = []
+	var map := load_scene(file).instantiate()
+	for marker in map.find_children("*", "Marker3D", true, false):
+		found.append(marker.name)
+	map.free()
+	return found
+
+## The saved scene, because the editor can have an older one in its cache.
+func load_scene(file: String) -> PackedScene:
+	return ResourceLoader.load(file, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE)
+
+func check_map(file: String, reached: Dictionary[String, bool]) -> void:
+	path = file
+	var map := load_scene(file).instantiate()
+	place = ""
+	if map.get("default_spawn") == null:
+		add(Severity.WARNING, "The map has no \"Default Spawn\"")
+	for node in map.find_children("*", "Area3D", true, false):
+		if not JRPGLibrary.is_a(node, &"MapEvent3D"):
+			continue
+		place = String(map.get_path_to(node))
+		check_required(node)
+		read(node.get("switch_name"))
+		var commands: Resource = node.get("commands")
+		if JRPGLibrary.is_a(node, &"MapExit3D"):
+			check_way(node.get("target_map"), node.get("spawn_point"), reached)
+		elif JRPGLibrary.get_class_of(node) == &"MapEvent3D" and (commands == null or (commands.get("commands") as Array).is_empty()):
+			add(Severity.WARNING, "The event does nothing")
+		check_commands(commands, reached)
+		for visual in node.get_children():
+			if JRPGLibrary.is_a(visual, &"CharacterVisual3D"):
+				check_visual(visual.scene_file_path)
+	map.free()
+	place = ""
+
+## An empty target was already found by [method check_required].
+func check_way(target: String, spawn: String, reached: Dictionary[String, bool]) -> void:
+	target = ResourceUID.ensure_path(target)
+	if target == "":
+		return
+	reached[target] = true
+	if not ResourceLoader.exists(target):
+		add(Severity.ERROR, "Leads to %s, which doesn't exist" % target)
+	elif spawns.has(target) and spawn and not spawns[target].has(spawn):
+		add(Severity.ERROR, "%s has no place to arrive called \"%s\"" % [target.get_file(), spawn])
+	elif spawn == "" and spawns.has(target):
+		add(Severity.WARNING, "Doesn't say where in %s the player arrives" % target.get_file())
+
+func check_reachable(maps: PackedStringArray, reached: Dictionary[String, bool]) -> void:
+	reached[ResourceUID.ensure_path(get_first_map())] = true
+	for file in maps:
+		if not reached.has(file) and not is_template(file):
+			path = file
+			add(Severity.WARNING, "No exit leads to this map, and it isn't the first one")
+
+static func get_first_map() -> String:
+	var chosen: String = ProjectOptions.get_text(ProjectOptions.FIRST_MAP)
+	if chosen:
+		return chosen
+	var title := (load(TITLE_SCENE) as PackedScene).instantiate()
+	var map := title.get("first_map") as PackedScene
+	title.free()
+	return map.resource_path if map else ""
+
+# --- Commands ---
+func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> void:
+	if list == null:
+		return
+	for command: Resource in list.get("commands"):
+		if command == null:
+			add(Severity.WARNING, "There is an empty command in the list")
+			continue
+		check_parts(command)
+		match JRPGLibrary.get_class_of(command):
+			&"CommandChangeScene":
+				var scene := command.get("target_scene") as PackedScene
+				var target: String = scene.resource_path if scene else command.get("target_path")
+				if target == "":
+					add(Severity.ERROR, "Go to another map: no map was chosen")
+				check_way(target, command.get("spawn_point"), reached)
+			&"CommandStartDialogue":
+				var dialogue: Resource = command.get("dialogue")
+				if dialogue and not (dialogue.get("cues") as Dictionary).has(command.get("title")):
+					add(Severity.ERROR, "%s has no part called \"%s\"" % [dialogue.resource_path.get_file(), command.get("title")])
+		for branch in JRPGLibrary.get_branches(command):
+			check_commands(branch.owner.get(branch.property), reached)
+
+## The command and the conditions inside it.
+func check_parts(object: Resource) -> void:
+	check_required(object)
+	for property: String in ["switch_name", "variable_name"]:
+		if JRPGLibrary.has_property(object, property):
+			if JRPGLibrary.is_a(object, &"Command"):
+				written_names[object.get(property)] = true
+			else:
+				read(object.get(property))
+	for property: String in ["condition", "conditions", "choices"]:
+		var value: Variant = object.get(property)
+		for part: Resource in (value if value is Array else [value]):
+			if part:
+				check_parts(part)
+
+# --- Switches and variables ---
+func read(switch_name: String) -> void:
+	if switch_name:
+		read_names[switch_name] = {path = path, node = place}
+
+## A name that is read and never changed is nearly always a typo.
+func check_names() -> void:
+	var expression := RegEx.create_from_string("set_(?:switch|variable)\\(\\s*\"([^\"]+)\"")
+	for file in JRPGLibrary.find_files(["dialogue", "gd"]):
+		for found in expression.search_all(FileAccess.get_file_as_string(file)):
+			written_names[found.get_string(1)] = true
+	for used in read_names:
+		# "map/node" are the events that happen once: the game itself changes them.
+		if not written_names.has(used) and not used.contains("/"):
+			path = read_names[used].path
+			place = read_names[used].node
+			add(Severity.WARNING, "Nothing ever changes the switch or variable \"%s\"" % used)

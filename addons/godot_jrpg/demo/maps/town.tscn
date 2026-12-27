@@ -15,7 +15,7 @@
 [ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="e13"]
 [ext_resource type="Script" uid="uid://csfjbrwcj8tnk" path="res://addons/godot_jrpg/demo/commands/command_rest_at_inn.gd" id="e14"]
 [ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="e15"]
-[ext_resource type="Resource" uid="uid://bc10wpky6scd" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="e16"]
+[ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="e16"]
 [ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e17"]
 [ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e18"]
 

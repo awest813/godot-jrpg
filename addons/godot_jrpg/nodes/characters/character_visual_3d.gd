@@ -24,6 +24,8 @@ const VICTORY := &"victory"
 @export var radius: float = 0.5
 ## Fights from its place instead of running to the target.
 @export var is_ranged: bool = false
+## For a model whose animations have other names: the standard one, and the one in the model.
+@export var animation_names: Dictionary[StringName, StringName] = {}
 @export_group("Moments")
 ## The second of each animation when it does its effect.
 @export var attack_moment: float = 0.45
@@ -35,20 +37,28 @@ var own_materials: Array[ShaderMaterial] = []
 
 func _ready() -> void:
 	animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	# A model from elsewhere may not say which ones repeat.
+	for animation: StringName in [IDLE, BATTLE_IDLE, WALK, RUN]:
+		if animation_names.has(animation) and has(animation):
+			animation_player.get_animation(animation_names[animation]).loop_mode = Animation.LOOP_LINEAR
 	play(IDLE)
 
+## The name that the model gives to a standard animation.
+func get_own_name(animation: StringName) -> StringName:
+	return animation_names.get(animation, animation)
+
 func has(animation: StringName) -> bool:
-	return animation_player != null and animation_player.has_animation(animation)
+	return animation_player != null and animation_player.has_animation(get_own_name(animation))
 
 func get_length(animation: StringName) -> float:
-	return animation_player.get_animation(animation).length if has(animation) else 0.0
+	return animation_player.get_animation(get_own_name(animation)).length if has(animation) else 0.0
 
 ## Plays an animation from the start, unless it is already playing. Returns its length.
 func play(animation: StringName, speed: float = 1.0, blend_time: float = 0.18) -> float:
 	if not has(animation):
 		return 0.0
-	if animation_player.current_animation != animation:
-		animation_player.play(animation, blend_time)
+	if animation_player.current_animation != get_own_name(animation):
+		animation_player.play(get_own_name(animation), blend_time)
 	animation_player.speed_scale = speed
 	return get_length(animation) / maxf(speed, 0.01)
 
@@ -59,9 +69,9 @@ func play_once(animation: StringName, next: StringName = IDLE, blend_time: float
 	animation_player.stop(true)
 	animation_player.clear_queue()
 	animation_player.speed_scale = 1.0
-	animation_player.play(animation, blend_time)
+	animation_player.play(get_own_name(animation), blend_time)
 	if has(next):
-		animation_player.queue(next)
+		animation_player.queue(get_own_name(next))
 	return get_length(animation)
 
 ## Turns towards a point, on the ground.

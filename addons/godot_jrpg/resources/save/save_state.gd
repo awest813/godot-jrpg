@@ -15,6 +15,7 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifi
 @export var version: int = 0
 @export var party_data: Dictionary
 @export var switch_data: Dictionary[String, bool]
+@export var variable_data: Dictionary[String, int]
 @export var current_scene_path: String
 @export var player_position: Vector3
 ## Where the player looks, in radians.

@@ -111,6 +111,7 @@ func test_progress_survives_save_and_load() -> void:
 	GameManager.party.players[0].current_hp = 77
 	(map as Map3D).player.position = Vector3(4, 0, -3)
 	(map as Map3D).player.look_towards(Vector3.RIGHT)
+	GameManager.set_variable("test_apples", 7)
 	GameManager.save_game(PATH)
 
 	GameManager.start_new_game()
@@ -118,6 +119,7 @@ func test_progress_survives_save_and_load() -> void:
 	check(GameManager.load_game(PATH), "the save loads")
 	check(director.current_scene != map and director.current_scene is Map3D, "the saved map was opened inside the Director")
 	check_eq(GameManager.party.money, 4321, "money")
+	check_eq(GameManager.get_variable("test_apples"), 7, "variable")
 	check_eq(GameManager.party.players[0].current_hp, 77, "HP")
 	var player := (director.current_scene as Map3D).player
 	check(player.position.distance_to(Vector3(4, 0, -3)) < 0.05, "position")

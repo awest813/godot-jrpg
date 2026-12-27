@@ -114,7 +114,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `MapEvent3D` (an `Area3D`) runs a `CommandList` on `ACTION`, `TOUCH` or `AUTO`, and can depend on a switch. `EventRunner.run_event()` owns the flow, because the event may be freed meanwhile. Subclasses: `MapExit3D`, `Encounter3D`, `Chest3D`.
 - `ONCE` and `VANISH` events are remembered in a switch named `<map file>/<node path>`: renaming either changes old saves.
 - A command overrides `execute(context)`, which may use `await`; `context.cancel()` skips the rest of the list. They are in `resources/events/commands/`.
-- `GameManager.get_switch()` / `set_switch()` is the state of the story. Dialogues (`demo/dialogues/`) can use them too.
+- `GameManager.get_switch()` / `set_switch()` and `get_variable()` / `set_variable()` are the state of the story. Dialogues (`demo/dialogues/`) can use them too.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 
 ### 3D look
@@ -135,6 +135,15 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 ### Menu System
 
 `MenuManager` maintains a stack of `Control` menus. Opening a menu: instantiate → add as child of scene root → `MenuManager.register_menu()`. Closing: `queue_free()` → `MenuManager.unregister_menu()` auto-restores the previous menu and focus. Cancel input at the map level opens the main menu.
+
+### Editor tools
+
+`editor/` (see its README): the Database, the event editor, `EventPlacer`, `JRPGValidator`, `JRPGProjectSetup`, `JRPGCharacterImport`.
+
+- Game scripts are not `@tool`: in the editor only `get()`/`set()` of exported properties and constants of scripts work on their objects. `in` misses empty properties: use `JRPGLibrary.has_property()`. New ones come from `JRPGLibrary.create()`.
+- A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.
+- Changes go through `EditorUndoRedoManager`; listen to `history_changed` and `version_changed` (undo).
+- `ProjectOptions` has the choices of a game (party, first map, title). `tests/unit/test_validator.gd` fails if the demo has a problem.
 
 ### Third-Party plugins
 - Never make changes in third-party plugins directories, only in addons/godot-jrpg.

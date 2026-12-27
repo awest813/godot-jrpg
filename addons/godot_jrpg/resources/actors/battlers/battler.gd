@@ -11,14 +11,14 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 @export var status: Array[Status]
 ## The controller used by battler. A human ([PlayerManualController]) or a [Brain]. Learn more in [BattlerController].
 @export var controller: BattlerController
-## The battler current HP. It emits a signal on changing.
-@export var current_hp: int:
+## The battler current HP. A battler starts with all of it: see [method fill_up]. It emits a signal on changing.
+@export_storage var current_hp: int:
 	set(val):
 		current_hp = clamp(val, 0, get_max_hp()) if stats else val
 		if hp_changed.get_connections().size() > 0:
 			hp_changed.emit(current_hp)
 ## The battler current MP. It emits a signal on changing.
-@export var current_mp: int:
+@export_storage var current_mp: int:
 	set(val):
 		current_mp = clamp(val, 0, get_max_mp()) if stats else val
 		if mp_changed.get_connections().size() > 0:
@@ -63,6 +63,13 @@ func create_runtime_copy() -> Battler:
 			copy.status.append(s.create_runtime_copy())
 	copy.refresh_traits()
 	return copy
+
+## Starts with all its HP and MP, unless it starts dead.
+func fill_up() -> void:
+	if not is_alive():
+		return
+	current_hp = get_max_hp()
+	current_mp = get_max_mp()
 
 ## Collects the traits again and keeps HP and MP inside their new limits. Call it after any change in
 ## equipment, status or level.

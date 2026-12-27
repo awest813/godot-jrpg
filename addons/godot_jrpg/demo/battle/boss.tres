@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://b0cjnygvfe75"]
 
 [ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="1_65utl"]
-[ext_resource type="Resource" uid="uid://bct55irprpkb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="2_v8uiy"]
-[ext_resource type="Resource" uid="uid://bdgxesnjqaxp" path="res://addons/godot_jrpg/demo/actors/enemies/bone_king.tres" id="3_jgn43"]
-[ext_resource type="Resource" uid="uid://b1fsfehc8cwi" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="4_uah55"]
+[ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="2_v8uiy"]
+[ext_resource type="Resource" uid="uid://bqv87g4w4nf6" path="res://addons/godot_jrpg/demo/actors/enemies/bone_king.tres" id="3_jgn43"]
+[ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="4_uah55"]
 [ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="5_rgb34"]
 [ext_resource type="PackedScene" uid="uid://bgfk5jhub1mq" path="res://addons/godot_jrpg/demo/battle/stage_ruins.tscn" id="6_udwvo"]
 

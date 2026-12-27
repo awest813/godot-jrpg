@@ -1,0 +1,19 @@
+## The choices of a game that are saved in the project settings, below "Godot Jrpg". This way a game
+## doesn't have to change the scenes of the addon. An empty one uses the demo.
+@tool
+class_name ProjectOptions extends RefCounted
+
+const STARTING_PARTY := "godot_jrpg/game/starting_party"
+const FIRST_MAP := "godot_jrpg/game/first_map"
+const TITLE := "godot_jrpg/game/title"
+
+static func get_text(option: String) -> String:
+	return ProjectSettings.get_setting(option, "")
+
+## The resource of an option with a path, or [param default] when it is empty or can't be loaded.
+static func get_resource(option: String, default: Resource) -> Resource:
+	var path := get_text(option)
+	if path == "":
+		return default
+	var resource := load(path)
+	return resource if resource else default

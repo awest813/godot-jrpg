@@ -7,6 +7,8 @@ var source: Node
 var scene: Node
 ## The rest of the list is skipped when this is true.
 var is_canceled: bool = false
+## Skips what is left of the [CommandLoop] being run, and leaves it.
+var is_breaking: bool = false
 
 func _init(_source: Node = null, _scene: Node = null) -> void:
 	source = _source

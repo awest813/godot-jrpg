@@ -1,6 +1,8 @@
 ## Enemies that walk around on a map and run after the player. Touching them starts a battle.
 class_name Encounter3D extends MapEvent3D
 
+const EDITOR_REQUIRED: PackedStringArray = ["settings"]
+
 @export var settings: BattleSettings
 @export var fade_pattern: Texture2D
 ## They are back when the player returns to the map. Otherwise they are gone for the rest of the game.

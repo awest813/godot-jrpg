@@ -3,14 +3,22 @@ extends Node
 ## Runs the commands in order. [param source] is the map event that started them, if any.
 func run(command_list: CommandList, source: Node = null) -> CommandContext:
 	var context := CommandContext.new(source, SceneFlow.get_active_scene())
+	await run_in(command_list, context)
+	return context
+
+## Runs a list as a part of another one, with the same context. Commands with branches use it.
+func run_in(command_list: CommandList, context: CommandContext) -> void:
+	if command_list == null:
+		return
 	for command in command_list.commands:
-		if context.is_canceled:
+		if context.is_canceled or context.is_breaking:
 			break
+		if command == null:
+			continue
 		if command.is_wait:
 			await command.execute(context)
 		else:
 			command.execute(context)
-	return context
 
 ## Runs what a map event does. The player can't move until it ends.
 func run_event(event: MapEvent3D) -> void:

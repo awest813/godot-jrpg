@@ -1,5 +1,8 @@
 class_name CommandChangeScene extends Command
 
+const EDITOR_MENU := "Map/Go to another map"
+const EDITOR_TEXT := "Go to[ {target_path}][ {target_scene}][, at {spawn_point}]"
+
 @export var target_scene: PackedScene
 ## Used when there is no [member target_scene]. Two maps that lead to each other need it, because they
 ## can't load each other.

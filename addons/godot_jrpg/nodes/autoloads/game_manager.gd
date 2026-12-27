@@ -15,6 +15,8 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var party: Party
 ## The current switches. Like [member party], the ones set in the editor are the starting values.
 @export var switches: Dictionary[String, Switch]
+## Numbers of the story. One that doesn't exist is 0.
+@export var variables: Dictionary[String, int]
 @export var money_name: String
 ## The scene of the player in the maps. Its root is a [FieldPlayer3D].
 @export var map_player: PackedScene
@@ -27,13 +29,16 @@ var can_act: bool = true
 
 ## Emitted when a switch gets another value.
 signal switch_changed(switch_name: String)
+signal variable_changed(variable_name: String)
 
 var starting_party: Party
 var starting_switches: Dictionary[String, Switch]
+var starting_variables: Dictionary[String, int]
 
 func _ready() -> void:
-	starting_party = party
+	starting_party = ProjectOptions.get_resource(ProjectOptions.STARTING_PARTY, party) as Party
 	starting_switches = switches
+	starting_variables = variables
 	start_new_game()
 
 func change_game_state(state: GameStates):
@@ -77,6 +82,9 @@ func match_game_state():
 ## Starts over with a fresh copy of the party and switches set in the editor.
 func start_new_game() -> void:
 	party = starting_party.create_runtime_copy()
+	for player in party.players:
+		player.fill_up()
+	variables = starting_variables.duplicate()
 	switches = {}
 	for switch_name in starting_switches:
 		switches[switch_name] = starting_switches[switch_name].duplicate()
@@ -96,12 +104,22 @@ func set_switch(switch_name: String, value: bool = true) -> void:
 	switches[switch_name].value = value
 	switch_changed.emit(switch_name)
 
+# --- Variables ---
+func get_variable(variable_name: String) -> int:
+	return variables.get(variable_name, 0)
+
+func set_variable(variable_name: String, value: int) -> void:
+	if get_variable(variable_name) != value:
+		variables[variable_name] = value
+		variable_changed.emit(variable_name)
+
 # --- Saves ---
 func save_game(path: String):
 	var save := SaveState.new()
 
 	save.store_party(party)
 	save.store_switches(switches)
+	save.variable_data = variables.duplicate()
 	save.language = language
 	save.difficulty = difficulty
 	save.steps_walked = steps_walked
@@ -133,6 +151,7 @@ func load_game(path: String) -> bool:
 
 	party = saved_party
 	switches = save.restore_switches(starting_switches)
+	variables = starting_variables.merged(save.variable_data, true)
 	language = save.language as Languages
 	difficulty = save.difficulty as Difficulties
 

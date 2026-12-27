@@ -40,14 +40,12 @@ func test_equipment_changes_effect_damage() -> void:
 	check_eq(formula.calculate(param), before + 2000, "damage with +500 intelligence")
 
 func test_equipment_changes_turn_order() -> void:
-	equip_stat_weapon(player.stats.speed, 500)
-	var engine := BattleEngine.new()
-	var targets: Array[Battler] = []
 	enemy.stats.speed.base_value = 100
-	engine.action_pool = [BattleActionDefend.new(enemy, targets), BattleActionDefend.new(player, targets)]
-	engine.calc_action_order()
-	check_eq(engine.action_pool[0].actor, player, "first to act")
-	engine.free()
+	var battlers: Array[Battler] = [enemy, player]
+	var rules: BattleRules = load(BattleEngine.DEFAULT_RULES)
+	check_eq(CTBScheduler.new(battlers, rules).advance(), enemy, "first to act")
+	equip_stat_weapon(player.stats.speed, 500)
+	check_eq(CTBScheduler.new(battlers, rules).advance(), player, "first to act with a +500 speed weapon")
 
 func test_starting_equipment_counts_without_reequipping() -> void:
 	var definition := PARTY.players[0].create_runtime_copy() as Player
@@ -119,7 +117,6 @@ func test_every_critical_chance_formula_accepts_an_enemy_attacker() -> void:
 
 ## The critical was rolled twice, so a 50% chance behaved like 25%.
 func test_effect_critical_is_rolled_once() -> void:
-	seed(1234)
 	player.stats.critical.base_value = 50
 	enemy.stats.critical_dodge.base_value = 0
 	var effect := EffectDamage.new()
@@ -130,7 +127,7 @@ func test_effect_critical_is_rolled_once() -> void:
 	effect.is_critical = true
 	var calculator := DamageCalculator.new()
 	calculator.critical_damage_formula = FormulaCriticalDamageBasic.new()
-	var engine := BattleEngine.new()
+	var engine := BattleEngine.new(BattleSettings.new(), PARTY, HeadlessPresenter.new(), 1234)
 	var normal: int = calculator.calculate_effect_damage(effect, player, enemy, engine)
 	var criticals: int = 0
 	var highest: int = 0
@@ -139,11 +136,9 @@ func test_effect_critical_is_rolled_once() -> void:
 		var damage := calculator.calculate_effect_damage(effect, player, enemy, engine)
 		highest = maxi(highest, damage)
 		lowest = mini(lowest, damage)
-	seed(99)
 	for i in 2000:
 		if calculator.calculate_effect_damage(effect, player, enemy, engine) == highest:
 			criticals += 1
-	engine.free()
 	check_eq(highest, lowest * 2, "critical damage")
 	check_near(criticals / 2000.0, 0.5, "critical rate", 0.05)
 
@@ -160,10 +155,25 @@ func test_buffs_expire() -> void:
 	effect.value_add = 9
 	effect.duration = 2
 	effect.apply(player)
-	player.update_status()
+	player.begin_turn()
+	player.end_turn()
 	check(player.get_attack() > before, "a 2-turn buff is active after 1 turn")
-	player.update_status()
+	player.begin_turn()
+	player.end_turn()
 	check_eq(player.get_attack(), before, "attack after 2 turns")
+
+func test_buff_received_in_the_own_turn_starts_counting_in_the_next_one() -> void:
+	var before := player.get_attack()
+	var effect := EffectStatModifier.new()
+	effect.value_add = 9
+	effect.duration = 1
+	player.begin_turn()
+	effect.apply(player)
+	player.end_turn()
+	check(player.get_attack() > before, "the buff is still active")
+	player.begin_turn()
+	player.end_turn()
+	check_eq(player.get_attack(), before, "attack after the next turn")
 
 func test_permanent_buffs_do_not_expire() -> void:
 	var before := player.get_attack()
@@ -171,7 +181,8 @@ func test_permanent_buffs_do_not_expire() -> void:
 	effect.value_add = 9
 	effect.apply(player)
 	for i in 10:
-		player.update_status()
+		player.begin_turn()
+		player.end_turn()
 	check(player.get_attack() > before, "the buff is still active")
 
 func test_skill_needs_enough_mp() -> void:

@@ -2,11 +2,12 @@ class_name TraitAggregator extends Resource
 
 # --- All traits list
 var all_traits: TraitList = TraitList.new()
-var battler: Battler
+# Weak, because the battler already owns this object: two strong references would never be freed.
+var battler_ref: WeakRef
 var sources: Array[TraitList] = []
 
 func _init(_battler: Battler) -> void:
-	battler = _battler
+	battler_ref = weakref(_battler)
 	clear_cache()
 
 func refresh():
@@ -26,6 +27,7 @@ func collect_traits():
 			all_traits.entries.append(_trait)
 
 func get_sources():
+	var battler: Battler = battler_ref.get_ref()
 	if battler is Player:
 		if battler.player_class and battler.player_class.traits:
 			sources.append(battler.player_class.traits)
@@ -173,6 +175,13 @@ func get_effect_damage_received_modified(base_damage: float) -> int:
 			mult *= _trait.multiplier
 
 	return max(int((base_damage - sum) * mult), 1)
+
+func get_turn_delay_modified(base_delay: int) -> int:
+	var mult: float = 1.0
+	for _trait in all_traits.entries:
+		if _trait is TraitTurnDelay:
+			mult *= _trait.multiplier
+	return roundi(base_delay * mult)
 
 func has_trait_no_xp() -> bool:
 	for _trait in all_traits.entries:

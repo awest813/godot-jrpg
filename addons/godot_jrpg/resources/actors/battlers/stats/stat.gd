@@ -41,10 +41,10 @@ func remove_modifier(mod: StatModifier):
 		modifiers.erase(mod)
 		is_dirty = true
 
-## Counts one turn for the modifiers and removes the ones that ended.
+## Counts one turn for the modifiers that were there when it started, and removes the ones that ended.
 func update_modifiers() -> void:
 	for mod in modifiers:
-		if mod.duration > 0:
+		if mod.is_counting and mod.duration > 0:
 			mod.duration -= 1
 	modifiers = modifiers.filter(func(m: StatModifier): return m.duration != 0)
 	is_dirty = true
@@ -52,6 +52,16 @@ func update_modifiers() -> void:
 ## Removes the modifiers that last a number of turns.
 func remove_temporary_modifiers() -> void:
 	modifiers = modifiers.filter(func(m: StatModifier): return m.duration < 0)
+	is_dirty = true
+
+## Copies what changed in the other stat during the game.
+func copy_changes(other: Stat) -> void:
+	level_growth_value = other.level_growth_value
+	modifiers.clear()
+	for mod in other.modifiers:
+		var copy := StatModifier.new(mod.id, mod.value_multiply, mod.value_add, mod.duration)
+		copy.is_counting = mod.is_counting
+		modifiers.append(copy)
 	is_dirty = true
 
 ## Remove old modifiers with same ID to avoid stacking.

@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if !GameManager.can_act:
+	if !GameManager.can_act or SceneFlow.is_changing:
 		return
 	var dir_string = ""
 	match current_direction:
@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 		player_legs.play("idle_" + dir_string)
 
 func _physics_process(delta: float) -> void:
-	if !GameManager.can_act:
+	if !GameManager.can_act or SceneFlow.is_changing:
 		return
 	handle_movement()
 	if Input.is_action_just_pressed("action"):

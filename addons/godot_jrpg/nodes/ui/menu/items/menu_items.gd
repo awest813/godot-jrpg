@@ -135,7 +135,7 @@ func apply_items_effect(item: Item, target: Player):
 func consume_item_and_update_ui(item: Item):
 	current_state = States.ITEM_SELECTION
 	item_to_use = null
-	item.consume()
+	item.consume(inventory)
 
 	if not inventory.items.has(item):
 		await refresh_item_list()

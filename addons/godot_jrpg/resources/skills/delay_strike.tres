@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bvxhea07wx7jb"]
+
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="main"]
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="effects"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="target"]
+[ext_resource type="Texture2D" uid="uid://c3engqkf6qc0g" path="res://addons/godot_jrpg/assets/sprites/skills/skill-delay-strike.png" id="icon"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="damage"]
+[ext_resource type="Script" uid="uid://dcyr43umjftfj" path="res://addons/godot_jrpg/resources/effects/effect_turn_delay.gd" id="delay"]
+[ext_resource type="Script" uid="uid://b6ofka062hcd0" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_rpg_maker.gd" id="formula"]
+
+[sub_resource type="Resource" id="Formula"]
+script = ExtResource("formula")
+base_damage = 5
+
+[sub_resource type="Resource" id="EDamage"]
+script = ExtResource("damage")
+damage_formula = SubResource("Formula")
+
+[sub_resource type="Resource" id="EDelay"]
+script = ExtResource("delay")
+ranks = 2.0
+
+[sub_resource type="Resource" id="Effects"]
+script = ExtResource("effects")
+entries = Array[ExtResource("effect")]([SubResource("EDamage"), SubResource("EDelay")])
+
+[sub_resource type="Resource" id="Target"]
+script = ExtResource("target")
+
+[resource]
+script = ExtResource("main")
+display_name = "Delay Strike"
+description = "A slow, weak spell that pushes back an enemy's next turn."
+used_on = 1
+effects = SubResource("Effects")
+targets = SubResource("Target")
+message = "casted"
+icon = ExtResource("icon")
+mp_cost = 8
+rank = 4

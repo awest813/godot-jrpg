@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bnhm43yxu2pjx"]
+
+[ext_resource type="Script" uid="uid://ct76onym7hhhu" path="res://addons/godot_jrpg/nodes/autoloads/scene_flow.gd" id="1"]
+
+[node name="SceneFlow" type="Node"]
+script = ExtResource("1")

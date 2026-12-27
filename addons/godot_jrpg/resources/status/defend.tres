@@ -19,9 +19,10 @@ metadata/_custom_type_script = "uid://e4p3e8vukja"
 [resource]
 script = ExtResource("1_l54qq")
 name = "Defend"
-action_restriction = 1
 traits = SubResource("Resource_hmqpk")
+is_battle_only = true
 icon = ExtResource("1_hmqpk")
+countdown_moment = 1
 chance_to_end = 1.0
 message_ally_affected = "is defending"
 message_enemy_affected = "is defending"

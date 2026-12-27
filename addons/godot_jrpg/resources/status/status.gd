@@ -24,11 +24,20 @@ enum ACTION_RESTRICTIONS {NOTHING, CANT_ACT, ATTACK_FOE, ATTACK_ALLY, ATTACK_BOT
 ## The system automatically uses the pre-created state called "dead.tres" as the 
 ## default resource, and it is used when a battler dies.
 @export var is_dead_state: bool = false
+## Whether it disappears when the battle ends.
+@export var is_battle_only: bool = false
 
 ## The icon for the status
 @export var icon: Texture
 
+## When a turn of the affected battler is counted.
+enum CountdownMoment {
+	TURN_END, ## It lasts for that number of the battler's own turns.
+	TURN_START, ## With 1 turn, it lasts until the battler's next turn, like defending.
+}
+
 @export_group("End Conditions")
+@export var countdown_moment: CountdownMoment = CountdownMoment.TURN_END
 ## When the status ends. If you select something else than "Nothing", you will be 
 ## able to define [member duration_min], [member duration_max] and 
 ## [member chance_to_end].
@@ -74,8 +83,10 @@ enum ACTION_RESTRICTIONS {NOTHING, CANT_ACT, ATTACK_FOE, ATTACK_ALLY, ATTACK_BOT
 ## The message when the status dissipitates on enemy.
 @export var message_restore_enemy: String
 
-## The tick to count the effect duration.
-var tick: int = 0
+## How many of the battler's own turns are left. -1 is forever.
+var turns_left: int = -1
+## Whether it was there when the current turn started. See [method Battler.begin_turn].
+var is_counting: bool = false
 ## The path of the resource this status was copied from. See [method create_runtime_copy].
 var definition_path: String = ""
 
@@ -83,25 +94,33 @@ var definition_path: String = ""
 func create_runtime_copy() -> Status:
 	var copy: Status = duplicate()
 	copy.definition_path = definition_path if definition_path else resource_path
-	copy.tick = tick
+	copy.turns_left = turns_left
+	copy.is_counting = is_counting
+	if turns_left == -1 and definition_path == "":
+		copy.turns_left = get_longest_duration()
 	return copy
 
-func process_duration() -> bool:
-	if is_dead_state:
-		return false
-		
-	tick += 1
-	if not end:
-		return false
-	if tick < duration_min:
-		return false
-	if tick >= duration_max:
-		return true
-	return chance_to_end >= randf()
+## Decides how many turns it lasts. Knowing it from the start is what makes the turn order predictable.
+func roll_duration(rng: RandomNumberGenerator = null) -> void:
+	turns_left = get_longest_duration()
+	if turns_left == -1:
+		return
+	turns_left = mini(duration_min, duration_max)
+	while turns_left < duration_max and (rng.randf() if rng else randf()) >= chance_to_end:
+		turns_left += 1
+
+func get_longest_duration() -> int:
+	return duration_max if end and not is_dead_state else -1
+
+## Counts one turn and returns whether the status ended.
+func count_turn() -> bool:
+	if turns_left > 0:
+		turns_left -= 1
+	return turns_left == 0
 
 ## Used to show and hide things in the editor.
 func _validate_property(property: Dictionary):
-	if property.name in ["duration_min", "duration_max", "chance_to_end"]:
+	if property.name in ["duration_min", "duration_max", "chance_to_end", "countdown_moment"]:
 		if end == false:
 			property.usage = PROPERTY_USAGE_NO_EDITOR
 		

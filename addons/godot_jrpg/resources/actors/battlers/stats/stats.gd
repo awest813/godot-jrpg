@@ -53,6 +53,22 @@ func get_stat_by_name(stat_name: StringName) -> Stat:
 	return stat_map.get(StringName(stat_name.to_lower().replace(" ", "_").replace("-", "_")))
 
 ## Maps Stats to its IDs.
+## Returns a copy whose stats can change, including what changed in this one during the game.
+func create_draft() -> Stats:
+	var draft := Stats.new()
+	for stat_name: StringName in get_stat_names():
+		var stat: Stat = stat_map[stat_name]
+		if stat:
+			var copy: Stat = stat.duplicate()
+			copy.copy_changes(stat)
+			draft.set(stat_name, copy)
+	return draft
+
+func get_stat_names() -> Array:
+	if stat_map.is_empty():
+		initialize_stat_map()
+	return stat_map.keys()
+
 func initialize_stat_map() -> void:
 	stat_map = {
 		## Main stats

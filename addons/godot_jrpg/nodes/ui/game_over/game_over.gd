@@ -12,7 +12,4 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("action") and can_change_scene and not is_fading:
 		is_fading = true
-		await Fade.fade_out(4.0).finished
-		var flow = CommandList.new()
-		flow.add_command(CommandChangeScene.create(title_scene))
-		EventRunner.run(flow)
+		SceneFlow.change_scene(title_scene, 4.0)

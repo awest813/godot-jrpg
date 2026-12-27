@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c2dn57lnxpyh0" path="res://addons/godot_jrpg/nodes/battle/battlers/players/battle_player_ui.gd" id="1_v45wu"]
 [ext_resource type="Script" uid="uid://bjn8a8svw8sat" path="res://addons/godot_jrpg/nodes/ui/bars/bar_label.gd" id="2_1trru"]
 [ext_resource type="Script" uid="uid://bcujvgam7focj" path="res://addons/godot_jrpg/nodes/ui/bars/bar.gd" id="3_6ka35"]
+[ext_resource type="PackedScene" uid="uid://cd1q62ehqum85" path="res://addons/godot_jrpg/nodes/battle/battlers/players/battle_status_icon.tscn" id="4_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v45wu"]
 bg_color = Color(0.18431373, 0.18431373, 0.18431373, 0.54901963)
@@ -79,6 +80,7 @@ focus_neighbor_top = NodePath(".")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath(".")
 script = ExtResource("1_v45wu")
+status_icon = ExtResource("4_icon")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=663440004]
 layout_mode = 0

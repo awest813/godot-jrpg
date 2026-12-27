@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Status" format=3 uid="uid://deh6p7jqoov6d"]
+
+[ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="main"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://m00tjdkssxls" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_turn_delay.gd" id="delay"]
+[ext_resource type="Texture2D" uid="uid://c2o5tubbb4hsv" path="res://addons/godot_jrpg/assets/sprites/status/status-haste.png" id="icon"]
+
+[sub_resource type="Resource" id="Delay"]
+script = ExtResource("delay")
+multiplier = 0.5
+
+[sub_resource type="Resource" id="Traits"]
+script = ExtResource("list")
+entries = Array[ExtResource("trait")]([SubResource("Delay")])
+
+[resource]
+script = ExtResource("main")
+name = "Haste"
+traits = SubResource("Traits")
+is_battle_only = true
+icon = ExtResource("icon")
+duration_min = 4
+duration_max = 4
+message_ally_affected = "is fast!"
+message_enemy_affected = "is fast!"
+message_restore_ally = "is no longer fast"
+message_restore_enemy = "is no longer fast"

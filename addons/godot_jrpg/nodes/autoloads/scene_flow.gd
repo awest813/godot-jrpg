@@ -1,0 +1,117 @@
+## The only place that changes what is being played: maps, menus that fill the screen, battles and loaded
+## games. It does the fades, and tells the next map where the player appears.
+##
+## Scenes go inside the [Director] when there is one. Without it, like when a single scene is run from the
+## editor, they replace the current scene of the tree.
+extends Node
+
+## Emitted when a change of scene ended, fades included.
+signal transition_finished
+
+# Loaded when needed: these scenes use this autoload.
+const BATTLE_SCENE := "uid://bgyg5l0h0l00g"
+const GAME_OVER_SCENE := "uid://dt4asa3fn4vxc"
+const BATTLE_FADE_TIME := 2.0
+const DEFEAT_FADE_TIME := 4.0
+
+## True during a change of scene. The player can't press anything, and another change is refused.
+var is_changing: bool = false
+var has_arrival: bool = false
+var arrival_position: Vector2 = Vector2.ZERO
+var arrival_spawn_point: StringName = &""
+
+func get_active_scene() -> Node:
+	return Director.instance.current_scene if Director.instance else get_tree().current_scene
+
+## Replaces the current scene. [param spawn_point] is the name of the [Marker2D] of the new map where
+## the player appears.
+func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: StringName = &"") -> void:
+	if not begin_transition():
+		return
+	if fade_time > 0.0:
+		await Fade.fade_out(fade_time).finished
+	set_arrival(spawn_point)
+	await replace_scene(scene)
+	if fade_time > 0.0:
+		await Fade.fade_in(fade_time).finished
+	end_transition()
+
+## Opens the map of a saved game at once, with the player in the saved position.
+func open_saved_map(path: String, player_position: Vector2) -> void:
+	has_arrival = true
+	arrival_position = player_position
+	arrival_spawn_point = &""
+	replace_scene(load(path))
+
+## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
+## victory. A defeat opens the game over screen instead.
+func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null) -> BattleEngine.Result:
+	if not begin_transition():
+		return BattleEngine.Result.NONE
+	var previous_state: GameManager.GameStates = GameManager.game_state
+	GameManager.change_game_state(GameManager.GameStates.BATTLE)
+	await Fade.fade_out(BATTLE_FADE_TIME, Color.BLACK, fade_pattern, false, true).finished
+
+	var battle := (load(BATTLE_SCENE) as PackedScene).instantiate() as Battle
+	var parent: Node = Director.instance if Director.instance else get_tree().root
+	var map := get_active_scene()
+	parent.remove_child(map)
+	parent.add_child(battle)
+	if not Director.instance:
+		get_tree().current_scene = battle
+	battle.setup(settings)
+	await Fade.fade_in(BATTLE_FADE_TIME, Color.BLACK, fade_pattern, false, true).finished
+	end_transition()
+
+	var result: BattleEngine.Result = await battle.run()
+	if result == BattleEngine.Result.DEFEAT:
+		await change_scene(load(GAME_OVER_SCENE), DEFEAT_FADE_TIME)
+		if is_instance_valid(map):
+			map.queue_free()
+		return result
+
+	battle.queue_free()
+	parent.add_child(map)
+	if not Director.instance:
+		get_tree().current_scene = map
+	GameManager.change_game_state(previous_state)
+	return result
+
+func begin_transition() -> bool:
+	if is_changing:
+		push_warning("[SceneFlow] Ignored a change of scene, because another one is running.")
+		return false
+	is_changing = true
+	UI.set_ui_lock(true)
+	return true
+
+func end_transition() -> void:
+	is_changing = false
+	UI.set_ui_lock(false)
+	transition_finished.emit()
+
+func replace_scene(scene: PackedScene) -> void:
+	if Director.instance:
+		Director.instance.replace_scene(scene.instantiate())
+	else:
+		get_tree().change_scene_to_packed(scene)
+		await get_tree().scene_changed
+
+# --- Arrival ---
+func set_arrival(spawn_point: StringName) -> void:
+	has_arrival = spawn_point != &""
+	arrival_spawn_point = spawn_point
+
+## Where the player appears in the map that is opening. [param default_position] is used when nothing
+## else was asked.
+func take_arrival(map: Node, default_position: Vector2) -> Vector2:
+	if not has_arrival:
+		return default_position
+	has_arrival = false
+	if arrival_spawn_point == &"":
+		return arrival_position
+	var marker := map.find_child(arrival_spawn_point, true, false) as Marker2D
+	if marker == null:
+		push_error("[SceneFlow] The map %s has no spawn point named %s." % [map.name, arrival_spawn_point])
+		return default_position
+	return map.to_local(marker.global_position)

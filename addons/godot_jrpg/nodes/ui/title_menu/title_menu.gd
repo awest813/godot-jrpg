@@ -14,9 +14,8 @@ var menu: Node
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.TITLE)
-	UI.set_ui_lock(true)
-	await Fade.fade_in(4.0).finished
-	UI.set_ui_lock(false)
+	if SceneFlow.is_changing:
+		await SceneFlow.transition_finished
 	
 	new_game_button.pressed.connect(_on_new_game_button_pressed)
 	load_game_button.pressed.connect(_on_load_game_button_pressed)
@@ -32,8 +31,6 @@ func _ready() -> void:
 	new_game_button.grab_focus()
 
 func _exit_tree() -> void:
-	# The scene after the title must never start locked.
-	UI.set_ui_lock(false)
 	MenuManager.unregister_menu(self)
 
 ## There is nothing behind the title, so cancel does nothing here.
@@ -41,15 +38,8 @@ func handle_back() -> bool:
 	return true
 
 func _on_new_game_button_pressed():
-	UI.set_ui_lock(true)
-	await Fade.fade_out(4.0).finished
 	GameManager.start_new_game()
-	var command_list = CommandList.new()
-	var command_change_scene = CommandChangeScene.create(first_map)
-	command_list.add_command(command_change_scene)
-	EventRunner.run(command_list)
-	GameManager.change_game_state(GameManager.GameStates.MAP)
-	await Fade.fade_in(4.0).finished
+	SceneFlow.change_scene(first_map, 4.0)
 
 func _on_load_game_button_pressed():
 	menu = load_scene.instantiate()

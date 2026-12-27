@@ -1,11 +1,8 @@
-class_name Command extends Resource
+@abstract class_name Command extends Resource
 
+## Whether the next command waits for this one to end.
 @export var is_wait: bool = true
 
-@warning_ignore("unused_signal")
-signal finished
-
-## Abstract method for resolving commands. Overwrite in the child classes, and always emit
-## [signal finished] at the end, otherwise a command with [member is_wait] blocks its list forever.
-func resolve() -> void:
-	finished.emit()
+## Does what the command is for. It ends when this method returns, so use await for anything that takes
+## time.
+@abstract func execute(context: CommandContext) -> void

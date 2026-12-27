@@ -1,34 +1,18 @@
 class_name CommandChangeScene extends Command
 
 @export var target_scene: PackedScene
+## The name of the [Marker2D] where the player appears. Empty means the default place of the map.
+@export var spawn_point: StringName
+## How long each fade takes. 0 changes the scene at once.
+@export var fade_time: float = 0.0
 
-static func create(scene: PackedScene) -> CommandChangeScene:
+static func create(scene: PackedScene, _spawn_point: StringName = &"", _fade_time: float = 0.0) -> CommandChangeScene:
 	var cmd = CommandChangeScene.new()
 	cmd.target_scene = scene
+	cmd.spawn_point = _spawn_point
+	cmd.fade_time = _fade_time
 	cmd.is_wait = true
 	return cmd
 
-#func resolve():
-	#print("[CommandChangeScene] Changing to scene %s" % target_scene)
-	#var director = Director.instance
-	#var instance = target_scene.instantiate()
-	#director.replace_scene(instance)
-	#await Director.instance.get_tree().process_frame
-	#print("[CommandChangeScene] Scene changed.")
-	#
-	#finished.emit()
-
-func resolve():
-	print("[CommandChangeScene] Changing to scene %s" % target_scene)
-	
-	if Director.instance != null:
-		var instance = target_scene.instantiate()
-		Director.instance.replace_scene(instance)
-		await Director.instance.get_tree().process_frame
-	else:
-		var tree = Engine.get_main_loop() as SceneTree
-		tree.change_scene_to_packed(target_scene)
-		await tree.process_frame
-		
-	print("[CommandChangeScene] Scene changed.")
-	finished.emit()
+func execute(_context: CommandContext) -> void:
+	await SceneFlow.change_scene(target_scene, fade_time, spawn_point)

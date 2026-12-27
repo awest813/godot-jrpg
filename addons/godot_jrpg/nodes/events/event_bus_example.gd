@@ -15,4 +15,4 @@ func _on_event_fired():
 	# Add commands.
 	flow.add_command(CommandWait.create(1.0))
 	# Event runner will run all the commands in the list.
-	EventRunner.run(flow)
+	EventRunner.run(flow, get_parent())

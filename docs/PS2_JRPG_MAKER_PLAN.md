@@ -209,7 +209,7 @@ no camera has a `shake()` method; it gets a real one with the 3D camera.
   restart -> load with progress intact.
 
 ### M1 - PS2 look and feel spike (S, can run alongside M0)
-**Status: built; waiting for two decisions that need a person and a real GPU.** The room is
+**Status: built, and the art direction is approved.** The benchmark on integrated graphics is still open. The room is
 `addons/godot_jrpg/demo/look_test/`; its README has the controls and the benchmark.
 
 ![Every renderer and preset](look_test_comparison.jpg)
@@ -227,7 +227,7 @@ What it showed (rendered in software, so this is about looks, not speed):
 - The room is 8,600 triangles. The stand-in knight is 5,300 with its gear: inside the battle budget, above the
   field one. The benchmark draws about 50,000 in total, with 8 characters.
 
-Still open: approve the art direction, and run the benchmark on integrated graphics to fix the renderer and budgets.
+Still open: run the benchmark on integrated graphics, to fix the renderer and budgets.
 
 - One small room and one rigged character: internal resolution, shared shader, fog, blob shadow, bloom,
   follow camera, controller movement.
@@ -238,6 +238,16 @@ Still open: approve the art direction, and run the benchmark on integrated graph
   and the room meets the performance target.
 
 ### M2 - Core/presentation split (L, highest risk)
+**Status: done.** Decisions made while building it:
+
+- The definition/runtime split keeps the runtime copies from M0 (`create_runtime_copy()`) instead of adding a
+  second set of state classes. A test checks that battles change no game data.
+- Durations are chosen when a status is added, not rolled each turn. Otherwise the preview could not be exact.
+- The preview assumes that the action hits and nobody dies.
+- There is no Fight/Run menu before each turn. Escape comes in M4.
+- The reinforcement learning controllers were removed. A `Brain` and `HeadlessPresenter` do that job now.
+- Regeneration, poison damage and the other parts of section 2.3 are still for M4.
+
 - Definition/runtime split, versioned saves, scene-flow service.
 - Presenter and request interfaces, new command execution, `HeadlessPresenter`.
 - CTB scheduler, action ranks, turn preview, own-turn status durations, delay/haste/slow.

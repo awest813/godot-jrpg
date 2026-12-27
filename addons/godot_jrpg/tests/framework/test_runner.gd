@@ -35,10 +35,12 @@ func run_all() -> void:
 			var test_name := "%s.%s" % [path.get_file().get_basename(), method_name]
 			if not method_name.begins_with("test_") or not (filter.is_empty() or test_name.contains(filter)):
 				continue
+			var start := Time.get_ticks_msec()
 			var problems := await run_test(script, method_name)
+			var seconds := (Time.get_ticks_msec() - start) / 1000.0
 			if problems.is_empty():
 				passed += 1
-				print("PASS %s" % test_name)
+				print("PASS %s (%.1f s)" % [test_name, seconds])
 			else:
 				failed.append(test_name)
 				print("FAIL %s\n    %s" % [test_name, "\n    ".join(problems)])

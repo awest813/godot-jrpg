@@ -65,14 +65,14 @@ func test_status_and_death() -> void:
 	var player := GameManager.party.players[1]
 	player.status.clear()
 	player.add_status(poisoned)
-	player.status[0].tick = 4
+	player.status[0].turns_left = 2
 	GameManager.party.players[2].current_hp = 0
 	GameManager.party.players[2].die()
 	save_and_reload()
 	var loaded := GameManager.party.players[1]
 	check_eq(loaded.status.size(), 1, "status count")
 	check_eq(loaded.status[0].name, poisoned.name, "status")
-	check_eq(loaded.status[0].tick, 4, "status tick")
+	check_eq(loaded.status[0].turns_left, 2, "turns left of the status")
 	check(not GameManager.party.players[2].is_alive(), "the dead player is still dead")
 	check_eq(GameManager.party.players[2].current_hp, 0, "HP of the dead player")
 
@@ -139,6 +139,7 @@ func test_broken_save_changes_nothing() -> void:
 		func(save: SaveState): save.party_data.players[0].erase("equip"),
 		func(save: SaveState): save.party_data.players = [],
 		func(save: SaveState): save.version = 0,
+		func(save: SaveState): save.version = SaveState.CURRENT_VERSION + 1,
 	]:
 		var save := SaveState.new()
 		save.store_party(party)
@@ -148,6 +149,22 @@ func test_broken_save_changes_nothing() -> void:
 		check(not GameManager.load_game(PATH), "a broken save is refused")
 		check(GameManager.party == party and GameManager.game_state == state, "nothing changed")
 	expect_errors("Error loading save file")
+
+func test_save_from_version_1_is_migrated() -> void:
+	var save := SaveState.new()
+	save.store_party(GameManager.party)
+	save.current_scene_path = "res://addons/godot_jrpg/nodes/maps/map_0001.tscn"
+	# Version 1 counted the turns that passed. Poisoned lasts 5 at most.
+	var poisoned := save.get_id(load("res://addons/godot_jrpg/resources/status/poisoned.tres"))
+	var dead := save.get_id(load("res://addons/godot_jrpg/resources/status/dead.tres"))
+	save.party_data.players[0].status = [[poisoned, 2], [poisoned, 9], [dead, 0]]
+	save.version = 1
+	save.write_save(PATH)
+	var loaded := SaveState.read(PATH)
+	check_eq(loaded.version, SaveState.CURRENT_VERSION, "version")
+	check(loaded.is_compatible(), "it can be loaded")
+	var party := loaded.restore_party(GameManager.starting_party)
+	check_eq(party.players[0].status.map(func(status: Status): return status.turns_left), [3, 1, -1], "turns left")
 
 func test_player_without_all_equipment_slots() -> void:
 	var definition := PARTY.players[0].create_runtime_copy() as Player

@@ -5,6 +5,8 @@ class_name FormulaCriticalDamageParameter extends FormulaParameter
 var multiplier: float = 2.0
 
 # --- Random ---
+## The source of chance of the battle.
+var rng: RandomNumberGenerator
 ## The minimum value for a random critical calculation.
 var min_value: float = 1.5
 ## The maximum value for a random critical calculation.

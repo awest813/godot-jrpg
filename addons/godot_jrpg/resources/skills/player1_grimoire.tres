@@ -6,7 +6,10 @@
 [ext_resource type="Resource" uid="uid://dg0jk4jhur2id" path="res://addons/godot_jrpg/resources/skills/heal.tres" id="4_lyav8"]
 [ext_resource type="Resource" uid="uid://b7mhouv1py3hg" path="res://addons/godot_jrpg/resources/skills/song.tres" id="5_rni14"]
 [ext_resource type="Resource" uid="uid://b01d8f23047ri" path="res://addons/godot_jrpg/resources/skills/chemistry.tres" id="6_5y4jn"]
+[ext_resource type="Resource" uid="uid://c6ta4ysocf70o" path="res://addons/godot_jrpg/resources/skills/haste.tres" id="turn_0"]
+[ext_resource type="Resource" uid="uid://b0hx75c0l1qrj" path="res://addons/godot_jrpg/resources/skills/slow.tres" id="turn_1"]
+[ext_resource type="Resource" uid="uid://bvxhea07wx7jb" path="res://addons/godot_jrpg/resources/skills/delay_strike.tres" id="turn_2"]
 
 [resource]
 script = ExtResource("1_a3p55")
-skills = Array[ExtResource("2_4lke8")]([ExtResource("3_ckyi7"), ExtResource("4_lyav8"), ExtResource("5_rni14"), ExtResource("6_5y4jn")])
+skills = Array[ExtResource("2_4lke8")]([ExtResource("3_ckyi7"), ExtResource("4_lyav8"), ExtResource("5_rni14"), ExtResource("6_5y4jn"), ExtResource("turn_0"), ExtResource("turn_1"), ExtResource("turn_2")])

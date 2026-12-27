@@ -1,0 +1,33 @@
+class_name BattleActionSkill extends BattleAction
+
+var skill: Skill
+
+func _init(_actor: Battler = null, _skill: Skill = null) -> void:
+	super(_actor)
+	skill = _skill
+
+func get_rank(_rules: BattleRules) -> int:
+	return skill.rank
+
+func get_target() -> Target:
+	return skill.targets if skill.targets else Target.new()
+
+func get_data() -> Resource:
+	return skill
+
+func can_use() -> bool:
+	return skill.can_pay_cost(actor)
+
+func perform(engine: BattleEngine) -> void:
+	skill.pay_cost(actor)
+	if skill.mp_cost > 0:
+		engine.add_event(BattleEvent.Type.MP_CHANGED, actor).amount = -skill.mp_cost
+	for target in targets:
+		if can_affect(target):
+			skill.apply_effects(target, actor, engine)
+
+func forecast(scheduler: TurnScheduler, _targets: Array[Battler]) -> void:
+	forecast_effects(scheduler, skill.effects, _targets)
+
+func get_label() -> String:
+	return skill.display_name

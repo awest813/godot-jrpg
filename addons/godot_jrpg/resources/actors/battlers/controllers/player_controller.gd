@@ -1,1 +1,1 @@
-class_name PlayerController extends BattlerController
+@abstract class_name PlayerController extends BattlerController

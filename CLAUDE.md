@@ -44,25 +44,22 @@ Registered in `project.godot`. These are always available globally:
 
 - **`GameManager`** — state machine (`INTRO`, `TITLE`, `MAP`, `MAP_ACT`, `MENU`, `BATTLE`, `BATTLE_ACT`, `DIALOGUE`, `GAME_OVER`). Controls `can_open_menu` and `can_act` flags. Also handles save/load. `party` is a runtime copy; the one set in the editor is the starting party and must not change during play.
 - **`MenuManager`** — stack-based menu system. Menus push/pop on a stack; manages process mode and focus history.
-- **`InputManager`** — emits `input_setup_complete` signal after input devices are configured.
+- **`SceneFlow`** — the only place that changes scenes: `change_scene()`, `start_battle()`, spawn points and fades.
 - **`EventRunner`** — runs `CommandList` resources sequentially, awaiting commands marked `is_wait`.
 - **`Audio`**, **`UI`**, **`VFXManager`** — audio playback, UI helpers, and visual effects.
 
 ### Battle System
 
-The battle system has a hard split between logic and presentation:
+The rules and the screen are apart. `core/`, and the resources a battle uses, must not refer to nodes, autoloads or timers (`tests/unit/test_core.gd` checks it).
 
-- **`BattleEngine`** (`nodes/battle/battle_engine.gd`) — pure logic. Has `visuals_enabled` flag for headless simulation/RL mode.
-- **`BattleUI`** (`nodes/battle/battle_ui.gd`) — all visual elements.
-- **`BattleSignals`** (`resources/battle/battle_signals.gd`) — a shared `Resource` (.tres) that both engine and UI reference to communicate via signals without direct coupling.
+- **`BattleEngine`** (`core/battle/battle_engine.gd`) — the rules. `BattleEngine.new(settings, party, presenter, seed)`, then `await run()` returns a `Result`.
+- **`BattlePresenter`** — `play(events)` shows an array of `BattleEvent`, `ask(request)` asks the player. `BattleUIPresenter` uses the 2D `BattleUI`; `HeadlessPresenter` shows nothing.
+- **`BattleRequest`** — given to a controller to choose: `get_legal_actions()`, `get_target_groups(action)`, `preview(count, action, targets)`.
+- **`BattleAction`** subclasses — `perform(engine)` does it; `forecast()` tells the preview what it does to the turn order.
+- **`CTBScheduler`** — turns as in FFX: the wait is the delay (from speed, haste and slow) times the action's `rank`. The preview runs the same code on copies (`Battler.create_draft()`), so an effect that changes speed, status or turns needs a `forecast()`.
+- **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
 
-**Battle flow uses the State pattern via `BattlePhase` subclasses** (`resources/battle/phases/`):
-1. `BattlePhaseInit` → `BattlePhaseStart` → `BattlePhaseSelection`
-2. `BattlePhasePlayers` iterates through players; each chooses an action via `BattlePhaseFight` / `BattlePhaseAttackTarget` / `BattlePhaseItemTarget` / `BattlePhaseSkillTarget`
-3. `BattlePhaseResolveActions` — resolves all actions from `action_pool` ordered by speed (insertion sort). Also triggers enemy decisions here.
-4. `BattlePhaseUpkeep` → loops back or ends in `BattlePhaseVictory` / `BattlePhaseGameOver`
-
-**Action pool pattern:** When a battler picks an action (attack/defend/item/skill), a `BattleAction` subclass is created and pushed into `BattleEngine.action_pool`. `BattlePhaseResolveActions` then calls `action.resolve(engine)` on each in speed order.
+The engine calls `add_event()` for each change. The UI must read the values from the event, not from the battler, which may be ahead. Random choices use only `engine.rng` / `request.rng`, so a seed repeats a battle.
 
 ### Actor / Battler Hierarchy
 
@@ -84,6 +81,8 @@ Actor (Resource)
 - **Flag traits** (`TraitFlag`, `TraitCanUseSkill`, …) — boolean restrictions.
 - **Chance traits** (`TraitStatusChanceAttack`, …) — attach status effects on events.
 
+Status durations count the turns of the battler that has them, and are chosen when the status is added.
+
 Call `battler.refresh_traits()` after any equipment change, status change, or level-up. In formulas, read stats with the trait-aware getters (`get_attack()`, `get_max_hp()`…), not `stats.attack.get_value()`.
 
 ### Formula System
@@ -98,15 +97,13 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 ### Controller System
 
-`BattlerController` subclasses decide actions for each battler:
-- `PlayerManualController` — reads real player input.
-- `PlayerNPCController` — AI-controlled player (calls `brain.get_action(context)`).
-- `PlayerSimulationController`, `PlayerRLController` — for headless simulation / RL agents.
-- `EnemyController`, `EnemyAIController` — enemy decision-making via `Brain` resources.
+`BattlerController.choose(request)` returns the action of a battler:
+- `PlayerManualController` — asks the presenter.
+- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. Brains: `BrainDumb`, `BrainRandom`.
 
 ### Event / Command System
 
-Map events use `Event` nodes with an `EventBus` child. Triggering an event runs a `CommandList` through `EventRunner`. Built-in `Command` subclasses: `CommandStartBattle`, `CommandChangeScene`, `CommandStartDialogue`, `CommandPlaySFX`, `CommandCameraShake`, `CommandWait`, `CommandChangeFace`.
+Map events use `Event` nodes with an `EventBus` child. Triggering an event runs a `CommandList` through `EventRunner`. A command overrides `execute(context)`, which may use `await`; `context.cancel()` skips the rest of the list. Built-in `Command` subclasses: `CommandStartBattle`, `CommandChangeScene`, `CommandStartDialogue`, `CommandPlaySFX`, `CommandCameraShake`, `CommandWait`, `CommandChangeFace`.
 
 ### 3D field (used only by the look test for now)
 

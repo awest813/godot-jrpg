@@ -9,7 +9,7 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 @export var stats: Stats
 ## The battler current status.
 @export var status: Array[Status]
-## The controller used by battler. It can be Manual, NPC, Simulation, or RL (Reinforcement Learning). Learn more in [BattlerController].
+## The controller used by battler. A human ([PlayerManualController]) or a [Brain]. Learn more in [BattlerController].
 @export var controller: BattlerController
 ## The battler current HP. It emits a signal on changing.
 @export var current_hp: int:
@@ -36,8 +36,6 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 
 ## The class used to collect all traits in player, class, status, equip, etc.
 var trait_aggregator: TraitAggregator
-## The last damage taken, used for display purposes.
-var last_damage_taken: int = 0
 ## The path of the resource this battler was copied from. See [method create_runtime_copy].
 var definition_path: String = ""
 
@@ -75,9 +73,19 @@ func refresh_traits() -> void:
 	if current_mp > get_max_mp():
 		current_mp = get_max_mp()
 
-## Adds a status to battler.
-func add_status(_status: Status) -> void:
-	status.append(_status.create_runtime_copy())
+## Adds a status to battler and returns the added copy. A status that was already there starts over.
+## [param rng] decides how long it lasts, when that is random.
+func add_status(_status: Status, rng: RandomNumberGenerator = null) -> Status:
+	var added := _status.create_runtime_copy()
+	added.roll_duration(rng)
+	put_status(added)
+	return added
+
+func put_status(new_status: Status) -> void:
+	for i in range(status.size() - 1, -1, -1):
+		if status[i].name == new_status.name:
+			status.remove_at(i)
+	status.append(new_status)
 	refresh_traits()
 
 ## Removes a status safely by checking its name.
@@ -93,18 +101,56 @@ func remove_status(status_to_remove: Status) -> bool:
 		
 	return removed
 
-## Counts one turn for the battler's status and temporary stat modifiers, removing the expired ones.
-func update_status() -> void:
-	var expired: Array[Status] = []
+## Starts the battler's turn and returns the status that ended with it. What it already has will count
+## this turn when it ends. What it receives during the turn starts counting in the next one.
+func begin_turn() -> Array[Status]:
 	for s in status:
-		if s.process_duration():
-			expired.append(s)
-	for s in expired:
-		remove_status(s)
+		s.is_counting = true
 	for stat in stats.get_all_stats():
 		if stat:
+			for mod in stat.modifiers:
+				mod.is_counting = true
+	return count_status(Status.CountdownMoment.TURN_START)
+
+## Ends the battler's turn and returns the status that ended with it. Stat modifiers are counted here.
+func end_turn() -> Array[Status]:
+	for stat in stats.get_all_stats():
+		if stat and not stat.modifiers.is_empty():
 			stat.update_modifiers()
+	var ended := count_status(Status.CountdownMoment.TURN_END)
 	refresh_traits()
+	return ended
+
+func count_status(moment: Status.CountdownMoment) -> Array[Status]:
+	var ended: Array[Status] = []
+	for s in status:
+		if s.is_counting and s.countdown_moment == moment and s.count_turn():
+			ended.append(s)
+	for s in ended:
+		remove_status(s)
+	return ended
+
+## Whether something in the battler will end after some turns.
+func has_temporary_changes() -> bool:
+	return status.any(func(s: Status): return s.turns_left > 0) \
+			or stats.get_all_stats().any(func(stat: Stat): return stat and stat.modifiers.any(func(mod: StatModifier): return mod.duration > 0))
+
+## Removes everything that only exists in battle.
+func end_battle() -> void:
+	status = status.filter(func(s: Status): return not s.is_battle_only)
+	remove_temporary_modifiers()
+
+## Returns a copy to try changes in its status and stats without touching the battler.
+func create_draft() -> Battler:
+	# Much lighter than create_runtime_copy(), because this runs every time the player moves the cursor.
+	# What a preview never changes, like the equipment, is shared.
+	var draft: Battler = duplicate()
+	draft.stats = stats.create_draft()
+	draft.status = []
+	for s in status:
+		draft.status.append(s.create_runtime_copy())
+	draft.refresh_traits()
+	return draft
 
 ## Removes the stat modifiers that last a number of turns. Permanent ones are kept.
 func remove_temporary_modifiers() -> void:
@@ -122,20 +168,24 @@ func is_alive() -> bool:
 func is_stunned() -> bool:
 	return status.any(func(s: Status): return s.action_restriction == s.ACTION_RESTRICTIONS.CANT_ACT)
 
-func can_attack_enemy() -> bool:
-	return not status.any(func(s: Status): return s.action_restriction == s.ACTION_RESTRICTIONS.ATTACK_FOE)
+## Returns the kind of attack that the battler can't avoid, or NOTHING when it is in control.
+func get_attack_restriction() -> Status.ACTION_RESTRICTIONS:
+	for s in status:
+		if s.action_restriction not in [Status.ACTION_RESTRICTIONS.NOTHING, Status.ACTION_RESTRICTIONS.CANT_ACT]:
+			return s.action_restriction
+	return Status.ACTION_RESTRICTIONS.NOTHING
 
-func can_attack_ally() -> bool:
-	return not status.any(func(s: Status): return s.action_restriction == s.ACTION_RESTRICTIONS.ATTACK_ALLY)
-
-func can_attack_both_enemy_and_ally() -> bool:
-	return not status.any(func(s: Status): return s.action_restriction == s.ACTION_RESTRICTIONS.ATTACK_ALLY)
+## Every skill the battler can use, from its own list and its grimoire.
+func get_skills() -> Array[Skill]:
+	var result: Array[Skill] = []
+	for skill in skills + (grimoire.skills if grimoire else []):
+		if skill and not result.has(skill):
+			result.append(skill)
+	return result
 
 ## Makes the battler take damage
 func take_damage(damage: int) -> void:
-	last_damage_taken = damage
 	current_hp -= damage
-	print("[Battler] ", name, " took ", damage, " damage.")
 
 ## Kills the battler
 func die() -> void:

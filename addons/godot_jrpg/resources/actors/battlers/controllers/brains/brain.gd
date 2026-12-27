@@ -1,5 +1,6 @@
-class_name Brain extends Resource
+## Chooses actions without a person. Extend it to create new behaviours.
+@abstract class_name Brain extends Resource
 
-@warning_ignore("unused_parameter")
-func get_action(context: Dictionary) -> BattleAction:
-	return null
+## Returns one of the legal actions of the request, with its targets. Use [member BattleRequest.rng] for
+## every random choice.
+@abstract func get_action(request: BattleRequest) -> BattleAction

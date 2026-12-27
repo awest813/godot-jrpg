@@ -13,11 +13,5 @@ static func create(_sfx: SFX, _vol: float = 0.0, _pitch: float = 1.0, _wait: boo
 	return cmd
 
 ## Play SFX
-func resolve():
-	print("[CommandPlaySFX] Starting SFX.")
-	if is_wait:
-		await Audio.play_sfx(sfx, volume_db, pitch_scale)
-	else:
-		Audio.play_sfx(sfx, volume_db, pitch_scale)
-	print("[CommandPlaySFX] Finished SFX.")
-	finished.emit()
+func execute(_context: CommandContext) -> void:
+	await Audio.play_sfx(sfx, volume_db, pitch_scale)

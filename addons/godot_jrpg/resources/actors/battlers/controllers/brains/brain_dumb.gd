@@ -1,8 +1,7 @@
+## Attacks a random foe.
 class_name BrainDumb extends Brain
 
-func get_action(context: Dictionary) -> BattleAction:
-	var foe_index = randi_range(0,context["foes"].size() - 1)
-	var foe = context["foes"][foe_index]
-	var targets: Array[Battler] = [foe]
-	var action = BattleActionAttack.new(context["current_actor"], targets)
-	return action
+func get_action(request: BattleRequest) -> BattleAction:
+	var action := BattleActionAttack.new(request.actor)
+	var groups := request.get_target_groups(action)
+	return action.with_targets(groups[request.rng.randi_range(0, groups.size() - 1)])

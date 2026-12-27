@@ -26,7 +26,7 @@ func test_every_resource_and_scene_loads() -> void:
 	check(load_all("tscn").size() > 20, "the scenes were found")
 
 func test_every_item_and_skill_can_be_used_in_battle() -> void:
-	var engine: BattleEngine = load("uid://bgyg5l0h0l00g").instantiate().get_node("BattleEngine")
+	var engine := BattleEngine.new(BattleSettings.new(), PARTY.create_runtime_copy(), HeadlessPresenter.new())
 	var count: int = 0
 	for resource in load_all("tres"):
 		if resource is Item or resource is Skill:
@@ -36,4 +36,3 @@ func test_every_item_and_skill_can_be_used_in_battle() -> void:
 				resource.apply_effects(make_enemy(), make_player(), engine)
 				resource.apply_effects(make_player(), make_player(), engine)
 	check(count > 8, "the items and skills were found")
-	engine.get_parent().free()

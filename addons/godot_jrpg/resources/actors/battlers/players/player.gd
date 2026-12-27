@@ -28,6 +28,14 @@ func create_runtime_copy() -> Battler:
 	return copy
 
 ## Adds an amount of xp to player.
+func get_skills() -> Array[Skill]:
+	var result := super()
+	if player_class and player_class.grimoire:
+		for skill in player_class.grimoire.skills:
+			if skill and not result.has(skill):
+				result.append(skill)
+	return result
+
 func add_xp(amount: int):
 	xp += amount
 	check_level_up()

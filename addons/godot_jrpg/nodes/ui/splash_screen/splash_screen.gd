@@ -17,8 +17,4 @@ func start_intro():
 	tween.tween_property(logo, "modulate", Color.WHITE, 1)
 	await tween.tween_property(label, "modulate", Color.WHITE, 1).finished
 	await get_tree().create_timer(4.0).timeout
-	await Fade.fade_out(4.0).finished
-	#get_tree().change_scene_to_packed(title_scene)
-	EventRunner.run(CommandList.new().add_command(CommandChangeScene.create(title_scene)))
-	GameManager.change_game_state(GameManager.GameStates.TITLE)
-	
+	SceneFlow.change_scene(title_scene, 4.0)

@@ -1,5 +1,5 @@
-class_name BattlerController extends Resource
+## Decides what a battler does in its turn.
+@abstract class_name BattlerController extends Resource
 
-@warning_ignore("unused_parameter")
-func setup(engine: BattleEngine, handler: BattleInputHandler, _actor: Battler) -> void:
-	pass
+## Answers the request with one of its legal actions. It can take as long as it needs.
+@abstract func choose(request: BattleRequest) -> BattleAction

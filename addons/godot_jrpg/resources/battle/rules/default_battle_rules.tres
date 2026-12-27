@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BattleRules" format=3 uid="uid://dysr5rfco1clh"]
+
+[ext_resource type="Script" uid="uid://b8ex0bmmxby4u" path="res://addons/godot_jrpg/resources/battle/rules/battle_rules.gd" id="main"]
+[ext_resource type="Script" uid="uid://d2ehgkrinrjq7" path="res://addons/godot_jrpg/resources/formulas/hit_chance/formula_hit_chance_always.gd" id="hit"]
+[ext_resource type="Script" uid="uid://cxvldb77hafxl" path="res://addons/godot_jrpg/resources/formulas/critical_chance/formula_critical_chance_pokemon.gd" id="crit"]
+[ext_resource type="Script" uid="uid://c58pat03iu43k" path="res://addons/godot_jrpg/resources/formulas/critical_damage/formula_critical_damage_basic.gd" id="critdmg"]
+[ext_resource type="Script" uid="uid://dh2xmelh50nrm" path="res://addons/godot_jrpg/resources/formulas/damage/formula_damage_rpg_maker.gd" id="dmg"]
+[ext_resource type="Script" uid="uid://coo8scojac4j4" path="res://addons/godot_jrpg/resources/actors/battlers/damage_calculator.gd" id="calc"]
+[ext_resource type="Script" uid="uid://do1ayy3wsci1" path="res://addons/godot_jrpg/resources/formulas/turn_delay/formula_turn_delay_basic.gd" id="delay"]
+[ext_resource type="Resource" uid="uid://cr3yqta634fq3" path="res://addons/godot_jrpg/resources/status/defend.tres" id="defend"]
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("hit")
+
+[sub_resource type="Resource" id="Crit"]
+script = ExtResource("crit")
+
+[sub_resource type="Resource" id="CritDamage"]
+script = ExtResource("critdmg")
+
+[sub_resource type="Resource" id="Damage"]
+script = ExtResource("dmg")
+
+[sub_resource type="Resource" id="Calculator"]
+script = ExtResource("calc")
+physical_damage_formula = SubResource("Damage")
+critical_damage_formula = SubResource("CritDamage")
+
+[sub_resource type="Resource" id="Delay"]
+script = ExtResource("delay")
+
+[resource]
+script = ExtResource("main")
+hit_chance_formula = SubResource("Hit")
+critical_chance_formula = SubResource("Crit")
+damage_calculator = SubResource("Calculator")
+turn_delay_formula = SubResource("Delay")
+defend_status = ExtResource("defend")

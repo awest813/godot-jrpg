@@ -23,8 +23,6 @@ var steps_walked: int = 0
 var time_played: int = 0
 var can_open_menu: bool = false
 var can_act: bool = true
-var pending_player_position: Vector2 = Vector2.ZERO
-var _has_pending_player_position: bool = false
 
 var starting_party: Party
 var starting_switches: Dictionary[String, Switch]
@@ -63,6 +61,7 @@ func match_game_state():
 			can_act = false
 		GameStates.BATTLE:
 			can_open_menu = false
+			can_act = false
 		GameStates.BATTLE_ACT:
 			can_open_menu = false
 		GameStates.DIALOGUE:
@@ -70,15 +69,6 @@ func match_game_state():
 			can_act = false
 		GameStates.GAME_OVER:
 			can_open_menu = false
-
-func pop_pending_player_position() -> Vector2:
-	if not _has_pending_player_position:
-		return Vector2.ZERO
-	_has_pending_player_position = false
-	return pending_player_position
-
-func has_pending_position() -> bool:
-	return _has_pending_player_position
 
 ## Starts over with a fresh copy of the party and switches set in the editor.
 func start_new_game() -> void:
@@ -96,8 +86,10 @@ func save_game(path: String):
 	save.store_switches(switches)
 	save.language = language
 	save.difficulty = difficulty
+	save.steps_walked = steps_walked
+	save.time_played = time_played
 
-	var scene := Director.get_active_scene()
+	var scene: Node = SceneFlow.get_active_scene()
 	save.current_scene_path = scene.scene_file_path
 
 	for player in get_tree().get_nodes_in_group("player"):
@@ -125,13 +117,9 @@ func load_game(path: String) -> bool:
 	language = save.language as Languages
 	difficulty = save.difficulty as Difficulties
 
-	pending_player_position = save.player_position
-	_has_pending_player_position = true
-
-	if Director.instance:
-		Director.instance.replace_scene(load(save.current_scene_path).instantiate())
-	else:
-		get_tree().change_scene_to_file(save.current_scene_path)
+	steps_walked = save.steps_walked
+	time_played = save.time_played
+	SceneFlow.open_saved_map(save.current_scene_path, save.player_position)
 
 	print("[GameManager]: Game loaded: ", path)
 	return true

@@ -1,0 +1,20 @@
+## The formulas and constants of battles. Change [code]default_battle_rules.tres[/code] for the whole game,
+## or set [member BattleSettings.rules] for one battle.
+class_name BattleRules extends Resource
+
+@export var hit_chance_formula: FormulaHitChance
+@export var critical_chance_formula: FormulaCriticalChance
+@export var damage_calculator: DamageCalculator
+## How long a battler waits between turns, from its speed.
+@export var turn_delay_formula: FormulaTurnDelay
+
+@export_group("Ranks")
+## The wait after an action is multiplied by its rank. This one is used at the start of the battle and when
+## a turn is skipped. Skills and items have their own.
+@export_range(1, 10) var default_rank: int = 3
+@export_range(1, 10) var attack_rank: int = 3
+@export_range(1, 10) var defend_rank: int = 2
+
+@export_group("Status")
+## The status received when defending.
+@export var defend_status: Status

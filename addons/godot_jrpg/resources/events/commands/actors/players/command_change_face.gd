@@ -5,5 +5,5 @@ static func create(_duration: float) -> CommandChangeFace:
 	cmd.is_wait = true
 	return cmd
 
-func resolve() -> void:
-	finished.emit()
+func execute(_context: CommandContext) -> void:
+	pass

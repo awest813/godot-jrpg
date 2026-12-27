@@ -27,12 +27,9 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
-
-## Returns the scene being played, with or without a [Director].
-static func get_active_scene() -> Node:
-	if instance:
-		return instance.current_scene
-	return (Engine.get_main_loop() as SceneTree).current_scene
+	# A battle keeps the map outside the tree, where nothing else would free it.
+	if is_instance_valid(current_scene) and current_scene.get_parent() == null:
+		current_scene.free()
 
 
 func _ready() -> void:
@@ -67,6 +64,7 @@ func run_test_flow():
 
 	await EventRunner.run(flow)
 
+## Use [code]SceneFlow[/code] to change scenes. This only swaps the nodes.
 func replace_scene(new_scene: Node):
 	# Other children, like a battle, belong to the old scene. The old scene itself may be outside the
 	# tree, because a battle takes the map out of it.

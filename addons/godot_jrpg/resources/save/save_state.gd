@@ -5,8 +5,8 @@
 ## file, without the player's progress.
 class_name SaveState extends Resource
 
-## Increase this when the format changes in a way that old files can't be read.
-const CURRENT_VERSION := 1
+## Increase this when the format changes, and add a step to [method migrate].
+const CURRENT_VERSION := 2
 
 const PARTY_KEYS := ["money", "items", "equippables", "players"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire"]
@@ -17,8 +17,9 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifi
 @export var switch_data: Dictionary[String, bool]
 @export var current_scene_path: String
 @export var player_position: Vector2
-@export var current_time: String
-@export var elapsed_time: String
+@export var steps_walked: int = 0
+## In seconds.
+@export var time_played: int = 0
 ## A value of [enum GameManager.Languages].
 @export var language: int = 0
 ## A value of [enum GameManager.Difficulties].
@@ -28,7 +29,10 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifi
 ## so never use a plain load() for them. The cache is skipped because it would return the old content
 ## of a file that was saved again.
 static func read(path: String) -> SaveState:
-	return SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveState
+	var save := SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveState
+	if save:
+		save.migrate()
+	return save
 
 ## Whether this version of the game can load the save.
 func is_compatible() -> bool:
@@ -38,6 +42,21 @@ func is_compatible() -> bool:
 			and party_data.players.all(func(data: Dictionary): return data.has_all(PLAYER_KEYS)) \
 			and is_project_path(current_scene_path) \
 			and ResourceLoader.exists(current_scene_path, "PackedScene")
+
+# --- Old versions ---
+## Changes a save made by an older version of the game into the current format, one version at a time.
+func migrate() -> void:
+	if version == 1:
+		migrate_1_to_2()
+
+## Version 2 counts the turns a status has left, instead of the ones that passed.
+func migrate_1_to_2() -> void:
+	for player: Dictionary in party_data.get("players", []):
+		for entry: Array in player.get("status", []):
+			var status := load_id(entry[0]) as Status
+			var longest := status.get_longest_duration() if status else -1
+			entry[1] = maxi(longest - entry[1], 1) if longest > 0 else -1
+	version = 2
 
 # --- Party ---
 func store_party(party: Party) -> void:
@@ -88,7 +107,7 @@ func store_player(player: Player) -> Dictionary:
 		"growth": growth,
 		"modifiers": modifiers,
 		"equip": equip,
-		"status": player.status.map(func(s: Status): return [get_id(s), s.tick]),
+		"status": player.status.map(func(s: Status): return [get_id(s), s.turns_left]),
 		"skills": player.skills.map(get_id),
 		"grimoire": player.grimoire.skills.map(get_id) if player.grimoire else [],
 	}
@@ -120,7 +139,7 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 		var status := load_id(entry[0]) as Status
 		if status:
 			status = status.create_runtime_copy()
-			status.tick = entry[1]
+			status.turns_left = entry[1]
 			player.status.append(status)
 	player.skills.assign(data.skills.map(load_id).filter(func(skill): return skill != null))
 	if player.grimoire:

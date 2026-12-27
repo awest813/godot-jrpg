@@ -11,12 +11,19 @@ class_name EffectStatModifier extends Effect
 @export var value_multiply: float = 1.0
 ## The value if there is a sum.
 @export var value_add: int = 0
-## The duration of the effect.
+## How many of the target's own turns it lasts. -1 is forever.
 @export var duration: int = -1
 
 ## Apply the effect.
-func apply(target: Battler, _attacker: Battler = null, _engine: BattleEngine = null):
+func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = null):
 	var stat_obj = target.stats.get_stat_by_name(stat_name)
 	if stat_obj:
-		var mod = StatModifier.new(effect_id, value_multiply, value_add, duration)
-		stat_obj.add_modifier(mod)
+		var before: int = stat_obj.get_value()
+		stat_obj.add_modifier(StatModifier.new(effect_id, value_multiply, value_add, duration))
+		if engine:
+			var event := engine.add_event(BattleEvent.Type.STAT_CHANGED, target)
+			event.stat = stat_obj
+			event.amount = stat_obj.get_value() - before
+
+func forecast(scheduler: TurnScheduler, target: Battler) -> void:
+	apply(scheduler.get_draft(target))

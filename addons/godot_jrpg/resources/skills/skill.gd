@@ -12,15 +12,19 @@ enum USED_ON {MAP, BATTLE, BOTH}
 @export var mp_cost: int
 ## Optional VFX played on each target when the skill is used in battle.
 @export var vfx: VFX
+## How long the user waits for the next turn: 1 is very quick, 3 is a normal attack, 6 is twice that.
+@export_range(1, 10) var rank: int = 3
 
 ## Apply effects to a target.
 func apply_effects(target: Battler, attacker: Battler = null, engine: BattleEngine = null) -> void:
-	print("[Skill] Executing effect of: ", display_name)
-
+	var was_alive := target.is_alive()
 	if effects != null and effects.entries != null:
 		for effect in effects.entries:
 			if effect != null:
 				effect.apply(target, attacker, engine)
+				# The rest does nothing to a battler that this effect killed.
+				if was_alive and not target.is_alive():
+					return
 
 ## Checks if the battler has enough MP.
 func can_pay_cost(user: Battler) -> bool:
@@ -29,6 +33,5 @@ func can_pay_cost(user: Battler) -> bool:
 ## Consumes MP.
 func pay_cost(user: Battler) -> void:
 	if mp_cost > 0:
-		print("[Skill] Consuming ", mp_cost, " MP from ", user.name)
 		user.current_mp -= mp_cost
 		user.current_mp = max(user.current_mp, 0)

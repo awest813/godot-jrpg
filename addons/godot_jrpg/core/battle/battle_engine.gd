@@ -1,0 +1,271 @@
+## The rules of a battle, from the first turn to the rewards. It shows nothing and reads no input: it
+## gives [BattleEvent]s to a [BattlePresenter] and asks the battlers' controllers what to do.
+## [codeblock]
+## var engine := BattleEngine.new(settings, GameManager.party, presenter)
+## var result: BattleEngine.Result = await engine.run()
+## [/codeblock]
+## One battler acts at a time, in the order given by a [TurnScheduler].
+class_name BattleEngine extends RefCounted
+
+enum Result {
+	NONE, ## The battle is not over.
+	VICTORY,
+	DEFEAT,
+	DRAW, ## It reached [member max_turns].
+}
+
+const DEFAULT_RULES := "uid://dysr5rfco1clh"
+
+var rules: BattleRules
+var presenter: BattlePresenter
+var scheduler: TurnScheduler
+## The only source of chance in a battle. The same seed and the same choices give the same battle.
+var rng := RandomNumberGenerator.new()
+
+var party: Party
+var players: Array[Player] = []
+var enemies: Array[Enemy] = []
+var battlers: Array[Battler] = []
+
+var current_battler: Battler
+var turn_number: int = 0
+var result: Result = Result.NONE
+## Ends the battle in a draw after this many turns. 0 means never. Useful for simulations.
+var max_turns: int = 0
+## What happened since the last time the presenter was called.
+var events: Array[BattleEvent] = []
+## Whether the last roll of a critical hit succeeded. The damage calculation rolls it.
+var is_last_hit_critical: bool = false
+
+## [param rng_seed] makes the battle repeatable. A negative one picks a random seed.
+func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter, rng_seed: int = -1) -> void:
+	party = _party
+	presenter = _presenter
+	rules = settings.rules if settings.rules else load(DEFAULT_RULES)
+	if rng_seed < 0:
+		rng.randomize()
+	else:
+		rng.seed = rng_seed
+
+	players.assign(party.players)
+	for enemy_settings in settings.enemies:
+		var enemy: Enemy = enemy_settings.enemy.create_runtime_copy()
+		for status in enemy.status:
+			status.roll_duration(rng)
+		enemies.append(enemy)
+	name_enemies()
+	battlers.append_array(players)
+	battlers.append_array(enemies)
+	scheduler = CTBScheduler.new(battlers, rules)
+
+## Tells apart enemies with the same name: Ghost A, Ghost B.
+func name_enemies() -> void:
+	var names := enemies.map(func(enemy: Enemy): return enemy.name)
+	var used := {}
+	for enemy in enemies:
+		var base_name := enemy.name
+		if names.count(base_name) > 1:
+			enemy.name = "%s %s" % [base_name, String.chr("A".unicode_at(0) + used.get(base_name, 0))]
+			used[base_name] = used.get(base_name, 0) + 1
+
+# --- Flow ---
+## Plays the whole battle, gives the rewards and returns how it ended.
+func run() -> Result:
+	for battler in battlers:
+		if battler.current_hp <= 0 and battler.is_alive():
+			battler.die()
+	scheduler.refresh()
+	add_event(BattleEvent.Type.BATTLE_STARTED)
+	check_result()
+	await present()
+	while result == Result.NONE:
+		await take_turn()
+	finish()
+	await present()
+	return result
+
+func take_turn() -> void:
+	current_battler = scheduler.advance()
+	turn_number += 1
+	for status in current_battler.begin_turn():
+		add_event(BattleEvent.Type.STATUS_REMOVED, current_battler).status = status
+	scheduler.refresh()
+	var event := add_event(BattleEvent.Type.TURN_STARTED, current_battler)
+	event.turn_order = scheduler.preview(presenter.get_turn_order_size())
+	await present()
+
+	var rank := rules.default_rank
+	var action := await choose_action()
+	if action:
+		rank = action.get_rank(rules)
+		add_event(BattleEvent.Type.ACTION_STARTED, current_battler).action = action
+		action.perform(self)
+	else:
+		add_event(BattleEvent.Type.TURN_SKIPPED, current_battler)
+
+	scheduler.refresh()
+	if current_battler.is_alive():
+		for status in current_battler.end_turn():
+			add_event(BattleEvent.Type.STATUS_REMOVED, current_battler).status = status
+	scheduler.end_turn(rank)
+	check_result()
+	await present()
+
+## Returns what the current battler does, or null when it can't act.
+func choose_action() -> BattleAction:
+	if current_battler.is_stunned():
+		return null
+	var request := make_request(current_battler)
+	var restriction := current_battler.get_attack_restriction()
+	if restriction != Status.ACTION_RESTRICTIONS.NOTHING:
+		return choose_uncontrolled_attack(request, restriction)
+	var action: BattleAction = null
+	if current_battler.controller:
+		action = await current_battler.controller.choose(request)
+	if not request.is_legal(action):
+		push_error("[BattleEngine] %s chose something it can't do." % current_battler.name)
+		return BattleActionDefend.new(current_battler)
+	return action
+
+func choose_uncontrolled_attack(request: BattleRequest, restriction: Status.ACTION_RESTRICTIONS) -> BattleAction:
+	var options: Array[Battler] = []
+	if restriction != Status.ACTION_RESTRICTIONS.ATTACK_ALLY:
+		options.append_array(request.get_alive(request.foes))
+	if restriction != Status.ACTION_RESTRICTIONS.ATTACK_FOE:
+		options.append_array(request.get_alive(request.allies))
+		options.erase(current_battler)
+	if options.is_empty():
+		return null
+	var targets: Array[Battler] = [options[rng.randi_range(0, options.size() - 1)]]
+	return BattleActionAttack.new(current_battler).with_targets(targets)
+
+func make_request(actor: Battler) -> BattleRequest:
+	var request := BattleRequest.new()
+	request.actor = actor
+	if actor is Player:
+		request.allies.assign(players)
+		request.foes.assign(enemies)
+	else:
+		request.allies.assign(enemies)
+		request.foes.assign(players)
+	request.turn_number = turn_number
+	request.rng = rng
+	request.presenter = presenter
+	request.scheduler = scheduler
+
+	request.actions = [BattleActionAttack.new(actor), BattleActionDefend.new(actor)]
+	for skill in actor.get_skills():
+		if skill.used_on != Skill.USED_ON.MAP:
+			request.actions.append(BattleActionSkill.new(actor, skill))
+	if actor is Player:
+		for item: Item in party.inventory.items:
+			if item.used_on != Item.USED_ON.MAP:
+				request.actions.append(BattleActionItem.new(actor, item, party.inventory))
+	return request
+
+func check_result() -> void:
+	if not players.any(func(player: Player): return player.is_alive()):
+		result = Result.DEFEAT
+	elif not enemies.any(func(enemy: Enemy): return enemy.is_alive()):
+		result = Result.VICTORY
+	elif max_turns > 0 and turn_number >= max_turns:
+		result = Result.DRAW
+
+func finish() -> void:
+	add_event(BattleEvent.Type.BATTLE_ENDED).result = result
+	for player in players:
+		player.end_battle()
+	if result == Result.VICTORY:
+		give_rewards()
+
+func give_rewards() -> void:
+	var xp: int = 0
+	var money: int = 0
+	var found: Array[Stuff] = []
+	for enemy in enemies:
+		xp += enemy.xp
+		money += enemy.money
+		for loot in enemy.loot:
+			if rng.randf() <= loot.chance:
+				found.append(loot.item)
+
+	if money > 0:
+		party.add_money(money)
+		add_event(BattleEvent.Type.MONEY_EARNED).amount = money
+	if xp > 0:
+		add_event(BattleEvent.Type.XP_EARNED).amount = xp
+		for player in players:
+			if player.trait_aggregator.has_trait_no_xp():
+				continue
+			var old_level := player.level
+			player.add_xp(xp)
+			if player.level > old_level:
+				add_event(BattleEvent.Type.LEVELED_UP, player).amount = player.level
+	for item in found:
+		party.inventory.add_item(item)
+		add_event(BattleEvent.Type.ITEM_FOUND).stuff = item
+
+# --- Events ---
+func add_event(type: BattleEvent.Type, battler: Battler = null) -> BattleEvent:
+	var event := BattleEvent.new(type, battler)
+	events.append(event)
+	return event
+
+func present() -> void:
+	var batch := events
+	events = []
+	if not batch.is_empty():
+		await presenter.play(batch)
+
+# --- What actions and effects do ---
+func attack(attacker: Battler, target: Battler) -> void:
+	if is_attack_missed(attacker, target):
+		add_event(BattleEvent.Type.MISSED, target)
+		return
+	is_last_hit_critical = false
+	damage(target, rules.damage_calculator.calculate_physical_damage(attacker, target, self))
+
+func damage(target: Battler, amount: int) -> void:
+	target.take_damage(amount)
+	var event := add_event(BattleEvent.Type.DAMAGED, target)
+	event.amount = amount
+	event.is_critical = is_last_hit_critical
+	is_last_hit_critical = false
+	if target.current_hp <= 0:
+		target.die()
+		add_event(BattleEvent.Type.DIED, target)
+
+## Moves the battler's next turn by a number of ranks. See [method TurnScheduler.push_back].
+func delay_turn(target: Battler, ranks: float) -> void:
+	scheduler.push_back(target, ranks)
+	add_event(BattleEvent.Type.TURN_DELAYED, target).amount = int(signf(ranks))
+
+# --- Chances ---
+func roll(chance: float) -> bool:
+	return rng.randf() < chance
+
+func is_attack_critical(attacker: Battler, defender: Battler) -> bool:
+	var param := FormulaCriticalChanceParameter.new()
+	param.attacker = attacker
+	param.defender = defender
+	is_last_hit_critical = roll(rules.critical_chance_formula.calculate(param))
+	return is_last_hit_critical
+
+func is_attack_missed(attacker: Battler, defender: Battler) -> bool:
+	var param := FormulaHitChanceParameter.new()
+	param.attacker = attacker
+	param.defender = defender
+	return not roll(rules.hit_chance_formula.calculate(param))
+
+func is_effect_missed(effect: EffectDamage, attacker: Battler, defender: Battler) -> bool:
+	var param := FormulaEffectChanceParameter.new()
+	param.attacker = attacker
+	param.defender = defender
+	return not roll(effect.chance_formula.calculate(param))
+
+func is_effect_critical(effect: EffectDamage, attacker: Battler, defender: Battler) -> bool:
+	var param := FormulaEffectCriticalChanceParameter.new()
+	param.attacker = attacker
+	param.defender = defender
+	is_last_hit_critical = roll(effect.critical_chance_formula.calculate(param))
+	return is_last_hit_critical

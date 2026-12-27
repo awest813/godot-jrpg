@@ -4,7 +4,6 @@ extends TestCase
 const DIRECTOR := "uid://idk622o1a4ry"
 const PATH := "user://tests/flow.tres"
 
-var signals: BattleSignals = preload("uid://creqo0s1k7tlr")
 var director: Director
 
 func before_each() -> void:
@@ -12,6 +11,8 @@ func before_each() -> void:
 	GameManager.start_new_game()
 
 func after_each() -> void:
+	# A fade that goes on would block the scene changes of the next test.
+	await wait_until(func(): return not SceneFlow.is_changing)
 	if is_instance_valid(director):
 		director.queue_free()
 		await director.tree_exited
@@ -33,6 +34,9 @@ func start_game() -> bool:
 	if not await wait_until(func(): return director.current_scene is Map):
 		check(false, "the first map opens")
 		return false
+	if not await wait_until(func(): return not SceneFlow.is_changing):
+		check(false, "the fade ends")
+		return false
 	return true
 
 func make_settings(enemy_count: int) -> BattleSettings:
@@ -43,34 +47,39 @@ func make_settings(enemy_count: int) -> BattleSettings:
 	settings.enemies = enemies
 	return settings
 
-func start_battle(settings: BattleSettings) -> BattleEngine:
+func start_battle(settings: BattleSettings) -> Battle:
 	var bus := director.current_scene.get_node("Events/Battle/EventBus")
 	bus.battle_settings = settings
 	(director.current_scene.get_node("Events/Battle") as Node).fire_event()
-	await wait_until(func(): return find_engine() != null)
-	var engine := find_engine()
-	check(engine != null, "the battle starts")
-	return engine
+	await wait_until(func(): return find_battle() != null)
+	var battle := find_battle()
+	check(battle != null, "the battle starts")
+	return battle
 
-func find_engine() -> BattleEngine:
+func find_battle() -> Battle:
 	for child in director.get_children():
 		if child is Battle and not child.is_queued_for_deletion():
-			return child.get_node("BattleEngine")
+			return child
 	return null
 
-## Plays the battle with the same signals the menus emit: every player attacks the first enemy alive.
-func play_battle(engine: BattleEngine) -> void:
-	BattleInputStartBattle.new().resolve(engine)
-	while is_instance_valid(engine):
-		var phase := engine.current_phase
-		if phase is BattlePhaseSelection:
-			signals.fight_button_up.emit()
-		elif phase is BattlePhasePlayers:
-			signals.player_selected.emit(engine.current_player)
-		elif phase is BattlePhaseFight:
-			signals.attack_button_up.emit()
-		elif phase is BattlePhaseAttackTarget:
-			signals.enemy_button_up.emit(engine.get_first_alive_enemy())
+func get_ui(battle: Battle) -> BattleUI:
+	return battle.get_node("BattleUI")
+
+func press(action: String) -> void:
+	for is_pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = is_pressed
+		get_viewport().push_input(event)
+
+## Plays the battle with the buttons and keys that a player uses: everyone attacks the first enemy.
+func play_battle(battle: Battle) -> void:
+	while is_instance_valid(battle) and not battle.is_queued_for_deletion():
+		var ui := get_ui(battle)
+		if ui.request and ui.target_groups:
+			press("ui_accept")
+		elif ui.request:
+			ui.attack_button.pressed.emit()
 		await get_tree().create_timer(0.02, true, false, true).timeout
 
 func test_battle_uses_its_settings_and_returns_to_the_map() -> void:
@@ -80,23 +89,23 @@ func test_battle_uses_its_settings_and_returns_to_the_map() -> void:
 		var money := GameManager.party.money
 		var xp := GameManager.party.players[0].xp
 		var level := GameManager.party.players[0].level
-		var engine := await start_battle(make_settings(i + 1))
-		if engine == null: return
-		check_eq(engine.enemies.size(), i + 1, "enemies in battle %d" % (i + 1))
+		var battle := await start_battle(make_settings(i + 1))
+		if battle == null: return
+		check_eq(battle.engine.enemies.size(), i + 1, "enemies in battle %d" % (i + 1))
 		check(not GameManager.can_act, "the map player can not act during a battle")
-		play_battle(engine)
+		play_battle(battle)
 		check(await wait_until(func(): return map.is_inside_tree(), 20.0), "the map returns after battle %d" % (i + 1))
 		check(GameManager.can_open_menu and GameManager.can_act, "the player can act and open the menu")
 		check(GameManager.party.money >= money, "money was kept")
 		check(GameManager.party.players[0].xp > xp or GameManager.party.players[0].level > level, "XP was earned")
-		check(find_engine() == null, "the battle is gone")
+		check(find_battle() == null, "the battle is gone")
 
 func test_progress_survives_save_and_load() -> void:
 	if not await start_game(): return
-	var engine := await start_battle(make_settings(1))
-	if engine == null: return
+	var battle := await start_battle(make_settings(1))
+	if battle == null: return
 	var map := director.current_scene
-	play_battle(engine)
+	play_battle(battle)
 	check(await wait_until(func(): return map.is_inside_tree(), 20.0), "the map returns")
 	GameManager.party.money = 4321
 	GameManager.party.players[0].current_hp = 77
@@ -114,22 +123,67 @@ func test_progress_survives_save_and_load() -> void:
 
 func test_defeat_removes_the_battle() -> void:
 	if not await start_game(): return
-	var engine := await start_battle(make_settings(1))
-	if engine == null: return
+	var battle := await start_battle(make_settings(1))
+	if battle == null: return
 	for player in GameManager.party.players:
 		player.current_hp = 0
-	play_battle(engine)
+	play_battle(battle)
 	check(await wait_until(func(): return director.current_scene is GameOver, 20.0), "the game over screen opens")
-	check(await wait_until(func(): return find_engine() == null, 2.0), "the battle is gone")
+	check(await wait_until(func(): return find_battle() == null, 2.0), "the battle is gone")
 
-func test_skill_without_mp_is_refused() -> void:
+func test_menus_show_what_can_be_done() -> void:
 	if not await start_game(): return
-	var engine := await start_battle(make_settings(1))
-	if engine == null: return
-	engine.current_battler = engine.players[0]
-	engine.players[0].current_mp = 0
-	var phase := engine.current_phase
-	var skill := load("uid://kfjt3gjup8dd") as Skill
-	check(skill.mp_cost > 0, "the skill costs MP")
-	signals.skill_clicked.emit(skill)
-	check_eq(engine.current_phase, phase, "phase after choosing a skill without MP")
+	GameManager.party.players[0].stats.speed.base_value = 500
+	GameManager.party.players[0].current_mp = 0
+	var battle := await start_battle(make_settings(2))
+	if battle == null: return
+	var ui := get_ui(battle)
+	check(await wait_until(func(): return ui.request != null), "the player is asked")
+	check_eq(ui.request.actor, battle.engine.players[0], "the fastest acts first")
+	check(ui.turn_list.names.get_child_count() == BattleTurnList.SIZE + 1, "the turn order is shown")
+	check(ui.attack_button.has_focus(), "Attack is selected")
+
+	ui.skills_button.pressed.emit()
+	check(ui.action_menu.visible and ui.action_menu.grid.get_child_count() > 0, "the skills are shown")
+	for button: Button in ui.action_menu.grid.get_children():
+		check(button.disabled, "%s can't be used without MP" % button.text)
+	press("cancel")
+	check(not ui.action_menu.visible and ui.attack_button.has_focus(), "cancel goes back to the first menu")
+
+	ui.items_button.pressed.emit()
+	check(ui.action_menu.grid.get_child_count() > 0, "the items are shown")
+	press("cancel")
+
+	ui.attack_button.pressed.emit()
+	check_eq(ui.target_index, 0, "first target")
+	press("ui_right")
+	check_eq(ui.target_index, 1, "second target")
+	press("ui_right")
+	check_eq(ui.target_index, 0, "the targets go round")
+	press("cancel")
+	check(ui.target_groups.is_empty() and ui.request != null, "cancel goes back")
+
+	press("ui_right")
+	ui.defend_button.pressed.emit()
+	check(await wait_until(func(): return battle.engine.turn_number > 1), "the battle goes on after defending")
+
+func test_scene_changes_place_the_player_at_a_spawn_point() -> void:
+	if not await start_game(): return
+	var map := (director.current_scene as Map)
+	var marker := Marker2D.new()
+	marker.name = "BackDoor"
+	marker.position = Vector2(320, 256)
+	map.add_child(marker)
+	SceneFlow.set_arrival(&"BackDoor")
+	check_eq(SceneFlow.take_arrival(map, Vector2.ONE), Vector2(320, 256), "spawn point")
+	check_eq(SceneFlow.take_arrival(map, Vector2.ONE), Vector2.ONE, "it is used only once")
+	SceneFlow.set_arrival(&"Missing")
+	check_eq(SceneFlow.take_arrival(map, Vector2.ONE), Vector2.ONE, "a missing one falls back")
+	expect_errors("no spawn point named Missing")
+
+func test_only_one_scene_change_at_a_time() -> void:
+	if not await start_game(): return
+	SceneFlow.change_scene(load("uid://daeh6hcpb60r1"), 4.0)
+	check(await SceneFlow.start_battle(make_settings(1)) == BattleEngine.Result.NONE, "a battle can't start during a change")
+	check(await wait_until(func(): return director.current_scene is TitleMenu and not SceneFlow.is_changing), "the first change ends")
+	check(find_battle() == null, "no battle")

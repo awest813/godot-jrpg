@@ -8,9 +8,8 @@ static func create(_dialogue: DialogueResource) -> CommandStartDialogue:
 	cmd.dialogue = _dialogue
 	return cmd
 
-func resolve():
+func execute(_context: CommandContext) -> void:
 	print("[CommandStartDialogue]: Starting dialoogue.")
 	GameManager.change_game_state(GameManager.GameStates.DIALOGUE)
 	await DialogueManager.show_dialogue_balloon(dialogue).tree_exited
 	GameManager.get_back_to_last_game_state()
-	finished.emit()

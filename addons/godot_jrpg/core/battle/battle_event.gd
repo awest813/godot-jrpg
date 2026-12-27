@@ -1,0 +1,73 @@
+## Something that happened in a battle, in the order it happened.
+##
+## The [BattleEngine] resolves the rules first and then gives the events to a [BattlePresenter]. By then
+## the battlers may have changed again, so show the values kept here instead of reading the battler.
+class_name BattleEvent extends RefCounted
+
+enum Type {
+	BATTLE_STARTED,
+	TURN_STARTED, ## [member turn_order] has the turns that follow, when the presenter shows them.
+	TURN_SKIPPED, ## The battler can't act.
+	ACTION_STARTED, ## See [member action].
+	MISSED,
+	DAMAGED, ## [member amount] is the damage.
+	HEALED, ## [member amount] is the HP restored.
+	MP_CHANGED, ## [member amount] is the difference.
+	STATUS_ADDED,
+	STATUS_REMOVED,
+	STAT_CHANGED, ## [member stat] changed by [member amount].
+	TURN_DELAYED, ## [member amount] is 1 when the next turn moved away, and -1 when it got closer.
+	DIED,
+	BATTLE_ENDED, ## See [member result].
+	MONEY_EARNED,
+	XP_EARNED,
+	LEVELED_UP, ## [member amount] is the new level.
+	ITEM_FOUND, ## See [member stuff].
+}
+
+var type: Type
+## Who it happened to. Empty when it is about the whole battle.
+var battler: Battler
+var amount: int = 0
+var is_critical: bool = false
+var action: BattleAction
+var status: Status
+var stat: Stat
+var stuff: Stuff
+## A value of [enum BattleEngine.Result].
+var result: int = 0
+var turn_order: Array[Battler] = []
+
+## The HP, MP and status of the battler right after the event.
+var hp: int = 0
+var mp: int = 0
+var statuses: Array[Status] = []
+
+func _init(_type: Type, _battler: Battler = null) -> void:
+	type = _type
+	battler = _battler
+	if battler:
+		hp = battler.current_hp
+		mp = battler.current_mp
+		statuses = battler.status.duplicate()
+
+## A line for logs. Two battles are the same when all their lines are.
+func _to_string() -> String:
+	var parts: PackedStringArray = [Type.find_key(type)]
+	if battler:
+		parts.append("%s hp=%d mp=%d %s" % [battler.name, hp, mp, statuses.map(func(s: Status): return s.name)])
+	if action:
+		parts.append("%s -> %s" % [action.get_label(), action.targets.map(func(target: Battler): return target.name)])
+	if status:
+		parts.append(status.name)
+	if stat:
+		parts.append(stat.display_name)
+	if stuff:
+		parts.append(stuff.display_name)
+	if amount != 0:
+		parts.append(str(amount))
+	if is_critical:
+		parts.append("critical")
+	if type == Type.BATTLE_ENDED:
+		parts.append(str(result))
+	return " | ".join(parts)

@@ -26,25 +26,21 @@ enum USED_ON {
 @export var targets: Target
 ## Optional VFX played on each target when the item is used in battle.
 @export var vfx: VFX
+## How long the user waits for the next turn: 1 is very quick, 3 is a normal attack, 6 is twice that.
+@export_range(1, 10) var rank: int = 2
 
 ## Apply effect for a single target.
 func apply_effects(target: Battler, attacker: Battler = null, engine: BattleEngine = null) -> void:
-	print("[ItemUsable] Executing effect of: ", display_name)
-
+	var was_alive := target.is_alive()
 	if effects != null and effects.entries != null:
 		for effect in effects.entries:
 			if effect != null:
 				effect.apply(target, attacker, engine)
+				# The rest does nothing to a battler that this effect killed.
+				if was_alive and not target.is_alive():
+					return
 
 ## Consume the item, removing it from inventory.
-func consume() -> void:
-	if not is_consumable:
-		return
-	
-	var inventory: Inventory = GameManager.party.inventory
-	
-	if inventory.items.has(self):
-		inventory.items[self] -= 1
-		
-		if inventory.items[self] <= 0:
-			inventory.items.erase(self)
+func consume(inventory: Inventory) -> void:
+	if is_consumable:
+		inventory.remove_item(self)

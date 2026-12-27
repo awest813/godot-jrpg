@@ -1,17 +1,12 @@
 extends Node
 
-func run(command_list: CommandList):
+## Runs the commands in order. [param source] is the map event that started them, if any.
+func run(command_list: CommandList, source: Node = null) -> void:
+	var context := CommandContext.new(source, SceneFlow.get_active_scene())
 	for command in command_list.commands:
+		if context.is_canceled:
+			return
 		if command.is_wait:
-			await run_and_wait(command)
+			await command.execute(context)
 		else:
-			command.resolve()
-
-## Runs a command and waits for its [signal Command.finished], including when the command emits it
-## before [method Command.resolve] returns.
-func run_and_wait(command: Command) -> void:
-	var state := {"is_finished": false}
-	command.finished.connect(func(): state.is_finished = true, CONNECT_ONE_SHOT)
-	await command.resolve()
-	if not state.is_finished:
-		await command.finished
+			command.execute(context)

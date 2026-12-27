@@ -54,6 +54,7 @@ func open_map() -> void:
 	director = load("uid://idk622o1a4ry").instantiate()
 	add_child(director)
 	await wait_until(func(): return director.current_scene is TitleMenu)
+	await wait_until(func(): return not SceneFlow.is_changing)
 	director.replace_scene(load("uid://cb74nrxym2kse").instantiate())
 	await get_tree().create_timer(0.5).timeout
 

@@ -12,10 +12,7 @@ func _spawn_player() -> void:
 		return
 	var player = GameManager.map_player.instantiate()
 	add_child(player)
-	if GameManager.has_pending_position():
-		player.position = GameManager.pop_pending_player_position()
-	else:
-		player.position = player_spawn
+	player.position = SceneFlow.take_arrival(self, player_spawn)
 	var phantom_cam = get_node_or_null("%PhantomCamera2D")
 	if phantom_cam:
 		phantom_cam.set("follow_target", player)

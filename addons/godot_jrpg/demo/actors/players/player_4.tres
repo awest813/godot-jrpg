@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="Player" format=3 uid="uid://bk0otfxgmtbe5"]
 
-[ext_resource type="Script" uid="uid://bjsdujeknnms6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/inputs/input_assignment.gd" id="2_7aeq3"]
 [ext_resource type="Script" uid="uid://dtd4ygp60xnpt" path="res://addons/godot_jrpg/resources/actors/battlers/players/player.gd" id="2_24rt2"]
 [ext_resource type="Texture2D" uid="uid://b1gwysomqpsg7" path="res://addons/godot_jrpg/assets/sprites/actors/players/faces/face-player-4.png" id="3_5qgge"]
 [ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="3_14h8m"]
@@ -14,14 +13,8 @@
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="6_7aeq3"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="9_k11ed"]
 
-[sub_resource type="Resource" id="Resource_wy5kb"]
-script = ExtResource("2_7aeq3")
-player_index = 3
-metadata/_custom_type_script = "uid://bjsdujeknnms6"
-
 [sub_resource type="Resource" id="Resource_16738"]
 script = ExtResource("3_16738")
-input_assignment = SubResource("Resource_wy5kb")
 metadata/_custom_type_script = "uid://cwt6qegyo50wf"
 
 [sub_resource type="Resource" id="Resource_sgdjk"]

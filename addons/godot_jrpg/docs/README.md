@@ -8,12 +8,12 @@
   - [1.1. Separation of Concerns (Adapted MVC)](#11-separation-of-concerns-adapted-mvc)
   - [1.2. Data-Driven Design](#12-data-driven-design)
   - [1.3. Stateless Recalculation](#13-stateless-recalculation)
-- [2. Battle Engine and State Machine](#2-battle-engine-and-state-machine)
-  - [2.1. The State Pattern and Battle Phases](#21-the-state-pattern-and-battle-phases)
-  - [2.2. Action Pool](#22-action-pool)
-  - [2.3. Turn Lifecycle (Core Loop)](#23-turn-lifecycle-core-loop)
-- [3. Input and Controller System](#3-input-and-controller-system)
-  - [3.1. The Command Pattern (`BattleInput`)](#31-the-command-pattern-battleinput)
+- [2. Battle Engine](#2-battle-engine)
+  - [2.1. Engine, Presenter and Events](#21-engine-presenter-and-events)
+  - [2.2. Turn Order (CTB)](#22-turn-order-ctb)
+  - [2.3. What Happens in a Turn](#23-what-happens-in-a-turn)
+- [3. Controllers](#3-controllers)
+  - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
   - [3.3. Practical Advantages and Headless Execution](#33-practical-advantages-and-headless-execution)
 - [4. Attribute System and Modifiers](#4-attribute-system-and-modifiers)
@@ -31,6 +31,7 @@
   - [6.1. Global State Manager (`GameManager`)](#61-global-state-manager-gamemanager)
   - [6.2. Stack-Based Navigation (`MenuManager`)](#62-stack-based-navigation-menumanager)
   - [6.3. Data Persistence (`SaveState` and Load)](#63-data-persistence-savestate-and-load)
+  - [6.4. Changing Scenes (`SceneFlow`)](#64-changing-scenes-sceneflow)
 - [7. Stats System and Extensibility](#7-stats-system-and-extensibility)
   - [7.1. Logic and Presentation Separation (Display Names)](#71-logic-and-presentation-separation-display-names)
   - [7.2. Extensibility: Creating New Stats](#72-extensibility-creating-new-stats)
@@ -48,7 +49,7 @@
   - [9.1. Hybrid Nature of Status](#91-hybrid-nature-of-status)
   - [9.2. Application via Effects](#92-application-via-effects)
   - [9.3. The Magic of Temporary Recalculation](#93-the-magic-of-temporary-recalculation)
-  - [9.4. Lifecycle and Upkeep (`BattlePhaseUpkeep`)](#94-lifecycle-and-upkeep-battlephaseupkeep)
+  - [9.4. Duration](#94-duration)
   - [9.5. Conflict Resolution and Immunities](#95-conflict-resolution-and-immunities)
 - [10. Event and Command System](#10-event-and-command-system)
   - [10.1. The Atomic Unit: `Command`](#101-the-atomic-unit-command)
@@ -69,11 +70,11 @@ The framework was designed to unite the ease of use of RPG Maker with modern sof
 
 The system follows a strict separation between the Business Logic (Engine) and the Presentation Layer (UI).
 
-- **Model/Logic (`BattleEngine`, `TraitAggregator`, etc.):** Executes calculations, manages action queues, and alters states. It has no dependencies on visual nodes (`Control`, `Sprite2D`).
+- **Model/Logic (`BattleEngine`, `TraitAggregator`, etc.):** Executes calculations, decides who acts, and alters states. It has no dependencies on visual nodes (`Control`, `Sprite2D`).
     
 - **View (`BattleUI`, `BattleMenuItems`, etc.):** The interface is strictly "dumb". It does not calculate damage, alter inventories, or heal characters. Its sole role is to read data to draw the screen and capture physical interactions from the player.
     
-- **Decoupled Communication (`BattleSignals`, `MenuSignals`):** To prevent the Engine from needing to know the UI (and vice versa), we use the Event Bus pattern. A global signal `Resource` (`battle_signals.tres`) is injected into both. The UI listens to Engine changes, and the Engine listens to UI commands.
+- **Decoupled Communication:** The engine only knows the abstract `BattlePresenter`. It gives it a list of `BattleEvent`s to show, and a `BattleRequest` when the player has to choose. See [2.1](#21-engine-presenter-and-events).
     
 
 ### 1.2. Data-Driven Design
@@ -96,93 +97,80 @@ Mathematical modifications in the game (buffs, nerfs, equipment) do not directly
 
 ---
 
-## 2. Battle Engine and State Machine
+## 2. Battle Engine
 
-The `BattleEngine` is the orchestrator of combat. It operates completely isolated and agnostic to the interface, focusing strictly on managing the math, the participants, and the chronological order of events. To prevent this class from becoming an unreadable and hard-to-maintain monolith, the battle flow is dictated through the State Pattern.
+The rules of a battle live in `core/battle/`. Nothing there, nor in the resources it uses, refers to a screen, a camera, an autoload or a timer, and a test (`tests/unit/test_core.gd`) keeps it that way.
 
-### 2.1. The State Pattern and Battle Phases
+### 2.1. Engine, Presenter and Events
 
-Instead of relying on complex conditionals (e.g., `if player_turn: ...`), each stage of combat is an autonomous class that inherits from `BattlePhase` (e.g., `BattlePhaseSelection`, `BattlePhaseResolveActions`).
+```gdscript
+var engine := BattleEngine.new(settings, GameManager.party, presenter)
+var result: BattleEngine.Result = await engine.run()
+```
 
-- **Responsibility Encapsulation:** Each phase holds its own logic in the `resolve(engine: BattleEngine)` method. It accesses the engine's state, emits necessary signals (like toggling UI blocks on or off), and autonomously defines what the next phase will be.
-    
-- **Clean Transitions:** The transition occurs via the asynchronous `engine.change_phase(new_phase)` method. This clears old instances from memory and ensures that only one logical block dominates the game rules at any given time.
-    
+- **`BattleEngine`** applies the rules. Every change becomes a `BattleEvent`: a turn started, someone was damaged, a status ended. Each event keeps the HP, MP and status right after it, so a slow animation never shows a value from the future.
+- **`BattlePresenter`** shows them. The engine waits for `play(events)`, so animations set the pace and the rules contain no delays. It also asks the player with `ask(request)`.
+    - `BattleUIPresenter` uses the 2D screen, `BattleUI`.
+    - `HeadlessPresenter` shows nothing and lets a `Brain` play. It can record a transcript.
+- **Chance** comes only from `engine.rng`. With the same seed and the same choices a battle repeats exactly. Never call `randf()` or `randi()` in formulas and effects: use the `rng` they receive.
+- **`BattleRules`** has the formulas and constants. Edit `resources/battle/rules/default_battle_rules.tres`, or set `rules` in a `BattleSettings` to change a single battle.
 
-### 2.2. Action Pool
+To start a battle from the game, use `await SceneFlow.start_battle(settings)` or `CommandStartBattle`.
 
-A pillar of this architecture is the prohibition of immediate effect resolution. The framework uses a processing queue, the `action_pool`, composed of `BattleAction` objects (e.g., `BattleActionAttack`, `BattleActionItem`).
+### 2.2. Turn Order (CTB)
 
-- **Command Construction:** During Planning Phases (e.g., choosing an item and selecting a target), the system does not subtract items or alter health points. Instead, it builds a `BattleAction` instance containing the Actor, the Targets, and the Entity used (`Item` or `Skill`) and adds it to the `action_pool`.
-    
-- **Global Resolution:** When all participants have entered their commands, the architecture enters `BattlePhaseResolveActions`. Here, enemy decisions are computed, and all actions in the pool are sorted by speed and executed chronologically (`effects.apply()`).
-    
+Turns work as in Final Fantasy X. There are no rounds: each battler has a counter, the lowest one acts, and after acting it waits for
 
-### 2.3. Turn Lifecycle (Core Loop)
+`delay x rank of the action`
 
-The ecosystem cyclically transitions through a rigorous flow:
+- **Delay** comes from the speed (`FormulaTurnDelay`) and from `TraitTurnDelay`. Haste multiplies it by 0.5 and Slow by 2. A change in speed also moves the turn that is already waiting.
+- **Rank** is how heavy an action is. Attacks, skills and most items have 3 or less; give a powerful skill a higher `rank` so its user waits longer.
+- **`EffectTurnDelay`** pushes the target's next turn back, or brings it closer with a negative value.
+- **`request.preview(count, action, targets)`** returns the next turns if the actor chose that action. It runs the real scheduler on copies, so it is always right, except for what can't be known: misses and deaths.
 
-1. **`BattlePhaseInit`:** Initial combat setup, scenario initialization, and entity distribution.
-    
-2. **`BattlePhaseSelection`:** Macro intention menu (Fight or Flee).
-    
-3. **`BattlePhasePlayers`:** Iterates through living party members able to act, setting the current Actor.
-    
-4. **`BattlePhaseFight`:** Battle actions menu (Attack, Defend, Items, Skills).
-    
-5. **`BattlePhaseItemSelect`, `BattlePhaseSkillSelect`:** Phases responsible for handling item or skill selection in their respective menus.
-    
-6. **Target Routing (`BattlePhaseItemTarget`, `BattlePhaseSkillTarget`):** Phase responsible for handling target selection. Finalizes the intent and pushes the `BattleAction` to the pool.
-    
-7. **`BattlePhaseResolveActions`:** The mathematical climax. Speed sorting, validation of living targets (dynamic redirection if the original target died), and damage/healing calculation.
-    
-8. **`BattlePhaseUpkeep`:** Turn closure maintenance phase. Processes `Status` durations (like residual poison damage), checks for late deaths, and advances the global turn counter. The cycle restarts at phase 2.
-    
-9. **`BattlePhaseVictory`, `BattlePhaseGameOver`:** Final phases that conclude the battle.
-    
+`TurnScheduler` is abstract, so another turn system can replace `CTBScheduler`.
+
+### 2.3. What Happens in a Turn
+
+1. The scheduler picks the battler. Status that end at the start of a turn, like Defend, end now.
+2. If a status stops the battler, the turn is skipped. If it forces an attack, the engine picks the target.
+3. Otherwise its controller answers a `BattleRequest`. The engine refuses an action that is not legal, and defends instead.
+4. The action is performed, and the presenter plays its events.
+5. The durations of the battler's status and buffs go down, and it goes back to the queue.
+6. The battle ends when one side is dead. A victory gives the rewards.
 
 ---
 
-## 3. Input and Controller System
+## 3. Controllers
 
-In traditional games, it's common for the user interface (UI) or keyboard to directly alter the battle state (e.g., `if Input.is_action_pressed("attack"): engine.attack()`). Our framework prohibits this approach. To support ultra-fast simulations (headless) and agent training via Reinforcement Learning, whoever is playing must be completely isolated from what is happening. This is solved by combining the Command pattern with the `Controllers` abstraction.
+Neither a button nor an AI touches the engine. Whoever plays gets a question and returns an answer, so a battle runs the same with a person, an AI or a simulation.
 
-### 3.1. The Command Pattern (`BattleInput`)
+### 3.1. Requests and Actions
 
-No UI button or AI script directly tampers with the `BattleEngine`. Instead, they instantiate and resolve "Commands" (`Inputs`).
+- **`BattleRequest`** has the actor, its allies and foes, and every action it knows. `get_legal_actions()` and `get_target_groups(action)` list what can be answered.
+- **`BattleAction`** (`BattleActionAttack`, `BattleActionDefend`, `BattleActionSkill`, `BattleActionItem`) is the answer. Creating one changes nothing: MP and items are spent when the engine performs it.
 
-- **Base Abstraction:** Every game action inherits from `BattleInput` and has a standardized `resolve(engine: BattleEngine)` method.
-    
-- **Specialized Classes:** We have commands like `BattleInputAttack`, `BattleInputItems`, or `BattleInputEnemySelected`.
-    
-- **How it works:** If the player wants to attack, the system creates a `BattleInputAttack.new()`. Upon calling `.resolve(engine)`, the Input itself tells the engine to switch to the enemy targeting phase. The engine simply obeys, without needing to know who sent the order.
-    
+```gdscript
+func get_action(request: BattleRequest) -> BattleAction:
+	var action := request.get_legal_actions()[0]
+	return action.with_targets(request.get_target_groups(action)[0])
+```
 
 ### 3.2. Actors, Controllers, and "Brain"
 
-Every entity participating in the battle (`Battler`) has an attached `Controller`. The Controller is responsible for deciding which `BattleInput` will be instantiated on that character's turn. In short, there are 4 types of controllers: manual (controlled by a player), AI Headless (does not use UI, used to run massive headless battle simulations to export data to Jupyter, for example), AI UI (uses UI, used for enemies or NPCs with auto-battle), and AI RL (used with Godot RL Agents to create agents that learn to play the game). This architecture allows for a variety of pluggable controllers. Examples:
+Each `Battler` has a `BattlerController`, whose `choose(request)` returns the action:
 
-- **`PlayerManualController`:** Listens to Graphic Interface (UI) signals and physical user keyboard/gamepad mapping. It translates mouse clicks or gamepad buttons into `BattleInputs`.
-    
-- **`EnemyAIController`:** Local Artificial Intelligence logic (Behavior Tree or Finite State Machine) that autonomously decides whether the enemy will attack or use a potion.
-    
-- **`PlayerNPCController`:** A variation for game-controlled allies (the famous "Auto-Battle" mode from classic JRPGs).
-    
-- **`RLController` (Player and Enemy):** Controllers designed for Godot RL Agents.
-    
+- **`PlayerManualController`:** asks the person who plays, through the presenter.
+- **`PlayerNPCController`:** an ally that plays alone, using a `Brain`.
+- **`EnemyAIController`:** an enemy, also with a `Brain`.
 
-There are also `Brain` objects, which define the behavior of the local Artificial Intelligence (Behavior Tree or Finite State Machine).
+A `Brain` is a resource with the method shown above. `BrainDumb` always attacks, and `BrainRandom` does anything legal. For random choices, use `request.rng`.
 
 ### 3.3. Practical Advantages and Headless Execution
 
-The union of the Command Pattern with Controllers provides three superpowers to the framework:
-
-- **Dynamic Auto-Battle:** To make a player character fight autonomously, simply swap their `PlayerManualController` for a `PlayerNPCController` at runtime. Not a single line in the engine needs to change.
-    
-- **Invisible Execution (Headless Mode):** Since the Engine only reacts to `BattleInputs`, we can disable the `visuals_enabled` property of the `BattleEngine`. Without instantiating textures, shaders, or health bars, the game can execute and resolve tens of thousands of turns per second in the background, making it the perfect environment to train Machine Learning models.
-    
-- **Safe Replayability:** Since actions are objects (`Inputs`), it would be trivial to store the sequence of commands in a JSON file. This would allow for rebuilding and exactly reproducing an entire battle step-by-step in the future (a native battle Replay system).
-    
+- **Auto-battle:** give a player character a `PlayerNPCController`, even during the game.
+- **Simulations:** with a `HeadlessPresenter`, thousands of battles run without a screen, to balance the game or to train an agent. `max_turns` ends the ones that never would. `tests/integration/test_simulation.gd` plays 1,000 random battles.
+- **Repeatable bugs:** the seed and the transcript are enough to see a battle again.
 
 ---
 
@@ -281,14 +269,7 @@ The framework solves the "Class Explosion" problem (creating dozens of files for
 - **Side:** `ENEMIES`, `ALLIES`, `BOTH`, `SELF`, or `EVERYONE` (All Battlers simultaneously).
     
 
-To maintain 100% strict typing and ensure correct autocomplete without resorting to dynamic variables (like `Variant`), the engine divides routing into three dedicated Phases: `BattlePhaseAttackTarget`, `BattlePhaseItemTarget`, and `BattlePhaseSkillTarget`.
-
-- When the phase begins, it reads the `Target` resource attached to the action.
-    
-- If it's a potion (`ALLIES`, `ONE`), the phase emits a signal for the `BattleUI` to focus the cursor on the player panel.
-    
-- If it's a bomb (`ENEMIES`, `ALL`), it emits a signal to focus on all enemies simultaneously.
-    
+`BattleRequest.get_target_groups(action)` turns this into the choices the player has: one group per battler with `ONE`, or a single group with everybody it hits with `ALL`. The UI moves its cursor through those groups, and an AI picks one of them.
 
 ### 5.3. Application Responsibility (Effective MVC Pattern)
 
@@ -296,9 +277,9 @@ One of the biggest causes of bugs in RPGs is allowing the User Interface (UI) to
 
 - **The Item is Smart:** The healing logic and quantity consumption live inside the `Item` class itself (via the `apply_effects()` and `consume()` methods).
     
-- **Delegation to the Queue:** When the player selects a target in the UI, the interface merely emits the signal confirming the target. The `BattleEngine` captures this intent, creates a `BattleActionItem`, and places it in the Action Queue (`action_pool`).
+- **The Interface Only Answers:** When the player selects a target, `BattleUI` returns a `BattleAction`. It changes nothing.
     
-- **Isolated Resolution:** The item is only consumed and the target is only healed (or harmed) at the exact moment the action reaches the top of the chronological queue, during `BattlePhaseResolveActions`. This ensures that battle speed order is respected and animations run in sync with the numbers.
+- **The Engine Acts:** The item is consumed and the target healed when the engine performs the action. The interface learns about it from the events.
     
 
 ---
@@ -338,6 +319,17 @@ The save system uses Godot's Resource files (Data-Driven architecture) to bundle
 - **Direct Extraction:** The `save_game()` function in `GameManager` doesn't need to traverse the node tree. It creates a `SaveState` that stores what changed during the game as plain values (levels, XP, HP, equipment, inventory, money, switches), and refers to the project's resources by UID. Resources are not stored directly: a saved reference would point back to the original file and lose the player's progress.
     
 - **Safe Loading:** To prevent malicious code injection or data corruption when reading a save file altered by the player, loading uses a `SafeResourceLoader` (or strict integrity checks) to load the `SaveState` back into memory, injecting it back into the `GameManager`.
+
+- **Versions:** A save has a `version`. When the format changes, increase `CURRENT_VERSION` and add a step to `migrate()`, so old saves still open. A save from a newer version of the game is refused.
+    
+
+### 6.4. Changing Scenes (`SceneFlow`)
+
+Only this autoload replaces what is being played. It does the fades, blocks the input meanwhile, and refuses a second change while one is running.
+
+- `await SceneFlow.change_scene(scene, fade_time, spawn_point)`: opens a map or a full-screen menu. `spawn_point` is the name of a `Marker2D` in the new map, where the player appears.
+    
+- `await SceneFlow.start_battle(settings)`: plays a battle and returns its result. The map comes back afterwards, or the game over screen opens after a defeat.
     
 
 ---
@@ -455,7 +447,7 @@ In line with our adapted MVC architecture, the Graphic Interface (`BattleMenuIte
 
 - **The Object Acts on its Own:** All application logic lives inside the `Item` or `Skill` class itself. The UI does not write `target.hp -= 50`.
     
-- The UI merely emits the corresponding `Input`, which travels to the Engine's `action_pool`. When the turn to resolve the action arrives, the Engine calls, for example, `item_to_use.apply_effects(target)`.
+- The UI returns a `BattleAction` with the item or skill. When the engine performs it, it calls `item.apply_effects(target, user, engine)`.
     
 - **Autonomous Consumption:** The Item is solely responsible for removing a copy of itself from the `Inventory` via the `consume(inventory)` method, previously validating its `is_consumable` flag to prevent Key Items or Relics from being destroyed.
     
@@ -512,7 +504,7 @@ A `Status` is not a script with its own logic running in the background. It is a
 
 ### 9.2. Application via Effects
 
-Statuses don't apply themselves. As seen in Chapter 8, Items and Skills have `Effects`. When a Fire Spell with a Burn chance is resolved in the action queue, the Engine calls `EffectStatusAdd`. This effect checks the success chance, reads the target's immunity in the `TraitAggregator`, and if successful, adds the `Status` Resource to the `Battler`'s active status list.
+Statuses don't apply themselves. As seen in Chapter 8, Items and Skills have `Effects`. When a Fire Spell with a Burn chance is performed, the Engine calls `EffectStatusAdd`. This effect checks the success chance, reads the target's immunity in the `TraitAggregator`, and if successful, adds the `Status` Resource to the `Battler`'s active status list.
 
 ### 9.3. The Magic of Temporary Recalculation
 
@@ -523,18 +515,16 @@ Here the Stateless Recalculation philosophy (Chapter 4) shines brightly.
 - **Upon Removing:** When the `Status` is cured (by an Item) or its duration reaches zero, it is simply ejected from the character's list. A new `refresh()` is called, the aggregator rebuilds the math tree, and the character's defense returns immediately to 100%, with no risk of the reverse recalculation failing and leaving the character with permanently broken defense.
     
 
-### 9.4. Lifecycle and Upkeep (`BattlePhaseUpkeep`)
+### 9.4. Duration
 
-If combat math happens in the Action phase, where does Poison deal damage or Regen heal? All this is managed in `BattlePhaseUpkeep` (Maintenance Phase), which occurs at the end of each global turn. The flow for this phase for each `Battler` is strict:
+A duration counts the turns of the **battler that has the status**, not rounds.
 
-1. **Damage/Heal Over Time (DoT/HoT):** The phase asks the `TraitAggregator` if the character has active HP or MP regen traits (whether positive from buffs, or negative from poison/bleed). If yes, the value is processed and deducted/healed.
-    
-2. **Survival Check:** If poison damage kills the character, they are marked as dead and removed from active combat immediately.
-    
-3. **Duration Decay:** The phase iterates over all the character's temporary `Status`es and subtracts `1` from the duration.
-    
-4. **Cleanup:** If any `Status` duration reaches `0`, it is removed, and the trait cache is cleared and updated.
-    
+- It is chosen between `duration_min` and `duration_max` when the status is added, so the turn preview knows when haste ends.
+- `countdown_moment` decides when it goes down. With `TURN_END`, a status received during the battler's own turn starts counting in the next one. With `TURN_START` it lasts until the battler acts again, as Defend does.
+- Adding a status that is already there starts its duration again.
+- A status marked `is_battle_only` ends with the battle. The others, like Poisoned, go back to the map with the player.
+
+HP and MP regeneration traits, used by Poisoned and Burning, are not applied yet.
 
 ### 9.5. Conflict Resolution and Immunities
 
@@ -550,14 +540,12 @@ Unlike procedural scripts where a scene's logic is hardcoded, the framework util
 
 The `Command` is an abstract `Resource` representing a single discrete action in the game world.
 
-- **The `resolve()` Method:** Each command overrides this function with its specific logic (e.g., `CommandStartBattle` loads the combat scene).
+- **`execute(context)`:** Each command overrides this method. It can use `await`, and it is done when it returns.
     
-- **Synchrony and `is_wait`:** This is the heart of flow control.
+- **`is_wait`:** If `true`, the next command starts when this one is done. If `false`, it starts at once (e.g., music that begins while a character speaks).
     
-    - If `is_wait` is `true`, the event system will pause execution and wait until the command emits the `finished` signal (e.g., waiting for a character to finish walking 5 meters before opening the text box).
-        
-    - If `false`, the command is fired and the next one in the list starts immediately (e.g., playing background music while the character is still speaking).
-        
+- **`CommandContext`:** Has the map event that started the list (`source`), and `cancel()`, which skips the commands that are left. `CommandStartBattle` uses it when the battle is not won.
+    
 
 ### 10.2. The Aggregator: `CommandList`
 
@@ -570,7 +558,7 @@ A `CommandList` is a container (also a `Resource`) that stores an `Array[Command
 
 The `EventRunner` is the global node responsible for reading `CommandLists` and processing them.
 
-- **Sequential Execution:** It iterates through the command list. For each command, it calls `resolve()`. If the command is a "wait" type (`is_wait`), the `EventRunner` waits for its `finished` signal before moving to the next, so every command must emit it.
+- **Sequential Execution:** It runs the commands in order, waiting for each one marked `is_wait`.
     
 - **Game State:** Generally, when starting an `EventRunner`, the `GameManager` transitions to a `MAP_ACT` or `BATTLE_ACT` state, blocking player inputs so the scene plays out without interference.
     
@@ -581,14 +569,16 @@ The great strength of this system is that it's context-agnostic:
 
 - **On the Map:** A "Teleport" object or an "NPC" can hold a `CommandList`. Upon interacting with them, the object's script passes its list to `EventRunner.run()`.
     
-- **In Battle:** Battle events (like a boss saying something when reaching 50% HP) utilize the same structure. The `BattleEngine` detects the condition and requests the `EventRunner` to execute the narrative command sequence within the combat scenario.
+- **In Battle:** Events inside a battle, like a boss that speaks at 50% HP, are not available yet.
     
 
 ### 10.5. Examples of Implemented Commands
 
 The framework already provides fundamental commands that serve as templates for new ones:
 
-- `CommandStartBattle`: Manages fade-out, swaps the map scene for the battle scene, initializes settings, and upon finishing, cleans up the battle and returns to the map.
+- `CommandStartBattle`: Plays a battle with `SceneFlow.start_battle()`, and skips the rest of the list unless it is won.
+    
+- `CommandChangeScene`: Opens another map, at one of its spawn points.
     
 - `CommandChangeFace`: Changes the face graphic in the menu or dialog.
     

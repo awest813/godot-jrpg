@@ -205,6 +205,9 @@ func give_rewards() -> void:
 			player.add_xp(xp)
 			if player.level > old_level:
 				add_event(BattleEvent.Type.LEVELED_UP, player).amount = player.level
+	for player in party.reserve:
+		if not player.trait_aggregator.has_trait_no_xp():
+			player.add_xp(roundi(xp * rules.reserve_xp_rate))
 	for item in found:
 		party.inventory.add_item(item)
 		add_event(BattleEvent.Type.ITEM_FOUND).stuff = item

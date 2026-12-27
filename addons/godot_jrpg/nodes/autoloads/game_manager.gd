@@ -82,7 +82,7 @@ func match_game_state():
 ## Starts over with a fresh copy of the party and switches set in the editor.
 func start_new_game() -> void:
 	party = starting_party.create_runtime_copy()
-	for player in party.players:
+	for player in party.get_members():
 		player.fill_up()
 	variables = starting_variables.duplicate()
 	switches = {}

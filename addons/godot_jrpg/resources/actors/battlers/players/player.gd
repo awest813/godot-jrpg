@@ -58,9 +58,17 @@ func check_level_up():
 		if required <= 0:
 			required = 1
 
+## Goes up to a level without the XP. It never goes down.
+func raise_to_level(new_level: int) -> void:
+	while level < new_level:
+		level += 1
+		update_base_stats()
+
 ## Updates the stats when the battler level up. It uses a [FormulaStatGrowthParameter] 
 ## to give flexibility to the rules for updating stats. Learn more at [Formula] and [StatGrowth].
 func update_base_stats():
+	if player_class == null:
+		return
 	var param = FormulaStatGrowthParameter.new()
 	param.level = level
 

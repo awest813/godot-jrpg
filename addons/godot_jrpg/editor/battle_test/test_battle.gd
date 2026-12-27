@@ -47,10 +47,8 @@ func play(settings: BattleSettings) -> void:
 	await battle.run()
 
 static func set_level(party: Party, level: int) -> void:
-	for player in party.players:
-		while player.level < level:
-			player.level += 1
-			player.update_base_stats()
+	for player in party.get_members():
+		player.raise_to_level(level)
 		player.fill_up()
 
 ## Everybody chooses at random, so a person does better than this.

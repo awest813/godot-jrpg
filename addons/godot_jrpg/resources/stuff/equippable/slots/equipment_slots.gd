@@ -17,6 +17,14 @@ func _init() -> void:
 	shield = ShieldSlot.new()
 	weapon = WeaponSlot.new()
 
+## Where an item goes.
+func get_slot_for(item: ItemEquippable) -> EquipmentSlot:
+	if item is Weapon: return weapon
+	if item is Armor: return armor
+	if item is Head: return head
+	if item is Shield: return shield
+	return accessory
+
 ## Returns a copy with its own slots. The items inside are shared.
 func create_runtime_copy() -> EquipmentSlots:
 	var copy := EquipmentSlots.new()

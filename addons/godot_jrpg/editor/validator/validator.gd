@@ -26,7 +26,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"CommandList"]:
+	for type: StringName in [&"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -90,6 +90,13 @@ func check_resource(resource: Resource) -> void:
 			add(Severity.ERROR, "It has no targets, so it can't be used")
 		if effects == null or (effects.get("entries") as Array).is_empty():
 			add(Severity.WARNING, "It has no effects, so it does nothing")
+	elif JRPGLibrary.is_a(resource, &"Shop"):
+		var stock: Array = resource.get("stock")
+		if stock.is_empty() or stock.has(null):
+			add(Severity.ERROR, "The shop is empty or has an empty place")
+		for stuff: Resource in stock:
+			if stuff and stuff.get("price") <= 0:
+				add(Severity.WARNING, "%s is free, because it has no price" % JRPGLibrary.get_title(stuff))
 	elif JRPGLibrary.is_a(resource, &"CommandList"):
 		check_commands(resource)
 
@@ -233,6 +240,9 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 ## The command and the conditions inside it.
 func check_parts(object: Resource) -> void:
 	check_required(object)
+	var player := object.get("player") as Resource
+	if player and JRPGLibrary.is_local(player):
+		add(Severity.ERROR, "%s needs a file of their own: make them in the Database" % JRPGLibrary.get_title(player))
 	for property: String in ["switch_name", "variable_name"]:
 		if JRPGLibrary.has_property(object, property):
 			if JRPGLibrary.is_a(object, &"Command"):

@@ -13,7 +13,9 @@
 [ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="e11"]
 [ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="e12"]
 [ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="e13"]
-[ext_resource type="Script" uid="uid://csfjbrwcj8tnk" path="res://addons/godot_jrpg/demo/commands/command_rest_at_inn.gd" id="e14"]
+[ext_resource type="Script" uid="uid://buhwghmk3s7og" path="res://addons/godot_jrpg/resources/events/commands/party/command_stay_at_inn.gd" id="e14"]
+[ext_resource type="Script" uid="uid://ckr3yl1me75fs" path="res://addons/godot_jrpg/resources/events/commands/party/command_open_shop.gd" id="e19"]
+[ext_resource type="Resource" uid="uid://bvsvimnk2njc" path="res://addons/godot_jrpg/demo/shops/village.tres" id="e20"]
 [ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="e15"]
 [ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="e16"]
 [ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e17"]
@@ -66,17 +68,19 @@ title = "guard_open"
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("r10")])
 
-[sub_resource type="Resource" id="r12"]
-script = ExtResource("e6")
-dialogue = ExtResource("e5")
-title = "innkeeper"
-
 [sub_resource type="Resource" id="r13"]
 script = ExtResource("e14")
+price = 10
+question = "Innkeeper: You look like you slept in a ditch. Want a real bed? {price} {money} for all four of you."
+yes = "Yes, please."
+no = "Not now."
+after_yes = "Innkeeper: Sleep well. I'll keep the lamp lit."
+after_no = "Innkeeper: The ditch it is."
+too_expensive = "Innkeeper: That's not {price} {money}. That's a button, and some string."
 
 [sub_resource type="Resource" id="r14"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r12"), SubResource("r13")])
+commands = Array[ExtResource("e7")]([SubResource("r13")])
 
 [sub_resource type="Resource" id="r15"]
 script = ExtResource("e6")
@@ -95,6 +99,19 @@ title = "child"
 [sub_resource type="Resource" id="r18"]
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("r17")])
+
+[sub_resource type="Resource" id="r19"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "merchant"
+
+[sub_resource type="Resource" id="r20"]
+script = ExtResource("e19")
+shop = ExtResource("e20")
+
+[sub_resource type="Resource" id="r21"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r19"), SubResource("r20")])
 
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
@@ -191,6 +208,13 @@ commands = SubResource("r18")
 
 [node name="Visual" parent="Events/Child" instance=ExtResource("e12")]
 rotation_degrees = Vector3(0, -60, 0)
+
+[node name="Merchant" parent="Events" instance=ExtResource("e10")]
+position = Vector3(-4.4, 0, 8.7)
+commands = SubResource("r21")
+
+[node name="Visual" parent="Events/Merchant" instance=ExtResource("e12")]
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Chest" parent="Events" instance=ExtResource("e17")]
 position = Vector3(12.7, 0, -6.2)

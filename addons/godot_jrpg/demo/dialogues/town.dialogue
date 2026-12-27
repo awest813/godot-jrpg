@@ -28,14 +28,8 @@ Tam: Nobody goes out by night, Rowan. Not even you. Talk to Elder Maro first.
 Tam: The gate is open. If you come back, knock twice. They never knock.
 => END
 
-~ innkeeper
-Innkeeper: You look like you slept in a ditch. Want a real bed? For you, it's free.
-- Yes, please.
-	do GameManager.set_switch("rested", true)
-	Innkeeper: Sleep well. I'll keep the lamp lit.
-- Not now.
-	do GameManager.set_switch("rested", false)
-	Innkeeper: The ditch it is.
+~ merchant
+Merchant: Tonics, boots, things with edges. The dead don't pay, so I'm glad to see you.
 => END
 
 ~ hunter

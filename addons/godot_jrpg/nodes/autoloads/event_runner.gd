@@ -20,6 +20,14 @@ func run_in(command_list: CommandList, context: CommandContext) -> void:
 		else:
 			command.execute(context)
 
+## Opens a menu in the middle of an event and waits until it closes.
+func show_menu(menu: Control) -> void:
+	GameManager.change_game_state(GameManager.GameStates.MENU)
+	get_tree().root.add_child(menu)
+	await menu.tree_exited
+	# Closing a menu lets the player walk, but the event goes on.
+	GameManager.change_game_state(GameManager.GameStates.MAP_ACT)
+
 ## Runs what a map event does. The player can't move until it ends.
 func run_event(event: MapEvent3D) -> void:
 	event.is_running = true

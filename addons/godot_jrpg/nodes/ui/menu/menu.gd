@@ -2,12 +2,14 @@ class_name Menu extends Control
 
 @onready var players_container: VBoxContainer = %Players
 @onready var first_button: Button = %Items
+@onready var party_button: Button = %Party
 
 @export var menu_items_scene: PackedScene
 @export var menu_skills_scene: PackedScene
 @export var menu_equip_scene: PackedScene
 @export var menu_status_scene: PackedScene
 @export var menu_save_scene: PackedScene
+@export var menu_party_scene: PackedScene
 @export var menu_player_scene: PackedScene
 
 @export var menu_signals: MenuSignals
@@ -43,8 +45,16 @@ func connect_signals():
 	menu_signals.open_menu_items_emitted.connect(_on_items_button_up)
 	menu_signals.open_menu_skills_emitted.connect(_on_skills_button_up)
 	menu_signals.menu_player_selected.connect(_on_player_selected)
+	# Alone, there is nobody to change places with.
+	party_button.visible = GameManager.party.get_members().size() > 1
+	party_button.button_up.connect(_on_party_button_up)
+	GameManager.party.members_changed.connect(instantiate_players)
+	visibility_changed.connect(_on_visibility_changed)
 
 func instantiate_players():
+	for child in players_container.get_children():
+		players_container.remove_child(child)
+		child.queue_free()
 	var players = GameManager.party.players
 	for player in players:
 		var player_instance = menu_player_scene.instantiate()
@@ -81,7 +91,20 @@ func open_menu_save():
 	menu = menu_save_scene.instantiate()
 	get_tree().root.add_child(menu)
 
+func open_menu_party():
+	menu = menu_party_scene.instantiate()
+	get_tree().root.add_child(menu)
+
 # --- Connected functions ---
+## Another menu closed, and it could have healed someone.
+func _on_visibility_changed():
+	if is_visible_in_tree():
+		for panel in players_container.get_children():
+			(panel.get_child(0) as MenuPlayerButton).refresh()
+
+func _on_party_button_up():
+	open_menu_party()
+
 func _on_items_button_up():
 	open_menu_items()
 	

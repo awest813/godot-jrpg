@@ -13,6 +13,9 @@ var player: Player
 
 func _ready() -> void:
 	button_up.connect(_on_button_up)
+	refresh()
+
+func refresh() -> void:
 	name_label.text = player.name
 	level_label.text = "Lv." + str(player.level)
 	var max_hp = player.get_max_hp()

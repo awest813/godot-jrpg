@@ -26,14 +26,39 @@ class_name FieldPlayer3D extends CharacterBody3D
 @onready var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var animation_player: AnimationPlayer
+## Who the model is.
+var leader: Player
 
 func _ready() -> void:
 	add_to_group("player")
 	if model == null:
-		model = GameManager.party.players[0].visual.instantiate()
-		add_child(model)
+		GameManager.party.members_changed.connect(_on_members_changed)
+		show_leader()
+	else:
+		set_model(model)
+
+## Looks like the first of the party who has a [member Actor.visual].
+func show_leader() -> void:
+	for player in GameManager.party.players:
+		if player.visual:
+			leader = player
+			var new_model: Node3D = player.visual.instantiate()
+			add_child(new_model)
+			if model:
+				new_model.rotation = model.rotation
+				model.queue_free()
+			set_model(new_model)
+			return
+	push_error("[FieldPlayer3D] Nobody in the party has a visual.")
+
+func set_model(new_model: Node3D) -> void:
+	model = new_model
 	animation_player = model.find_child("AnimationPlayer") as AnimationPlayer
 	update_animation()
+
+func _on_members_changed() -> void:
+	if GameManager.party.players[0] != leader:
+		show_leader()
 
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO

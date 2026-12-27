@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bdsuq53s7yei"]
+
+[ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="button"]
+
+[node name="ShopRow" type="Button"]
+custom_minimum_size = Vector2(0, 26)
+size_flags_horizontal = 3
+alignment = 0
+expand_icon = true
+clip_text = true
+script = ExtResource("button")
+
+[node name="Price" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -12.0
+offset_right = -8.0
+offset_bottom = 12.0
+grow_horizontal = 0
+grow_vertical = 2
+horizontal_alignment = 2
+vertical_alignment = 1

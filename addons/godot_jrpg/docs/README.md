@@ -71,6 +71,7 @@
   - [14.1. Making a Map](#141-making-a-map)
   - [14.2. Events](#142-events)
   - [14.3. Graphics](#143-graphics)
+  - [14.4. Shops, Inns and the Party](#144-shops-inns-and-the-party)
 
 ---
 
@@ -599,9 +600,11 @@ The framework already provides fundamental commands that serve as templates for 
     
 - `CommandGive`, `CommandHealParty`: Give an item or money, and heal everybody.
     
+- `CommandOpenShop`, `CommandStayAtInn`, `CommandJoinParty`, `CommandLeaveParty`: See 14.4.
+    
 - `CommandOpenSaveMenu`, `CommandWait`, `CommandPlaySFX`, `CommandCameraShake`.
     
-- **Customization:** The developer can create commands for anything — `demo/commands/command_rest_at_inn.gd` is an example.
+- **Customization:** The developer can create commands for anything: extend `Command` and override `execute()`. `CommandStayAtInn` is an example that uses other commands. A command that opens a menu does it with `EventRunner.show_menu()`.
     
 
 ### 10.6. World State Variables (Switches)
@@ -730,3 +733,10 @@ it reacts.
 
 `GameSettings` keeps what the player chose in the settings menu (`user://settings.cfg`), and `GraphicsQuality` applies
 the `GraphicsPreset`. The surfaces use the shaders in `resources/shaders/ps2/`.
+
+#### 14.4. Shops, Inns and the Party
+
+- **Shops:** Make a `Shop` in the Database (what it sells, and how much it pays for the things of the party), and open it with the command "Open a shop". Prices come from `Stuff.price`. Key things, and those without a price, can't be sold.
+- **Inns:** The command "Stay at an inn" has the price and all the texts. It takes the money, fades out and heals everybody.
+- **Joining and leaving:** The commands "Someone joins" and "Someone leaves" use a character of the Database, which must be its own file. Who leaves keeps their level and equipment, and comes back with them. The condition `ConditionHasMember` tells whether someone is here.
+- **Who fights:** `Party.players` fight, up to `max_active`, and `Party.reserve` wait. The player changes them, and the leader seen on the map, in the "Party" screen of the menu, but not during a battle. Those who wait get a part of the XP: `BattleRules.reserve_xp_rate`.

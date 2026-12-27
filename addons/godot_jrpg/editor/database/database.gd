@@ -16,6 +16,7 @@ const TABS: Array[Dictionary] = [
 	{title = "Skills", type = &"Skill", folder = "skills"},
 	{title = "Items", type = &"Item", folder = "items"},
 	{title = "Equipment", type = &"ItemEquippable", folder = "items"},
+	{title = "Shops", type = &"Shop", folder = "shops"},
 	{title = "Status", type = &"Status", folder = "status"},
 	{title = "Elements", type = &"Element", folder = "elements"},
 	{title = "Shared events", type = &"CommandList", folder = "events"},

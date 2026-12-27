@@ -6,9 +6,9 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 3
+const CURRENT_VERSION := 4
 
-const PARTY_KEYS := ["money", "items", "equippables", "players"]
+const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire"]
 
 ## The version of the format. Files made before versions existed have 0, and no party data.
@@ -53,6 +53,8 @@ func migrate() -> void:
 		migrate_1_to_2()
 	if version == 2:
 		migrate_2_to_3()
+	if version == 3:
+		migrate_3_to_4()
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -68,6 +70,12 @@ func migrate_2_to_3() -> void:
 	player_position = Vector3.ZERO
 	version = 3
 
+## Version 4 has members who don't fight.
+func migrate_3_to_4() -> void:
+	party_data["reserve"] = []
+	party_data["away"] = []
+	version = 4
+
 # --- Party ---
 func store_party(party: Party) -> void:
 	version = CURRENT_VERSION
@@ -76,6 +84,8 @@ func store_party(party: Party) -> void:
 		"items": store_amounts(party.inventory.items),
 		"equippables": store_amounts(party.inventory.equippables),
 		"players": party.players.map(store_player),
+		"reserve": party.reserve.map(store_player),
+		"away": party.away.map(store_player),
 	}
 
 ## Rebuilds the party, or returns null if none of its players exist anymore. [param starting_party] is used only to find players that are not saved in
@@ -86,11 +96,21 @@ func restore_party(starting_party: Party) -> Party:
 	party.inventory = Inventory.new()
 	restore_amounts(party_data.items, party.inventory)
 	restore_amounts(party_data.equippables, party.inventory)
-	for data: Dictionary in party_data.players:
+	party.max_active = starting_party.max_active
+	party.players = restore_players(party_data.players, starting_party)
+	party.reserve = restore_players(party_data.reserve, starting_party)
+	party.away = restore_players(party_data.away, starting_party)
+	if party.players.is_empty() and party.reserve:
+		party.players.append(party.reserve.pop_front())
+	return party if party.players else null
+
+func restore_players(list: Array, starting_party: Party) -> Array[Player]:
+	var players: Array[Player] = []
+	for data: Dictionary in list:
 		var player := restore_player(data, starting_party)
 		if player:
-			party.players.append(player)
-	return party if party.players else null
+			players.append(player)
+	return players
 
 func store_player(player: Player) -> Dictionary:
 	var growth := {}
@@ -125,7 +145,7 @@ func store_player(player: Player) -> Dictionary:
 func restore_player(data: Dictionary, starting_party: Party) -> Player:
 	var definition := load_id(data.id) as Player
 	if definition == null:
-		for candidate in starting_party.players:
+		for candidate in starting_party.get_members():
 			if candidate.name == data.name:
 				definition = candidate
 	if definition == null:

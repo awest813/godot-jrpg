@@ -1,12 +1,22 @@
 ## Class for the team's party.
 class_name Party extends Resource
 
-## The players who are in the team's party.
+## Someone joined, left or changed places.
+signal members_changed
+
+## The players who fight. The first one is the one seen on the map.
 @export var players: Array[Player]
+## Members who wait. The player can swap them in the party menu.
+@export var reserve: Array[Player]
+## How many can fight at the same time.
+@export_range(1, 6) var max_active: int = 4
 ## The team's inventory.
 @export var inventory: Inventory
 ## The team's money.
 @export var money: int
+
+## Who left during the game. They keep their level and equipment for when they are back.
+var away: Array[Player] = []
 
 ## Adds money to the team.
 func add_money(amount: int):
@@ -19,11 +29,91 @@ func remove_money(amount: int):
 ## Returns a copy that can change during the game without changing the original party.
 func create_runtime_copy() -> Party:
 	var copy := Party.new()
-	for player in players:
-		copy.players.append(player.create_runtime_copy())
+	copy.max_active = max_active
+	for player in get_members():
+		copy.add_member(player.create_runtime_copy())
 	copy.inventory = Inventory.new()
 	if inventory:
 		copy.inventory.items = inventory.items.duplicate()
 		copy.inventory.equippables = inventory.equippables.duplicate()
 	copy.money = money
 	return copy
+
+# --- Members ---
+## The ones who fight and the ones who wait.
+func get_members() -> Array[Player]:
+	var members: Array[Player] = players.duplicate()
+	members.append_array(reserve)
+	return members
+
+## The member made from a character of the database, or null.
+func find_member(definition: Player) -> Player:
+	return find_in(get_members(), definition)
+
+func find_in(list: Array[Player], definition: Player) -> Player:
+	for player in list:
+		if player == definition or player.definition_path != "" and player.definition_path == definition.resource_path:
+			return player
+	return null
+
+func add_member(player: Player) -> void:
+	if players.size() < max_active:
+		players.append(player)
+	else:
+		reserve.append(player)
+
+## Adds a character of the database, or brings back the one who left. When there is no place to fight,
+## they wait. Returns the new member, or null if they were already here.
+func join(definition: Player, min_level: int = 1) -> Player:
+	if find_member(definition):
+		return null
+	var player := find_in(away, definition)
+	if player:
+		away.erase(player)
+	else:
+		player = definition.create_runtime_copy()
+	player.raise_to_level(min_level)
+	player.fill_up()
+	add_member(player)
+	members_changed.emit()
+	return player
+
+## Returns false, changing nothing, if they are not here or nobody else is.
+func leave(definition: Player, leaves_equipment: bool = false) -> bool:
+	var player := find_member(definition)
+	if player == null or get_members().size() == 1:
+		return false
+	players.erase(player)
+	reserve.erase(player)
+	away.append(player)
+	if leaves_equipment:
+		for slot_name in EquipmentSlots.SLOT_NAMES:
+			var item := player.change_equipment(player.equip.get(slot_name), null)
+			if item:
+				inventory.add_item(item)
+	# Someone standing has to fight.
+	if not players.any(func(other: Player): return other.is_alive()):
+		for other in reserve:
+			if other.is_alive() or players.is_empty():
+				reserve.erase(other)
+				if players.size() == max_active:
+					reserve.append(players.pop_back())
+				players.push_front(other)
+				break
+	members_changed.emit()
+	return true
+
+## Puts everyone in new places. Returns false, changing nothing, if nobody who fights would be standing.
+func arrange(new_players: Array[Player], new_reserve: Array[Player]) -> bool:
+	if new_players.size() > max_active or not new_players.any(func(player: Player): return player.is_alive()):
+		return false
+	players = new_players
+	reserve = new_reserve
+	members_changed.emit()
+	return true
+
+func get_average_level() -> int:
+	var total: int = 0
+	for player in get_members():
+		total += player.level
+	return total / maxi(get_members().size(), 1)

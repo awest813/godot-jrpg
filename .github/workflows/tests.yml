@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7-stable
+  GD_PLUG_COMMIT: 209276d1f00d14b49b74403d9839f29598e9a8eb
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot
+        run: |
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${name}.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/$name" /usr/local/bin/godot
+          godot --version
+
+      - name: Install third-party plugins
+        run: |
+          git init -q "$RUNNER_TEMP/gd-plug"
+          git -C "$RUNNER_TEMP/gd-plug" fetch -q --depth 1 https://github.com/imjp94/gd-plug "$GD_PLUG_COMMIT"
+          git -C "$RUNNER_TEMP/gd-plug" checkout -q FETCH_HEAD
+          cp -r "$RUNNER_TEMP/gd-plug/addons/gd-plug" addons/
+          # gd-plug's exit code is not 0 even when it succeeds, so check what it installed instead.
+          godot --headless -s plug.gd install || true
+          for plugin in dialogue_manager phantom_camera safe_resource_loader UniversalFade; do
+            test -d "addons/$plugin" || { echo "::error::$plugin was not installed"; exit 1; }
+          done
+
+      # The first import can print errors about files that are not imported yet; the second can't.
+      - name: Import the project
+        run: |
+          godot --headless --import
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          ! grep -E "SCRIPT ERROR|^ERROR" "$RUNNER_TEMP/import.log"
+
+      - name: Run the tests
+        run: godot --headless --path . --scene res://addons/godot_jrpg/tests/run_tests.tscn

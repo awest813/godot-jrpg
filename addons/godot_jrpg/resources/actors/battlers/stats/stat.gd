@@ -41,10 +41,17 @@ func remove_modifier(mod: StatModifier):
 		modifiers.erase(mod)
 		is_dirty = true
 
-func remove_modifiers_by_name(mod_name: String):
-	var to_remove = modifiers.filter(func(m): return m.name == mod_name)
-	for m in to_remove:
-		modifiers.erase(m)
+## Counts one turn for the modifiers and removes the ones that ended.
+func update_modifiers() -> void:
+	for mod in modifiers:
+		if mod.duration > 0:
+			mod.duration -= 1
+	modifiers = modifiers.filter(func(m: StatModifier): return m.duration != 0)
+	is_dirty = true
+
+## Removes the modifiers that last a number of turns.
+func remove_temporary_modifiers() -> void:
+	modifiers = modifiers.filter(func(m: StatModifier): return m.duration < 0)
 	is_dirty = true
 
 ## Remove old modifiers with same ID to avoid stacking.

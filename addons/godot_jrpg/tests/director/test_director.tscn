@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://idk622o1a4ry" path="res://addons/godot_jrpg/nodes/director/director.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://beqs4poemc5dy" path="res://addons/godot_jrpg/tests/ui/splash_screen/test_splash_screen.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://addons/godot_jrpg/tests/ui/main_menu/test_main_menu.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://c4fam1iqxhfhs" path="res://addons/godot_jrpg/tests/map/test_map.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dyi5qn6i82y33" path="res://addons/godot_jrpg/tests/battle/test_battle.tscn" id="5"]
+
+[node name="Director" instance=ExtResource("1")]
+is_testing = true
+test_splash_screen = ExtResource("2")
+test_title_menu = ExtResource("3")
+test_map = ExtResource("4")
+test_battle = ExtResource("5")

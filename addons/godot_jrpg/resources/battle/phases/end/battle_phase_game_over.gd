@@ -11,4 +11,5 @@ func resolve(engine: BattleEngine):
 	var flow = CommandList.new()
 	flow.add_command(CommandChangeScene.create(game_over_scene))
 	EventRunner.run(flow)
-	await Fade.fade_in(4.0).finished
+	# Not awaited: changing the scene removes the battle that is running this phase.
+	Fade.fade_in(4.0)

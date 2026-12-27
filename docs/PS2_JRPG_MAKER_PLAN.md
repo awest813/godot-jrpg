@@ -106,8 +106,8 @@ chests, fight visible or random encounters, level up, equip, save, reload, and b
 ### Performance target
 
 **Decided:** no web or low-end-device export, but the low preset must run on somewhat modern integrated
-graphics. Proposed test baseline, to confirm in M1: Intel Iris Xe or Radeon Vega/600M-class graphics,
-60 fps on Low at 1080p output with 640x448 internal 3D, in the heaviest battle and field scene.
+graphics: **30 fps on Low at 720p output** with 640x448 internal 3D, in the heaviest battle and field
+scene. Proposed test hardware, to confirm in M1: Intel Iris Xe or Radeon Vega/600M-class graphics.
 
 | Preset | Internal 3D | Shadows | Effects |
 |---|---|---|---|
@@ -191,13 +191,16 @@ Presentation    BattleStage3D, BattlerView3D, camera, HUD   |  HeadlessPresenter
 | `BattleEnemyUI`, face-only players | `BattlerView3D` for both sides |
 | `EnemySettings.position/size` | `FormationSlot` markers + optional offset |
 | `BattleSettings.background` | `BattleStage3D` scene |
-| `PhantomCamera2D` | Phantom Camera 3D: follow, fixed-angle zones, battle shots |
+| `PhantomCamera2D` | Phantom Camera 3D: follow, battle shots |
 
 ## 5. Milestones
 
 Each ends with something that runs. Sizes are relative.
 
 ### M0 - Safe foundation (S)
+**Status: done.** Section 2 describes the code before it. `CommandCameraShake` only warns for now, because
+no camera has a `shake()` method; it gets a real one with the 3D camera.
+
 - Pin plugin versions; fix the `godot_ai` reference; add a headless test runner and CI.
 - Write failing tests for every item in 2.1 and 2.2, then fix them. Item 2 gets a minimal fix here: save
   the party's changed values. The full save format comes in M2.
@@ -207,7 +210,7 @@ Each ends with something that runs. Sizes are relative.
 
 ### M1 - PS2 look and feel spike (S, can run alongside M0)
 - One small room and one rigged character: internal resolution, shared shader, fog, blob shadow, bloom,
-  follow and fixed cameras, controller movement.
+  follow camera, controller movement.
 - Decide the renderer. With web export out, start from Mobile and compare it with Compatibility and
   Forward+ on real integrated graphics: frame time, lightmap **baking** and post-processing. Do not lock in
   lighting before this. Needs a physical test machine; a cloud session has no GPU.
@@ -277,10 +280,7 @@ standalone editor, and reinforcement-learning integration (the headless core kee
 | Plugin or standalone app | Godot plugin |
 | Drop 2D after M3 | Yes |
 | First battle style | FFX-style CTB; round-based is not in v1 |
-| Web / low-end devices | No, but Low must run on somewhat modern integrated graphics |
+| Web / low-end devices | No, but Low must reach 30 fps at 720p on somewhat modern integrated graphics |
+| Field camera | Follow camera |
 
-Still open, needed by M1:
-
-- **Field camera:** the plan assumes a follow camera plus optional fixed-angle zones.
-- **Integrated-graphics baseline:** the plan proposes Iris Xe / Radeon Vega class at 60 fps.
-Neither blocks M0.
+Fixed-angle camera zones are optional and only come after v1.

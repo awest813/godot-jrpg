@@ -1,9 +1,19 @@
+## The content of a save file.
+##
+## It stores only what changed during the game, as plain values and the UIDs of the project's
+## resources. It never stores the resources themselves: a saved reference points back to the original
+## file, without the player's progress.
 class_name SaveState extends Resource
+
+## Increase this when the format changes in a way that old files can't be read.
+const CURRENT_VERSION := 1
 
 const SAVE_GAME_PATH:= "user://saves/save_game.tres"
 
-@export var party: Party
-@export var switches: Dictionary[String, Switch]
+## The version of the format. Files made before versions existed have 0, and no party data.
+@export var version: int = 0
+@export var party_data: Dictionary
+@export var switch_data: Dictionary[String, bool]
 @export var current_scene_path: String
 @export var player_position: Vector2
 @export var current_time: String
@@ -13,13 +23,177 @@ const SAVE_GAME_PATH:= "user://saves/save_game.tres"
 @export var language: GameManager.Languages
 @export var difficulty: GameManager.Difficulties
 
+func is_compatible() -> bool:
+	return version == CURRENT_VERSION
+
+# --- Party ---
+func store_party(party: Party) -> void:
+	version = CURRENT_VERSION
+	party_data = {
+		"money": party.money,
+		"items": store_amounts(party.inventory.items),
+		"equippables": store_amounts(party.inventory.equippables),
+		"players": party.players.map(store_player),
+	}
+
+## Rebuilds the party. [param starting_party] is used only to find players that are not saved in
+## their own file.
+func restore_party(starting_party: Party) -> Party:
+	var party := Party.new()
+	party.money = party_data.money
+	party.inventory = Inventory.new()
+	restore_amounts(party_data.items, party.inventory)
+	restore_amounts(party_data.equippables, party.inventory)
+	for data: Dictionary in party_data.players:
+		var player := restore_player(data, starting_party)
+		if player:
+			party.players.append(player)
+	return party
+
+func store_player(player: Player) -> Dictionary:
+	var growth := {}
+	var modifiers := {}
+	player.stats.initialize_stat_map()
+	for stat_name: StringName in player.stats.stat_map:
+		var stat: Stat = player.stats.stat_map[stat_name]
+		if stat:
+			growth[String(stat_name)] = stat.level_growth_value
+			modifiers[String(stat_name)] = stat.modifiers.map(func(mod: StatModifier):
+				return [String(mod.id), mod.value_multiply, mod.value_add, mod.duration])
+
+	var equip := {}
+	for slot_name in EquipmentSlots.SLOT_NAMES:
+		equip[slot_name] = get_id(player.equip.get(slot_name).item)
+
+	return {
+		"id": path_to_id(player.definition_path),
+		"name": player.name,
+		"level": player.level,
+		"xp": player.xp,
+		"hp": player.current_hp,
+		"mp": player.current_mp,
+		"growth": growth,
+		"modifiers": modifiers,
+		"equip": equip,
+		"status": player.status.map(func(s: Status): return [get_id(s), s.tick]),
+		"skills": player.skills.map(get_id),
+		"grimoire": player.grimoire.skills.map(get_id) if player.grimoire else [],
+	}
+
+func restore_player(data: Dictionary, starting_party: Party) -> Player:
+	var definition := load_id(data.id) as Player
+	if definition == null:
+		for candidate in starting_party.players:
+			if candidate.name == data.name:
+				definition = candidate
+	if definition == null:
+		push_error("[SaveState] The player %s does not exist anymore." % data.name)
+		return null
+
+	var player := definition.create_runtime_copy() as Player
+	player.name = data.name
+	player.level = data.level
+	player.xp = data.xp
+	for stat_name: String in data.growth:
+		var stat := player.stats.get_stat_by_name(stat_name)
+		stat.level_growth_value = data.growth[stat_name]
+		for mod: Array in data.modifiers[stat_name]:
+			stat.add_modifier(StatModifier.new(StringName(mod[0]), mod[1], mod[2], mod[3]))
+	for slot_name: String in data.equip:
+		player.equip.get(slot_name).item = load_id(data.equip[slot_name])
+
+	player.status.clear()
+	for entry: Array in data.status:
+		var status := load_id(entry[0]) as Status
+		if status:
+			status = status.create_runtime_copy()
+			status.tick = entry[1]
+			player.status.append(status)
+	player.skills.assign(data.skills.map(load_id).filter(func(skill): return skill != null))
+	if player.grimoire:
+		player.grimoire.skills.assign(data.grimoire.map(load_id).filter(func(skill): return skill != null))
+
+	# HP and MP go last, because their limits depend on everything above.
+	player.refresh_traits()
+	player.current_hp = data.hp
+	player.current_mp = data.mp
+	return player
+
+# --- Inventory ---
+func store_amounts(amounts: Dictionary) -> Dictionary:
+	var data := {}
+	for stuff: Stuff in amounts:
+		var id := get_id(stuff)
+		if id != "":
+			data[id] = amounts[stuff]
+	return data
+
+func restore_amounts(data: Dictionary, inventory: Inventory) -> void:
+	for id: String in data:
+		var stuff := load_id(id) as Stuff
+		if stuff:
+			inventory.add_item(stuff, data[id])
+
+# --- Switches ---
+func store_switches(switches: Dictionary[String, Switch]) -> void:
+	switch_data = {}
+	for switch_name in switches:
+		switch_data[switch_name] = switches[switch_name].value
+
+func restore_switches(starting_switches: Dictionary[String, Switch]) -> Dictionary[String, Switch]:
+	var switches: Dictionary[String, Switch] = {}
+	for switch_name in starting_switches:
+		switches[switch_name] = starting_switches[switch_name].duplicate()
+	for switch_name in switch_data:
+		if not switches.has(switch_name):
+			switches[switch_name] = Switch.new()
+		switches[switch_name].value = switch_data[switch_name]
+	return switches
+
+# --- Identifiers ---
+## Returns the identifier written in the file for one of the project's resources, or an empty text when
+## there is no resource. It is the UID of the resource's file, which survives moving or renaming it. A
+## resource embedded in another file gets "::" and its id inside that file.
+func get_id(resource: Resource) -> String:
+	if resource == null:
+		return ""
+	var path := resource.resource_path
+	if resource is Status and resource.definition_path != "":
+		path = resource.definition_path
+	if path == "":
+		push_error("[SaveState] %s can't be saved, because it is not part of any file." % resource)
+		return ""
+	return path_to_id(path)
+
+func path_to_id(path: String) -> String:
+	var parts := path.split("::")
+	parts[0] = ResourceUID.path_to_uid(parts[0])
+	return "::".join(parts)
+
+func load_id(id: String) -> Resource:
+	if id == "":
+		return null
+	var parts := id.split("::")
+	# An embedded resource is only available while the file around it is loaded.
+	var file: Resource = load(parts[0]) if ResourceLoader.exists(parts[0]) else null
+	var resource := file
+	if file and parts.size() > 1:
+		var path := "%s::%s" % [file.resource_path, parts[1]]
+		resource = load(path) if ResourceLoader.has_cached(path) else null
+	if resource == null:
+		push_error("[SaveState] The resource %s does not exist anymore." % id)
+	return resource
+
+# --- Files ---
 func write_save(path: String) -> void:
 	var directory_path := path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(directory_path):
 		DirAccess.make_dir_recursive_absolute(directory_path)
 	
 	print(path)
-	ResourceSaver.save(self, path)
+	var error := ResourceSaver.save(self, path)
+	if error != OK:
+		push_error("[SaveState] Can't write %s: %s" % [path, error_string(error)])
 
 func load_save() -> Resource:
 	if ResourceLoader.exists(SAVE_GAME_PATH):

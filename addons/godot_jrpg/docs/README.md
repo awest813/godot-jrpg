@@ -335,7 +335,7 @@ Interface screen management (Inventory, Equipment, Options) uses the Stack Patte
 
 The save system uses Godot's Resource files (Data-Driven architecture) to bundle all persistent variables into a single capsule before writing to disk.
 
-- **Direct Extraction:** The `save_game()` function in `GameManager` doesn't need to traverse the node tree. It simply creates a `SaveState` instance and injects the `party` (which already contains inventory, characters, and equipped levels), the `switches` (which track events and quest flags), and playtime.
+- **Direct Extraction:** The `save_game()` function in `GameManager` doesn't need to traverse the node tree. It creates a `SaveState` that stores what changed during the game as plain values (levels, XP, HP, equipment, inventory, money, switches), and refers to the project's resources by UID. Resources are not stored directly: a saved reference would point back to the original file and lose the player's progress.
     
 - **Safe Loading:** To prevent malicious code injection or data corruption when reading a save file altered by the player, loading uses a `SafeResourceLoader` (or strict integrity checks) to load the `SaveState` back into memory, injecting it back into the `GameManager`.
     
@@ -570,7 +570,7 @@ A `CommandList` is a container (also a `Resource`) that stores an `Array[Command
 
 The `EventRunner` is the global node responsible for reading `CommandLists` and processing them.
 
-- **Sequential Execution:** It iterates through the command list. For each command, it calls `resolve()`. If the command is a "wait" type (`is_wait`), the `EventRunner` uses an `await command.finished` before moving to the next.
+- **Sequential Execution:** It iterates through the command list. For each command, it calls `resolve()`. If the command is a "wait" type (`is_wait`), the `EventRunner` waits for its `finished` signal before moving to the next, so every command must emit it.
     
 - **Game State:** Generally, when starting an `EventRunner`, the `GameManager` transitions to a `MAP_ACT` or `BATTLE_ACT` state, blocking player inputs so the scene plays out without interference.
     

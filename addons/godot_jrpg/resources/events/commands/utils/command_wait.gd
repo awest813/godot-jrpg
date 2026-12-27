@@ -10,6 +10,7 @@ static func create(_duration: float) -> CommandWait:
 
 func resolve() -> void:
 	print("[CommandWait] Starting wait for %s seconds." % duration)
-	await Director.instance.get_tree().create_timer(duration).timeout
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.create_timer(duration).timeout
 	print("[CommandWait] Wait finished.")
 	finished.emit()

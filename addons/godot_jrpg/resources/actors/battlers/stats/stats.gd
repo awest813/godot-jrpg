@@ -46,11 +46,11 @@ class_name Stats extends Resource
 ## Internal cache for searches by name.
 var stat_map: Dictionary = {}
 
-## Returns stat corresponding by name (ex: &"Attack")
+## Returns the stat with this name. Both &"attack" and &"Attack" are accepted, and also &"HP Regen".
 func get_stat_by_name(stat_name: StringName) -> Stat:
 	if stat_map.is_empty():
 		initialize_stat_map()
-	return stat_map.get(stat_name)
+	return stat_map.get(StringName(stat_name.to_lower().replace(" ", "_").replace("-", "_")))
 
 ## Maps Stats to its IDs.
 func initialize_stat_map() -> void:

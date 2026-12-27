@@ -22,7 +22,10 @@ func resolve(engine: BattleEngine):
 			if randf() <= loot.chance:
 				dropped_items.append(loot.item)
 				
-	var party: Party = engine.battle_settings.party
+	var party: Party = GameManager.party
+
+	for player in engine.players:
+		player.remove_temporary_modifiers()
 
 	if total_money > 0:
 		party.add_money(total_money)

@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://dh2xmelh50nrm" path="res://addons/godot_jrpg/resources/formulas/damage/formula_damage_rpg_maker.gd" id="3_lci8g"]
 [ext_resource type="Resource" uid="uid://creqo0s1k7tlr" path="res://addons/godot_jrpg/resources/battle/battle_signals.tres" id="4_nterj"]
 [ext_resource type="Script" uid="uid://d2ehgkrinrjq7" path="res://addons/godot_jrpg/resources/formulas/hit_chance/formula_hit_chance_always.gd" id="5_cpmal"]
-[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/tests/battle/settings/test_battle_settings.tres" id="5_cuiqo"]
+[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/demo/battle/battle_settings.tres" id="5_cuiqo"]
 [ext_resource type="Script" uid="uid://cyias6dpfredp" path="res://addons/godot_jrpg/nodes/battle/battle_ui.gd" id="6_ai006"]
 [ext_resource type="Script" uid="uid://cxvldb77hafxl" path="res://addons/godot_jrpg/resources/formulas/critical_chance/formula_critical_chance_pokemon.gd" id="7_85kgi"]
 [ext_resource type="PackedScene" uid="uid://bakdaco2wh4pb" path="res://addons/godot_jrpg/nodes/battle/battlers/enemies/battle_enemy_ui.tscn" id="7_e54bw"]

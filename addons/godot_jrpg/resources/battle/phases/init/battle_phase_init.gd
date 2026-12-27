@@ -23,8 +23,8 @@ func resolve(engine: BattleEngine):
 func setup_players(engine: BattleEngine) -> void:
 	var handlers_root = engine.get_node("../BattleInputHandlers")
 
-	for i in range(engine.battle_settings.party.players.size()):
-		var player: Player = engine.battle_settings.party.players[i]
+	for i in range(GameManager.party.players.size()):
+		var player: Player = GameManager.party.players[i]
 		var ctrl = player.controller
 
 		if ctrl is PlayerManualController:
@@ -54,7 +54,7 @@ func define_leader(engine: BattleEngine) -> void:
 
 func setup_enemies(engine: BattleEngine) -> void:
 	for i in range(engine.battle_settings.enemies.size()):
-		var enemy: Enemy = engine.battle_settings.enemies[i].enemy.duplicate(true)
+		var enemy: Enemy = engine.battle_settings.enemies[i].enemy.create_runtime_copy()
 		var ctrl: EnemyController = enemy.controller
 		ctrl.setup(engine, null, null)
 		engine.add_battle_battler(enemy)

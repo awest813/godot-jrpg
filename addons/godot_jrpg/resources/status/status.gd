@@ -76,6 +76,15 @@ enum ACTION_RESTRICTIONS {NOTHING, CANT_ACT, ATTACK_FOE, ATTACK_ALLY, ATTACK_BOT
 
 ## The tick to count the effect duration.
 var tick: int = 0
+## The path of the resource this status was copied from. See [method create_runtime_copy].
+var definition_path: String = ""
+
+## Returns a copy that counts its own turns.
+func create_runtime_copy() -> Status:
+	var copy: Status = duplicate()
+	copy.definition_path = definition_path if definition_path else resource_path
+	copy.tick = tick
+	return copy
 
 func process_duration() -> bool:
 	if is_dead_state:

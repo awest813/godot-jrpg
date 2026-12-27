@@ -31,6 +31,8 @@ Godot JRPG is a framework for building 2D JRPGs (Japanese Role Playing Games) in
 2. Install *[gd-plug](https://godotengine.org/asset-library/asset/962)* plugin via [Godot Asset Store](https://godotengine.org/asset-library/asset)
 3. Execute: `godot --headless -s plug.gd install` to install third-party plugins.
 
+The project needs Godot 4.7. To check the installation, run the [automated tests](addons/godot_jrpg/tests/README.md).
+
 ## Documentation
 
 If you have any question, you can:
@@ -100,7 +102,7 @@ The project is structured in:
 This addon uses third-party plugins. You can install all at once using [gd-plug](https://github.com/imjp94/gd-plug).
 
 - [Phantom Camera](https://godotengine.org/asset-library/asset/1822), 
-- [Dialogue Manager 3](https://godotengine.org/asset-library/asset/3654)
+- [Dialogue Manager](https://godotengine.org/asset-library/asset/3654)
 - [Godot Safe Resource Loader](https://godotengine.org/asset-library/asset/2249)
 - [gd-plug - Plugin Manager](https://godotengine.org/asset-library/asset/962)
 - [gd-plug-ui - Plugin Manager UI](https://godotengine.org/asset-library/asset/1926)

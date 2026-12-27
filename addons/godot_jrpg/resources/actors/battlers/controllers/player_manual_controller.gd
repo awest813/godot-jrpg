@@ -5,6 +5,7 @@ class_name PlayerManualController extends PlayerController
 var engine: BattleEngine
 var handler: BattleInputHandler
 var actor: Battler
+var battle_connections: Array = []
 
 func setup(_engine: BattleEngine, _handler: BattleInputHandler, _actor: Battler):
 	engine = _engine
@@ -12,13 +13,25 @@ func setup(_engine: BattleEngine, _handler: BattleInputHandler, _actor: Battler)
 	actor = _actor
 	handler.action_pressed.connect(_on_action_pressed)
 	handler.cancel_pressed.connect(_on_cancel_pressed)
-	engine.battle_signals.fight_button_up.connect(_on_fight_button_up)
-	engine.battle_signals.player_selected.connect(_on_player_selected)
-	engine.battle_signals.attack_button_up.connect(_on_attack_button_up)
-	engine.battle_signals.defend_button_up.connect(_on_defend_button_up)
-	engine.battle_signals.items_button_up.connect(_on_items_button_up)
-	engine.battle_signals.skills_button_up.connect(_on_skills_button_up)
-	engine.battle_signals.enemy_button_up.connect(_on_enemy_button_up)
+	connect_battle_signal(engine.battle_signals.fight_button_up, _on_fight_button_up)
+	connect_battle_signal(engine.battle_signals.player_selected, _on_player_selected)
+	connect_battle_signal(engine.battle_signals.attack_button_up, _on_attack_button_up)
+	connect_battle_signal(engine.battle_signals.defend_button_up, _on_defend_button_up)
+	connect_battle_signal(engine.battle_signals.items_button_up, _on_items_button_up)
+	connect_battle_signal(engine.battle_signals.skills_button_up, _on_skills_button_up)
+	connect_battle_signal(engine.battle_signals.enemy_button_up, _on_enemy_button_up)
+	engine.tree_exiting.connect(disconnect_battle_signals, CONNECT_ONE_SHOT)
+
+func connect_battle_signal(battle_signal: Signal, callable: Callable) -> void:
+	battle_signal.connect(callable)
+	battle_connections.append([battle_signal, callable])
+
+## The controller and [BattleSignals] outlive the battle, so without this the controller would react to
+## the next battles too.
+func disconnect_battle_signals() -> void:
+	for connection in battle_connections:
+		connection[0].disconnect(connection[1])
+	battle_connections.clear()
 
 func _on_action_pressed():
 	print(engine.current_phase)

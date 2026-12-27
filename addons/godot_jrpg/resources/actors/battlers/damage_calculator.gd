@@ -58,15 +58,8 @@ func calculate_effect_damage(effect: Effect, attacker: Battler, defender: Battle
 	damage = get_effect_modified_damage(effect, attacker, defender, damage)
 	damage = get_effect_elemental_damage(effect, attacker, defender, damage)
 	if effect is EffectDamage:
-		if effect.is_critical and effect.critical_chance_formula != null and engine.is_effect_critical(effect, attacker, defender):
-			damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
+		damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
 	return int(max(damage, 0))
-
-## Calculate the critical damage for an effect.
-func calculate_effect_critical_damage(damage: int):
-	var param = FormulaEffectCriticalDamageParameter.new()
-	var critical_multiplier = critical_damage_formula.calculate(param)
-	return int(critical_multiplier * damage)
 
 func get_effect_modified_damage(effect: Effect, attacker: Battler, defender: Battler, damage: int) -> int:
 	damage = attacker.trait_aggregator.get_effect_damage_dealt_modified(damage)
@@ -82,9 +75,9 @@ func get_effect_elemental_damage(effect: Effect, attacker: Battler, defender: Ba
 
 ## Get the critical damage for an effect, if critical attack success.
 func get_effect_critical_damage(effect: Effect, attacker: Battler, defender: Battler, damage: int, engine: BattleEngine) -> int:
-	if effect.is_critical:
+	if effect.is_critical and effect.critical_chance_formula != null:
 		if engine.is_effect_critical(effect, attacker, defender):
-			var crit_damage = calculate_effect_critical_damage(int(damage))
+			var crit_damage = calculate_critical_damage(int(damage))
 			damage = int(crit_damage)
 			print("[BattleEngine] ", attacker.name, " dealt effect critical damage to ", defender.name)
 	return damage

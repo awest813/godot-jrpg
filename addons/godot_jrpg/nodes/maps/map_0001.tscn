@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bv6eri7u646de" path="res://addons/godot_jrpg/nodes/events/event.gd" id="7_b8y8i"]
 [ext_resource type="Script" uid="uid://uequjhjx8251" path="res://addons/godot_jrpg/nodes/events/event_buses/map_0001/door.gd" id="7_dq5tp"]
 [ext_resource type="Resource" uid="uid://cyaollbsyg54m" path="res://addons/godot_jrpg/resources/dialogues/door.dialogue" id="8_qx3w4"]
-[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/tests/battle/settings/test_battle_settings.tres" id="9_wa8n0"]
+[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/demo/battle/battle_settings.tres" id="9_wa8n0"]
 [ext_resource type="Script" uid="uid://bsayvema7ulaa" path="res://addons/godot_jrpg/nodes/events/event_buses/map_0001/water_well.gd" id="10_7yq6e"]
 [ext_resource type="Resource" uid="uid://br6oi3lw1ysvn" path="res://addons/godot_jrpg/resources/dialogues/water_well.dialogue" id="11_ow71e"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="11_wevp0"]

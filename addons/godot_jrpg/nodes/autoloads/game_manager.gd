@@ -10,7 +10,10 @@ enum Languages {EN,PT,ES}
 enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var difficulty: Difficulties = Difficulties.HARD
 
+## The party being played. The one set in the editor is the starting party: it is copied when a game
+## starts, so it never changes.
 @export var party: Party
+## The current switches. Like [member party], the ones set in the editor are the starting values.
 @export var switches: Dictionary[String, Switch]
 @export var money_name: String
 @export var map_player: PackedScene
@@ -22,6 +25,14 @@ var can_open_menu: bool = false
 var can_act: bool = true
 var pending_player_position: Vector2 = Vector2.ZERO
 var _has_pending_player_position: bool = false
+
+var starting_party: Party
+var starting_switches: Dictionary[String, Switch]
+
+func _ready() -> void:
+	starting_party = party
+	starting_switches = switches
+	start_new_game()
 
 func change_game_state(state: GameStates):
 	last_game_state = game_state
@@ -69,36 +80,48 @@ func pop_pending_player_position() -> Vector2:
 func has_pending_position() -> bool:
 	return _has_pending_player_position
 
+## Starts over with a fresh copy of the party and switches set in the editor.
+func start_new_game() -> void:
+	party = starting_party.create_runtime_copy()
+	switches = {}
+	for switch_name in starting_switches:
+		switches[switch_name] = starting_switches[switch_name].duplicate()
+	steps_walked = 0
+	time_played = 0
+
 func save_game(path: String):
 	var save := SaveState.new()
 
-	save.party = party
-	save.switches = switches
+	save.store_party(party)
+	save.store_switches(switches)
 	save.game_state = game_state
 	save.last_game_state = last_game_state
 	save.language = language
 	save.difficulty = difficulty
 
-	save.current_scene_path = get_tree().current_scene.scene_file_path
+	var scene := Director.get_active_scene()
+	save.current_scene_path = scene.scene_file_path
 
-	var players = get_tree().get_nodes_in_group("player")
-	if not players.is_empty():
-		save.player_position = players[0].position
+	for player in get_tree().get_nodes_in_group("player"):
+		if scene.is_ancestor_of(player):
+			save.player_position = player.position
 
 	if path == "":
 		path = save.get_next_save_path()
 
 	save.write_save(path)
 	
-func load_game(path: String) -> void:
-	var save = SafeResourceLoader.load(path) as SaveState
+## Loads a save file and opens its map. Returns false, changing nothing, if the file can't be used.
+func load_game(path: String) -> bool:
+	# Without the cache, otherwise a file that was saved again would load its old content.
+	var save = SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveState
 
-	if save == null:
+	if save == null or not save.is_compatible():
 		push_error("[GameManager]: Error loading save file: " + path)
-		return
+		return false
 
-	party = save.party
-	switches = save.switches
+	party = save.restore_party(starting_party)
+	switches = save.restore_switches(starting_switches)
 	game_state = save.game_state
 	last_game_state = save.last_game_state
 	language = save.language
@@ -108,6 +131,10 @@ func load_game(path: String) -> void:
 	_has_pending_player_position = true
 
 	if save.current_scene_path != "":
-		get_tree().change_scene_to_file(save.current_scene_path)
+		if Director.instance:
+			Director.instance.replace_scene(load(save.current_scene_path).instantiate())
+		else:
+			get_tree().change_scene_to_file(save.current_scene_path)
 	
 	print("[GameManager]: Game loaded.", path)
+	return true

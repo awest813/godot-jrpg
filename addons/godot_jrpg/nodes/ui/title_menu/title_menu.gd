@@ -33,6 +33,7 @@ func _exit_tree() -> void:
 func _on_new_game_button_pressed():
 	UI.set_ui_lock(true)
 	await Fade.fade_out(4.0).finished
+	GameManager.start_new_game()
 	var command_list = CommandList.new()
 	var command_change_scene = CommandChangeScene.create(first_map)
 	command_list.add_command(command_change_scene)

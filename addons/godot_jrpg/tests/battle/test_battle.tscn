@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://n2b7ojicu1g0" path="res://addons/godot_jrpg/nodes/battle/battle_engine.gd" id="2_adona"]
 [ext_resource type="Script" uid="uid://dh2xmelh50nrm" path="res://addons/godot_jrpg/resources/formulas/damage/formula_damage_rpg_maker.gd" id="3_7on8q"]
 [ext_resource type="Resource" uid="uid://creqo0s1k7tlr" path="res://addons/godot_jrpg/resources/battle/battle_signals.tres" id="4_655j7"]
-[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/tests/battle/settings/test_battle_settings.tres" id="5_i015i"]
+[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/demo/battle/battle_settings.tres" id="5_i015i"]
 [ext_resource type="Script" uid="uid://cyias6dpfredp" path="res://addons/godot_jrpg/nodes/battle/battle_ui.gd" id="6_7on8q"]
 [ext_resource type="Texture2D" uid="uid://d52xi71py1jf" path="res://addons/godot_jrpg/assets/sprites/battle/backgrounds/back-desert-005.jpg" id="7_4qrtq"]
 [ext_resource type="Script" uid="uid://t4cbxo4nowao" path="res://addons/godot_jrpg/nodes/battle/battle_vfx_player.gd" id="8_vfxpl"]

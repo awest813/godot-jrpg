@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://dtd4ygp60xnpt" path="res://addons/godot_jrpg/resources/actors/battlers/players/player.gd" id="1_sadef"]
 [ext_resource type="Resource" uid="uid://b0c02wq5ttngw" path="res://addons/godot_jrpg/resources/stuff/inventory.tres" id="1_t61ht"]
 [ext_resource type="Script" uid="uid://bolkcf4dvwgu5" path="res://addons/godot_jrpg/resources/actors/party.gd" id="2_jxybv"]
-[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/tests/actors/battlers/players/test_player_1.tres" id="3_78mbn"]
-[ext_resource type="Resource" uid="uid://c0bhjkxrged" path="res://addons/godot_jrpg/tests/actors/battlers/players/test_player_2.tres" id="4_8ygxl"]
-[ext_resource type="Resource" uid="uid://b5rmkhl73blly" path="res://addons/godot_jrpg/tests/actors/battlers/players/test_player_3.tres" id="5_1p5i3"]
-[ext_resource type="Resource" uid="uid://bk0otfxgmtbe5" path="res://addons/godot_jrpg/tests/actors/battlers/players/test_player_4.tres" id="6_6vggn"]
+[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/demo/actors/players/player_1.tres" id="3_78mbn"]
+[ext_resource type="Resource" uid="uid://c0bhjkxrged" path="res://addons/godot_jrpg/demo/actors/players/player_2.tres" id="4_8ygxl"]
+[ext_resource type="Resource" uid="uid://b5rmkhl73blly" path="res://addons/godot_jrpg/demo/actors/players/player_3.tres" id="5_1p5i3"]
+[ext_resource type="Resource" uid="uid://bk0otfxgmtbe5" path="res://addons/godot_jrpg/demo/actors/players/player_4.tres" id="6_6vggn"]
 
 [resource]
 script = ExtResource("2_jxybv")

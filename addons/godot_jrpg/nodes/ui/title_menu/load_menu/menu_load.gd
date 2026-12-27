@@ -54,7 +54,10 @@ func create_label(text: String) -> void:
 func _on_load_selected(path: String) -> void:
 	UI.set_ui_lock(true)
 	await Fade.fade_out(4.0).finished
-	GameManager.load_game(path)
+	if not GameManager.load_game(path):
+		await Fade.fade_in(1.0).finished
+		UI.set_ui_lock(false)
+		return
 	GameManager.change_game_state(GameManager.GameStates.MAP)
 	Fade.fade_in(4.0)
 	queue_free()

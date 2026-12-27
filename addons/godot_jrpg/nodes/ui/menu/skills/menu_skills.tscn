@@ -4,7 +4,7 @@
 [ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="2_8i58q"]
 [ext_resource type="PackedScene" uid="uid://cxrd7dc55w10j" path="res://addons/godot_jrpg/nodes/ui/menu/skills/skill_button.tscn" id="3_kbbal"]
 [ext_resource type="PackedScene" uid="uid://cj4fc7fekwmep" path="res://addons/godot_jrpg/nodes/ui/menu/players/menu_skills_player_button.tscn" id="4_8i58q"]
-[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/tests/actors/battlers/players/test_player_1.tres" id="5_tgggf"]
+[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/demo/actors/players/player_1.tres" id="5_tgggf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3a138"]
 bg_color = Color(0.6, 0.6, 0.6, 0)

@@ -14,13 +14,13 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 ## The battler current HP. It emits a signal on changing.
 @export var current_hp: int:
 	set(val):
-		current_hp = clamp(val, 0, stats.hp.get_value())
+		current_hp = clamp(val, 0, get_max_hp()) if stats else val
 		if hp_changed.get_connections().size() > 0:
 			hp_changed.emit(current_hp)
 ## The battler current MP. It emits a signal on changing.
 @export var current_mp: int:
 	set(val):
-		current_mp = clamp(val, 0, stats.mp.get_value())
+		current_mp = clamp(val, 0, get_max_mp()) if stats else val
 		if mp_changed.get_connections().size() > 0:
 			mp_changed.emit(current_mp)
 ## The [TraitList] for the battler.
@@ -38,6 +38,8 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 var trait_aggregator: TraitAggregator
 ## The last damage taken, used for display purposes.
 var last_damage_taken: int = 0
+## The path of the resource this battler was copied from. See [method create_runtime_copy].
+var definition_path: String = ""
 
 @warning_ignore_start("unused_signal")
 ## Used to change values in [Bar] and [BarLabel].
@@ -47,20 +49,36 @@ signal mp_changed
 func _init() -> void:
 	trait_aggregator = TraitAggregatorScript.new(self)
 
-func _ready() -> void:
-	var unique_status: Array[Status] = []
+## Returns a copy that can change during the game (HP, XP, status, equipment...) without changing the
+## resource it came from. Always play with a copy: resources are shared and stay loaded, so changing
+## them would leak into other battlers and into a new game.
+func create_runtime_copy() -> Battler:
+	var copy: Battler = duplicate(true)
+	copy.definition_path = definition_path if definition_path else resource_path
+	copy.stats = stats.duplicate(true)
+	copy.skills = skills.duplicate()
+	if grimoire:
+		copy.grimoire = grimoire.create_runtime_copy()
+	copy.status = []
 	for s in status:
 		if s != null:
-			var clone = s.duplicate(true)
-			clone.tick = 0
-			unique_status.append(clone)
-	status = unique_status
+			copy.status.append(s.create_runtime_copy())
+	copy.refresh_traits()
+	return copy
+
+## Collects the traits again and keeps HP and MP inside their new limits. Call it after any change in
+## equipment, status or level.
+func refresh_traits() -> void:
+	trait_aggregator.refresh()
+	if current_hp > get_max_hp():
+		current_hp = get_max_hp()
+	if current_mp > get_max_mp():
+		current_mp = get_max_mp()
 
 ## Adds a status to battler.
 func add_status(_status: Status) -> void:
-	var new_status = _status.duplicate()
-	status.append(new_status)
-	trait_aggregator.refresh()
+	status.append(_status.create_runtime_copy())
+	refresh_traits()
 
 ## Removes a status safely by checking its name.
 func remove_status(status_to_remove: Status) -> bool:
@@ -71,11 +89,11 @@ func remove_status(status_to_remove: Status) -> bool:
 			removed = true
 	
 	if removed:
-		trait_aggregator.refresh()
+		refresh_traits()
 		
 	return removed
 
-## Updates the status for battler.
+## Counts one turn for the battler's status and temporary stat modifiers, removing the expired ones.
 func update_status() -> void:
 	var expired: Array[Status] = []
 	for s in status:
@@ -83,7 +101,17 @@ func update_status() -> void:
 			expired.append(s)
 	for s in expired:
 		remove_status(s)
-		trait_aggregator.refresh()
+	for stat in stats.get_all_stats():
+		if stat:
+			stat.update_modifiers()
+	refresh_traits()
+
+## Removes the stat modifiers that last a number of turns. Permanent ones are kept.
+func remove_temporary_modifiers() -> void:
+	for stat in stats.get_all_stats():
+		if stat:
+			stat.remove_temporary_modifiers()
+	refresh_traits()
 
 ## Checks if battler is alive.
 func is_alive() -> bool:
@@ -113,7 +141,7 @@ func take_damage(damage: int) -> void:
 func die() -> void:
 	status.clear()
 	status.append(dead_status)
-	trait_aggregator.refresh()
+	refresh_traits()
 
 # --- Get stats methods ---
 # -- Main stats --

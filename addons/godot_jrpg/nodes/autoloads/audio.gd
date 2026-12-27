@@ -7,6 +7,9 @@ var music_player: AudioStreamPlayer
 var is_sound_canceled: bool
 
 func play_sfx(sfx: SFX, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	if not sfx or not sfx.stream:
+		push_warning("[Audio] The SFX has no stream.")
+		return
 	var sfx_player := AudioStreamPlayer.new()
 	sfx_player.bus = sfx.bus
 	sfx_player.stream = sfx.stream

@@ -45,6 +45,7 @@ func rebuild_menu() -> void:
 		var btn: BattleSkillButton = skill_button.instantiate()
 		btn.skill = skill
 		btn.text = tr(skill.display_name)
+		btn.disabled = not skill.can_pay_cost(current_player)
 		skills_grid.add_child(btn)
 
 	lock_focus_boundaries()

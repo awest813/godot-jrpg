@@ -1,6 +1,5 @@
 class_name FormulaEffectChanceBasic extends FormulaEffectChance
 
-@warning_ignore("unused_parameter")
+## The chance to hit: 100% minus the defender's effect dodge.
 func calculate(param: FormulaEffectChanceParameter) -> float:
-	var chance = param.defender.get_effect_dodge()
-	return chance
+	return 1.0 - clampf(param.defender.get_effect_dodge() / 100.0, 0.0, 1.0)

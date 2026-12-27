@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://de6e343s07542"]
 
 [ext_resource type="Script" uid="uid://c7ky1iwx7lyhq" path="res://addons/godot_jrpg/nodes/ui/menu/status/menu_status.gd" id="1_li2ur"]
-[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/tests/actors/battlers/players/test_player_1.tres" id="2_li2ur"]
+[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/demo/actors/players/player_1.tres" id="2_li2ur"]
 [ext_resource type="PackedScene" uid="uid://pwpqnggbxhst" path="res://addons/godot_jrpg/nodes/ui/menu/status/status_icon.tscn" id="3_p3x7g"]
 [ext_resource type="Script" uid="uid://bjn8a8svw8sat" path="res://addons/godot_jrpg/nodes/ui/bars/bar_label.gd" id="3_q3rv0"]
 [ext_resource type="Script" uid="uid://bcujvgam7focj" path="res://addons/godot_jrpg/nodes/ui/bars/bar.gd" id="4_li2ur"]

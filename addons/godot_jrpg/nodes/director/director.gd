@@ -2,7 +2,7 @@ class_name Director extends Node
 
 static var instance: Director
 
-@export var is_testing: bool = true
+@export var is_testing: bool = false
 
 # Scenes
 @export_category("Scenes")
@@ -23,6 +23,17 @@ var current_scene: Node
 
 func _enter_tree() -> void:
 	instance = self
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
+
+## Returns the scene being played, with or without a [Director].
+static func get_active_scene() -> Node:
+	if instance:
+		return instance.current_scene
+	return (Engine.get_main_loop() as SceneTree).current_scene
+
 
 func _ready() -> void:
 	if is_testing:
@@ -57,7 +68,11 @@ func run_test_flow():
 	await EventRunner.run(flow)
 
 func replace_scene(new_scene: Node):
-	if current_scene:
+	# Other children, like a battle, belong to the old scene. The old scene itself may be outside the
+	# tree, because a battle takes the map out of it.
+	for child in get_children():
+		child.queue_free()
+	if is_instance_valid(current_scene):
 		current_scene.queue_free()
 	current_scene = new_scene
 	add_child(current_scene)

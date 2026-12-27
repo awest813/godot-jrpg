@@ -3,8 +3,7 @@
 [ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="1_aktwg"]
 [ext_resource type="Texture2D" uid="uid://wvlansnbbrhq" path="res://addons/godot_jrpg/assets/sprites/battle/backgrounds/battleback10.png" id="1_se7h6"]
 [ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="2_gkfds"]
-[ext_resource type="Resource" uid="uid://boliaxia5nxax" path="res://addons/godot_jrpg/tests/actors/battlers/enemies/test_enemy_1/test_enemy_1.tres" id="3_48oi4"]
-[ext_resource type="Resource" uid="uid://v6gnmntcrn3t" path="res://addons/godot_jrpg/tests/actors/test_party.tres" id="3_kj461"]
+[ext_resource type="Resource" uid="uid://boliaxia5nxax" path="res://addons/godot_jrpg/demo/actors/enemies/enemy_1.tres" id="3_48oi4"]
 
 [sub_resource type="Resource" id="Resource_y837g"]
 script = ExtResource("1_aktwg")
@@ -31,6 +30,5 @@ metadata/_custom_type_script = "uid://dwf8a545xaiwc"
 script = ExtResource("2_gkfds")
 background = ExtResource("1_se7h6")
 background_size = Vector2(1281, 732)
-party = ExtResource("3_kj461")
 enemies = Array[ExtResource("1_aktwg")]([SubResource("Resource_y837g"), SubResource("Resource_x6y17"), SubResource("Resource_cqyd4")])
 metadata/_custom_type_script = "uid://bslf8ke3u3ub5"

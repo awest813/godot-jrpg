@@ -13,7 +13,8 @@ func resolve(engine: BattleEngine):
 				engine.battle_signals.message_emitted.emit(actor.name + " attacks " + target.name)
 				take_damage(engine, target)
 				engine.battle_signals.battler_damaged.emit(target)
-				await engine.battle_signals.damage_finished
+				if engine.visuals_enabled:
+					await engine.battle_signals.damage_finished
 			else:
 				engine.battle_signals.message_emitted.emit(actor.name + " missed the attack")
 				print("[BattleActionAttack] ", actor.name, " missed the attack to ", target.name)

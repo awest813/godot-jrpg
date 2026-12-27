@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Godot JRPG is a Godot 4.6 framework/addon for building classic 2D JRPGs, inspired by RPG Maker VX Ace. All code lives under `addons/godot_jrpg/` and is written in GDScript.
+Godot JRPG is a Godot 4.7 framework/addon for building classic 2D JRPGs, inspired by RPG Maker VX Ace. All code lives under `addons/godot_jrpg/` and is written in GDScript.
 
 ## Commands
 
@@ -28,7 +28,13 @@ godot --headless --path .
 godot --path . --scene addons/godot_jrpg/tests/battle/test_battle.tscn
 ```
 
-Tests are Godot scenes in `addons/godot_jrpg/tests/`. There is no CLI test runner — test scenes must be opened and run inside the Godot editor or via `godot --scene`.
+**Run the automated tests (exit code 1 on failure):**
+```
+godot --headless --path . --scene res://addons/godot_jrpg/tests/run_tests.tscn
+```
+Add `-- --filter=<text>` to run only the tests whose `file.method` contains the text. After adding or moving files, run `godot --headless --import` first.
+
+Automated tests are `TestCase` scripts in `tests/unit/` and `tests/integration/` (inside `addons/godot_jrpg/`); any script or engine error during a test fails it. CI runs them on every push. The other folders in `tests/` are scenes to open by hand. The default game data (party, classes, enemy, encounter) is in `addons/godot_jrpg/demo/`, and nothing outside `tests/` may depend on `tests/`.
 
 ## Architecture
 
@@ -36,7 +42,7 @@ Tests are Godot scenes in `addons/godot_jrpg/tests/`. There is no CLI test runne
 
 Registered in `project.godot`. These are always available globally:
 
-- **`GameManager`** — state machine (`INTRO`, `TITLE`, `MAP`, `MAP_ACT`, `MENU`, `BATTLE`, `BATTLE_ACT`, `DIALOGUE`, `GAME_OVER`). Controls `can_open_menu` and `can_act` flags. Also handles save/load.
+- **`GameManager`** — state machine (`INTRO`, `TITLE`, `MAP`, `MAP_ACT`, `MENU`, `BATTLE`, `BATTLE_ACT`, `DIALOGUE`, `GAME_OVER`). Controls `can_open_menu` and `can_act` flags. Also handles save/load. `party` is a runtime copy; the one set in the editor is the starting party and must not change during play.
 - **`MenuManager`** — stack-based menu system. Menus push/pop on a stack; manages process mode and focus history.
 - **`InputManager`** — emits `input_setup_complete` signal after input devices are configured.
 - **`EventRunner`** — runs `CommandList` resources sequentially, awaiting commands marked `is_wait`.
@@ -78,7 +84,7 @@ Actor (Resource)
 - **Flag traits** (`TraitFlag`, `TraitCanUseSkill`, …) — boolean restrictions.
 - **Chance traits** (`TraitStatusChanceAttack`, …) — attach status effects on events.
 
-Call `trait_aggregator.refresh()` after any equipment change, status change, or level-up.
+Call `battler.refresh_traits()` after any equipment change, status change, or level-up. In formulas, read stats with the trait-aware getters (`get_attack()`, `get_max_hp()`…), not `stats.attack.get_value()`.
 
 ### Formula System
 

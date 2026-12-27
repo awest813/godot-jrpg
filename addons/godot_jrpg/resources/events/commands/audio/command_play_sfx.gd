@@ -15,6 +15,9 @@ static func create(_sfx: SFX, _vol: float = 0.0, _pitch: float = 1.0, _wait: boo
 ## Play SFX
 func resolve():
 	print("[CommandPlaySFX] Starting SFX.")
-	Audio.play_sfx(sfx)
+	if is_wait:
+		await Audio.play_sfx(sfx, volume_db, pitch_scale)
+	else:
+		Audio.play_sfx(sfx, volume_db, pitch_scale)
 	print("[CommandPlaySFX] Finished SFX.")
 	finished.emit()

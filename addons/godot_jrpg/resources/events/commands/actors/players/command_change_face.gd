@@ -6,4 +6,4 @@ static func create(_duration: float) -> CommandChangeFace:
 	return cmd
 
 func resolve() -> void:
-	pass
+	finished.emit()

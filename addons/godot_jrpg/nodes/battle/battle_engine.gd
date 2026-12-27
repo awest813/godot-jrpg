@@ -66,6 +66,9 @@ var battle_log: Array[Dictionary] = []
 
 # --- Initialization methods ---
 func _ready() -> void:
+	# Without a screen the UI is disabled and never answers, so the logic can't wait for it.
+	if DisplayServer.get_name() == "headless":
+		visuals_enabled = false
 	GameManager.change_game_state(GameManager.GameStates.BATTLE)
 	change_phase(BattlePhaseInit.new())
 	if leader.controller is PlayerNPCController:
@@ -76,7 +79,7 @@ func _emit_engine_initialized() -> void:
 	battle_signals.engine_initialized.emit(self)
 
 ## Initialize essential objects ([BattleSettings] and [BattleUI]). Called by
-## [Battle].
+## [Battle], before the engine enters the tree and starts the first phase.
 func initialize(settings: BattleSettings, ui: BattleUI):
 	battle_settings = settings
 	battle_ui = ui
@@ -121,17 +124,17 @@ func calc_action_order():
 
 	for i in range(1, n):
 		var current_action = pool[i]
-		var key_speed = current_action.actor.stats.speed.get_value()
+		var key_speed = current_action.actor.get_speed()
 		var j = i - 1
 
-		while j >= 0 and pool[j].actor.stats.speed.get_value() < key_speed:
+		while j >= 0 and pool[j].actor.get_speed() < key_speed:
 			pool[j + 1] = pool[j]
 			j = j - 1
 
 		pool[j + 1] = current_action
 
 	for action in action_pool:
-		print("[BattleActionOrder] Actor: ", action.actor.name, " | Speed: ", action.actor.stats.speed.get_value(), " | Action: ", action.resource_name)
+		print("[BattleActionOrder] Actor: ", action.actor.name, " | Speed: ", action.actor.get_speed(), " | Action: ", action.resource_name)
 
 ## Verifies if the battle ended (victory or game over)
 func check_battle_end() -> bool:
@@ -333,7 +336,7 @@ func is_attack_critical(attacker: Battler, defender: Battler) -> bool:
 	param.defender = defender
 
 	var chance = critical_chance_formula.calculate(param)
-	return randf() <= chance
+	return randf() < chance
 
 ## Checks if the attack missed.
 func is_attack_missed(attacker: Battler, defender: Battler) -> bool:
@@ -342,7 +345,7 @@ func is_attack_missed(attacker: Battler, defender: Battler) -> bool:
 	param.defender = defender
 
 	var chance = hit_chance_formula.calculate(param)
-	return not randf() <= chance
+	return randf() >= chance
 
 ## Checks if the effect missed.
 func is_effect_missed(effect: Effect, attacker: Battler, defender: Battler) -> bool:
@@ -351,7 +354,7 @@ func is_effect_missed(effect: Effect, attacker: Battler, defender: Battler) -> b
 	param.defender = defender
 
 	var chance = effect.chance_formula.calculate(param)
-	return not randf() <= chance
+	return randf() >= chance
 
 ## Checks if the effect dealt critical damage.
 func is_effect_critical(effect: Effect, attacker: Battler, defender: Battler) -> bool:
@@ -360,7 +363,7 @@ func is_effect_critical(effect: Effect, attacker: Battler, defender: Battler) ->
 	param.defender = defender
 
 	var chance = effect.critical_chance_formula.calculate(param)
-	return randf() <= chance
+	return randf() < chance
 
 # --- Signals methods ---
 ## Connected to `enemy_selected` signal. It changes to next player, ends target
@@ -387,6 +390,9 @@ func _on_item_clicked(item: Item):
 
 ## Connected to skill_clicked signal. It starts the [BattlePhaseSkillTarget].
 func _on_skill_clicked(skill: Skill):
+	if not skill.can_pay_cost(current_battler):
+		battle_signals.message_emitted.emit("Not enough MP!")
+		return
 	await change_phase(BattlePhaseSkillTarget.new(skill))
 
 ## Connected to self_target_confirmed_emitted. Creates item action targeting the current battler.

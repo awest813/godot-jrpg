@@ -1,6 +1,6 @@
 class_name FormulaHitChanceFireEmblem extends FormulaHitChance
 
 func calculate(param: FormulaHitChanceParameter) -> float:
-	var accuracy = param.attacker.stats.accuracy
-	var evasion = param.defender.stats.evasion
-	return clamp(accuracy - evasion, param.min_chance, param.max_chance) / 100
+	var accuracy = param.attacker.get_accuracy()
+	var evasion = param.defender.get_evasion()
+	return clampf(accuracy - evasion, param.min_chance, param.max_chance) / 100.0

@@ -8,6 +8,9 @@ func resolve(engine: BattleEngine):
 	super(engine)
 	var skill = data.get_data()
 	engine.battle_signals.toggle_messenger_emitted.emit(true)
+	if not skill.can_pay_cost(actor):
+		engine.battle_signals.message_emitted.emit(actor.name + " doesn't have enough MP")
+		return
 	skill.pay_cost(actor)
 	var is_aoe: bool = skill.targets != null and Target.is_target_scope_all(skill.targets.scope)
 	var verb: String = skill.message if not skill.message.is_empty() else "uses"

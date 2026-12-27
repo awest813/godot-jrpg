@@ -22,6 +22,10 @@ func apply_effects(target: Battler, attacker: Battler = null, engine: BattleEngi
 			if effect != null:
 				effect.apply(target, attacker, engine)
 
+## Checks if the battler has enough MP.
+func can_pay_cost(user: Battler) -> bool:
+	return user.current_mp >= mp_cost
+
 ## Consumes MP.
 func pay_cost(user: Battler) -> void:
 	if mp_cost > 0:

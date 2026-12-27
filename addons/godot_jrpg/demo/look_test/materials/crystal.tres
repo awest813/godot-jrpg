@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dyl1a5ufi647g"]
+
+[ext_resource type="Shader" uid="uid://p38ir83ul1tc" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://bdfxayli67sfx" path="res://addons/godot_jrpg/demo/look_test/textures/trim.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://cf361qcc8wiir" path="res://addons/godot_jrpg/demo/look_test/textures/shine.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/albedo_color = Color(0.35, 0.75, 1, 1)
+shader_parameter/shine_texture = ExtResource("3")
+shader_parameter/shine = 1.2
+shader_parameter/glow_color = Color(0.1, 0.45, 0.75, 1)
+shader_parameter/glow_energy = 0.9

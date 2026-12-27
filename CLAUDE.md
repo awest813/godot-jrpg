@@ -108,6 +108,13 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 Map events use `Event` nodes with an `EventBus` child. Triggering an event runs a `CommandList` through `EventRunner`. Built-in `Command` subclasses: `CommandStartBattle`, `CommandChangeScene`, `CommandStartDialogue`, `CommandPlaySFX`, `CommandCameraShake`, `CommandWait`, `CommandChangeFace`.
 
+### 3D field (used only by the look test for now)
+
+- `nodes/field/`: `FieldPlayer3D` (camera-relative movement), `FollowCamera3D` (turns a third-person `PhantomCamera3D`), `BlobShadow3D`, and `GraphicsQuality`, which applies a `GraphicsPreset` (`resources/graphics/low|medium|high.tres`).
+- 3D surfaces use `resources/shaders/ps2/`: lighting per vertex, and baked shading in the vertex colours.
+- `PhantomCamera3D` moves itself below a spring arm at runtime: keep a reference to it, don't look it up by path.
+- `demo/look_test/` is the test room and benchmark. Its `source/` scripts make the meshes and textures.
+
 ### Item / Equipment / Inventory
 
 - `Stuff → Item` — consumable/passive items with `EffectList` and `TraitList`. `used_on` controls MAP/BATTLE/BOTH availability.

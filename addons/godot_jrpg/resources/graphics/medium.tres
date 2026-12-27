@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GraphicsPreset" format=3 uid="uid://cnqfnqkqmaotx"]
+
+[ext_resource type="Script" uid="uid://bd3m0pgm1ba4l" path="res://addons/godot_jrpg/resources/graphics/graphics_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Medium"
+internal_height = 896
+antialiasing = 0
+sun_shadows = true
+bloom = true
+particles = 1.0

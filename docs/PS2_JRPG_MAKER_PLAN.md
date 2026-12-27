@@ -111,9 +111,9 @@ scene. Proposed test hardware, to confirm in M1: Intel Iris Xe or Radeon Vega/60
 
 | Preset | Internal 3D | Shadows | Effects |
 |---|---|---|---|
-| Low | 640x448 | Blob only | Fog; reduced particles; no bloom |
-| Medium | 2x | Blob + one directional shadow | Bloom |
-| High | Native | Directional + a few local | Bloom, MSAA, full particles |
+| Low | 448 lines | Blob only | Fog; reduced particles; no bloom |
+| Medium | 896 lines, at most native | Blob + sun or moon shadow | Bloom |
+| High | Native | Blob + sun or moon shadow | Bloom, MSAA, full particles |
 
 ### Art target
 
@@ -209,6 +209,26 @@ no camera has a `shake()` method; it gets a real one with the 3D camera.
   restart -> load with progress intact.
 
 ### M1 - PS2 look and feel spike (S, can run alongside M0)
+**Status: built; waiting for two decisions that need a person and a real GPU.** The room is
+`addons/godot_jrpg/demo/look_test/`; its README has the controls and the benchmark.
+
+![Every renderer and preset](look_test_comparison.jpg)
+
+What it showed (rendered in software, so this is about looks, not speed):
+
+- **Mobile and Forward+ look almost the same.** In Compatibility the picture gets brighter as soon as Medium
+  turns on real shadows, so its presets don't match. **Mobile is the recommendation**, if the benchmark
+  confirms its speed. The project still starts in Compatibility.
+- **This look needs no lightmaps.** Shading baked into vertex colours, plus lighting per vertex, is enough and
+  works on every renderer. Lightmap baking was not compared.
+- With lighting per vertex, only the sun or moon casts real shadows on Mobile and Forward+, so the High
+  preset has no shadows from local lights.
+- The internal image keeps square pixels, so Low is 448 lines high and 796 wide on a 16:9 window, not 640.
+- The room is 8,600 triangles. The stand-in knight is 5,300 with its gear: inside the battle budget, above the
+  field one. The benchmark draws about 50,000 in total, with 8 characters.
+
+Still open: approve the art direction, and run the benchmark on integrated graphics to fix the renderer and budgets.
+
 - One small room and one rigged character: internal resolution, shared shader, fog, blob shadow, bloom,
   follow camera, controller movement.
 - Decide the renderer. With web export out, start from Mobile and compare it with Compatibility and
@@ -281,7 +301,7 @@ check that separately.
 
 | Project | Use | How |
 |---|---|---|
-| [Ultimate Retro Shader Collection](https://github.com/Zorochase/ultimate-retro-shader-collection) (Godot 4.2-4.7) | **M1: starting point for the shared shader** | Per-vertex lighting and fog, shiny and metallic variants. It targets PS1/N64: wobble and affine mapping must be off, bilinear + mipmap filtering must be added, and received shadows are disabled. Lightmap support is unchecked |
+| [Ultimate Retro Shader Collection](https://github.com/Zorochase/ultimate-retro-shader-collection) (Godot 4.2-4.7) | M1: looked at, not used | It targets PS1/N64. Without wobble and affine mapping, and with bilinear filtering and received shadows added, little of it was left, so the project has its own small shader in `resources/shaders/ps2/`. No code was copied |
 | [GDQuest Open RPG](https://github.com/gdquest-demos/godot-open-rpg) (Godot 4.7, 2D) | **M2-M3: reference** | `BattlerAnim` emits `action_triggered` from the animation, which is how hit frames should drive damage. Also has target cursors and damage labels. Not a dependency: it brings Dialogic and its own battler model |
 | [Resources as Sheets](https://github.com/don-tnowe/godot-resources-as-sheets-plugin) (Godot 4.4) | **M4-M5: optional editor addon** | Bulk edit `.tres` files as a table, with undo. Covers balancing work, so our database screens can focus on guided editing |
 | [FuncGodot](https://github.com/func-godot/func_godot_plugin) | **M1/M5: optional level building** | Builds Godot scenes from TrenchBroom maps, with collision and entities. Suits low-poly towns and dungeons, but creators need a second program |

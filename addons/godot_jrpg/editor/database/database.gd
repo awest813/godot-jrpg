@@ -309,9 +309,9 @@ func get_new_folder() -> String:
 			return path.get_base_dir()
 	return GAME_FOLDER.path_join(tab.folder)
 
-## What an update of the addon would replace.
+## What an update of the addon would replace, the demo included.
 func is_framework(path: String) -> bool:
-	return path.begins_with("res://addons/godot_jrpg/resources/")
+	return path.begins_with("res://addons/")
 
 func create_new(type: StringName, title: String, folder: String) -> void:
 	add(JRPGLibrary.create_filled(type, title), JRPGLibrary.get_free_path(folder, title))

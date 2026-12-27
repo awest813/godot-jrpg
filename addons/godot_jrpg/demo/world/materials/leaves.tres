@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bv2qcg8t5x24"]
+
+[ext_resource type="Shader" uid="uid://dgskolce6dyw8" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2_cutout.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://bvl8b2hv3kwsf" path="res://addons/godot_jrpg/demo/world/textures/leaves.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/alpha_cutoff = 0.4

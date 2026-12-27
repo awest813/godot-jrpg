@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bgfk5jhub1mq"]
+
+[ext_resource type="PackedScene" uid="uid://bxyhpt281nd1" path="res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.tscn" id="stage"]
+[ext_resource type="PackedScene" uid="uid://h4bdgb7r0cj" path="res://addons/godot_jrpg/demo/world/meshes/stage_ruins.glb" id="mesh"]
+[ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="torch"]
+[ext_resource type="Environment" uid="uid://beefa4ojqanu" path="res://addons/godot_jrpg/demo/world/ruins.tres" id="environment"]
+
+[node name="StageRuins" instance=ExtResource("stage")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 0.6
+directional_shadow_mode = 0
+directional_shadow_max_distance = 30.0
+
+[node name="Scenery" parent="." instance=ExtResource("mesh")]
+
+[node name="TorchLeft" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.3, 2.2, -11.85)
+
+[node name="TorchRight" parent="." instance=ExtResource("torch")]
+position = Vector3(6.3, 2.2, -11.85)

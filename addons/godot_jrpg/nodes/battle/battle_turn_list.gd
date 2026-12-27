@@ -13,7 +13,9 @@ func show_order(current: Battler, next: Array[Battler]) -> void:
 	var order: Array[Battler] = [current]
 	order.append_array(next)
 	while names.get_child_count() < order.size():
-		names.add_child(Label.new())
+		var label := Label.new()
+		label.add_theme_font_size_override("font_size", 18)
+		names.add_child(label)
 	for i in names.get_child_count():
 		var label: Label = names.get_child(i)
 		label.visible = i < order.size()

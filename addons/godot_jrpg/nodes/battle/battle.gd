@@ -1,11 +1,16 @@
-## A battle on the screen. It joins the rules ([BattleEngine]) with what the player sees ([BattleUI]).
-## [code]SceneFlow.start_battle()[/code] opens it from a map.
+## A battle on the screen. It joins the rules ([BattleEngine]) with what the player sees ([BattleUI] and
+## [BattleStage3D]). [code]SceneFlow.start_battle()[/code] opens it from a map.
 class_name Battle extends Node
 
+## Used when the settings have no stage.
+@export var default_stage: PackedScene
 ## Used when this scene is run alone from the editor.
 @export var test_settings: BattleSettings
 
+@onready var ui: BattleUI = $BattleUI
+
 var engine: BattleEngine
+var stage: BattleStage3D
 
 func _ready() -> void:
 	if get_tree().current_scene == self and test_settings and not SceneFlow.is_changing:
@@ -13,9 +18,14 @@ func _ready() -> void:
 		run()
 
 func setup(settings: BattleSettings) -> void:
-	var ui: BattleUI = $BattleUI
 	engine = BattleEngine.new(settings, GameManager.party, BattleUIPresenter.new(ui))
-	ui.setup(settings, engine.players, engine.enemies)
+	stage = (settings.stage if settings.stage else default_stage).instantiate() as BattleStage3D
+	add_child(stage)
+	move_child(stage, 0)
+	stage.setup(engine.players, engine.enemies, settings.enemies)
+	ui.setup(stage, engine.players)
+	if settings.music:
+		Audio.play_music(settings.music)
 
 ## Plays the battle and returns how it ended.
 func run() -> BattleEngine.Result:

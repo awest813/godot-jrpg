@@ -2,20 +2,13 @@
 
 [ext_resource type="Script" uid="uid://cec5dsmfvr6ix" path="res://addons/godot_jrpg/nodes/vfx/damage_label.gd" id="1_dlbl"]
 
-[node name="DamageLabel" type="Control" unique_id=1502412801]
-custom_minimum_size = Vector2(120, 40)
-layout_mode = 3
-anchors_preset = 0
-offset_right = 120.0
-offset_bottom = 40.0
+[node name="DamageLabel" type="Label"]
+offset_right = 200.0
+offset_bottom = 56.0
 mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
 script = ExtResource("1_dlbl")
-
-[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=121138011]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 24
-bbcode_enabled = true
-scroll_active = false

@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://dm5t5sv617qda" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/weapon_slot.gd" id="30_6w6bm"]
 [ext_resource type="Resource" uid="uid://cef5smra746qk" path="res://addons/godot_jrpg/resources/status/burning.tres" id="34_lm88f"]
 [ext_resource type="Resource" uid="uid://mf7lb5efh6bt" path="res://addons/godot_jrpg/resources/skills/player1_grimoire.tres" id="35_grm1"]
+[ext_resource type="PackedScene" uid="uid://b3pyrasv1hjj" path="res://addons/godot_jrpg/demo/characters/knight.tscn" id="visual"]
 
 [sub_resource type="Resource" id="Resource_nf7ob"]
 script = ExtResource("2_yohbo")
@@ -230,3 +231,4 @@ grimoire = ExtResource("35_grm1")
 name = "player1"
 description = "A description."
 metadata/_custom_type_script = "uid://dtd4ygp60xnpt"
+visual = ExtResource("visual")

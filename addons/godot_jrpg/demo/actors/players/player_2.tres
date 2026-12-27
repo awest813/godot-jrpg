@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="5_fboj7"]
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="6_7cxlq"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="9_jsw2x"]
+[ext_resource type="PackedScene" uid="uid://b1ttbqs5172w" path="res://addons/godot_jrpg/demo/characters/barbarian.tscn" id="visual"]
 
 [sub_resource type="Resource" id="Resource_7ekjg"]
 script = ExtResource("3_7ekjg")
@@ -163,3 +164,4 @@ current_mp = 1000
 name = "player2"
 description = "A description."
 metadata/_custom_type_script = "uid://dtd4ygp60xnpt"
+visual = ExtResource("visual")

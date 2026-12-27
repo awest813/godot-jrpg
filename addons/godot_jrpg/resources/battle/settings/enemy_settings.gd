@@ -1,5 +1,6 @@
 class_name EnemySettings extends Resource
 
 @export var enemy: Enemy
-@export var position: Vector2
-@export var size: Vector2
+## Moves it from its place in the line. X is to its right, and negative Z is towards the party. In metres.
+@export var offset: Vector3
+@export_range(0.1, 5.0, 0.05, "or_greater") var model_scale: float = 1.0

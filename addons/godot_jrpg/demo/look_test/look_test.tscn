@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cqm5qjgorxouk" path="res://addons/godot_jrpg/demo/look_test/look_test.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://b8y7474qr6a45" path="res://addons/godot_jrpg/demo/look_test/room.glb" id="2"]
-[ext_resource type="PackedScene" uid="uid://yh0fxhd341vc" path="res://addons/godot_jrpg/demo/look_test/knight.glb" id="3"]
+[ext_resource type="PackedScene" uid="uid://yh0fxhd341vc" path="res://addons/godot_jrpg/demo/characters/knight.glb" id="3"]
 [ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="4"]
 [ext_resource type="Script" uid="uid://cy4w0r8cfj0ud" path="res://addons/godot_jrpg/nodes/field/field_player_3d.gd" id="5"]
 [ext_resource type="Script" uid="uid://dtvfcjw6cd8om" path="res://addons/godot_jrpg/nodes/field/follow_camera_3d.gd" id="6"]

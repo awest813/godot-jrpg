@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://o25jm0cvt0kr"]
 
 [ext_resource type="Script" uid="uid://fonb13nkm4yv" path="res://addons/godot_jrpg/resources/actors/battlers/enemies/enemy.gd" id="1_48w1y"]
-[ext_resource type="Texture2D" uid="uid://dkjir2ox7rf1e" path="res://addons/godot_jrpg/assets/sprites/actors/enemies/enemy-goblin.png" id="2_0rhbq"]
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="2_3g1w6"]
 [ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="3_hruec"]
 [ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="4_ysa3j"]
@@ -48,7 +47,6 @@ metadata/_custom_type_script = "uid://bgy4kuc1fk1nh"
 
 [resource]
 script = ExtResource("1_48w1y")
-sprite = ExtResource("2_0rhbq")
 stats = SubResource("Resource_kq83x")
 name = "Goblin"
 metadata/_custom_type_script = "uid://fonb13nkm4yv"

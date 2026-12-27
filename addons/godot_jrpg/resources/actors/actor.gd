@@ -7,3 +7,5 @@ class_name Actor extends Resource
 @export var name: String
 ## The actor's description, used by players and enemies.
 @export_multiline var description: String
+## The body in 3D, used in maps and battles. The root of the scene is a [CharacterVisual3D].
+@export var visual: PackedScene

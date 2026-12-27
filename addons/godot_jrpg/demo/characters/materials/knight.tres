@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cpopq78luku2k"]
+
+[ext_resource type="Shader" uid="uid://p38ir83ul1tc" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://do2p2etcv6ttm" path="res://addons/godot_jrpg/demo/characters/textures/knight.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://cf361qcc8wiir" path="res://addons/godot_jrpg/demo/look_test/textures/shine.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/shine_texture = ExtResource("3")
+shader_parameter/shine = 0.22

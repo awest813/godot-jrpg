@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://buiohfm87b4x"]
+
+[ext_resource type="PackedScene" uid="uid://bxyhpt281nd1" path="res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.tscn" id="stage"]
+[ext_resource type="PackedScene" uid="uid://cck76prpclmyx" path="res://addons/godot_jrpg/demo/world/meshes/stage_field.glb" id="mesh"]
+[ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="torch"]
+[ext_resource type="Environment" uid="uid://b4co37eu2e0x" path="res://addons/godot_jrpg/demo/world/outdoors.tres" id="environment"]
+
+[node name="StageField" instance=ExtResource("stage")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 78, 0)
+light_color = Color(1, 0.88, 0.68, 1)
+light_energy = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 30.0
+
+[node name="Scenery" parent="." instance=ExtResource("mesh")]

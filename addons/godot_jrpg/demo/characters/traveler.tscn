@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b3srj8eq3siq"]
+
+[ext_resource type="Script" uid="uid://dqvc0ky01aql4" path="res://addons/godot_jrpg/nodes/characters/character_visual_3d.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bq4lq2aye1dsx" path="res://addons/godot_jrpg/demo/characters/traveler.glb" id="2"]
+
+[node name="Traveler" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+scale = Vector3(0.75, 0.75, 0.75)

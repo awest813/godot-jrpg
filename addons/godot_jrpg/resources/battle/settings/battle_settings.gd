@@ -1,8 +1,8 @@
 class_name BattleSettings extends Resource
 
-@export var background: CompressedTexture2D
-@export var background_size: Vector2
-@export var music: AudioStream
+## The place where it happens. The root of the scene is a [BattleStage3D]. Empty uses the default one.
+@export var stage: PackedScene
+@export var music: Music
 @export var enemies: Array[EnemySettings]
 ## The rules of this battle. Leave it empty to use the default ones.
 @export var rules: BattleRules

@@ -4,7 +4,7 @@
     python3 make_room.py
 
 Everything is original and made here. The mesh is split into small quads because the lighting is per
-vertex, and the vertex colours hold baked ambient occlusion.
+vertex, and the vertex colours hold baked ambient occlusion. demo/world/source/make_world.py uses the same tools.
 """
 import json
 import struct
@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent
+textures_path = OUT / "textures"
 rng = np.random.default_rng(7)
 
 # --- Textures -------------------------------------------------------------------------------------
@@ -63,7 +64,7 @@ def paint(name, value, dark, light, extra=None):
         colour = colour * (1 - amount[..., None]) + np.array(tint) * amount[..., None]
     image = Image.fromarray(np.clip(colour, 0, 255).astype(np.uint8))
     # A palette of 256 colours, like many PS2 textures.
-    image.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).convert("RGB").save(OUT / "textures" / name, optimize=True)
+    image.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).convert("RGB").save(textures_path / name, optimize=True)
 
 
 def make_textures():
@@ -143,8 +144,16 @@ occluders = []  # boxes that darken what is near them: (min, max)
 solids = []  # boxes to collide with: (min, max)
 
 
-def add(name, positions, normals, uvs, indices):
-    parts.setdefault(name, []).append([np.asarray(a, float) for a in (positions, normals, uvs)] + [np.asarray(indices)])
+def add(name, positions, normals, uvs, indices, alpha=None):
+    """`alpha` is the alpha of the vertex colour, which blends two textures in some materials."""
+    alpha = np.ones(len(positions)) if alpha is None else np.asarray(alpha, float)
+    parts.setdefault(name, []).append([np.asarray(a, float) for a in (positions, normals, uvs)] + [np.asarray(indices), alpha])
+
+
+def clear():
+    parts.clear()
+    occluders.clear()
+    solids.clear()
 
 
 def quad(name, origin, u, v, size, scale, uvs=None):
@@ -316,7 +325,13 @@ def occlusion(positions, normals):
     return result
 
 
-def write_glb():
+# The ramp over the steps of the room.
+STEPS = ([[-1.8, 0, -1.6], [1.8, 0, -1.6], [1.8, 0.6, -2.8], [-1.8, 0.6, -2.8], [-1.8, 0, -2.8], [1.8, 0, -2.8]],
+         [0, 1, 2, 0, 2, 3, 0, 3, 4, 1, 5, 2])
+
+
+def write_glb(path=OUT / "room.glb", surfaces=(STEPS,)):
+    """`surfaces` are more shapes to collide with: lists of positions and indices."""
     binary, views, accessors, meshes, nodes, materials = b"", [], [], [], [], []
 
     def accessor(array, kind, component, target, limits=False):
@@ -342,7 +357,7 @@ def write_glb():
         if name == "Grass":
             open_ = open_ * np.where(positions[:, 1] < 0.01, 0.55, 1.0)
         # Dark corners lean to blue.
-        colour = np.stack([open_ ** 1.5, open_ ** 1.4, open_ ** 1.15, np.ones_like(open_)], 1)
+        colour = np.stack([open_ ** 1.5, open_ ** 1.4, open_ ** 1.15, np.concatenate([p[4] for p in pieces])], 1)
         primitive = {
             "attributes": {
                 "POSITION": accessor(positions.astype("<f4"), "VEC3", 5126, 34962, True),
@@ -366,13 +381,14 @@ def write_glb():
         corners = [[(low, high)[(k >> a) & 1][a] for a in range(3)] for k in range(8)]
         index += [i + len(positions) for i in order]
         positions += corners
-    n = len(positions)
-    positions += [[-1.8, 0, -1.6], [1.8, 0, -1.6], [1.8, 0.6, -2.8], [-1.8, 0.6, -2.8], [-1.8, 0, -2.8], [1.8, 0, -2.8]]
-    index += [i + n for i in (0, 1, 2, 0, 2, 3, 0, 3, 4, 1, 5, 2)]
-    meshes.append({"name": "Collision", "primitives": [{
-        "attributes": {"POSITION": accessor(np.array(positions, "<f4"), "VEC3", 5126, 34962, True)},
-        "indices": accessor(np.array(index, "<u4"), "SCALAR", 5125, 34963)}]})
-    nodes.append({"name": "Collision-colonly", "mesh": len(meshes) - 1})
+    for more_positions, more_index in surfaces:
+        index += [int(i) + len(positions) for i in more_index]
+        positions += [list(map(float, p)) for p in more_positions]
+    if index:
+        meshes.append({"name": "Collision", "primitives": [{
+            "attributes": {"POSITION": accessor(np.array(positions, "<f4"), "VEC3", 5126, 34962, True)},
+            "indices": accessor(np.array(index, "<u4"), "SCALAR", 5125, 34963)}]})
+        nodes.append({"name": "Collision-colonly", "mesh": len(meshes) - 1})
 
     document = json.dumps({
         "asset": {"version": "2.0", "generator": "make_room.py"}, "scene": 0,
@@ -380,13 +396,14 @@ def write_glb():
         "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(binary)}],
     }).encode()
     document += b" " * (-len(document) % 4)
-    with open(OUT / "room.glb", "wb") as file:
+    with open(path, "wb") as file:
         file.write(struct.pack("<4sII", b"glTF", 2, 28 + len(document) + len(binary)))
         file.write(struct.pack("<I4s", len(document), b"JSON") + document)
         file.write(struct.pack("<I4s", len(binary), b"BIN\0") + binary)
     print("Total:", triangles, "triangles")
 
 
-make_textures()
-make_room()
-write_glb()
+if __name__ == "__main__":
+    make_textures()
+    make_room()
+    write_glb()

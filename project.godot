@@ -47,6 +47,10 @@ enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg", "res://add
 
 Player=""
 
+[gui]
+
+theme/custom="uid://bkf487dpu782"
+
 [input]
 
 ui_accept={

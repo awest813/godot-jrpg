@@ -48,7 +48,7 @@ func test_victory_gives_the_rewards_once() -> void:
 	check_eq(party.inventory.items[venom], had + 2, "loot")
 	check(levels != party.players.map(func(player: Player): return [player.level, player.xp]), "XP was earned")
 	check_eq(get_events(T.BATTLE_ENDED).size(), 1, "endings")
-	check_eq(engine.enemies.map(func(enemy: Enemy): return enemy.name), ["Ghost A", "Ghost B"], "names")
+	check_eq(engine.enemies.map(func(enemy: Enemy): return enemy.name), ["Skeleton A", "Skeleton B"], "names")
 
 func test_defeat() -> void:
 	for player in party.players:

@@ -30,3 +30,4 @@ addons/*
 # gd-plug directory
 .plugged/
 
+__pycache__/

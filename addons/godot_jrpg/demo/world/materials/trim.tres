@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b7raywjq82ak"]
+
+[ext_resource type="Shader" uid="uid://p38ir83ul1tc" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://bdfxayli67sfx" path="res://addons/godot_jrpg/demo/look_test/textures/trim.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")

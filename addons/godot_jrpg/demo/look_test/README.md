@@ -31,6 +31,4 @@ frames too. The load is 8 animated characters, 6 fires and 7 local lights.
 ## Files
 
 - `room.glb` and most textures are original, made by `source/make_room.py`.
-- `knight.glb` and `textures/knight.png` are the Knight of
-  [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) by Kay
-  Lousberg (CC0), reduced by `source/trim_character.py`. It is a stand-in, not the final character style.
+- The knight is in `demo/characters/`.

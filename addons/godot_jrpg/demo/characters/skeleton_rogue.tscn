@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://b2uknhru5t25"]
+
+[ext_resource type="Script" uid="uid://dqvc0ky01aql4" path="res://addons/godot_jrpg/nodes/characters/character_visual_3d.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://d4nplswagw4kp" path="res://addons/godot_jrpg/demo/characters/skeleton_rogue.glb" id="2"]
+
+[node name="SkeletonRogue" type="Node3D"]
+script = ExtResource("1")
+attack_moment = 0.6
+
+[node name="Model" parent="." instance=ExtResource("2")]
+scale = Vector3(0.75, 0.75, 0.75)

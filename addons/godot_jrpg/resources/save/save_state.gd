@@ -8,7 +8,8 @@ class_name SaveState extends Resource
 ## Increase this when the format changes in a way that old files can't be read.
 const CURRENT_VERSION := 1
 
-const SAVE_GAME_PATH:= "user://saves/save_game.tres"
+const PARTY_KEYS := ["money", "items", "equippables", "players"]
+const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire"]
 
 ## The version of the format. Files made before versions existed have 0, and no party data.
 @export var version: int = 0
@@ -18,13 +19,25 @@ const SAVE_GAME_PATH:= "user://saves/save_game.tres"
 @export var player_position: Vector2
 @export var current_time: String
 @export var elapsed_time: String
-@export var game_state: GameManager.GameStates
-@export var last_game_state: GameManager.GameStates
-@export var language: GameManager.Languages
-@export var difficulty: GameManager.Difficulties
+## A value of [enum GameManager.Languages].
+@export var language: int = 0
+## A value of [enum GameManager.Difficulties].
+@export var difficulty: int = 0
 
+## Reads a save file, or returns null if it isn't one or isn't safe. Saves can come from other people,
+## so never use a plain load() for them. The cache is skipped because it would return the old content
+## of a file that was saved again.
+static func read(path: String) -> SaveState:
+	return SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveState
+
+## Whether this version of the game can load the save.
 func is_compatible() -> bool:
-	return version == CURRENT_VERSION
+	return version == CURRENT_VERSION \
+			and party_data.has_all(PARTY_KEYS) \
+			and party_data.players.size() > 0 \
+			and party_data.players.all(func(data: Dictionary): return data.has_all(PLAYER_KEYS)) \
+			and is_project_path(current_scene_path) \
+			and ResourceLoader.exists(current_scene_path, "PackedScene")
 
 # --- Party ---
 func store_party(party: Party) -> void:
@@ -36,7 +49,7 @@ func store_party(party: Party) -> void:
 		"players": party.players.map(store_player),
 	}
 
-## Rebuilds the party. [param starting_party] is used only to find players that are not saved in
+## Rebuilds the party, or returns null if none of its players exist anymore. [param starting_party] is used only to find players that are not saved in
 ## their own file.
 func restore_party(starting_party: Party) -> Party:
 	var party := Party.new()
@@ -48,7 +61,7 @@ func restore_party(starting_party: Party) -> Party:
 		var player := restore_player(data, starting_party)
 		if player:
 			party.players.append(player)
-	return party
+	return party if party.players else null
 
 func store_player(player: Player) -> Dictionary:
 	var growth := {}
@@ -170,12 +183,17 @@ func path_to_id(path: String) -> String:
 	parts[0] = ResourceUID.path_to_uid(parts[0])
 	return "::".join(parts)
 
+## Whether the path is inside the project. A save must not load anything else, because a resource from
+## outside can contain a script.
+func is_project_path(path: String) -> bool:
+	return (path.begins_with("res://") or path.begins_with("uid://")) and not path.contains("..")
+
 func load_id(id: String) -> Resource:
 	if id == "":
 		return null
 	var parts := id.split("::")
 	# An embedded resource is only available while the file around it is loaded.
-	var file: Resource = load(parts[0]) if ResourceLoader.exists(parts[0]) else null
+	var file: Resource = load(parts[0]) if is_project_path(parts[0]) and ResourceLoader.exists(parts[0]) else null
 	var resource := file
 	if file and parts.size() > 1:
 		var path := "%s::%s" % [file.resource_path, parts[1]]
@@ -194,11 +212,6 @@ func write_save(path: String) -> void:
 	var error := ResourceSaver.save(self, path)
 	if error != OK:
 		push_error("[SaveState] Can't write %s: %s" % [path, error_string(error)])
-
-func load_save() -> Resource:
-	if ResourceLoader.exists(SAVE_GAME_PATH):
-		return SafeResourceLoader.load(SAVE_GAME_PATH)
-	return null
 
 func get_next_save_path() -> String:
 	var dir_path := "user://saves/"

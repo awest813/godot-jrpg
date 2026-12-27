@@ -51,6 +51,6 @@ effects = SubResource("Resource_ftb4x")
 targets = SubResource("Resource_5d8is")
 vfx = ExtResource("12_6snhq")
 display_name = "Bomb"
-description = "Use on an enemy,"
+description = "Use on an enemy."
 icon = ExtResource("5_ufl7q")
 metadata/_custom_type_script = "uid://crcoj8pbh7ouk"

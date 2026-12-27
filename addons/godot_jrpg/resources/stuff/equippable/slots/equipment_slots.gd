@@ -9,6 +9,14 @@ const SLOT_NAMES: PackedStringArray = ["weapon", "armor", "head", "shield", "acc
 @export var shield: ShieldSlot
 @export var weapon: WeaponSlot
 
+## Every slot exists, even when a character's file leaves it out.
+func _init() -> void:
+	accessory = AccessorySlot.new()
+	armor = ArmorSlot.new()
+	head = HeadSlot.new()
+	shield = ShieldSlot.new()
+	weapon = WeaponSlot.new()
+
 ## Returns a copy with its own slots. The items inside are shared.
 func create_runtime_copy() -> EquipmentSlots:
 	var copy := EquipmentSlots.new()

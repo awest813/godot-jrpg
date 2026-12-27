@@ -273,7 +273,34 @@ are still changing.
 **Out of scope for v1:** action combat, open-world streaming, online multiplayer, in-engine modelling, a
 standalone editor, and reinforcement-learning integration (the headless core keeps it possible).
 
-## 7. Decisions
+## 7. MIT projects that can help
+
+Licence files and code were read in December 2026. None of these has been run inside this project yet, so
+test each one before depending on it. GitHub stars and a licence say nothing about the art in a repository:
+check that separately.
+
+| Project | Use | How |
+|---|---|---|
+| [Ultimate Retro Shader Collection](https://github.com/Zorochase/ultimate-retro-shader-collection) (Godot 4.2-4.7) | **M1: starting point for the shared shader** | Per-vertex lighting and fog, shiny and metallic variants. It targets PS1/N64: wobble and affine mapping must be off, bilinear + mipmap filtering must be added, and received shadows are disabled. Lightmap support is unchecked |
+| [GDQuest Open RPG](https://github.com/gdquest-demos/godot-open-rpg) (Godot 4.7, 2D) | **M2-M3: reference** | `BattlerAnim` emits `action_triggered` from the animation, which is how hit frames should drive damage. Also has target cursors and damage labels. Not a dependency: it brings Dialogic and its own battler model |
+| [Resources as Sheets](https://github.com/don-tnowe/godot-resources-as-sheets-plugin) (Godot 4.4) | **M4-M5: optional editor addon** | Bulk edit `.tres` files as a table, with undo. Covers balancing work, so our database screens can focus on guided editing |
+| [FuncGodot](https://github.com/func-godot/func_godot_plugin) | **M1/M5: optional level building** | Builds Godot scenes from TrenchBroom maps, with collision and entities. Suits low-poly towns and dungeons, but creators need a second program |
+| [Cyclops Level Builder](https://github.com/blackears/cyclopsLevelBuilder) | **M1/M5: optional level building** | Blocks out levels inside the Godot editor. The current version targets Godot 4.8, so pin an older one |
+| [3D Turn-Based Combat](https://github.com/Cute-Fame-Studio/3D-TurnBasedCombat) (Godot 4.6) | Reference only | 3D battlers with animation states. Fixed turn rotation in one 1,200-line manager, so not a base |
+
+Looked at and rejected:
+
+- [Pandora](https://github.com/bitbrain/pandora) keeps RPG data in its own `data.pandora` file, which would
+  replace this project's Resources.
+- [JRPG Combat Addon](https://github.com/LeviOS31/JRPG-turn-based-combat-addon-Godot) only has turns per team.
+
+**No MIT project with an FFX-style CTB turn order was found**, so M2 writes its own scheduler. It is small, and it
+is the part that must be tested most.
+
+**Rule for reuse:** prefer a pinned dependency in `plug.gd`. When code is copied instead, keep its copyright
+notice and add the project to `THIRD_PARTY.md`, because MIT requires the notice to travel with the code.
+
+## 8. Decisions
 
 | Question | Decision |
 |---|---|

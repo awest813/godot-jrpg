@@ -58,10 +58,10 @@ func run_test_flow():
 	# Menu
 	flow.add_command(CommandChangeScene.create(test_title_menu))
 	flow.add_command(CommandWait.create(2.0))
-	# Mapa
+	# Map
 	flow.add_command(CommandChangeScene.create(test_map))
 	flow.add_command(CommandWait.create(2.0))
-	# Batalha
+	# Battle
 	var battle_settings = load("uid://caggj6rpows4p")
 	flow.add_command(CommandStartBattle.create(battle_settings))
 

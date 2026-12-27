@@ -17,11 +17,14 @@ class_name Player extends Battler
 ## Signal emitted when player level up.
 signal leveled_up(new_level: int)
 
+func _init() -> void:
+	super()
+	equip = EquipmentSlots.new()
+
 func create_runtime_copy() -> Battler:
 	var copy: Player = super()
-	if equip:
-		copy.equip = equip.create_runtime_copy()
-		copy.refresh_traits()
+	copy.equip = equip.create_runtime_copy()
+	copy.refresh_traits()
 	return copy
 
 ## Adds an amount of xp to player.

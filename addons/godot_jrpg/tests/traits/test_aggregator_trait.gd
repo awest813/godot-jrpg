@@ -10,4 +10,4 @@ func _ready() -> void:
 func execute_traits():
 	# --- Player ---
 	battler_player.trait_aggregator.refresh()
-	print(battler_player.trait_aggregator.traits_by_type)
+	print(battler_player.trait_aggregator.all_traits.entries)

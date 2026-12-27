@@ -13,10 +13,7 @@ const TEST_DIRS: PackedStringArray = [
 ## A test that takes longer than this (in real seconds) is reported as hung.
 const TIMEOUT := 60.0
 
-signal test_ended
-
 var logger := TestErrorLogger.new()
-var is_test_done: bool = false
 
 func _ready() -> void:
 	OS.add_logger(logger)
@@ -57,29 +54,34 @@ func run_test(script: GDScript, method_name: String) -> PackedStringArray:
 	var test_case := script.new() as TestCase
 	add_child(test_case)
 	logger.take_errors()
-	is_test_done = false
 
-	var timer := get_tree().create_timer(TIMEOUT, true, false, true)
-	timer.timeout.connect(test_ended.emit)
 	execute(test_case, method_name)
-	if not is_test_done:
-		await test_ended
-	timer.timeout.disconnect(test_ended.emit)
+	var is_finished := await test_case.wait_until(func(): return test_case.is_finished, TIMEOUT)
 
 	var problems := test_case.failures.duplicate()
-	if not is_test_done:
+	if not is_finished:
 		problems.append("the test did not finish in %d seconds" % int(TIMEOUT))
 	await test_case.after_each()
 	Engine.time_scale = 1.0
-	problems.append_array(logger.take_errors())
+	problems.append_array(get_unexpected_errors(test_case))
 	test_case.queue_free()
 	return problems
 
 func execute(test_case: TestCase, method_name: String) -> void:
 	await test_case.before_each()
 	await test_case.call(method_name)
-	is_test_done = true
-	test_ended.emit()
+	test_case.is_finished = true
+
+func get_unexpected_errors(test_case: TestCase) -> PackedStringArray:
+	var problems := logger.take_errors()
+	for expected in test_case.expected_errors:
+		var count := problems.size()
+		for i in range(count - 1, -1, -1):
+			if problems[i].contains(expected):
+				problems.remove_at(i)
+		if problems.size() == count:
+			problems.append("expected an error that contains \"%s\"" % expected)
+	return problems
 
 func find_test_files() -> PackedStringArray:
 	var result: PackedStringArray = []

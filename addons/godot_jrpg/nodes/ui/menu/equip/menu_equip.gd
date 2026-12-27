@@ -113,6 +113,11 @@ enum States {
 ## The current state of equip menu.
 var current_state = States.SLOT_SELECTION
 
+## The stats shown in the panel. Each one has a "<Stat>Container" node.
+const STAT_NAMES: PackedStringArray = ["Attack", "Defense", "Intelligence", "Speed", "Accuracy", "Evasion", "Luck"]
+
+@onready var stats_container: VBoxContainer = $PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer
+
 ## The last focused slot, to know to where to get back from item selection phase. See [enum States].
 var last_focused_slot: Control
 
@@ -174,6 +179,22 @@ func hide_scrolls():
 ## Helper function to toggle scroll containers on/off, i.e., to show or hide.
 func toggle_scroll(scroll: ScrollContainer, on: bool):
 	scroll.show() if on else scroll.hide()
+
+## Shows the player's stats. With a [param slot], also shows how they would be with [param item] in it.
+func show_stats(slot: EquipmentSlot = null, item: ItemEquippable = null) -> void:
+	var preview: Player = null
+	if slot:
+		preview = player.create_runtime_copy()
+		preview.change_equipment(slot, item)
+
+	for stat_name in STAT_NAMES:
+		var row := stats_container.get_node(stat_name + "Container")
+		var getter := "get_" + stat_name.to_lower()
+		row.get_node(stat_name + "Value").text = str(player.call(getter))
+		row.get_node("Arrow").visible = preview != null
+		row.get_node("NewValue").visible = preview != null
+		if preview:
+			row.get_node("NewValue").text = str(preview.call(getter))
 
 ## Calls the individuals populate equipped buttons (slots) methods.
 func populate_equipped_buttons():
@@ -436,29 +457,34 @@ func clear_equip_lists():
 # -- Equipped --
 # - Button entered -
 func _on_weapon_equipped_button_entered(weapon: Weapon):
+	show_stats()
 	toggle_scroll(weapon_equip_scroll, true)
 	messenger_label.text = weapon.description if weapon else ""
 	toggle_scroll(armor_equip_scroll, false)
 	
 func _on_armor_equipped_button_entered(armor: Armor):
+	show_stats()
 	toggle_scroll(armor_equip_scroll, true)
 	messenger_label.text = armor.description if armor else ""
 	toggle_scroll(accessory_equip_scroll, false)
 	toggle_scroll(weapon_equip_scroll, false)
 	
 func _on_accessory_equipped_button_entered(accessory: Accessory):
+	show_stats()
 	toggle_scroll(accessory_equip_scroll, true)
 	messenger_label.text = accessory.description if accessory else ""
 	toggle_scroll(head_equip_scroll, false)
 	toggle_scroll(armor_equip_scroll, false)
 	
 func _on_head_equipped_button_entered(head: Head):
+	show_stats()
 	toggle_scroll(head_equip_scroll, true)
 	messenger_label.text = head.description if head else ""
 	toggle_scroll(shield_equip_scroll, false)
 	toggle_scroll(accessory_equip_scroll, false)
 	
 func _on_shield_equipped_button_entered(shield: Shield):
+	show_stats()
 	toggle_scroll(shield_equip_scroll, true)
 	messenger_label.text = shield.description if shield else ""
 	toggle_scroll(head_equip_scroll, false)
@@ -482,30 +508,35 @@ func _on_shield_equipped_button_up(shield: Shield):
 # -- Equip --
 # - Button entered -
 func _on_weapon_equip_button_entered(weapon: Weapon):
+	show_stats(WeaponSlot.new(), weapon)
 	if weapon == null:
 		messenger_label.text = "Removes the current weapon."
 	else:
 		messenger_label.text = weapon.description
 	
 func _on_armor_equip_button_entered(armor: Armor):
+	show_stats(ArmorSlot.new(), armor)
 	if armor == null:
 		messenger_label.text = "Removes the current armor."
 	else:
 		messenger_label.text = armor.description
 	
 func _on_accessory_equip_button_entered(accessory: Accessory):
+	show_stats(AccessorySlot.new(), accessory)
 	if accessory == null:
 		messenger_label.text = "Removes the current accessory."
 	else:
 		messenger_label.text = accessory.description
 	
 func _on_head_equip_button_entered(head: Head):
+	show_stats(HeadSlot.new(), head)
 	if head == null:
 		messenger_label.text = "Removes the current head."
 	else:
 		messenger_label.text = head.description
 	
 func _on_shield_equip_button_entered(shield: Shield):
+	show_stats(ShieldSlot.new(), shield)
 	if shield == null:
 		messenger_label.text = "Removes the current shield."
 	else:

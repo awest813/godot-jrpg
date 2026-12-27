@@ -15,7 +15,7 @@ func _ready() -> void:
 		if play_on_start:
 			play()
 	else:
-		push_warning("MapAudioPlayer2D: Áudio '", sfx_key, "' não encontrado no banco.")
+		push_warning("MapAudioPlayer2D: Audio '", sfx_key, "' was not found in the bank.")
 
 func play_sfx() -> void:
 	play()

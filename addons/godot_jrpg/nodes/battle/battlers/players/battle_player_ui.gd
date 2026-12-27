@@ -4,6 +4,7 @@ class_name BattlePlayerUI extends BattleBattlerUI
 @onready var mp_bar: Bar = get_node("%MPBar")
 @onready var current_hp_label: BarLabel = get_node("%CurrentHP")
 @onready var current_mp_label: BarLabel = get_node("%CurrentMP")
+@onready var name_label: Label = $VBoxContainer/HBoxContainer/Name
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var engine: BattleEngine
@@ -16,6 +17,7 @@ func setup(_engine: BattleEngine, _player: Player):
 	engine = _engine
 	player = _player
 	if not is_node_ready(): await ready
+	name_label.text = player.name
 	hp_bar.setup(player.get_max_hp(), player.current_hp, player.hp_changed)
 	mp_bar.setup(player.get_max_mp(), player.current_mp, player.mp_changed)
 	current_hp_label.setup(player.current_hp, player.hp_changed)

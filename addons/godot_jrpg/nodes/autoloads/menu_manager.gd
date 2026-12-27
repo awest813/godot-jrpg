@@ -5,7 +5,6 @@ var focus_history: Array[Control] = []
 @export var menu_scene: PackedScene = preload("uid://bnxih5di4foi1")
 
 func register_menu(menu: Control):
-	# DEBUG: Agora você verá todo registro no console do Neovim/Godot
 	print("[MenuManager] Trying to register menu: ", menu.name)
 	
 	var current_focus = get_viewport().gui_get_focus_owner()
@@ -46,6 +45,7 @@ func open_main_menu():
 	await get_tree().process_frame
 
 func _input(event: InputEvent):
+	if UI.is_locked: return
 	if event.is_action_pressed("cancel"):
 		if not stack.is_empty():
 			var top = stack.back()

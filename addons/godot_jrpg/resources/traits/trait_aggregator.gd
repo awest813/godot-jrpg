@@ -27,7 +27,7 @@ func collect_traits():
 
 func get_sources():
 	if battler is Player:
-		if battler.player_class.traits:
+		if battler.player_class and battler.player_class.traits:
 			sources.append(battler.player_class.traits)
 		if battler.equip.weapon.item:
 			sources.append(battler.equip.weapon.item.traits)

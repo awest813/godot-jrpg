@@ -6,6 +6,9 @@ const ENEMY: Enemy = preload("uid://boliaxia5nxax")
 const PARTY: Party = preload("uid://v6gnmntcrn3t")
 
 var failures: PackedStringArray = []
+var expected_errors: PackedStringArray = []
+## Set by [TestRunner].
+var is_finished: bool = false
 
 ## Called before each test.
 func before_each() -> void:
@@ -18,6 +21,10 @@ func after_each() -> void:
 func check(condition: bool, message: String) -> void:
 	if not condition:
 		failures.append(message)
+
+## Allows the errors that contain [param text]. The test fails if none was raised.
+func expect_errors(text: String) -> void:
+	expected_errors.append(text)
 
 func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 	if actual != expected:

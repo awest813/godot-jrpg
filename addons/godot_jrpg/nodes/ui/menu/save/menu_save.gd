@@ -17,7 +17,7 @@ func _exit_tree():
 func center_on_screen() -> void:
 	var cam = get_viewport().get_camera_2d()
 	if cam:
-		global_position = cam.get_screen_center_position() - (size / 2.0)
+		global_position = cam.get_screen_center_position() - (size * scale / 2.0)
 
 func list_saves() -> void:
 	# 1. Clear panel
@@ -34,7 +34,7 @@ func list_saves() -> void:
 		var btn = instance if instance is Button else instance.find_child("*Button*", true, false)
 		var date_str = format_save_date(saves[i]["time"])
 		
-		var btn_res = load(saves[i]["path"]) as SaveState
+		var btn_res = SaveState.read(saves[i]["path"])
 		var scene_name = btn_res.current_scene_path.get_file().get_basename() if btn_res and btn_res.current_scene_path != "" else "---"
 		btn.text = "%s [%s] - %s" % ["Save" + str(i + 1), date_str, scene_name]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT

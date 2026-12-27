@@ -27,6 +27,8 @@ func resolve():
 	if not Director.instance:
 		tree.current_scene = battle_scene
 	await Fade.fade_in(2.0, Color(0,0,0,1), fade_pattern, false, true).finished
+	if not is_instance_valid(battle_scene):
+		return
 	await battle_scene.battle_finished
 
 	battle_scene.queue_free()

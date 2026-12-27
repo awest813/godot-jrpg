@@ -116,3 +116,47 @@ func test_playing_does_not_change_the_starting_party() -> void:
 			PARTY.players[0].equip.weapon.item, PARTY.inventory.items, PARTY.players[1].equip.weapon.item], before, "starting party")
 	GameManager.start_new_game()
 	check_eq(GameManager.party.players[0].level, 1, "level in a new game")
+
+func test_save_can_not_load_files_from_outside_the_project() -> void:
+	var outside := "user://tests/outside.tres"
+	DirAccess.make_dir_recursive_absolute("user://tests")
+	ResourceSaver.save(Weapon.new(), outside)
+	var save := SaveState.new()
+	var loaded: Array = []
+	for id in [outside, ProjectSettings.globalize_path(outside), "res://../outside.tres", "user://tests/outside.tres::1"]:
+		loaded.append(save.load_id(id))
+	DirAccess.remove_absolute(outside)
+	expect_errors("does not exist")
+	check_eq(loaded, [null, null, null, null], "loaded resources")
+
+func test_broken_save_changes_nothing() -> void:
+	var party := GameManager.party
+	var state := GameManager.game_state
+	for damage: Callable in [
+		func(save: SaveState): save.current_scene_path = "res://missing.tscn",
+		func(save: SaveState): save.current_scene_path = "user://outside.tscn",
+		func(save: SaveState): save.party_data.erase("players"),
+		func(save: SaveState): save.party_data.players[0].erase("equip"),
+		func(save: SaveState): save.party_data.players = [],
+		func(save: SaveState): save.version = 0,
+	]:
+		var save := SaveState.new()
+		save.store_party(party)
+		save.current_scene_path = "res://addons/godot_jrpg/nodes/maps/map_0001.tscn"
+		damage.call(save)
+		save.write_save(PATH)
+		check(not GameManager.load_game(PATH), "a broken save is refused")
+		check(GameManager.party == party and GameManager.game_state == state, "nothing changed")
+	expect_errors("Error loading save file")
+
+func test_player_without_all_equipment_slots() -> void:
+	var definition := PARTY.players[0].create_runtime_copy() as Player
+	definition.equip = EquipmentSlots.new()
+	var bare := definition.create_runtime_copy() as Player
+	var naked := Player.new()
+	naked.stats = definition.stats.duplicate(true)
+	var axe: Weapon = load("uid://3k7jlv4t21k8")
+	for player in [bare, naked]:
+		player.change_equipment(WeaponSlot.new(), axe)
+		check_eq(player.equip.weapon.item, axe, "weapon")
+		check(SaveState.new().store_player(player).equip.shield.is_empty(), "empty slots can be saved")

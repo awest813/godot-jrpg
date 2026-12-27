@@ -94,8 +94,6 @@ func save_game(path: String):
 
 	save.store_party(party)
 	save.store_switches(switches)
-	save.game_state = game_state
-	save.last_game_state = last_game_state
 	save.language = language
 	save.difficulty = difficulty
 
@@ -113,28 +111,27 @@ func save_game(path: String):
 	
 ## Loads a save file and opens its map. Returns false, changing nothing, if the file can't be used.
 func load_game(path: String) -> bool:
-	# Without the cache, otherwise a file that was saved again would load its old content.
-	var save = SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveState
+	var save := SaveState.read(path)
+	var saved_party: Party = null
+	if save and save.is_compatible():
+		saved_party = save.restore_party(starting_party)
 
-	if save == null or not save.is_compatible():
+	if saved_party == null:
 		push_error("[GameManager]: Error loading save file: " + path)
 		return false
 
-	party = save.restore_party(starting_party)
+	party = saved_party
 	switches = save.restore_switches(starting_switches)
-	game_state = save.game_state
-	last_game_state = save.last_game_state
-	language = save.language
-	difficulty = save.difficulty
+	language = save.language as Languages
+	difficulty = save.difficulty as Difficulties
 
 	pending_player_position = save.player_position
 	_has_pending_player_position = true
 
-	if save.current_scene_path != "":
-		if Director.instance:
-			Director.instance.replace_scene(load(save.current_scene_path).instantiate())
-		else:
-			get_tree().change_scene_to_file(save.current_scene_path)
-	
-	print("[GameManager]: Game loaded.", path)
+	if Director.instance:
+		Director.instance.replace_scene(load(save.current_scene_path).instantiate())
+	else:
+		get_tree().change_scene_to_file(save.current_scene_path)
+
+	print("[GameManager]: Game loaded: ", path)
 	return true

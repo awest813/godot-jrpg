@@ -109,7 +109,7 @@ func _on_skill_clicked(skill: Skill):
 		Audio.play_sfx(Audio.sfx_bank_ui.bank["cancel"])
 		return
 
-	# Sem alvo definido: usa no próprio caster
+	# Without a target, the caster uses it on themselves.
 	if skill.targets == null:
 		apply_skill_effect(skill, caster)
 		consume_mp_and_update_ui(skill)
@@ -160,9 +160,6 @@ func consume_mp_and_update_ui(skill: Skill):
 		btn.grab_focus()
 	
 	skill_to_use = null
-	
-	# NOTA: Opcionalmente, você pode chamar uma função aqui para atualizar 
-	# a UI de HP/MP da party exibida na tela.
 
 # ==========================================
 # CANCEL ACTION

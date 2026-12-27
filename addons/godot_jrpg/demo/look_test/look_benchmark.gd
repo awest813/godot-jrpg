@@ -13,8 +13,15 @@ const EXTRA_CHARACTERS: int = 7
 const EXTRA_TORCHES: int = 4
 const WARM_UP_SECONDS: float = 3.0
 
-## Set by [LookTest].
-var room: LookTest
+# Set by the scene that starts the benchmark. This script must not refer to LookTest: Godot never frees
+# scripts that refer to each other.
+var presets: Array[GraphicsPreset]
+var quality: GraphicsQuality
+var camera: PhantomCamera3D
+var player: FieldPlayer3D
+var info: Label
+
+var room: Node
 var seconds: float = 10.0
 var lines: PackedStringArray = []
 var preset_index: int = -1
@@ -25,6 +32,7 @@ var cpu_times: PackedFloat32Array = []
 var gpu_times: PackedFloat32Array = []
 
 func _ready() -> void:
+	room = get_parent()
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(SIZE)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -39,7 +47,6 @@ func _ready() -> void:
 
 ## Adds what a big battle would have: more animated characters, fires and lights.
 func add_load() -> void:
-	var player: FieldPlayer3D = room.get_node("Player")
 	for i in EXTRA_CHARACTERS:
 		var character: Node3D = player.model.duplicate()
 		var angle := TAU * i / EXTRA_CHARACTERS
@@ -57,17 +64,17 @@ func add_load() -> void:
 		torch.owner = room
 
 func write_header() -> void:
-	lines.append("=== %s | %s | %s" % [LookTest.get_renderer_name(), RenderingServer.get_video_adapter_name(),
+	lines.append("=== %s | %s | %s" % [get_renderer_name(), RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_video_adapter_api_version()])
 	lines.append("%s | %s | Godot %s | debug build: %s" % [OS.get_name(), OS.get_processor_name(),
 		Engine.get_version_info().string, OS.is_debug_build()])
 
 func start_next_preset() -> void:
 	preset_index += 1
-	if preset_index >= room.presets.size():
+	if preset_index >= presets.size():
 		finish()
 		return
-	room.quality.preset = room.presets[preset_index]
+	quality.preset = presets[preset_index]
 	elapsed = 0.0
 	last_usec = 0
 	frame_times.clear()
@@ -75,13 +82,13 @@ func start_next_preset() -> void:
 	gpu_times.clear()
 
 func _process(delta: float) -> void:
-	if preset_index >= room.presets.size():
+	if preset_index >= presets.size():
 		return
 	# The camera goes around, so the result doesn't depend on one view.
-	var angles := room.camera.get_third_person_rotation()
+	var angles := camera.get_third_person_rotation()
 	angles.y = TAU * maxf(elapsed - WARM_UP_SECONDS, 0.0) / seconds
-	room.camera.set_third_person_rotation(angles)
-	room.info.text = "Measuring %s on %s..." % [room.quality.preset.display_name, LookTest.get_renderer_name()]
+	camera.set_third_person_rotation(angles)
+	info.text = "Measuring %s on %s..." % [quality.preset.display_name, get_renderer_name()]
 
 	elapsed += delta
 	var now := Time.get_ticks_usec()
@@ -96,7 +103,7 @@ func _process(delta: float) -> void:
 		start_next_preset()
 
 func write_result() -> void:
-	var preset := room.quality.preset
+	var preset := quality.preset
 	var average := get_average(frame_times)
 	var slow := get_percentile(frame_times, 0.99)
 	var viewport := get_viewport()
@@ -135,7 +142,7 @@ func finish() -> void:
 	elif "--quit" in arguments:
 		get_tree().quit()
 	else:
-		room.info.text = "Report: %s\n%s" % [ProjectSettings.globalize_path(REPORT_PATH), "\n".join(lines)]
+		info.text = "Report: %s\n%s" % [ProjectSettings.globalize_path(REPORT_PATH), "\n".join(lines)]
 
 static func get_average(values: PackedFloat32Array) -> float:
 	var sum := 0.0
@@ -149,3 +156,9 @@ static func get_percentile(values: PackedFloat32Array, part: float) -> float:
 	var sorted := values.duplicate()
 	sorted.sort()
 	return sorted[mini(int(sorted.size() * part), sorted.size() - 1)]
+
+static func get_renderer_name() -> String:
+	match RenderingServer.get_current_rendering_method():
+		"forward_plus": return "Forward+"
+		"mobile": return "Mobile"
+	return "Compatibility"

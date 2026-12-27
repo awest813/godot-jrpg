@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 	if benchmark:
 		return
 	info.text = "%s  |  %s  |  %d fps\n1 Low   2 Medium   3 High   B Benchmark\nMove: WASD or left stick   Camera: Q/E or right stick   Walk: Shift" % [
-		quality.preset.display_name, get_renderer_name(), Engine.get_frames_per_second()]
+		quality.preset.display_name, LookBenchmark.get_renderer_name(), Engine.get_frames_per_second()]
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if benchmark or not event.is_pressed() or event.is_echo():
@@ -33,11 +33,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func start_benchmark() -> void:
 	benchmark = LookBenchmark.new()
-	benchmark.room = self
+	benchmark.presets = presets
+	benchmark.quality = quality
+	benchmark.camera = camera
+	benchmark.player = $Player
+	benchmark.info = info
 	add_child(benchmark)
-
-static func get_renderer_name() -> String:
-	match RenderingServer.get_current_rendering_method():
-		"forward_plus": return "Forward+"
-		"mobile": return "Mobile"
-	return "Compatibility"

@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://blwl7dcdxbu1"]
+
+[ext_resource type="Resource" uid="uid://dw3id8v8odu8w" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/light.tres" id="1_pov8j"]
+[ext_resource type="Texture2D" uid="uid://bh70u30wnuddo" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/armor/armor-leather-armor.png" id="2_kxq0e"]
+[ext_resource type="Script" uid="uid://dngvhngdndfxx" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/armor.gd" id="3_y3dkk"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="4_exuwf"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="5_t01vx"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="6_vc7fq"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="7_6tamh"]
+
+[sub_resource type="Resource" id="Resource_pov8j"]
+script = ExtResource("4_exuwf")
+display_name = "Accuracy"
+id = 6
+
+[sub_resource type="Resource" id="Resource_kxq0e"]
+script = ExtResource("4_exuwf")
+display_name = "Attack"
+id = 2
+
+[sub_resource type="Resource" id="Resource_y3dkk"]
+script = ExtResource("4_exuwf")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_exuwf"]
+script = ExtResource("4_exuwf")
+display_name = "Critical"
+id = 11
+
+[sub_resource type="Resource" id="Resource_t01vx"]
+script = ExtResource("4_exuwf")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_vc7fq"]
+script = ExtResource("4_exuwf")
+display_name = "Defense"
+id = 3
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_6tamh"]
+script = ExtResource("4_exuwf")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_y2mv6"]
+script = ExtResource("4_exuwf")
+display_name = "Evasion"
+id = 7
+
+[sub_resource type="Resource" id="Resource_w0x1s"]
+script = ExtResource("4_exuwf")
+display_name = "HP"
+
+[sub_resource type="Resource" id="Resource_ynqt7"]
+script = ExtResource("4_exuwf")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_6vmrd"]
+script = ExtResource("4_exuwf")
+display_name = "Intelligence"
+id = 4
+
+[sub_resource type="Resource" id="Resource_1qmx2"]
+script = ExtResource("4_exuwf")
+display_name = "Luck"
+id = 8
+
+[sub_resource type="Resource" id="Resource_5kl7m"]
+script = ExtResource("4_exuwf")
+display_name = "MP"
+id = 1
+
+[sub_resource type="Resource" id="Resource_awgw4"]
+script = ExtResource("4_exuwf")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_sheod"]
+script = ExtResource("4_exuwf")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_w6weu"]
+script = ExtResource("4_exuwf")
+display_name = "Speed"
+id = 5
+
+[sub_resource type="Resource" id="Resource_lqpjh"]
+script = ExtResource("5_t01vx")
+hp = SubResource("Resource_w0x1s")
+mp = SubResource("Resource_5kl7m")
+attack = SubResource("Resource_kxq0e")
+defense = SubResource("Resource_vc7fq")
+intelligence = SubResource("Resource_6vmrd")
+speed = SubResource("Resource_w6weu")
+accuracy = SubResource("Resource_pov8j")
+evasion = SubResource("Resource_y2mv6")
+luck = SubResource("Resource_1qmx2")
+hp_regen = SubResource("Resource_ynqt7")
+mp_regen = SubResource("Resource_awgw4")
+critical = SubResource("Resource_exuwf")
+critical_dodge = SubResource("Resource_t01vx")
+effect_dodge = SubResource("Resource_6tamh")
+reflection = SubResource("Resource_sheod")
+counter_attack = SubResource("Resource_y3dkk")
+
+[sub_resource type="Resource" id="Resource_ka57b"]
+script = ExtResource("7_6tamh")
+
+[resource]
+script = ExtResource("3_y3dkk")
+armor_type = ExtResource("1_pov8j")
+stats_modifiers = SubResource("Resource_lqpjh")
+traits = SubResource("Resource_ka57b")
+display_name = "Leather Armor"
+description = "Worn, but well kept."
+icon = ExtResource("2_kxq0e")
+price = 30
+metadata/_custom_type_script = "uid://dngvhngdndfxx"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://b0cjnygvfe75"]
+
+[ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="1_65utl"]
+[ext_resource type="Resource" uid="uid://bct55irprpkb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="2_v8uiy"]
+[ext_resource type="Resource" uid="uid://bdgxesnjqaxp" path="res://addons/godot_jrpg/demo/actors/enemies/bone_king.tres" id="3_jgn43"]
+[ext_resource type="Resource" uid="uid://b1fsfehc8cwi" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="4_uah55"]
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="5_rgb34"]
+[ext_resource type="PackedScene" uid="uid://bgfk5jhub1mq" path="res://addons/godot_jrpg/demo/battle/stage_ruins.tscn" id="6_udwvo"]
+
+[sub_resource type="Resource" id="Resource_xyrem"]
+script = ExtResource("1_65utl")
+enemy = ExtResource("2_v8uiy")
+
+[sub_resource type="Resource" id="Resource_iccm8"]
+script = ExtResource("1_65utl")
+enemy = ExtResource("3_jgn43")
+model_scale = 1.75
+
+[sub_resource type="Resource" id="Resource_g8xqa"]
+script = ExtResource("1_65utl")
+enemy = ExtResource("4_uah55")
+
+[resource]
+script = ExtResource("5_rgb34")
+stage = ExtResource("6_udwvo")
+enemies = Array[ExtResource("1_65utl")]([SubResource("Resource_xyrem"), SubResource("Resource_iccm8"), SubResource("Resource_g8xqa")])

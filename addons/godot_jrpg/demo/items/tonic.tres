@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bhvt42yyftfh"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_l6xho"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_qx4tv"]
+[ext_resource type="Script" uid="uid://bqnn8fctbndnr" path="res://addons/godot_jrpg/resources/effects/effect_heal.gd" id="3_ojr6h"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="4_67ria"]
+[ext_resource type="Texture2D" uid="uid://df2df35wr46s8" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-potion.png" id="5_w2g42"]
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="6_tqnp7"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_six1u"]
+[ext_resource type="Resource" uid="uid://bv2h6jk4bm5gq" path="res://addons/godot_jrpg/resources/vfx/vfx_heal.tres" id="8_qfiww"]
+
+[sub_resource type="Resource" id="Resource_l6xho"]
+script = ExtResource("3_ojr6h")
+amount = 60
+
+[sub_resource type="Resource" id="Resource_qx4tv"]
+script = ExtResource("4_67ria")
+entries = Array[ExtResource("1_l6xho")]([SubResource("Resource_l6xho")])
+
+[sub_resource type="Resource" id="Resource_ojr6h"]
+script = ExtResource("7_six1u")
+side = 1
+
+[resource]
+script = ExtResource("6_tqnp7")
+used_on = 2
+effects = SubResource("Resource_qx4tv")
+targets = SubResource("Resource_ojr6h")
+vfx = ExtResource("8_qfiww")
+display_name = "Tonic"
+description = "Restores 60 HP to one ally."
+icon = ExtResource("5_w2g42")
+price = 20

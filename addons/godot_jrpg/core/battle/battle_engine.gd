@@ -177,6 +177,9 @@ func finish() -> void:
 		player.end_battle()
 	if result == Result.VICTORY:
 		give_rewards()
+		if rules.fallen_recover:
+			for player in players:
+				player.recover()
 
 func give_rewards() -> void:
 	var xp: int = 0

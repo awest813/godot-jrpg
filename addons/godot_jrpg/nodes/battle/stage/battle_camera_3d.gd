@@ -69,7 +69,9 @@ func show_targets(points: Array[Vector3], is_enemy: bool) -> void:
 	var direction := forward if is_enemy else -forward
 	# Not so far that the other side gets in front of the camera.
 	var distance := minf(5.0 + width * 0.6, 5.7)
-	set_shot(middle - direction * distance + side * 1.6 + Vector3.UP * 2.2, middle + Vector3.UP * 0.9)
+	# From the outer side, so a neighbour is never between the camera and the target.
+	var outer := side if (middle - center).dot(side) > -0.1 else -side
+	set_shot(middle - direction * distance + outer * 1.6 + Vector3.UP * 2.2, middle + Vector3.UP * 0.9)
 
 ## An action, from one side. Everyone it affects is in the picture.
 func show_action(actor: Vector3, points: Array[Vector3]) -> void:

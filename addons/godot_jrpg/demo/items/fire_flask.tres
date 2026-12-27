@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://blm7w5yxnlqx"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_ceeuf"]
+[ext_resource type="Script" uid="uid://b6ofka062hcd0" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_rpg_maker.gd" id="2_ka01f"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_p51i8"]
+[ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="4_cnkpb"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="5_whduh"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="6_3bvju"]
+[ext_resource type="Texture2D" uid="uid://dyedqlvkrmck" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-bomb.png" id="7_7tg81"]
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="8_7ks2y"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="9_a13pe"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="10_pgb33"]
+
+[sub_resource type="Resource" id="Resource_ceeuf"]
+script = ExtResource("2_ka01f")
+base_damage = 20
+
+[sub_resource type="Resource" id="Resource_ka01f"]
+script = ExtResource("5_whduh")
+damage_formula = SubResource("Resource_ceeuf")
+elements = Array[ExtResource("3_p51i8")]([ExtResource("4_cnkpb")])
+
+[sub_resource type="Resource" id="Resource_p51i8"]
+script = ExtResource("6_3bvju")
+entries = Array[ExtResource("1_ceeuf")]([SubResource("Resource_ka01f")])
+
+[sub_resource type="Resource" id="Resource_cnkpb"]
+script = ExtResource("9_a13pe")
+scope = 1
+
+[resource]
+script = ExtResource("8_7ks2y")
+used_on = 1
+effects = SubResource("Resource_p51i8")
+targets = SubResource("Resource_cnkpb")
+vfx = ExtResource("10_pgb33")
+display_name = "Fire Flask"
+description = "Burns every enemy."
+icon = ExtResource("7_7tg81")
+price = 45

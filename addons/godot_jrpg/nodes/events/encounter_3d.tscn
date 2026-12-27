@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b5ao5i0yjjy7"]
+
+[ext_resource type="Script" uid="uid://crftfhpflceyt" path="res://addons/godot_jrpg/nodes/events/encounter_3d.gd" id="event"]
+[ext_resource type="Script" uid="uid://wv83yk37upg" path="res://addons/godot_jrpg/nodes/field/blob_shadow_3d.gd" id="shadow"]
+
+[sub_resource type="CylinderShape3D" id="Place"]
+radius = 0.75
+
+[node name="Encounter3D" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("Place")
+
+[node name="BlobShadow" type="Node3D" parent="."]
+script = ExtResource("shadow")

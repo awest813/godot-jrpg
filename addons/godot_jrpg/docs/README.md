@@ -61,6 +61,18 @@
 - [11. Integrations and Third-Party Tools](#11-integrations-and-third-party-tools)
   - [11.1. Dialogue System (Dialogue Manager)](#111-dialogue-system-dialogue-manager)
   - [11.2. Cinematography and Transitions (Phantom Camera)](#112-cinematography-and-transitions-phantom-camera)
+- [12. Audio System (Music and SFX)](#12-audio-system-music-and-sfx)
+  - [12.1. Data-Driven Audio (Resources)](#121-data-driven-audio-resources)
+  - [12.2. Audio Banks](#122-audio-banks)
+  - [12.3. The Global Audio Manager (Autoload)](#123-the-global-audio-manager-autoload)
+  - [12.4. Sounds in the Map](#124-sounds-in-the-map)
+- [13. Visual Effects (VFX) System](#13-visual-effects-vfx-system)
+- [14. Maps and Events](#14-maps-and-events)
+  - [14.1. Making a Map](#141-making-a-map)
+  - [14.2. Events](#142-events)
+  - [14.3. Graphics](#143-graphics)
+
+---
 
 ## 1. Core Philosophy and Base Architecture
 
@@ -93,7 +105,6 @@ Mathematical modifications in the game (buffs, nerfs, equipment) do not directly
 - The system destroys and rebuilds the mathematical modifier tree (`TraitAggregator`) from scratch whenever a state change occurs (e.g., equipping a sword or a poison expiring).
     
 - **Benefit:** Eliminates floating-point mathematical bugs and makes it impossible for ghost modifiers to persist in memory.
-    
 
 ---
 
@@ -110,7 +121,7 @@ var result: BattleEngine.Result = await engine.run()
 
 - **`BattleEngine`** applies the rules. Every change becomes a `BattleEvent`: a turn started, someone was damaged, a status ended. Each event keeps the HP, MP and status right after it, so a slow animation never shows a value from the future.
 - **`BattlePresenter`** shows them. The engine waits for `play(events)`, so animations set the pace and the rules contain no delays. It also asks the player with `ask(request)`.
-    - `BattleUIPresenter` uses the 2D screen, `BattleUI`.
+    - `BattleUIPresenter` uses the 3D stage, `BattleStage3D`, and the menus over it, `BattleUI`.
     - `HeadlessPresenter` shows nothing and lets a `Brain` play. It can record a transcript.
 - **Chance** comes only from `engine.rng`. With the same seed and the same choices a battle repeats exactly. Never call `randf()` or `randi()` in formulas and effects: use the `rng` they receive.
 - **`BattleRules`** has the formulas and constants. Edit `resources/battle/rules/default_battle_rules.tres`, or set `rules` in a `BattleSettings` to change a single battle.
@@ -327,7 +338,7 @@ The save system uses Godot's Resource files (Data-Driven architecture) to bundle
 
 Only this autoload replaces what is being played. It does the fades, blocks the input meanwhile, and refuses a second change while one is running.
 
-- `await SceneFlow.change_scene(scene, fade_time, spawn_point)`: opens a map or a full-screen menu. `spawn_point` is the name of a `Marker2D` in the new map, where the player appears.
+- `await SceneFlow.change_scene(scene, fade_time, spawn_point)`: opens a map or a full-screen menu. `spawn_point` is the name of a `Marker3D` in the new map, where the player appears.
     
 - `await SceneFlow.start_battle(settings)`: plays a battle and returns its result. The map comes back afterwards, or the game over screen opens after a defeat.
     
@@ -423,9 +434,7 @@ The `Item` class (which inherits from the base entity class `Stuff`) doesn't hav
 
 The equipment system (Weapon, Armor, Accessory, etc.) is highly integrated with the Stateless Recalculation philosophy explained in Chapter 4.
 
-- Equipment doesn't directly add strength to the character's HP or Attack.
-    
-- Instead, `battler.equip` holds instances of Passive Items.
+- `stats_modifiers` adds its base values to the stats of whoever wears the item, before the multipliers of the traits. Traits do everything else.
     
 - When the battle engine (or menu) requests a recalculation, the `TraitAggregator`'s `get_sources()` function reads, for example, `battler.equip.weapon.item.traits`. The weapon's modifiers enter the mathematical funnel and are processed on-demand.
     
@@ -580,18 +589,24 @@ The framework already provides fundamental commands that serve as templates for 
     
 - `CommandChangeScene`: Opens another map, at one of its spawn points.
     
-- `CommandChangeFace`: Changes the face graphic in the menu or dialog.
+- `CommandStartDialogue`, `CommandShowMessage`: Open the dialogue balloon and wait until it closes.
     
-- **Customization:** The developer can create commands for anything — from shaking the screen (`CommandScreenshake`) to altering global progression variables (`CommandSetSwitch`).
+- `CommandSetSwitch`: Changes a switch.
+    
+- `CommandGive`, `CommandHealParty`: Give an item or money, and heal everybody.
+    
+- `CommandOpenSaveMenu`, `CommandWait`, `CommandPlaySFX`, `CommandCameraShake`.
+    
+- **Customization:** The developer can create commands for anything — `demo/commands/command_rest_at_inn.gd` is an example.
     
 
 ### 10.6. World State Variables (Switches)
 
 For the event system to create a cohesive narrative, it needs memory. The game needs to know if the chest has already been opened or if the King has already been saved. This is managed by the Switches system.
 
-- **Global Storage:** The `GameManager` holds a global dictionary `switches: Dictionary[String, Switch]`. As seen in Chapter 6, this dictionary is serialized and saved directly into the `SaveState`.
+- **Global Storage:** `GameManager.get_switch(name)` and `set_switch(name, value)`. They are part of the save, and `switch_changed` tells when one changes.
     
-- **Logical Branching:** In practice, Switches work in tandem with the `CommandList`. You can create conditional commands that check a Switch's value (e.g., `"boss_defeated" == true`) to decide whether the `EventRunner` should proceed with the event's normal execution or branch off into an alternative `CommandList` (e.g., the NPC says thank you instead of giving the quest again).
+- **Logical Branching:** An event can appear or disappear with a switch (see 14.2), and a dialogue can ask for one: `if GameManager.get_switch("mission")`.
     
 
 ---
@@ -604,7 +619,7 @@ To keep the framework's core lean and focused on JRPG management itself, we dele
 
 All text box rendering, speech bubbles, conversation branching, and dynamic language translation are managed by **Dialogue Manager** (community standard).
 
-- **Framework Integration:** Instead of managing text interfaces manually, the developer creates a command (e.g., `CommandShowDialogue`) in the `CommandList`. When the `EventRunner` processes this command, it pauses the cutscene, triggers the Dialogue Manager bubble with the correct string, and only resumes the list when the player finishes reading and closes the text box.
+- **Framework Integration:** Instead of managing text interfaces manually, the developer creates a command (`CommandStartDialogue`) in the `CommandList`. When the `EventRunner` processes this command, it pauses the cutscene, triggers the Dialogue Manager bubble with the correct string, and only resumes the list when the player finishes reading and closes the text box.
     
 - **External Documentation:** Because this is a robust ecosystem on its own, covering Rich Text formatting (`RichTextLabel`), variables inserted into text, and native translations, we advise that all dialogue development follow the plugin's official rules.
     
@@ -655,171 +670,55 @@ The actual playback is orchestrated by the `Audio` Autoload (`audio.gd`), which 
 - **Music Playback (`play_music`):** Unlike SFX, background music requires a single, continuous stream. The `play_music(music)` function reuses a dedicated `music_player` node. If a track is already playing, it automatically stops the current stream, assigns the new `Music` resource parameters, and starts the new track, ensuring only one background song plays at a time.
     
 
-#### 12.4. Spatial Audio (2D Propagation)
+#### 12.4. Sounds in the Map
 
-Global audio players are insufficient for world exploration where sounds must attenuate based on the player's physical distance from the sound source (e.g., a river, a bonfire, or a localized explosion). The framework handles spatial audio through two distinct pipelines while keeping asset configuration completely decoupled from local acoustics.
-
-##### 12.4.1. Ambient Map Audio (`MapAudioPlayer2D`)
-
-For persistent or triggered structural sounds inside world maps, the framework introduces a custom node extending `AudioStreamPlayer2D`. This component acts as a bridge to our data-driven `SFXBank` architecture.
-
-```GDScript
-class_name MapAudioPlayer2D extends AudioStreamPlayer2D
-
-@export var sfx_bank: SFXBank
-@export var sfx_key: String
-@export var play_on_start: bool = false
-
-func _ready() -> void:
-	# Fetches the raw SFX resource inside the bank
-	if sfx_bank and sfx_bank.bank.has(sfx_key):
-		var sfx: SFX = sfx_bank.bank[sfx_key]
-		
-		# Injects the resource properties into the 2D node
-		stream = sfx.stream
-		bus = sfx.bus
-		
-		# Combines resource base volume with local node attenuation adjustments
-		volume_db += sfx.volume_db
-		pitch_scale *= sfx.pitch_scale
-		
-		if play_on_start:
-			play()
-	else:
-		push_warning("MapAudioPlayer2D: SFX key '", sfx_key, "' not found in bank.")
-
-## Triggerable manually via the EventRunner system or context commands
-func play_vfx_sound() -> void:
-	play()
-```
-
-- **The Acoustic Separation Principle:** Properties dictating spatial behavior—such as `max_distance` and `attenuation` curves—are **not** stored within the `SFX` resource. A single sound resource (e.g., `"fire_crackle"`) might be reused for a tiny torch (short radius) or a massive volcano (massive radius). Thus, asset data remains absolute, while acoustic physics remain strictly node-contextual.
-    
-
-##### 12.4.2. Dynamic Ephemeral Spatial Sounds (`play_sfx_2d`)
-
-When temporary events on the map require localized audio feedback (e.g., an NPC smashing a glass, an explosion, or a projectile impact during a cutscene), a static node cannot be pre-placed. The `Audio` manager handles this via a dynamic runtime instantiation method:
-
-```GDScript
-## Instantiates a temporary 2D spatial sound at a specific world coordinate.
-## Cleans up automatically after playback finishes.
-func play_sfx_2d(sfx: SFX, global_pos: Vector2, parent: Node = null) -> void:
-	var sfx_player := AudioStreamPlayer2D.new()
-	
-	# Injects data-driven parameters
-	sfx_player.stream = sfx.stream
-	sfx_player.bus = sfx.bus
-	sfx_player.volume_db = sfx.volume_db
-	sfx_player.pitch_scale = sfx.pitch_scale
-	
-	# Anchors the sound physically to the 2D world
-	sfx_player.global_position = global_pos
-	
-	# Routes parenting to the active scene tree or contextual override
-	if parent == null:
-		parent = get_tree().current_scene
-		
-	parent.add_child(sfx_player)
-	sfx_player.play()
-	
-	# Automatic memory disposal
-	sfx_player.finished.connect(sfx_player.queue_free)
-```
+`Audio.play_sfx_3d(sfx, position)` plays a sound at a position of the map, and removes the player at the end.
 
 ---
-
 ### 13. Visual Effects (VFX) System
 
-The framework features a hybrid, Data-Driven Visual Effects system capable of seamlessly rendering both 2D and 3D particles over a strictly 2D game environment. The architecture ensures that game logic (calculations, state machines) remains completely unaware of visual rendering.
-
-#### 13.1. Data-Driven Encapsulation (Resources & Banks)
-
-Following the framework's core philosophy, visual effects are not hardcoded into scripts. They are wrapped in custom resources:
-
-- **`VFX` (Resource):** Acts as a wrapper for a `PackedScene`. This allows VFX Artists to build complex particle systems (combining meshes, flares, and animations) in isolated `.tscn` files, which are then assigned to this resource.
-    
-- **`VFXBank`:** Similar to the Audio System, VFX resources are grouped into contextual dictionaries (`Dictionary[String, VFX]`), such as `vfx_bank_battle.tres`. This allows developers to trigger complex visual effects using simple semantic keys like `"hit"` or `"heal"`.
-    
-
-#### 13.2. The Hybrid Router (`VFXManager`)
-
-The core of the rendering pipeline is the `VFXManager` Autoload. Because JRPGs often benefit from spectacular 3D magic effects over 2D sprites, the Manager acts as a spatial router and projection layer.
-
-- **The Canvas Structure:** The `VFXManager` is a `SubViewportContainer` set to ignore mouse inputs (`MOUSE_FILTER_IGNORE`) and drawn at the very front of the screen (`move_to_front()`). It contains a transparent `SubViewport` with an Orthogonal `Camera3D`.
-    
-- **Smart Routing (`play_at_screen_position`):** When a VFX is requested, the Manager instantiates the `PackedScene` and checks its base type:
-    
-    - **If it's a `Node2D` or `Control`:** It is added directly as a child of the `SubViewportContainer`, sitting natively in the 2D space.
-        
-    - **If it's a `Node3D`:** It is routed into the `SubViewport`. The Manager automatically uses `Camera3D.project_position()` to translate the 2D screen coordinates into the 3D world, ensuring the 3D explosion happens exactly over the 2D target.
-        
-- **Auto-Cleanup:** The Manager scans instantiated 3D particles (`GPUParticles3D`), calculates their maximum lifetime, and automatically queues the instance for deletion, preventing memory leaks without requiring complex self-destruct scripts on every prefab.
-    
-
-#### 13.3. Decoupled Playback (Observer Pattern)
-
-The actual game engines (`BattleEngine`, `EventRunner`, etc.) do not communicate with the `VFXManager`. Instead, the framework uses specialized observer nodes to bridge data and visuals.
-
-- **`BattleVFXPlayer`:** An observer node that lives in the battle scene. It listens to `battle_signals` (e.g., `player_damaged`, `enemy_damaged`). When a battler takes damage, the observer retrieves the target's screen coordinates and asks the `VFXManager` to play the `"hit"` VFX from the `vfx_bank_battle`.
-    
-- **`MapVFXPlayer` (Architecture Extension):** Following the same pattern, map exploration utilizes a dedicated observer. When an event occurs on the map (e.g., a chest opening, a localized weather effect, or an overworld ability), the `MapVFXPlayer` intercepts the map signals and routes the visuals to the exact grid-to-screen coordinate, keeping the map's logical state entirely separated from the particle rendering.
-	
+- **`VFX`** wraps a `PackedScene`, and **`VFXBank`** gives each effect a name, such as `"hit"` or `"heal"`.
+- A skill or an item can have its own `vfx`. `BattleStage3D` plays it at the target, and removes it when its particles end.
+- `VFXManager` has the shared bank and the flash of the whole screen.
 
 ---
 
-### 14. Grid and Map System
+### 14. Maps and Events
 
-Overworld and dungeon exploration in this framework is built upon a strict logical grid system, seamlessly integrated into Godot's continuous pixel space. This architecture ensures that Level Designers can build maps visually while the engine handles positions mathematically.
+A map is an inherited scene of `nodes/maps/map_3d.tscn`, whose root is a `Map3D`. It already has the camera, the
+graphics presets and the name of the place. `demo/maps/` has three to look at.
 
-#### 14.1. TileMapLayer Architecture
+#### 14.1. Making a Map
 
-Following Godot 4.3+ best practices, the framework discards the old monolithic `TileMap` node in favor of multiple independent `TileMapLayer` nodes.
+1. In the editor, choose **Scene > New Inherited Scene** and open `nodes/maps/map_3d.tscn`.
+2. Add the scenery. Solid things need a `StaticBody3D` on layer 1 (World).
+3. Add a `WorldEnvironment` and a `DirectionalLight3D`. The graphics presets find them.
+4. Add a `Marker3D` for each place where the player can arrive, and set `default_spawn`. The player looks to the
+   marker's **-Z**.
+5. Add events from `nodes/events/`.
 
-- **Separation of Layers:** Maps are composed of dedicated layers (e.g., `Ground`, `Objects`, `Walls`, `Overlays`). This allows for flawless Y-Sorting (Z-depth management based on the Y-axis), independent shader applications (like wind on trees, but not on the ground), and dynamic transparency (fading out roofs when the player enters a building).
-    
+The player is `map_player` in `game_manager.tscn`, and looks like the leader of the party.
 
-#### 14.2. Base Resolution
+#### 14.2. Events
 
-The framework is pre-configured for a **32x32 pixel** grid layout.
+`MapEvent3D` runs a `CommandList` when something happens. It is an `Area3D`, and its collision shape is the place where
+it reacts.
 
-- **Customization:** It is possible to change the grid size (e.g., to 48x48 or 16x16). However, doing so is a medium-complexity task, as it requires updating the `TILE_SIZE` constant within the `GridEntity` class, adjusting the project's default `TileSet` resource, and verifying the collision shapes of the actors.
-    
+- `trigger`: `ACTION` (the player presses the button in front of it), `TOUCH` or `AUTO` (when the map opens).
+- `after`: `REPEAT`, `ONCE` or `VANISH`. The game remembers the last two in a switch with the names of the map and the
+  event, so renaming either makes old saves forget it.
+- `switch_name` and `switch_value`: the event is only there while that switch has that value. To make a person say
+  something else after a quest, use two events with opposite values.
 
-#### 14.3. The `GridEntity` Class (Editor Tool)
+| Scene | What it is |
+|---|---|
+| `character_event_3d.tscn` | A person or a thing. Add a `CharacterVisual3D` below it |
+| `encounter_3d.tscn` | An enemy that walks around, chases the player and starts `settings`. Add its visual below it |
+| `map_exit_3d.tscn` | Opens `target_map` at the marker called `spawn_point` |
+| `chest_3d.tscn` | Gives `contents` or `money`, once |
+| `save_point_3d.tscn` | Heals the party and opens the save menu |
 
-To bridge the gap between physical pixels and logical JRPG matrices (X, Y coordinates), the framework introduces the `GridEntity` class. It is an `@tool` script that extends `Node2D` and runs continuously inside the Godot Editor.
+#### 14.3. Graphics
 
-- **Bi-directional Mapping:** It translates a node's `global_position` (pixels) into a discrete `grid_coord` (`Vector2i`).
-    
-- **Inspector Workflow:** When placing an entity on the map, the designer can click the **"Calculate Grid Coordinates"** button in the Inspector. The system instantly calculates the exact matrix coordinate and updates the interface, eliminating the need to manually calculate pixel distances in the `EventRunner` or interaction systems.
-    
-
-#### 14.4. Interactive Map Objects (Events)
-
-All interactable objects on the map inherit directly from `GridEntity`, ensuring every chest, NPC, or portal knows its exact logical coordinate on the grid. They are divided into two primary categories:
-
-- **`Event` (Solid Collisions):** Used for entities that physically block the player's movement (e.g., Treasure Chests, NPCs, Locked Doors). Under the hood, these utilize a physics body (like `StaticBody2D`) coupled with an interaction raycast from the player.
-    
-- **`EventArea` (Trigger Zones):** Used for entities the player can step on without physical resistance (e.g., Teleport Portals, Traps, Hidden Switches). Under the hood, these utilize an `Area2D` to detect player overlap.
-    
-
-#### 14.5. The Event Bus
-
-Both `Event` and `EventArea` encapsulate a dedicated child node called the `EventBus`.
-
-- **Decoupled Logic:** The `EventBus` is where the specific logic for that interaction resides (playing an animation, starting a dialogue, or giving an item). When the player interacts with an `Event` or steps on an `EventArea`, the root node simply emits the `fired` signal. The `EventBus` listens to this signal and executes the custom script provided by the designer.
-    
-
-#### 14.6. Editor Workflow (How to Use)
-
-To create and customize any interactive element or NPC on the map using the framework's logical skeletons, follow this pipeline:
-
-1. **Instantiate the Skeleton:** Drag the desired base saved scene (`event.tscn` for solid/interactive objects or `event_area.tscn` for floor triggers) from the FileSystem panel directly into your map's Scene Tree.
-    
-2. **Make Local:** Right-click the newly instantiated node and select **"Make Local"**. This unlinks the instance from the original scene, allowing you to modify the structure of this specific event without affecting the global framework template.
-    
-3. **Add Visual Components (Edit):** With the instance made local, add graphic and animation nodes as direct children of the event root. For a moving NPC or animated chest, add a `Sprite2D` and an `AnimationPlayer`. Since the root inherits from `GridEntity`, any transformation applied to the main node will cascade down to the visual components.
-    
-4. **Configure the Logic:** Access the `EventBus` child node of this instance and attach or configure the custom behavior script containing the commands to be executed when the event is triggered.
-    
-5. **Calculate Position:** Move the object around the map using the mouse. With the root node selected, click the **"Calculate Grid Coordinates"** button in the Inspector to synchronize the physical pixel position with the game's logical grid matrix.
+`GameSettings` keeps what the player chose in the settings menu (`user://settings.cfg`), and `GraphicsQuality` applies
+the `GraphicsPreset`. The surfaces use the shaders in `resources/shaders/ps2/`.

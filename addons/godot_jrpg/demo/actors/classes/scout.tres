@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="PlayerClass" format=3 uid="uid://bsp1h77wbl2g"]
+
+[ext_resource type="Script" uid="uid://dupy4g17iaspi" path="res://addons/godot_jrpg/resources/formulas/stats/formula_stat_growth_linear.gd" id="1_w77oq"]
+[ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="2_igjmh"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_bf3qj"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="4_bsdvm"]
+
+[sub_resource type="Resource" id="Resource_w77oq"]
+script = ExtResource("1_w77oq")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_igjmh"]
+script = ExtResource("1_w77oq")
+per_level = 1.3
+
+[sub_resource type="Resource" id="Resource_bf3qj"]
+script = ExtResource("1_w77oq")
+per_level = 0.8
+
+[sub_resource type="Resource" id="Resource_bsdvm"]
+script = ExtResource("1_w77oq")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_jfegf"]
+script = ExtResource("1_w77oq")
+per_level = 10.0
+
+[sub_resource type="Resource" id="Resource_1q4l7"]
+script = ExtResource("1_w77oq")
+per_level = 0.7
+
+[sub_resource type="Resource" id="Resource_2a3tw"]
+script = ExtResource("1_w77oq")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_yt8y4"]
+script = ExtResource("1_w77oq")
+per_level = 3.0
+
+[sub_resource type="Resource" id="Resource_r3ggk"]
+script = ExtResource("1_w77oq")
+per_level = 0.6
+
+[sub_resource type="Resource" id="Resource_vqlin"]
+script = ExtResource("4_bsdvm")
+
+[resource]
+script = ExtResource("2_igjmh")
+name = "Scout"
+description = "Acts often, and helps others to."
+traits = SubResource("Resource_vqlin")
+hp_growth = SubResource("Resource_jfegf")
+mp_growth = SubResource("Resource_yt8y4")
+attack_growth = SubResource("Resource_igjmh")
+defense_growth = SubResource("Resource_bf3qj")
+intelligence_growth = SubResource("Resource_1q4l7")
+speed_growth = SubResource("Resource_r3ggk")
+accuracy_growth = SubResource("Resource_w77oq")
+evasion_growth = SubResource("Resource_bsdvm")
+luck_growth = SubResource("Resource_2a3tw")

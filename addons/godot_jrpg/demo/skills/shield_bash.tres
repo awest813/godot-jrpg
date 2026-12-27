@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://b004a6fremvi"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_tgalf"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_rkk6h"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_ccfuu"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="4_41uh2"]
+[ext_resource type="Script" uid="uid://dcyr43umjftfj" path="res://addons/godot_jrpg/resources/effects/effect_turn_delay.gd" id="5_7ejhc"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="6_sjuhv"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="7_2iw4b"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="8_samms"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="9_rkeu5"]
+
+[sub_resource type="Resource" id="Resource_tgalf"]
+script = ExtResource("2_rkk6h")
+multiplier = 0.8
+
+[sub_resource type="Resource" id="Resource_rkk6h"]
+script = ExtResource("4_41uh2")
+damage_formula = SubResource("Resource_tgalf")
+
+[sub_resource type="Resource" id="Resource_ccfuu"]
+script = ExtResource("5_7ejhc")
+
+[sub_resource type="Resource" id="Resource_41uh2"]
+script = ExtResource("6_sjuhv")
+entries = Array[ExtResource("1_tgalf")]([SubResource("Resource_rkk6h"), SubResource("Resource_ccfuu")])
+
+[sub_resource type="Resource" id="Resource_7ejhc"]
+script = ExtResource("8_samms")
+
+[resource]
+script = ExtResource("7_2iw4b")
+display_name = "Shield Bash"
+description = "A blow that pushes back the target's next turn."
+used_on = 1
+effects = SubResource("Resource_41uh2")
+targets = SubResource("Resource_7ejhc")
+message = "Shield Bash"
+mp_cost = 6
+vfx = ExtResource("9_rkeu5")

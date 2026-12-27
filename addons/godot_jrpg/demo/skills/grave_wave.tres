@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bkgmfns56elv"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_x376n"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_jw03l"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_o8ac3"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="4_hf80o"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_56588"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_i2v70"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_pl72m"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_s0rk3"]
+
+[sub_resource type="Resource" id="Resource_hjtfq"]
+script = ExtResource("2_jw03l")
+multiplier = 0.55
+
+[sub_resource type="Resource" id="Resource_nn5es"]
+script = ExtResource("4_hf80o")
+damage_formula = SubResource("Resource_hjtfq")
+
+[sub_resource type="Resource" id="Resource_i8miw"]
+script = ExtResource("5_56588")
+entries = Array[ExtResource("1_x376n")]([SubResource("Resource_nn5es")])
+
+[sub_resource type="Resource" id="Resource_hxpir"]
+script = ExtResource("7_pl72m")
+scope = 1
+
+[resource]
+script = ExtResource("6_i2v70")
+display_name = "Grave Wave"
+description = "The ground opens below the whole party."
+used_on = 1
+effects = SubResource("Resource_i8miw")
+targets = SubResource("Resource_hxpir")
+message = "Grave Wave"
+vfx = ExtResource("8_s0rk3")
+rank = 4

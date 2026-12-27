@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 2
+const CURRENT_VERSION := 3
 
 const PARTY_KEYS := ["money", "items", "equippables", "players"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire"]
@@ -16,7 +16,9 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifi
 @export var party_data: Dictionary
 @export var switch_data: Dictionary[String, bool]
 @export var current_scene_path: String
-@export var player_position: Vector2
+@export var player_position: Vector3
+## Where the player looks, in radians.
+@export var player_rotation: float
 @export var steps_walked: int = 0
 ## In seconds.
 @export var time_played: int = 0
@@ -48,6 +50,8 @@ func is_compatible() -> bool:
 func migrate() -> void:
 	if version == 1:
 		migrate_1_to_2()
+	if version == 2:
+		migrate_2_to_3()
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -57,6 +61,11 @@ func migrate_1_to_2() -> void:
 			var longest := status.get_longest_duration() if status else -1
 			entry[1] = maxi(longest - entry[1], 1) if longest > 0 else -1
 	version = 2
+
+## Version 3 has 3D maps. A position in a 2D map means nothing in them.
+func migrate_2_to_3() -> void:
+	player_position = Vector3.ZERO
+	version = 3
 
 # --- Party ---
 func store_party(party: Party) -> void:

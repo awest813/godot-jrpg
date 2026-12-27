@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="PlayerClass" format=3 uid="uid://btj16gydolgi"]
+
+[ext_resource type="Script" uid="uid://dupy4g17iaspi" path="res://addons/godot_jrpg/resources/formulas/stats/formula_stat_growth_linear.gd" id="1_8co4m"]
+[ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="2_k4ysh"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_hvxon"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="4_0glnu"]
+
+[sub_resource type="Resource" id="Resource_8co4m"]
+script = ExtResource("1_8co4m")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_k4ysh"]
+script = ExtResource("1_8co4m")
+per_level = 1.4
+
+[sub_resource type="Resource" id="Resource_hvxon"]
+script = ExtResource("1_8co4m")
+per_level = 1.4
+
+[sub_resource type="Resource" id="Resource_0glnu"]
+script = ExtResource("1_8co4m")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_sljol"]
+script = ExtResource("1_8co4m")
+per_level = 13.0
+
+[sub_resource type="Resource" id="Resource_kmhix"]
+script = ExtResource("1_8co4m")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_goqmg"]
+script = ExtResource("1_8co4m")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_sgldc"]
+script = ExtResource("1_8co4m")
+per_level = 2.0
+
+[sub_resource type="Resource" id="Resource_y8an0"]
+script = ExtResource("1_8co4m")
+per_level = 0.4
+
+[sub_resource type="Resource" id="Resource_42my0"]
+script = ExtResource("4_0glnu")
+
+[resource]
+script = ExtResource("2_k4ysh")
+name = "Warden"
+description = "Strong armor, and hits that push enemies back."
+traits = SubResource("Resource_42my0")
+hp_growth = SubResource("Resource_sljol")
+mp_growth = SubResource("Resource_sgldc")
+attack_growth = SubResource("Resource_k4ysh")
+defense_growth = SubResource("Resource_hvxon")
+intelligence_growth = SubResource("Resource_kmhix")
+speed_growth = SubResource("Resource_y8an0")
+accuracy_growth = SubResource("Resource_8co4m")
+evasion_growth = SubResource("Resource_0glnu")
+luck_growth = SubResource("Resource_goqmg")

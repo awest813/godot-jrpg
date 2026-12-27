@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="PlayerClass" format=3 uid="uid://bgyrd3y0xt3n"]
+
+[ext_resource type="Script" uid="uid://dupy4g17iaspi" path="res://addons/godot_jrpg/resources/formulas/stats/formula_stat_growth_linear.gd" id="1_wj83j"]
+[ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="2_6kynm"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_qa2ag"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="4_u7hbs"]
+
+[sub_resource type="Resource" id="Resource_wj83j"]
+script = ExtResource("1_wj83j")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_6kynm"]
+script = ExtResource("1_wj83j")
+per_level = 1.8
+
+[sub_resource type="Resource" id="Resource_qa2ag"]
+script = ExtResource("1_wj83j")
+
+[sub_resource type="Resource" id="Resource_u7hbs"]
+script = ExtResource("1_wj83j")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_lk7yh"]
+script = ExtResource("1_wj83j")
+per_level = 16.0
+
+[sub_resource type="Resource" id="Resource_sh6f3"]
+script = ExtResource("1_wj83j")
+per_level = 0.3
+
+[sub_resource type="Resource" id="Resource_vtb5j"]
+script = ExtResource("1_wj83j")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_jqabp"]
+script = ExtResource("1_wj83j")
+per_level = 1.5
+
+[sub_resource type="Resource" id="Resource_gwauq"]
+script = ExtResource("1_wj83j")
+per_level = 0.3
+
+[sub_resource type="Resource" id="Resource_jeke8"]
+script = ExtResource("4_u7hbs")
+
+[resource]
+script = ExtResource("2_6kynm")
+name = "Woodcutter"
+description = "Hits hard, but slowly."
+traits = SubResource("Resource_jeke8")
+hp_growth = SubResource("Resource_lk7yh")
+mp_growth = SubResource("Resource_jqabp")
+attack_growth = SubResource("Resource_6kynm")
+defense_growth = SubResource("Resource_qa2ag")
+intelligence_growth = SubResource("Resource_sh6f3")
+speed_growth = SubResource("Resource_gwauq")
+accuracy_growth = SubResource("Resource_wj83j")
+evasion_growth = SubResource("Resource_u7hbs")
+luck_growth = SubResource("Resource_vtb5j")

@@ -16,6 +16,7 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 ## The current switches. Like [member party], the ones set in the editor are the starting values.
 @export var switches: Dictionary[String, Switch]
 @export var money_name: String
+## The scene of the player in the maps. Its root is a [FieldPlayer3D].
 @export var map_player: PackedScene
 
 var steps_walked: int = 0
@@ -23,6 +24,9 @@ var steps_walked: int = 0
 var time_played: int = 0
 var can_open_menu: bool = false
 var can_act: bool = true
+
+## Emitted when a switch gets another value.
+signal switch_changed(switch_name: String)
 
 var starting_party: Party
 var starting_switches: Dictionary[String, Switch]
@@ -79,6 +83,20 @@ func start_new_game() -> void:
 	steps_walked = 0
 	time_played = 0
 
+# --- Switches ---
+## A switch that doesn't exist yet is off.
+func get_switch(switch_name: String) -> bool:
+	return switches.has(switch_name) and switches[switch_name].value
+
+func set_switch(switch_name: String, value: bool = true) -> void:
+	if get_switch(switch_name) == value:
+		return
+	if not switches.has(switch_name):
+		switches[switch_name] = Switch.new()
+	switches[switch_name].value = value
+	switch_changed.emit(switch_name)
+
+# --- Saves ---
 func save_game(path: String):
 	var save := SaveState.new()
 
@@ -95,6 +113,7 @@ func save_game(path: String):
 	for player in get_tree().get_nodes_in_group("player"):
 		if scene.is_ancestor_of(player):
 			save.player_position = player.position
+			save.player_rotation = player.model.rotation.y
 
 	if path == "":
 		path = save.get_next_save_path()
@@ -119,7 +138,7 @@ func load_game(path: String) -> bool:
 
 	steps_walked = save.steps_walked
 	time_played = save.time_played
-	SceneFlow.open_saved_map(save.current_scene_path, save.player_position)
+	SceneFlow.open_saved_map(save.current_scene_path, save.player_position, save.player_rotation)
 
 	print("[GameManager]: Game loaded: ", path)
 	return true

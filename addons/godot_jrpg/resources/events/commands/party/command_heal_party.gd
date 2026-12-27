@@ -1,0 +1,9 @@
+## Restores everyone: HP, MP and status. Also the fallen.
+class_name CommandHealParty extends Command
+
+func execute(_context: CommandContext) -> void:
+	for player in GameManager.party.players:
+		player.status.clear()
+		player.refresh_traits()
+		player.current_hp = player.get_max_hp()
+		player.current_mp = player.get_max_mp()

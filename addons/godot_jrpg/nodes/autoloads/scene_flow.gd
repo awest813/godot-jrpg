@@ -17,13 +17,13 @@ const DEFEAT_FADE_TIME := 4.0
 ## True during a change of scene. The player can't press anything, and another change is refused.
 var is_changing: bool = false
 var has_arrival: bool = false
-var arrival_position: Vector2 = Vector2.ZERO
+var arrival_transform: Transform3D
 var arrival_spawn_point: StringName = &""
 
 func get_active_scene() -> Node:
 	return Director.instance.current_scene if Director.instance else get_tree().current_scene
 
-## Replaces the current scene. [param spawn_point] is the name of the [Marker2D] of the new map where
+## Replaces the current scene. [param spawn_point] is the name of the [Marker3D] of the new map where
 ## the player appears.
 func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: StringName = &"") -> void:
 	if not begin_transition():
@@ -37,9 +37,10 @@ func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: Strin
 	end_transition()
 
 ## Opens the map of a saved game at once, with the player in the saved position.
-func open_saved_map(path: String, player_position: Vector2) -> void:
+func open_saved_map(path: String, player_position: Vector3, player_rotation: float = 0.0) -> void:
 	has_arrival = true
-	arrival_position = player_position
+	# Models look to +Z, but the marker of a spawn point to -Z.
+	arrival_transform = Transform3D(Basis(Vector3.UP, player_rotation + PI), player_position)
 	arrival_spawn_point = &""
 	replace_scene(load(path))
 
@@ -102,16 +103,17 @@ func set_arrival(spawn_point: StringName) -> void:
 	has_arrival = spawn_point != &""
 	arrival_spawn_point = spawn_point
 
-## Where the player appears in the map that is opening. [param default_position] is used when nothing
-## else was asked.
-func take_arrival(map: Node, default_position: Vector2) -> Vector2:
+## Where the player appears in the map that is opening, and where they look (-Z). [param default_spawn]
+## is used when nothing else was asked.
+func take_arrival(map: Node3D, default_spawn: Marker3D = null) -> Transform3D:
+	var default_transform := map.global_transform.affine_inverse() * default_spawn.global_transform if default_spawn else Transform3D.IDENTITY
 	if not has_arrival:
-		return default_position
+		return default_transform
 	has_arrival = false
 	if arrival_spawn_point == &"":
-		return arrival_position
-	var marker := map.find_child(arrival_spawn_point, true, false) as Marker2D
+		return arrival_transform
+	var marker := map.find_child(arrival_spawn_point, true, false) as Marker3D
 	if marker == null:
 		push_error("[SceneFlow] The map %s has no spawn point named %s." % [map.name, arrival_spawn_point])
-		return default_position
-	return map.to_local(marker.global_position)
+		return default_transform
+	return map.global_transform.affine_inverse() * marker.global_transform

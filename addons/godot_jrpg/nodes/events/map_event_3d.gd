@@ -1,0 +1,129 @@
+## Something that happens on a map: a person who talks, a sign, a door, a scene.
+##
+## Its [CollisionShape3D] is the place where the player can use it. Put a [CharacterVisual3D] or any model
+## below it, and a [StaticBody3D] on the characters layer if the player can't walk through it.
+## For something that a list of commands can't do, extend this class and override [method get_commands].
+class_name MapEvent3D extends Area3D
+
+enum Trigger {
+	## The player presses the action button in front of it.
+	ACTION,
+	## The player walks into it.
+	TOUCH,
+	## As soon as the player can act.
+	AUTO,
+}
+
+enum After {
+	## It can happen again.
+	REPEAT,
+	## It stays on the map, but only happens once in the whole game.
+	ONCE,
+	## It happens once and disappears for the rest of the game.
+	VANISH,
+}
+
+## The physics layers used by the maps. The world is on the first one.
+const EVENT_LAYER := 2
+const CHARACTER_LAYER := 4
+
+@export var trigger: Trigger = Trigger.ACTION
+@export var after: After = After.REPEAT
+@export var commands: CommandList
+@export_group("Condition")
+## It is on the map only while this switch has the value below. Empty means always.
+@export var switch_name: String
+@export var switch_value: bool = true
+@export_group("Look")
+## A character turns to the player before the commands start.
+@export var turns_to_player: bool = true
+
+var visual: CharacterVisual3D
+var home_rotation: float
+var is_running: bool = false
+var is_present: bool = true
+## True while the player stays in it, so touching it counts once.
+var is_touched: bool = false
+var was_started: bool = false
+
+func _ready() -> void:
+	add_to_group("event")
+	collision_layer = EVENT_LAYER
+	collision_mask = CHARACTER_LAYER
+	for child in get_children():
+		if child is CharacterVisual3D:
+			visual = child
+			home_rotation = visual.rotation.y
+	GameManager.switch_changed.connect(_on_switch_changed)
+	update_presence()
+
+func _physics_process(_delta: float) -> void:
+	match trigger:
+		Trigger.TOUCH:
+			var player := find_player()
+			if player == null:
+				is_touched = false
+			elif not is_touched and can_start():
+				is_touched = true
+				start(player)
+		Trigger.AUTO:
+			if not was_started and can_start():
+				was_started = true
+				start(get_tree().get_first_node_in_group("player"))
+
+## The player, if they are in it.
+func find_player() -> FieldPlayer3D:
+	for body in get_overlapping_bodies():
+		if body is FieldPlayer3D:
+			return body
+	return null
+
+func can_start() -> bool:
+	return is_present and not is_running and not (after == After.ONCE and is_done()) \
+			and GameManager.can_act and not SceneFlow.is_changing
+
+func start(player: Node3D = null) -> void:
+	if can_start():
+		if visual and turns_to_player and player:
+			visual.face(player.global_position)
+		EventRunner.run_event(self)
+
+## What it does. Override it to decide in code.
+func get_commands() -> CommandList:
+	return commands if commands else CommandList.new()
+
+## Called by [code]EventRunner[/code]. [param is_canceled] is true when the list stopped halfway, like after a defeat.
+func finish(is_canceled: bool) -> void:
+	is_running = false
+	if visual and turns_to_player:
+		visual.rotation.y = home_rotation
+	if not is_canceled and after != After.REPEAT:
+		GameManager.set_switch(get_self_switch(), true)
+
+# --- What the game remembers ---
+## The switch that tells whether it already happened. It has the name of the map and of this node, so
+## renaming either makes old saves forget it.
+func get_self_switch() -> String:
+	var map := get_parent()
+	while map and not map is Map3D:
+		map = map.get_parent()
+	if map == null:
+		return "event/%s" % name
+	return "%s/%s" % [map.scene_file_path.get_file().get_basename(), map.get_path_to(self)]
+
+func is_done() -> bool:
+	return GameManager.get_switch(get_self_switch())
+
+func should_be_present() -> bool:
+	if after == After.VANISH and is_done():
+		return false
+	return switch_name == "" or GameManager.get_switch(switch_name) == switch_value
+
+func update_presence() -> void:
+	is_present = should_be_present()
+	visible = is_present
+	# Also takes the body below it out of the physics.
+	process_mode = Node.PROCESS_MODE_INHERIT if is_present else Node.PROCESS_MODE_DISABLED
+
+func _on_switch_changed(_switch_name: String) -> void:
+	update_presence()

@@ -31,9 +31,11 @@ func start_game() -> bool:
 		check(false, "the title menu becomes active")
 		return false
 	title.new_game_button.pressed.emit()
-	if not await wait_until(func(): return director.current_scene is Map):
+	if not await wait_until(func(): return director.current_scene is Map3D):
 		check(false, "the first map opens")
 		return false
+	# The story would start talking.
+	GameManager.set_switch("town/Events/Opening", true)
 	if not await wait_until(func(): return not SceneFlow.is_changing):
 		check(false, "the fade ends")
 		return false
@@ -48,9 +50,7 @@ func make_settings(enemy_count: int) -> BattleSettings:
 	return settings
 
 func start_battle(settings: BattleSettings) -> Battle:
-	var bus := director.current_scene.get_node("Events/Battle/EventBus")
-	bus.battle_settings = settings
-	(director.current_scene.get_node("Events/Battle") as Node).fire_event()
+	SceneFlow.start_battle(settings)
 	await wait_until(func(): return find_battle() != null)
 	var battle := find_battle()
 	check(battle != null, "the battle starts")
@@ -109,17 +109,19 @@ func test_progress_survives_save_and_load() -> void:
 	check(await wait_until(func(): return map.is_inside_tree(), 20.0), "the map returns")
 	GameManager.party.money = 4321
 	GameManager.party.players[0].current_hp = 77
-	map.get_node("MapPlayer" if map.has_node("MapPlayer") else map.get_children().back().get_path()).position = Vector2(96, 160)
+	(map as Map3D).player.position = Vector3(4, 0, -3)
+	(map as Map3D).player.look_towards(Vector3.RIGHT)
 	GameManager.save_game(PATH)
 
 	GameManager.start_new_game()
 	check(GameManager.party.money != 4321, "a new game starts over")
 	check(GameManager.load_game(PATH), "the save loads")
-	check(director.current_scene != map and director.current_scene is Map, "the saved map was opened inside the Director")
+	check(director.current_scene != map and director.current_scene is Map3D, "the saved map was opened inside the Director")
 	check_eq(GameManager.party.money, 4321, "money")
 	check_eq(GameManager.party.players[0].current_hp, 77, "HP")
-	var players := director.current_scene.find_children("*", "MapPlayer", true, false)
-	check_eq(players[0].position if players else null, Vector2(96, 160), "position")
+	var player := (director.current_scene as Map3D).player
+	check(player.position.distance_to(Vector3(4, 0, -3)) < 0.05, "position")
+	check(player.get_facing().dot(Vector3.RIGHT) > 0.99, "where the player looks")
 
 func test_defeat_removes_the_battle() -> void:
 	if not await start_game(): return
@@ -169,16 +171,17 @@ func test_menus_show_what_can_be_done() -> void:
 
 func test_scene_changes_place_the_player_at_a_spawn_point() -> void:
 	if not await start_game(): return
-	var map := (director.current_scene as Map)
-	var marker := Marker2D.new()
+	var map := (director.current_scene as Map3D)
+	var marker := Marker3D.new()
 	marker.name = "BackDoor"
-	marker.position = Vector2(320, 256)
+	marker.position = Vector3(3, 0, 2)
 	map.add_child(marker)
+	var usual := map.default_spawn.global_position
 	SceneFlow.set_arrival(&"BackDoor")
-	check_eq(SceneFlow.take_arrival(map, Vector2.ONE), Vector2(320, 256), "spawn point")
-	check_eq(SceneFlow.take_arrival(map, Vector2.ONE), Vector2.ONE, "it is used only once")
+	check_eq(SceneFlow.take_arrival(map, map.default_spawn).origin, Vector3(3, 0, 2), "spawn point")
+	check_eq(SceneFlow.take_arrival(map, map.default_spawn).origin, usual, "it is used only once")
 	SceneFlow.set_arrival(&"Missing")
-	check_eq(SceneFlow.take_arrival(map, Vector2.ONE), Vector2.ONE, "a missing one falls back")
+	check_eq(SceneFlow.take_arrival(map, map.default_spawn).origin, usual, "a missing one falls back")
 	expect_errors("no spawn point named Missing")
 
 func test_only_one_scene_change_at_a_time() -> void:

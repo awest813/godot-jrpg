@@ -5,6 +5,8 @@ var all_traits: TraitList = TraitList.new()
 # Weak, because the battler already owns this object: two strong references would never be freed.
 var battler_ref: WeakRef
 var sources: Array[TraitList] = []
+## What the equipment adds to each stat.
+var equipment_stats: Dictionary[Stat.ID, int] = {}
 
 func _init(_battler: Battler) -> void:
 	battler_ref = weakref(_battler)
@@ -17,6 +19,7 @@ func refresh():
 func clear_cache() -> void:
 	all_traits.entries.clear()
 	sources.clear()
+	equipment_stats.clear()
 
 func collect_traits():
 	get_sources()
@@ -26,21 +29,25 @@ func collect_traits():
 		for _trait in source.entries:
 			all_traits.entries.append(_trait)
 
+## Adds the base values of [member ItemEquippable.stats_modifiers].
+func add_equipment_stats(modifiers: Stats) -> void:
+	if modifiers == null:
+		return
+	for stat_name: String in Stat.ID:
+		var stat: Stat = modifiers.get(stat_name.to_lower())
+		if stat and stat.base_value != 0:
+			var id: Stat.ID = Stat.ID[stat_name]
+			equipment_stats[id] = equipment_stats.get(id, 0) + stat.base_value
+
 func get_sources():
 	var battler: Battler = battler_ref.get_ref()
 	if battler is Player:
 		if battler.player_class and battler.player_class.traits:
 			sources.append(battler.player_class.traits)
-		if battler.equip.weapon.item:
-			sources.append(battler.equip.weapon.item.traits)
-		if battler.equip.armor.item:
-			sources.append(battler.equip.armor.item.traits)
-		if battler.equip.accessory.item:
-			sources.append(battler.equip.accessory.item.traits)
-		if battler.equip.head.item:
-			sources.append(battler.equip.head.item.traits)
-		if battler.equip.shield.item:
-			sources.append(battler.equip.shield.item.traits)
+		for slot in [battler.equip.weapon, battler.equip.armor, battler.equip.accessory, battler.equip.head, battler.equip.shield]:
+			if slot.item:
+				sources.append(slot.item.traits)
+				add_equipment_stats(slot.item.stats_modifiers)
 	if battler.traits:
 		sources.append(battler.traits)
 	for s in battler.status:
@@ -51,7 +58,7 @@ func get_sources():
 #--- FACADES ---
 #---------------
 func get_stat_modified(target_stat_id: Stat.ID, base_value: float) -> int:
-	var sum: int = 0
+	var sum: int = equipment_stats.get(target_stat_id, 0)
 	var mult: float = 1.0
 	
 	for _trait in all_traits.entries:

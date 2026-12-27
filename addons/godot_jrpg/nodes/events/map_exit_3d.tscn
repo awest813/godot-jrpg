@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bpe1vgbu1c58"]
+
+[ext_resource type="Script" uid="uid://b3spegi68atcy" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.gd" id="event"]
+
+[sub_resource type="BoxShape3D" id="Place"]
+size = Vector3(6, 3, 1)
+
+[node name="MapExit3D" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+trigger = 1
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Place")

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bnsx7wmr2ssh"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_1stb6"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_tjech"]
+[ext_resource type="Script" uid="uid://bqnn8fctbndnr" path="res://addons/godot_jrpg/resources/effects/effect_heal.gd" id="3_qo28x"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="4_rcido"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="5_aqc8b"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="6_l12wm"]
+[ext_resource type="Resource" uid="uid://bv2h6jk4bm5gq" path="res://addons/godot_jrpg/resources/vfx/vfx_heal.tres" id="7_u4u38"]
+
+[sub_resource type="Resource" id="Resource_1stb6"]
+script = ExtResource("3_qo28x")
+amount = 45
+
+[sub_resource type="Resource" id="Resource_tjech"]
+script = ExtResource("4_rcido")
+entries = Array[ExtResource("1_1stb6")]([SubResource("Resource_1stb6")])
+
+[sub_resource type="Resource" id="Resource_qo28x"]
+script = ExtResource("6_l12wm")
+scope = 1
+side = 1
+
+[resource]
+script = ExtResource("5_aqc8b")
+display_name = "Dawnlight"
+description = "Restores 45 HP to the whole party."
+used_on = 2
+effects = SubResource("Resource_tjech")
+targets = SubResource("Resource_qo28x")
+message = "Dawnlight"
+mp_cost = 14
+vfx = ExtResource("7_u4u38")
+rank = 4

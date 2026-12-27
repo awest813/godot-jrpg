@@ -44,9 +44,16 @@ func wait_until(condition: Callable, seconds: float = 10.0) -> bool:
 		await get_tree().create_timer(0.02, true, false, true).timeout
 	return true
 
-## A player and an enemy that can be changed without touching the project's resources.
+## A player and an enemy that can be changed without touching the project's resources. The player wears
+## nothing, so only its own stats count.
 func make_player() -> Player:
-	return PARTY.players[0].create_runtime_copy() as Player
+	var player := PARTY.players[0].create_runtime_copy() as Player
+	unequip(player)
+	return player
+
+func unequip(player: Player) -> void:
+	for slot in [WeaponSlot.new(), ArmorSlot.new(), AccessorySlot.new(), HeadSlot.new(), ShieldSlot.new()]:
+		player.change_equipment(slot, null)
 
 func make_enemy() -> Enemy:
 	return ENEMY.create_runtime_copy() as Enemy

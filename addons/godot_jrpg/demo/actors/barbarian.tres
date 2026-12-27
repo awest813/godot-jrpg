@@ -1,0 +1,189 @@
+[gd_resource type="Resource" script_class="Player" format=3 uid="uid://buucck1eafjf"]
+
+[ext_resource type="Script" uid="uid://cwt6qegyo50wf" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/player_manual_controller.gd" id="1_xgg1v"]
+[ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="2_pd205"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_xlp5j"]
+[ext_resource type="Script" uid="uid://lxtk6udhgpkx" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/accessory_slot.gd" id="4_n81l3"]
+[ext_resource type="Resource" uid="uid://blwl7dcdxbu1" path="res://addons/godot_jrpg/demo/items/leather_armor.tres" id="5_x2mdq"]
+[ext_resource type="Script" uid="uid://jwdpbp37yjue" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/armor_slot.gd" id="6_ayv3g"]
+[ext_resource type="Script" uid="uid://pdcs5gv200d5" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/head_slot.gd" id="7_gpk6s"]
+[ext_resource type="Script" uid="uid://c00chyv6jtl7b" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/equipment_slots.gd" id="8_5cvte"]
+[ext_resource type="Script" uid="uid://sty40x7p8w2t" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/shield_slot.gd" id="9_rdqx0"]
+[ext_resource type="Resource" uid="uid://biofripvyvhb" path="res://addons/godot_jrpg/demo/items/copper_axe.tres" id="10_0s206"]
+[ext_resource type="Script" uid="uid://dm5t5sv617qda" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/weapon_slot.gd" id="11_hc8qs"]
+[ext_resource type="Texture2D" uid="uid://bv5482uekfajm" path="res://addons/godot_jrpg/demo/characters/faces/barbarian.png" id="12_v27ad"]
+[ext_resource type="Script" uid="uid://ceb6xqp5odndy" path="res://addons/godot_jrpg/resources/skills/grimoire.gd" id="13_ec45p"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="14_3f6bi"]
+[ext_resource type="Resource" uid="uid://bmp3pjskushy" path="res://addons/godot_jrpg/demo/skills/cleave.tres" id="15_e0in6"]
+[ext_resource type="Resource" uid="uid://bgyrd3y0xt3n" path="res://addons/godot_jrpg/demo/actors/classes/woodcutter.tres" id="16_g0vtp"]
+[ext_resource type="Script" uid="uid://dtd4ygp60xnpt" path="res://addons/godot_jrpg/resources/actors/battlers/players/player.gd" id="17_4nrt6"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="18_xv5k4"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="19_8of55"]
+[ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="20_v1edl"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="21_r88n8"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="22_08cy2"]
+[ext_resource type="PackedScene" uid="uid://b1ttbqs5172w" path="res://addons/godot_jrpg/demo/characters/barbarian.tscn" id="23_5bgpf"]
+[ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="24_1b5vk"]
+
+[sub_resource type="Resource" id="Resource_xgg1v"]
+script = ExtResource("1_xgg1v")
+
+[sub_resource type="Resource" id="Resource_pd205"]
+script = ExtResource("4_n81l3")
+
+[sub_resource type="Resource" id="Resource_xlp5j"]
+script = ExtResource("6_ayv3g")
+item = ExtResource("5_x2mdq")
+
+[sub_resource type="Resource" id="Resource_n81l3"]
+script = ExtResource("7_gpk6s")
+
+[sub_resource type="Resource" id="Resource_x2mdq"]
+script = ExtResource("9_rdqx0")
+
+[sub_resource type="Resource" id="Resource_ayv3g"]
+script = ExtResource("11_hc8qs")
+item = ExtResource("10_0s206")
+
+[sub_resource type="Resource" id="Resource_gpk6s"]
+script = ExtResource("8_5cvte")
+accessory = SubResource("Resource_pd205")
+armor = SubResource("Resource_xlp5j")
+head = SubResource("Resource_n81l3")
+shield = SubResource("Resource_x2mdq")
+weapon = SubResource("Resource_ayv3g")
+
+[sub_resource type="Resource" id="Resource_5cvte"]
+script = ExtResource("13_ec45p")
+skills = Array[ExtResource("14_3f6bi")]([ExtResource("15_e0in6")])
+
+[sub_resource type="Resource" id="Resource_rdqx0"]
+script = ExtResource("18_xv5k4")
+display_name = "Accuracy"
+id = 6
+base_value = 10
+
+[sub_resource type="Resource" id="Resource_0s206"]
+script = ExtResource("18_xv5k4")
+display_name = "Attack"
+id = 2
+base_value = 15
+
+[sub_resource type="Resource" id="Resource_hc8qs"]
+script = ExtResource("18_xv5k4")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_v27ad"]
+script = ExtResource("18_xv5k4")
+display_name = "Critical"
+id = 11
+base_value = 5
+
+[sub_resource type="Resource" id="Resource_ec45p"]
+script = ExtResource("18_xv5k4")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_3f6bi"]
+script = ExtResource("18_xv5k4")
+display_name = "Defense"
+id = 3
+base_value = 6
+
+[sub_resource type="Resource" id="Resource_e0in6"]
+script = ExtResource("18_xv5k4")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_g0vtp"]
+script = ExtResource("18_xv5k4")
+display_name = "Evasion"
+id = 7
+base_value = 3
+
+[sub_resource type="Resource" id="Resource_4nrt6"]
+script = ExtResource("18_xv5k4")
+display_name = "HP"
+base_value = 150
+
+[sub_resource type="Resource" id="Resource_xv5k4"]
+script = ExtResource("18_xv5k4")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_8of55"]
+script = ExtResource("18_xv5k4")
+display_name = "Intelligence"
+id = 4
+base_value = 4
+
+[sub_resource type="Resource" id="Resource_v1edl"]
+script = ExtResource("18_xv5k4")
+display_name = "Luck"
+id = 8
+base_value = 8
+
+[sub_resource type="Resource" id="Resource_r88n8"]
+script = ExtResource("18_xv5k4")
+display_name = "MP"
+id = 1
+base_value = 16
+
+[sub_resource type="Resource" id="Resource_08cy2"]
+script = ExtResource("18_xv5k4")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_5bgpf"]
+script = ExtResource("18_xv5k4")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_1b5vk"]
+script = ExtResource("18_xv5k4")
+display_name = "Speed"
+id = 5
+base_value = 8
+
+[sub_resource type="Resource" id="Resource_jby87"]
+script = ExtResource("19_8of55")
+hp = SubResource("Resource_4nrt6")
+mp = SubResource("Resource_r88n8")
+attack = SubResource("Resource_0s206")
+defense = SubResource("Resource_3f6bi")
+intelligence = SubResource("Resource_8of55")
+speed = SubResource("Resource_1b5vk")
+accuracy = SubResource("Resource_rdqx0")
+evasion = SubResource("Resource_g0vtp")
+luck = SubResource("Resource_v1edl")
+hp_regen = SubResource("Resource_xv5k4")
+mp_regen = SubResource("Resource_08cy2")
+critical = SubResource("Resource_v27ad")
+critical_dodge = SubResource("Resource_ec45p")
+effect_dodge = SubResource("Resource_e0in6")
+reflection = SubResource("Resource_5bgpf")
+counter_attack = SubResource("Resource_hc8qs")
+
+[sub_resource type="Resource" id="Resource_rxjmx"]
+script = ExtResource("22_08cy2")
+
+[sub_resource type="Resource" id="Resource_ieo57"]
+script = ExtResource("24_1b5vk")
+
+[resource]
+script = ExtResource("17_4nrt6")
+face = ExtResource("12_v27ad")
+player_class = ExtResource("16_g0vtp")
+xp_formula = SubResource("Resource_ieo57")
+equip = SubResource("Resource_gpk6s")
+stats = SubResource("Resource_jby87")
+controller = SubResource("Resource_xgg1v")
+current_hp = 150
+current_mp = 16
+traits = SubResource("Resource_rxjmx")
+skills = Array[ExtResource("14_3f6bi")]([ExtResource("15_e0in6")])
+grimoire = SubResource("Resource_5cvte")
+name = "Brandt"
+description = "A woodcutter who ran out of trees to argue with."
+visual = ExtResource("23_5bgpf")

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bp5fv554fiml"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_mk5sp"]
+[ext_resource type="Script" uid="uid://b6ofka062hcd0" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_rpg_maker.gd" id="2_yy3q3"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_ytkm0"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="4_jvbs0"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_tosrd"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_1018h"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_g5rcn"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_68dqq"]
+
+[sub_resource type="Resource" id="Resource_2ha1u"]
+script = ExtResource("2_yy3q3")
+
+[sub_resource type="Resource" id="Resource_5gky3"]
+script = ExtResource("4_jvbs0")
+damage_formula = SubResource("Resource_2ha1u")
+
+[sub_resource type="Resource" id="Resource_43eam"]
+script = ExtResource("5_tosrd")
+entries = Array[ExtResource("1_mk5sp")]([SubResource("Resource_5gky3")])
+
+[sub_resource type="Resource" id="Resource_qbtwk"]
+script = ExtResource("7_g5rcn")
+
+[resource]
+script = ExtResource("6_1018h")
+display_name = "Bone Dart"
+description = "A splinter of cold bone."
+used_on = 1
+effects = SubResource("Resource_43eam")
+targets = SubResource("Resource_qbtwk")
+message = "Bone Dart"
+mp_cost = 4
+vfx = ExtResource("8_68dqq")

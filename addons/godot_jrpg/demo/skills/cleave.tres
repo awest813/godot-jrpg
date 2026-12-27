@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bmp3pjskushy"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_0fxpx"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_t332m"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_p88es"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="4_y3qtl"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_gi2x4"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_h7pwp"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_uu6eu"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_ifpu8"]
+
+[sub_resource type="Resource" id="Resource_0fxpx"]
+script = ExtResource("2_t332m")
+multiplier = 0.6
+
+[sub_resource type="Resource" id="Resource_t332m"]
+script = ExtResource("4_y3qtl")
+damage_formula = SubResource("Resource_0fxpx")
+
+[sub_resource type="Resource" id="Resource_p88es"]
+script = ExtResource("5_gi2x4")
+entries = Array[ExtResource("1_0fxpx")]([SubResource("Resource_t332m")])
+
+[sub_resource type="Resource" id="Resource_y3qtl"]
+script = ExtResource("7_uu6eu")
+scope = 1
+
+[resource]
+script = ExtResource("6_h7pwp")
+display_name = "Cleave"
+description = "A wide swing that hits every enemy."
+used_on = 1
+effects = SubResource("Resource_p88es")
+targets = SubResource("Resource_y3qtl")
+message = "Cleave"
+mp_cost = 8
+vfx = ExtResource("8_ifpu8")
+rank = 4

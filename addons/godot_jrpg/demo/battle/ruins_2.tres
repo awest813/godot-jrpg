@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://be8am5kbopce"]
+
+[ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="1_bj74a"]
+[ext_resource type="Resource" uid="uid://bct55irprpkb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="2_35cn1"]
+[ext_resource type="Resource" uid="uid://b3yimaogjqr2" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="3_x51d1"]
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="4_xugeb"]
+[ext_resource type="PackedScene" uid="uid://bgfk5jhub1mq" path="res://addons/godot_jrpg/demo/battle/stage_ruins.tscn" id="5_nlma4"]
+
+[sub_resource type="Resource" id="Resource_co2dd"]
+script = ExtResource("1_bj74a")
+enemy = ExtResource("2_35cn1")
+
+[sub_resource type="Resource" id="Resource_n47uw"]
+script = ExtResource("1_bj74a")
+enemy = ExtResource("3_x51d1")
+
+[sub_resource type="Resource" id="Resource_qjumu"]
+script = ExtResource("1_bj74a")
+enemy = ExtResource("2_35cn1")
+
+[resource]
+script = ExtResource("4_xugeb")
+stage = ExtResource("5_nlma4")
+enemies = Array[ExtResource("1_bj74a")]([SubResource("Resource_co2dd"), SubResource("Resource_n47uw"), SubResource("Resource_qjumu")])

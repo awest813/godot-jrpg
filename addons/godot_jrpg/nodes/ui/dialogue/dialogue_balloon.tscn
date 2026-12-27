@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://bs4yjmljoqfx"]
+
+[ext_resource type="Script" uid="uid://bl8y6af2sv4ea" path="res://addons/godot_jrpg/nodes/ui/dialogue/dialogue_balloon.gd" id="balloon"]
+[ext_resource type="PackedScene" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="label"]
+
+[node name="DialogueBalloon" type="CanvasLayer"]
+layer = 50
+script = ExtResource("balloon")
+
+[node name="Box" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -92.0
+offset_right = -60.0
+offset_bottom = -14.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+
+[node name="DialogueLabel" parent="Box/Margin" instance=ExtResource("label")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 15
+seconds_per_step = 0.018
+
+[node name="Progress" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+text = "▼"
+
+[node name="NameBox" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 72.0
+offset_top = -118.0
+offset_right = 112.0
+offset_bottom = -88.0
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="NameBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+text = "Name"
+
+[node name="ResponsesBox" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -140.0
+offset_right = -60.0
+offset_bottom = -98.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Responses" type="VBoxContainer" parent="ResponsesBox"]
+unique_name_in_owner = true
+layout_mode = 2

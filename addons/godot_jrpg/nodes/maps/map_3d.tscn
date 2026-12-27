@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://b0fxyjtket11"]
+
+[ext_resource type="Script" uid="uid://dko4ktmybnmfy" path="res://addons/godot_jrpg/nodes/maps/map_3d.gd" id="map"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="host"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="pcam"]
+[ext_resource type="Script" uid="uid://dtvfcjw6cd8om" path="res://addons/godot_jrpg/nodes/field/follow_camera_3d.gd" id="follow"]
+[ext_resource type="Script" uid="uid://bt18nkytjlcmc" path="res://addons/godot_jrpg/nodes/field/graphics_quality.gd" id="quality"]
+
+[sub_resource type="SphereShape3D" id="CameraShape"]
+radius = 0.2
+
+[node name="Map3D" type="Node3D"]
+script = ExtResource("map")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 3, 7)
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera"]
+script = ExtResource("host")
+
+[node name="PlayerCamera" type="Node3D" parent="."]
+rotation_degrees = Vector3(-18, 0, 0)
+script = ExtResource("pcam")
+priority = 10
+follow_mode = 6
+follow_offset = Vector3(0, 1.3, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.12, 0.15, 0.12)
+spring_length = 5.6
+shape = SubResource("CameraShape")
+
+[node name="FollowCamera" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("follow")
+camera = NodePath("../PlayerCamera")
+
+[node name="GraphicsQuality" type="Node" parent="."]
+script = ExtResource("quality")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="MapName" type="Label" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 40.0
+offset_right = 200.0
+offset_bottom = 72.0
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.1, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1

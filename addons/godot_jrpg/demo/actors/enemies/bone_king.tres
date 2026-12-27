@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://bqv87g4w4nf6"]
+
+[ext_resource type="Script" uid="uid://c3g1ppsw5hy3p" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_skills.gd" id="1_6ecl8"]
+[ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_02m6q"]
+[ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_svx4t"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="4_xvcw6"]
+[ext_resource type="Script" uid="uid://cviawg5mw3b8" path="res://addons/godot_jrpg/resources/stuff/loot/loot.gd" id="5_6lve1"]
+[ext_resource type="Script" uid="uid://fonb13nkm4yv" path="res://addons/godot_jrpg/resources/actors/battlers/enemies/enemy.gd" id="6_fcwf1"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="7_211ko"]
+[ext_resource type="Resource" uid="uid://bkgmfns56elv" path="res://addons/godot_jrpg/demo/skills/grave_wave.tres" id="8_qu1n0"]
+[ext_resource type="Resource" uid="uid://ber5qhfvih8q" path="res://addons/godot_jrpg/demo/skills/dread.tres" id="9_5yij8"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="10_kuf2p"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="11_lbf57"]
+[ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="12_skr6b"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="13_5loks"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="14_nd4xr"]
+[ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="15_2o2w6"]
+
+[sub_resource type="Resource" id="Resource_2m6su"]
+script = ExtResource("1_6ecl8")
+skill_chance = 0.4
+
+[sub_resource type="Resource" id="Resource_0wgi8"]
+script = ExtResource("2_02m6q")
+brain = SubResource("Resource_2m6su")
+
+[sub_resource type="Resource" id="Resource_4gp75"]
+script = ExtResource("10_kuf2p")
+display_name = "Accuracy"
+id = 6
+base_value = 10
+
+[sub_resource type="Resource" id="Resource_kdhvr"]
+script = ExtResource("10_kuf2p")
+display_name = "Attack"
+id = 2
+base_value = 22
+
+[sub_resource type="Resource" id="Resource_co4tw"]
+script = ExtResource("10_kuf2p")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_wad05"]
+script = ExtResource("10_kuf2p")
+display_name = "Critical"
+id = 11
+base_value = 3
+
+[sub_resource type="Resource" id="Resource_jvr62"]
+script = ExtResource("10_kuf2p")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_yqpk7"]
+script = ExtResource("10_kuf2p")
+display_name = "Defense"
+id = 3
+base_value = 11
+
+[sub_resource type="Resource" id="Resource_cw2o2"]
+script = ExtResource("10_kuf2p")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_5jrem"]
+script = ExtResource("10_kuf2p")
+display_name = "Evasion"
+id = 7
+base_value = 3
+
+[sub_resource type="Resource" id="Resource_xdse0"]
+script = ExtResource("10_kuf2p")
+display_name = "HP"
+base_value = 1400
+
+[sub_resource type="Resource" id="Resource_v68yk"]
+script = ExtResource("10_kuf2p")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_kpv4c"]
+script = ExtResource("10_kuf2p")
+display_name = "Intelligence"
+id = 4
+base_value = 12
+
+[sub_resource type="Resource" id="Resource_jv5di"]
+script = ExtResource("10_kuf2p")
+display_name = "Luck"
+id = 8
+base_value = 10
+
+[sub_resource type="Resource" id="Resource_yrg6r"]
+script = ExtResource("10_kuf2p")
+display_name = "MP"
+id = 1
+
+[sub_resource type="Resource" id="Resource_ce2fg"]
+script = ExtResource("10_kuf2p")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_kxv0i"]
+script = ExtResource("10_kuf2p")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_o4yt7"]
+script = ExtResource("10_kuf2p")
+display_name = "Speed"
+id = 5
+base_value = 11
+
+[sub_resource type="Resource" id="Resource_01jmo"]
+script = ExtResource("11_lbf57")
+hp = SubResource("Resource_xdse0")
+mp = SubResource("Resource_yrg6r")
+attack = SubResource("Resource_kdhvr")
+defense = SubResource("Resource_yqpk7")
+intelligence = SubResource("Resource_kpv4c")
+speed = SubResource("Resource_o4yt7")
+accuracy = SubResource("Resource_4gp75")
+evasion = SubResource("Resource_5jrem")
+luck = SubResource("Resource_jv5di")
+hp_regen = SubResource("Resource_v68yk")
+mp_regen = SubResource("Resource_ce2fg")
+critical = SubResource("Resource_wad05")
+critical_dodge = SubResource("Resource_jvr62")
+effect_dodge = SubResource("Resource_cw2o2")
+reflection = SubResource("Resource_kxv0i")
+counter_attack = SubResource("Resource_co4tw")
+
+[sub_resource type="Resource" id="Resource_llpnj"]
+script = ExtResource("14_nd4xr")
+
+[resource]
+script = ExtResource("6_fcwf1")
+money = 300
+stats = SubResource("Resource_01jmo")
+controller = SubResource("Resource_0wgi8")
+current_hp = 1400
+traits = SubResource("Resource_llpnj")
+skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8")])
+name = "The Bone King"
+description = "He woke, and the road woke with him."
+visual = ExtResource("15_2o2w6")

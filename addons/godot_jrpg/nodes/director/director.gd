@@ -2,22 +2,8 @@ class_name Director extends Node
 
 static var instance: Director
 
-@export var is_testing: bool = false
-
-# Scenes
-@export_category("Scenes")
-# Real scenes
-@export_group("Real Scenes")
+## The first scene of the game.
 @export var splash_screen: PackedScene
-@export var title_menu: PackedScene
-@export var map: PackedScene
-@export var battle: PackedScene
-@export_group("Test Scenes")
-# Test scenes
-@export var test_splash_screen: PackedScene
-@export var test_title_menu: PackedScene
-@export var test_map: PackedScene
-@export var test_battle: PackedScene
 
 var current_scene: Node
 
@@ -33,36 +19,8 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	if is_testing:
-		print("[Director] Test mode activated")
-		run_test_flow()
-	else:
-		print("[Director] Starting game")
-		run_flow()
-
-func run_flow():
-	var flow = CommandList.new()
-	# Splash
-	flow.add_command(CommandChangeScene.create(splash_screen))
-	flow.add_command(CommandWait.create(2.0))
-	await EventRunner.run(flow)
-
-func run_test_flow():
-	var flow = CommandList.new()
-	# Splash
-	flow.add_command(CommandChangeScene.create(test_splash_screen))
-	flow.add_command(CommandWait.create(2.0))
-	# Menu
-	flow.add_command(CommandChangeScene.create(test_title_menu))
-	flow.add_command(CommandWait.create(2.0))
-	# Map
-	flow.add_command(CommandChangeScene.create(test_map))
-	flow.add_command(CommandWait.create(2.0))
-	# Battle
-	var battle_settings = load("uid://caggj6rpows4p")
-	flow.add_command(CommandStartBattle.create(battle_settings))
-
-	await EventRunner.run(flow)
+	GameSettings.load_file()
+	SceneFlow.change_scene(splash_screen)
 
 ## Use [code]SceneFlow[/code] to change scenes. This only swaps the nodes.
 func replace_scene(new_scene: Node):

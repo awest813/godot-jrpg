@@ -48,7 +48,7 @@ func test_command_without_wait_does_not_block() -> void:
 
 func test_builtin_commands_finish_without_a_director() -> void:
 	var sfx := CommandPlaySFX.create(Audio.sfx_bank_ui.bank["select"], 0.0, 1.0, true)
-	run_list([sfx, CommandWait.create(0.05), CommandChangeFace.create(0.0)])
+	run_list([sfx, CommandWait.create(0.05), CommandSetSwitch.new()])
 	check(await wait_until(func(): return is_done, 10.0), "the list finishes")
 
 class CancelCommand extends Command:

@@ -15,6 +15,10 @@ class_name BattleRules extends Resource
 @export_range(1, 10) var attack_rank: int = 3
 @export_range(1, 10) var defend_rank: int = 2
 
+@export_group("End")
+## Players who fell get up with 1 HP after a victory.
+@export var fallen_recover: bool = true
+
 @export_group("Status")
 ## The status received when defending.
 @export var defend_status: Status

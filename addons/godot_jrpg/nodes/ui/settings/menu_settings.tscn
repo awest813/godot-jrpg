@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://bo4md13rj6wq"]
+
+[ext_resource type="Script" uid="uid://dm73bwdsx4cry" path="res://addons/godot_jrpg/nodes/ui/settings/menu_settings.gd" id="menu"]
+[ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="ui_button"]
+
+[node name="MenuSettings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("menu")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -66.0
+offset_right = 140.0
+offset_bottom = 66.0
+
+[node name="Rows" type="GridContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="GraphicsLabel" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+text = "Graphics"
+
+[node name="Graphics" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("ui_button")
+
+[node name="MusicLabel" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+text = "Music"
+
+[node name="Music" type="HSlider" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.1
+
+[node name="SFXLabel" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+text = "Sounds"
+
+[node name="SFX" type="HSlider" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.1

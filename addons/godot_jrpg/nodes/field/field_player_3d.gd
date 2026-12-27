@@ -9,8 +9,11 @@ class_name FieldPlayer3D extends CharacterBody3D
 @export var acceleration: float = 24.0
 ## How fast the character turns to where it walks.
 @export var turn_speed: float = 12.0
-## The model. It must face +Z, like glTF characters do.
+## The model. It must face +Z, like glTF characters do. Empty uses the [member Actor.visual] of the
+## first player of the party.
 @export var model: Node3D
+## How far in front of the player the events are found, in metres.
+@export var reach: float = 0.8
 @export_group("Animations")
 @export var idle_animation: StringName = &"idle"
 @export var walk_animation: StringName = &"walk"
@@ -26,12 +29,15 @@ var animation_player: AnimationPlayer
 
 func _ready() -> void:
 	add_to_group("player")
+	if model == null:
+		model = GameManager.party.players[0].visual.instantiate()
+		add_child(model)
 	animation_player = model.find_child("AnimationPlayer") as AnimationPlayer
 	update_animation()
 
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
-	if GameManager.can_act:
+	if GameManager.can_act and not SceneFlow.is_changing:
 		input = Input.get_vector("left", "right", "up", "down")
 	var target := get_camera_direction(input) * get_target_speed(input)
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
@@ -41,6 +47,35 @@ func _physics_process(delta: float) -> void:
 	if target:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(target.x, target.z), 1.0 - exp(-turn_speed * delta))
 	update_animation()
+
+## Uses an event instead of polling, so the press that closes a dialogue doesn't open it again.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("action") and GameManager.can_act and not SceneFlow.is_changing:
+		var map_event := find_event()
+		if map_event:
+			get_viewport().set_input_as_handled()
+			map_event.start(self)
+
+## The closest event in front of the player that waits for the action button.
+func find_event() -> MapEvent3D:
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.5
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform.origin = global_position + Vector3.UP * 0.8 + get_facing() * reach
+	query.collision_mask = MapEvent3D.EVENT_LAYER
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var closest: MapEvent3D = null
+	for hit in get_world_3d().direct_space_state.intersect_shape(query):
+		var map_event := hit.collider as MapEvent3D
+		if map_event and map_event.trigger == MapEvent3D.Trigger.ACTION and map_event.can_start():
+			if closest == null or global_position.distance_squared_to(map_event.global_position) < global_position.distance_squared_to(closest.global_position):
+				closest = map_event
+	return closest
+
+func look_towards(direction: Vector3) -> void:
+	model.rotation.y = atan2(direction.x, direction.z)
 
 func get_target_speed(input: Vector2) -> float:
 	if input.is_zero_approx():

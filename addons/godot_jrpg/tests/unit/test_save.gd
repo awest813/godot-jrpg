@@ -143,7 +143,7 @@ func test_broken_save_changes_nothing() -> void:
 	]:
 		var save := SaveState.new()
 		save.store_party(party)
-		save.current_scene_path = "res://addons/godot_jrpg/nodes/maps/map_0001.tscn"
+		save.current_scene_path = "res://addons/godot_jrpg/demo/maps/town.tscn"
 		damage.call(save)
 		save.write_save(PATH)
 		check(not GameManager.load_game(PATH), "a broken save is refused")
@@ -153,7 +153,7 @@ func test_broken_save_changes_nothing() -> void:
 func test_save_from_version_1_is_migrated() -> void:
 	var save := SaveState.new()
 	save.store_party(GameManager.party)
-	save.current_scene_path = "res://addons/godot_jrpg/nodes/maps/map_0001.tscn"
+	save.current_scene_path = "res://addons/godot_jrpg/demo/maps/town.tscn"
 	# Version 1 counted the turns that passed. Poisoned lasts 5 at most.
 	var poisoned := save.get_id(load("res://addons/godot_jrpg/resources/status/poisoned.tres"))
 	var dead := save.get_id(load("res://addons/godot_jrpg/resources/status/dead.tres"))

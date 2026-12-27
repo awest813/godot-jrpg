@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="PlayerClass" format=3 uid="uid://b5373s1a7rwl"]
+
+[ext_resource type="Script" uid="uid://dupy4g17iaspi" path="res://addons/godot_jrpg/resources/formulas/stats/formula_stat_growth_linear.gd" id="1_3rte7"]
+[ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="2_76fw3"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_imhjy"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="4_vri28"]
+
+[sub_resource type="Resource" id="Resource_3rte7"]
+script = ExtResource("1_3rte7")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_76fw3"]
+script = ExtResource("1_3rte7")
+per_level = 0.6
+
+[sub_resource type="Resource" id="Resource_imhjy"]
+script = ExtResource("1_3rte7")
+per_level = 0.7
+
+[sub_resource type="Resource" id="Resource_vri28"]
+script = ExtResource("1_3rte7")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_ciisg"]
+script = ExtResource("1_3rte7")
+per_level = 8.0
+
+[sub_resource type="Resource" id="Resource_ot1sb"]
+script = ExtResource("1_3rte7")
+per_level = 1.6
+
+[sub_resource type="Resource" id="Resource_0ltap"]
+script = ExtResource("1_3rte7")
+per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_ydcg1"]
+script = ExtResource("1_3rte7")
+per_level = 6.0
+
+[sub_resource type="Resource" id="Resource_0t7nt"]
+script = ExtResource("1_3rte7")
+per_level = 0.4
+
+[sub_resource type="Resource" id="Resource_1an1u"]
+script = ExtResource("4_vri28")
+
+[resource]
+script = ExtResource("2_76fw3")
+name = "Mage"
+description = "Fire for the dead and light for the living."
+traits = SubResource("Resource_1an1u")
+hp_growth = SubResource("Resource_ciisg")
+mp_growth = SubResource("Resource_ydcg1")
+attack_growth = SubResource("Resource_76fw3")
+defense_growth = SubResource("Resource_imhjy")
+intelligence_growth = SubResource("Resource_ot1sb")
+speed_growth = SubResource("Resource_0t7nt")
+accuracy_growth = SubResource("Resource_3rte7")
+evasion_growth = SubResource("Resource_vri28")
+luck_growth = SubResource("Resource_0ltap")

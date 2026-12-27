@@ -192,3 +192,15 @@ func test_skill_needs_enough_mp() -> void:
 	check(not skill.can_pay_cost(player), "9 MP is not enough")
 	player.current_mp = 10
 	check(skill.can_pay_cost(player), "10 MP is enough")
+
+func test_equipment_adds_its_stats() -> void:
+	var player := make_player()
+	var bare := player.get_attack()
+	var axe := Weapon.new()
+	axe.stats_modifiers = Stats.new()
+	axe.stats_modifiers.attack = Stat.new()
+	axe.stats_modifiers.attack.base_value = 7
+	player.change_equipment(WeaponSlot.new(), axe)
+	check_eq(player.get_attack(), bare + 7, "with the axe")
+	player.change_equipment(WeaponSlot.new(), null)
+	check_eq(player.get_attack(), bare, "without it")

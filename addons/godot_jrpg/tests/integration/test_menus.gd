@@ -1,6 +1,7 @@
 ## Uses the menus the way a player does: with their buttons and the cancel key.
 extends TestCase
 
+const MAP := "res://addons/godot_jrpg/demo/maps/town.tscn"
 const SAVE_DIR := "user://saves/"
 
 var director: Director
@@ -9,6 +10,7 @@ var existing_saves: PackedStringArray
 func before_each() -> void:
 	Engine.time_scale = 20.0
 	GameManager.start_new_game()
+	skip_opening()
 	existing_saves = DirAccess.get_files_at(SAVE_DIR) if DirAccess.dir_exists_absolute(SAVE_DIR) else PackedStringArray()
 
 func after_each() -> void:
@@ -24,6 +26,10 @@ func after_each() -> void:
 		if not existing_saves.has(save.name):
 			DirAccess.remove_absolute(save.path)
 	GameManager.start_new_game()
+
+## The story would start talking when the town opens.
+func skip_opening() -> void:
+	GameManager.set_switch("%s/Events/Opening" % MAP.get_file().get_basename())
 
 func press_cancel() -> void:
 	var event := InputEventAction.new()
@@ -55,7 +61,7 @@ func open_map() -> void:
 	add_child(director)
 	await wait_until(func(): return director.current_scene is TitleMenu)
 	await wait_until(func(): return not SceneFlow.is_changing)
-	director.replace_scene(load("uid://cb74nrxym2kse").instantiate())
+	director.replace_scene(load(MAP).instantiate())
 	await get_tree().create_timer(0.5).timeout
 
 func get_top_menu() -> Control:
@@ -73,7 +79,9 @@ func test_cancel_and_second_click_during_the_new_game_fade() -> void:
 	check(UI.is_locked, "the click starts the game")
 	await press_cancel()
 	click(title.new_game_button)
-	check(await wait_until(func(): return director.current_scene is Map), "the map opens")
+	await wait_until(func(): return GameManager.game_state != GameManager.GameStates.TITLE)
+	skip_opening()
+	check(await wait_until(func(): return director.current_scene is Map3D), "the map opens")
 	var map := director.current_scene
 	await get_tree().create_timer(10.0).timeout
 	check_eq(director.current_scene, map, "the map is not opened twice")
@@ -148,7 +156,9 @@ func test_menus_fit_the_screen() -> void:
 	await open_map()
 	GameManager.save_game("")
 	var screen := get_viewport().get_visible_rect()
-	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("uid://b7rec6sbed7vs").instantiate()]:
+	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate()]:
+		if menu is MenuEquip:
+			menu.player = GameManager.party.players[0]
 		get_tree().root.add_child(menu)
 		await get_tree().create_timer(0.5).timeout
 		var to_screen := menu.get_viewport_transform()
@@ -205,7 +215,7 @@ func test_save_and_load_menus() -> void:
 	if load_menu == null: return
 	load_menu._on_load_selected(path)
 	await press_cancel()
-	check(await wait_until(func(): return director.current_scene is Map), "the map opens")
+	check(await wait_until(func(): return director.current_scene is Map3D), "the map opens")
 	await get_tree().create_timer(6.0).timeout
 	check_eq(GameManager.party.money, 1234, "money")
 	check(MenuManager.stack.is_empty(), "no menu is left open")
@@ -213,7 +223,7 @@ func test_save_and_load_menus() -> void:
 
 func test_load_menu_disables_saves_it_can_not_open() -> void:
 	var old := SaveState.new()
-	old.current_scene_path = "res://addons/godot_jrpg/nodes/maps/map_0001.tscn"
+	old.current_scene_path = "res://addons/godot_jrpg/demo/maps/town.tscn"
 	old.write_save(old.get_next_save_path())
 	await open_title()
 	var load_menu: MenuLoad = load("uid://bv1preurt15al").instantiate()

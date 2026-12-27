@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://bl3ry6xkm6g6"]
+
+[ext_resource type="PackedScene" uid="uid://b0fxyjtket11" path="res://addons/godot_jrpg/nodes/maps/map_3d.tscn" id="e1"]
+[ext_resource type="Environment" uid="uid://b4co37eu2e0x" path="res://addons/godot_jrpg/demo/world/outdoors.tres" id="e2"]
+[ext_resource type="PackedScene" uid="uid://chph41heemgpe" path="res://addons/godot_jrpg/demo/world/meshes/road.glb" id="e3"]
+[ext_resource type="Resource" uid="uid://ce0ij0blplwhy" path="res://addons/godot_jrpg/demo/dialogues/road.dialogue" id="e4"]
+[ext_resource type="Script" uid="uid://qejsccxsq80d" path="res://addons/godot_jrpg/resources/events/commands/system/command_start_dialogue.gd" id="e5"]
+[ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="e6"]
+[ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="e7"]
+[ext_resource type="PackedScene" uid="uid://bmailgl4r8vb" path="res://addons/godot_jrpg/nodes/events/character_event_3d.tscn" id="e8"]
+[ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="e9"]
+[ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="e10"]
+[ext_resource type="PackedScene" uid="uid://b5ao5i0yjjy7" path="res://addons/godot_jrpg/nodes/events/encounter_3d.tscn" id="e11"]
+[ext_resource type="PackedScene" uid="uid://b2v75rqt18lc" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn" id="e12"]
+[ext_resource type="Resource" uid="uid://by541h4qnsm4" path="res://addons/godot_jrpg/demo/battle/road_2.tres" id="e13"]
+[ext_resource type="PackedScene" uid="uid://b2uknhru5t25" path="res://addons/godot_jrpg/demo/characters/skeleton_rogue.tscn" id="e14"]
+[ext_resource type="Resource" uid="uid://b8jgnr1qbd0o" path="res://addons/godot_jrpg/demo/battle/road_3.tres" id="e15"]
+[ext_resource type="Resource" uid="uid://btt80kmbm4sa" path="res://addons/godot_jrpg/demo/battle/road_4.tres" id="e16"]
+[ext_resource type="PackedScene" uid="uid://bckln232j4eo" path="res://addons/godot_jrpg/demo/characters/skeleton_mage.tscn" id="e17"]
+[ext_resource type="Resource" uid="uid://bcffc17jdhe6" path="res://addons/godot_jrpg/demo/battle/road_5.tres" id="e18"]
+[ext_resource type="Resource" uid="uid://ba30ncwjlhst" path="res://addons/godot_jrpg/demo/items/iron_axe.tres" id="e19"]
+[ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e20"]
+[ext_resource type="Resource" uid="uid://bg1ehcixw3v5" path="res://addons/godot_jrpg/demo/items/swift_boots.tres" id="e21"]
+[ext_resource type="Resource" uid="uid://b7o7slos3br5" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="e22"]
+[ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e23"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("e5")
+dialogue = ExtResource("e4")
+title = "sign"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("e7")
+commands = Array[ExtResource("e6")]([SubResource("r1")])
+
+[sub_resource type="BoxMesh" id="r3"]
+material = ExtResource("e9")
+size = Vector3(0.14, 1.5, 0.14)
+
+[sub_resource type="BoxMesh" id="r4"]
+material = ExtResource("e9")
+size = Vector3(1.2, 0.5, 0.1)
+
+[node name="Road" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
+display_name = "The Old Road"
+default_spawn = NodePath("Spawns/FromTown")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("e2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-46, 32, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 32.0
+
+[node name="Scenery" parent="." instance=ExtResource("e3")]
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Events" type="Node3D" parent="."]
+
+[node name="FromTown" type="Marker3D" parent="Spawns"]
+position = Vector3(0, 0, 37)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="FromRuins" type="Marker3D" parent="Spawns"]
+position = Vector3(0, 0, -55.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Sign" parent="Events" instance=ExtResource("e8")]
+position = Vector3(2.4, 0, 32)
+commands = SubResource("r2")
+
+[node name="Post" type="MeshInstance3D" parent="Events/Sign"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("r3")
+
+[node name="Board" type="MeshInstance3D" parent="Events/Sign"]
+position = Vector3(0, 1.25, 0.08)
+mesh = SubResource("r4")
+
+[node name="Foe1" parent="Events" instance=ExtResource("e11")]
+position = Vector3(-7, 0, 17)
+settings = ExtResource("e10")
+
+[node name="Visual" parent="Events/Foe1" instance=ExtResource("e12")]
+
+[node name="Foe2" parent="Events" instance=ExtResource("e11")]
+position = Vector3(1, 0, 0.5)
+settings = ExtResource("e13")
+
+[node name="Visual" parent="Events/Foe2" instance=ExtResource("e14")]
+
+[node name="Foe3" parent="Events" instance=ExtResource("e11")]
+position = Vector3(8.6, 0, -10)
+settings = ExtResource("e15")
+
+[node name="Visual" parent="Events/Foe3" instance=ExtResource("e12")]
+
+[node name="Foe4" parent="Events" instance=ExtResource("e11")]
+position = Vector3(1.5, 0, -23.5)
+settings = ExtResource("e16")
+
+[node name="Visual" parent="Events/Foe4" instance=ExtResource("e17")]
+
+[node name="Foe5" parent="Events" instance=ExtResource("e11")]
+position = Vector3(-3.5, 0, -36)
+settings = ExtResource("e18")
+
+[node name="Visual" parent="Events/Foe5" instance=ExtResource("e14")]
+
+[node name="Chest1" parent="Events" instance=ExtResource("e20")]
+position = Vector3(-15.5, 0, 11.3)
+rotation_degrees = Vector3(0, 90, 0)
+contents = ExtResource("e19")
+
+[node name="Chest2" parent="Events" instance=ExtResource("e20")]
+position = Vector3(16.6, 0, -12.8)
+rotation_degrees = Vector3(0, -90, 0)
+contents = ExtResource("e21")
+
+[node name="Chest3" parent="Events" instance=ExtResource("e20")]
+position = Vector3(-11.6, 0, -32.9)
+rotation_degrees = Vector3(0, 90, 0)
+amount = 2
+contents = ExtResource("e22")
+
+[node name="ToTown" parent="Events" instance=ExtResource("e23")]
+position = Vector3(0, 0, 42)
+target_map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+spawn_point = &"FromRoad"
+
+[node name="ToRuins" parent="Events" instance=ExtResource("e23")]
+position = Vector3(0, 0, -58.6)
+target_map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
+spawn_point = &"FromRoad"

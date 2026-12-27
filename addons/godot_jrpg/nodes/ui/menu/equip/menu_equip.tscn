@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://1ue0dgaxmlwf" path="res://addons/godot_jrpg/nodes/ui/menu/equip/menu_equip.gd" id="1_8xy2i"]
 [ext_resource type="Script" uid="uid://bi7u8encjoq0i" path="res://addons/godot_jrpg/nodes/ui/menu/equip/weapon/weapon_equipped_button.gd" id="2_4pood"]
 [ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="2_qagbo"]
-[ext_resource type="Resource" uid="uid://xcf0l6c5vwkg" path="res://addons/godot_jrpg/demo/actors/players/player_1.tres" id="3_a08jx"]
 [ext_resource type="Script" uid="uid://b6onpb18nw81" path="res://addons/godot_jrpg/nodes/ui/menu/equip/armor/armor_equipped_button.gd" id="5_i6iul"]
 [ext_resource type="Script" uid="uid://44ita44q8fd5" path="res://addons/godot_jrpg/nodes/ui/menu/equip/accessory/accessory_equipped_button.gd" id="6_iev38"]
 [ext_resource type="Script" uid="uid://xhae2ygb45bg" path="res://addons/godot_jrpg/nodes/ui/menu/equip/head/head_equipped_button.gd" id="7_gypfo"]
@@ -15,11 +14,16 @@
 [ext_resource type="PackedScene" uid="uid://16fxr43l5cxt" path="res://addons/godot_jrpg/nodes/ui/menu/equip/shield/shield_equip_button.tscn" id="13_nnb4d"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8xy2i"]
-bg_color = Color(0.15337178, 0.15337181, 0.15337175, 0.52156866)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
+bg_color = Color(0.04, 0.06, 0.16, 0.7)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.52, 0.8, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="Theme" id="Theme_f4ej4"]
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_8xy2i")
@@ -42,24 +46,17 @@ grow_vertical = 2
 theme = SubResource("Theme_f4ej4")
 script = ExtResource("1_8xy2i")
 menu_signals = ExtResource("2_qagbo")
-player = ExtResource("3_a08jx")
 weapon_equip_container = ExtResource("9_a08jx")
 armor_equip_container = ExtResource("10_ahu3j")
 accessory_equip_container = ExtResource("10_gypfo")
 head_equip_container = ExtResource("12_wi6vs")
 shield_equip_container = ExtResource("13_nnb4d")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1747304795]
+[node name="PanelContainer" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -6.1035156e-05
-offset_right = 61.0531
-offset_bottom = 0.48162842
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(0.91291237, 0.9986337)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1707053653]
 layout_mode = 2
@@ -99,7 +96,7 @@ theme_override_constants/margin_right = 4
 [node name="Attack" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AttackContainer" unique_id=798470037]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Attack"
 
 [node name="AttackValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AttackContainer" unique_id=1651768827]
@@ -108,7 +105,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AttackContainer" unique_id=1043135924]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AttackContainer" unique_id=1202279058]
@@ -126,7 +123,7 @@ theme_override_constants/margin_right = 4
 [node name="Defense" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/DefenseContainer" unique_id=1096029288]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Defense"
 
 [node name="DefenseValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/DefenseContainer" unique_id=1442605827]
@@ -135,7 +132,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/DefenseContainer" unique_id=1818317836]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/DefenseContainer" unique_id=1974789727]
@@ -153,7 +150,7 @@ theme_override_constants/margin_right = 4
 [node name="Intelligence" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/IntelligenceContainer" unique_id=587032728]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Intelligence"
 
 [node name="IntelligenceValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/IntelligenceContainer" unique_id=1126566249]
@@ -162,7 +159,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/IntelligenceContainer" unique_id=792678692]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/IntelligenceContainer" unique_id=406380124]
@@ -180,7 +177,7 @@ theme_override_constants/margin_right = 4
 [node name="Speed" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/SpeedContainer" unique_id=1469515847]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Speed"
 
 [node name="SpeedValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/SpeedContainer" unique_id=344433500]
@@ -189,7 +186,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/SpeedContainer" unique_id=625141867]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/SpeedContainer" unique_id=1971354773]
@@ -207,7 +204,7 @@ theme_override_constants/margin_right = 4
 [node name="Accuracy" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AccuracyContainer" unique_id=560253783]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Accuracy"
 
 [node name="AccuracyValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AccuracyContainer" unique_id=835275826]
@@ -216,7 +213,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AccuracyContainer" unique_id=1964987496]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/AccuracyContainer" unique_id=1162362044]
@@ -234,7 +231,7 @@ theme_override_constants/margin_right = 4
 [node name="Evasion" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/EvasionContainer" unique_id=1585250881]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Evasion"
 
 [node name="EvasionValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/EvasionContainer" unique_id=1414458546]
@@ -243,7 +240,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/EvasionContainer" unique_id=654194428]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/EvasionContainer" unique_id=92055615]
@@ -261,7 +258,7 @@ theme_override_constants/margin_right = 4
 [node name="Luck" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/LuckContainer" unique_id=1105255469]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Luck"
 
 [node name="LuckValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/LuckContainer" unique_id=49135118]
@@ -270,7 +267,7 @@ text = "10"
 
 [node name="Arrow" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/LuckContainer" unique_id=1490485984]
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 17
 text = "→"
 
 [node name="NewValue" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/StatsPanel/VBoxContainer/LuckContainer" unique_id=1105410906]
@@ -316,7 +313,7 @@ mouse_filter = 2
 
 [node name="WeaponEquippedLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/WeaponEquippedContainer/HBoxContainer" unique_id=252264975]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Weapon"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/WeaponEquippedContainer/HBoxContainer" unique_id=801668375]
@@ -358,7 +355,7 @@ mouse_filter = 2
 
 [node name="ArmorEquippedLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/ArmorEquippedContainer/HBoxContainer" unique_id=935723633]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Armor"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/ArmorEquippedContainer/HBoxContainer" unique_id=270763130]
@@ -400,7 +397,7 @@ mouse_filter = 2
 
 [node name="AccessoryEquippedLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/AccessoryEquippedContainer/HBoxContainer" unique_id=2141883405]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Accessory"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/AccessoryEquippedContainer/HBoxContainer" unique_id=2131349621]
@@ -442,7 +439,7 @@ mouse_filter = 2
 
 [node name="HeadEquippedLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/HeadEquippedContainer/HBoxContainer" unique_id=549072020]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Head"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/HeadEquippedContainer/HBoxContainer" unique_id=1157414546]
@@ -484,7 +481,7 @@ mouse_filter = 2
 
 [node name="ShieldEquippedLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/ShieldEquippedContainer/HBoxContainer" unique_id=1604510852]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1053055, 0.6561091, 1, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 1, 1)
 text = "Shield"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/EquippedPanel/MarginContainer/VBoxContainer/ShieldEquippedContainer/HBoxContainer" unique_id=1342538115]

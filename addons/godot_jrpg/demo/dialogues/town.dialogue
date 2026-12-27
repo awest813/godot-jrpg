@@ -1,0 +1,48 @@
+~ opening
+Rowan: Three nights now, and no one has come down the old road.
+Lyra: Someone has. I heard them walking. They do not breathe, Rowan.
+Brandt: Then they'll not mind an axe.
+Rowan: Elder Maro is by the well. We should hear what the old books say.
+=> END
+
+~ elder
+if GameManager.get_switch("mission")
+	Maro: Follow the old road north, to the ruins. Rest at the inn first, if you are tired.
+	=> END
+Maro: Rowan. Good. All four of you.
+Maro: There is a king below the northern ruins. We buried him with his army, so he would not be lonely.
+Wren: And now he's up.
+Maro: He is up, and he wants his road back. This village stands on it.
+- We'll put him back to rest.
+	Maro: I hoped you would say that. I feared it, too.
+- Can't we just move the village?
+	Maro: Two hundred years ago, that is exactly what the wardens said. Look how well it worked.
+Maro: I'll tell Tam to open the gate. There is a crystal in the ruins. Trust its light.
+=> END
+
+~ guard
+Tam: Nobody goes out by night, Rowan. Not even you. Talk to Elder Maro first.
+=> END
+
+~ guard_open
+Tam: The gate is open. If you come back, knock twice. They never knock.
+=> END
+
+~ innkeeper
+Innkeeper: You look like you slept in a ditch. Want a real bed? For you, it's free.
+- Yes, please.
+	do GameManager.set_switch("rested", true)
+	Innkeeper: Sleep well. I'll keep the lamp lit.
+- Not now.
+	do GameManager.set_switch("rested", false)
+	Innkeeper: The ditch it is.
+=> END
+
+~ hunter
+Hunter: Fighting out there? Watch the list of turns, in the corner. A quick move brings your next turn closer, and a heavy one pushes it away.
+Hunter: And if something big is about to act, bash it with a shield. It forgets what it was doing.
+=> END
+
+~ child
+Child: The skeletons are scared of fire! Well, they burn. It's almost the same.
+=> END

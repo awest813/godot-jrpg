@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://b8jgnr1qbd0o"]
+
+[ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="1_cur6u"]
+[ext_resource type="Resource" uid="uid://bs023sulmq8e" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="2_odh6s"]
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="3_miibh"]
+[ext_resource type="PackedScene" uid="uid://buiohfm87b4x" path="res://addons/godot_jrpg/demo/battle/stage_field.tscn" id="4_vevt7"]
+
+[sub_resource type="Resource" id="Resource_7uu45"]
+script = ExtResource("1_cur6u")
+enemy = ExtResource("2_odh6s")
+
+[sub_resource type="Resource" id="Resource_mynsb"]
+script = ExtResource("1_cur6u")
+enemy = ExtResource("2_odh6s")
+
+[sub_resource type="Resource" id="Resource_c2078"]
+script = ExtResource("1_cur6u")
+enemy = ExtResource("2_odh6s")
+
+[resource]
+script = ExtResource("3_miibh")
+stage = ExtResource("4_vevt7")
+enemies = Array[ExtResource("1_cur6u")]([SubResource("Resource_7uu45"), SubResource("Resource_mynsb"), SubResource("Resource_c2078")])

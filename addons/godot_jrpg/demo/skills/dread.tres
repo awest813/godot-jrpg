@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://ber5qhfvih8q"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_nogig"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_ybbyj"]
+[ext_resource type="Script" uid="uid://bkqt5xivjwcxk" path="res://addons/godot_jrpg/resources/effects/effect_status_add.gd" id="3_ettnd"]
+[ext_resource type="Resource" uid="uid://cdwtqvyuvqd6g" path="res://addons/godot_jrpg/resources/status/slow.tres" id="4_eexcl"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_5pdt5"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_nodq8"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_vs1ym"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_2adv6"]
+
+[sub_resource type="Resource" id="Resource_gpg4t"]
+script = ExtResource("3_ettnd")
+status = ExtResource("4_eexcl")
+
+[sub_resource type="Resource" id="Resource_hecdk"]
+script = ExtResource("5_5pdt5")
+entries = Array[ExtResource("1_nogig")]([SubResource("Resource_gpg4t")])
+
+[sub_resource type="Resource" id="Resource_hfagg"]
+script = ExtResource("7_vs1ym")
+
+[resource]
+script = ExtResource("6_nodq8")
+display_name = "Dread"
+description = "Fear slows one enemy."
+used_on = 1
+effects = SubResource("Resource_hecdk")
+targets = SubResource("Resource_hfagg")
+message = "Dread"
+vfx = ExtResource("8_2adv6")
+rank = 2

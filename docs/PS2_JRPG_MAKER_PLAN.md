@@ -257,6 +257,18 @@ Still open: run the benchmark on integrated graphics, to fix the renderer and bu
   the previewed turn order always matches what then happens.
 
 ### M3 - Playable 3D vertical slice (L)
+**Status: done, except the measurement on integrated graphics.** Decisions made while building it:
+
+- The demo is "The Old Road" (`demo/`): village, road with five fights, ruins with two and a boss. The bot in
+  `tests/playthrough/` finishes it in 8 minutes of game time, without reading or looking around.
+- Battles have their own camera (`BattleCamera3D`) instead of Phantom Camera: a new shot can start at any moment.
+- The map leaves the tree during a battle, so only one 3D scene is drawn.
+- Switches, chests, dialogue choices, save points, healing, the settings menu and enemies that choose skills
+  came early from M4, because the demo needed them.
+- `stats_modifiers` of the equipment had no effect. Now it adds to the stats.
+- There is no music and there are no battle sounds: the project has no such files.
+- The 2D code is gone. The 2D art in `assets/sprites/` is still there.
+
 - `Map3D`, `FieldPlayer3D`, `MapEvent3D`, visible encounters, transitions, two connected maps.
 - `BattleStage3D`, `BattlerView3D`, attack/skill/item/defend/hit/KO/victory animations, battle camera,
   in-world target cursor, damage numbers, turn-queue display with live preview. Restyled HUD and menus.

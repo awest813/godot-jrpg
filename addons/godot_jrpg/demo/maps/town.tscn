@@ -1,0 +1,204 @@
+[gd_scene format=3 uid="uid://bktoq14jlp6b"]
+
+[ext_resource type="PackedScene" uid="uid://b0fxyjtket11" path="res://addons/godot_jrpg/nodes/maps/map_3d.tscn" id="e1"]
+[ext_resource type="Environment" uid="uid://b4co37eu2e0x" path="res://addons/godot_jrpg/demo/world/outdoors.tres" id="e2"]
+[ext_resource type="PackedScene" uid="uid://bs8flt6mnbjl3" path="res://addons/godot_jrpg/demo/world/meshes/town.glb" id="e3"]
+[ext_resource type="Script" uid="uid://dismxg2fngjbm" path="res://addons/godot_jrpg/nodes/events/map_event_3d.gd" id="e4"]
+[ext_resource type="Resource" uid="uid://jxyximp5ed5b" path="res://addons/godot_jrpg/demo/dialogues/town.dialogue" id="e5"]
+[ext_resource type="Script" uid="uid://qejsccxsq80d" path="res://addons/godot_jrpg/resources/events/commands/system/command_start_dialogue.gd" id="e6"]
+[ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="e7"]
+[ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="e8"]
+[ext_resource type="Script" uid="uid://d3sv0nmxwouoe" path="res://addons/godot_jrpg/resources/events/commands/system/command_set_switch.gd" id="e9"]
+[ext_resource type="PackedScene" uid="uid://bmailgl4r8vb" path="res://addons/godot_jrpg/nodes/events/character_event_3d.tscn" id="e10"]
+[ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="e11"]
+[ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="e12"]
+[ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="e13"]
+[ext_resource type="Script" uid="uid://csfjbrwcj8tnk" path="res://addons/godot_jrpg/demo/commands/command_rest_at_inn.gd" id="e14"]
+[ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="e15"]
+[ext_resource type="Resource" uid="uid://bc10wpky6scd" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="e16"]
+[ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e17"]
+[ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e18"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "opening"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "elder"
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("e9")
+switch_name = "mission"
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r3"), SubResource("r4")])
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "guard"
+
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r6")])
+
+[sub_resource type="BoxShape3D" id="r8"]
+size = Vector3(5.2, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="r9"]
+material = ExtResource("e13")
+size = Vector3(5, 0.18, 0.14)
+
+[sub_resource type="Resource" id="r10"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "guard_open"
+
+[sub_resource type="Resource" id="r11"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r10")])
+
+[sub_resource type="Resource" id="r12"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "innkeeper"
+
+[sub_resource type="Resource" id="r13"]
+script = ExtResource("e14")
+
+[sub_resource type="Resource" id="r14"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r12"), SubResource("r13")])
+
+[sub_resource type="Resource" id="r15"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "hunter"
+
+[sub_resource type="Resource" id="r16"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r15")])
+
+[sub_resource type="Resource" id="r17"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "child"
+
+[sub_resource type="Resource" id="r18"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r17")])
+
+[node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
+display_name = "Brackenford"
+default_spawn = NodePath("Spawns/Start")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("e2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-46, 32, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 32.0
+
+[node name="Scenery" parent="." instance=ExtResource("e3")]
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Events" type="Node3D" parent="."]
+
+[node name="Start" type="Marker3D" parent="Spawns"]
+position = Vector3(0, 0, 9.5)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="FromRoad" type="Marker3D" parent="Spawns"]
+position = Vector3(0, 0, -20)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Opening" type="Area3D" parent="Events"]
+script = ExtResource("e4")
+trigger = 2
+after = 2
+commands = SubResource("r2")
+
+[node name="Elder" parent="Events" instance=ExtResource("e10")]
+position = Vector3(2.4, 0, 3.2)
+commands = SubResource("r5")
+
+[node name="Visual" parent="Events/Elder" instance=ExtResource("e11")]
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="Tam" parent="Events" instance=ExtResource("e10")]
+position = Vector3(0, 0, -15.4)
+commands = SubResource("r7")
+switch_name = "mission"
+switch_value = false
+
+[node name="Visual" parent="Events/Tam" instance=ExtResource("e12")]
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Barrier" type="Node3D" parent="Events/Tam"]
+position = Vector3(0, 0, -1.1)
+
+[node name="Wall" type="StaticBody3D" parent="Events/Tam/Barrier"]
+
+[node name="Collision" type="CollisionShape3D" parent="Events/Tam/Barrier/Wall"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("r8")
+
+[node name="Bar1" type="MeshInstance3D" parent="Events/Tam/Barrier"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("r9")
+
+[node name="Bar2" type="MeshInstance3D" parent="Events/Tam/Barrier"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("r9")
+
+[node name="TamAside" parent="Events" instance=ExtResource("e10")]
+position = Vector3(-1.9, 0, -14.6)
+commands = SubResource("r11")
+switch_name = "mission"
+
+[node name="Visual" parent="Events/TamAside" instance=ExtResource("e12")]
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="Innkeeper" parent="Events" instance=ExtResource("e10")]
+position = Vector3(1.8, 0, 13.4)
+commands = SubResource("r14")
+
+[node name="Visual" parent="Events/Innkeeper" instance=ExtResource("e15")]
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Hunter" parent="Events" instance=ExtResource("e10")]
+position = Vector3(-6.6, 0, 2.6)
+commands = SubResource("r16")
+
+[node name="Visual" parent="Events/Hunter" instance=ExtResource("e15")]
+rotation_degrees = Vector3(0, 70, 0)
+
+[node name="Child" parent="Events" instance=ExtResource("e10")]
+position = Vector3(6.4, 0, 4.2)
+commands = SubResource("r18")
+
+[node name="Visual" parent="Events/Child" instance=ExtResource("e12")]
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="Chest" parent="Events" instance=ExtResource("e17")]
+position = Vector3(12.7, 0, -6.2)
+rotation_degrees = Vector3(0, -90, 0)
+amount = 2
+contents = ExtResource("e16")
+
+[node name="ToRoad" parent="Events" instance=ExtResource("e18")]
+position = Vector3(0, 0, -25.5)
+target_map = "res://addons/godot_jrpg/demo/maps/road.tscn"
+spawn_point = &"FromTown"

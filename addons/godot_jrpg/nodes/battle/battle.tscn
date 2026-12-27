@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bgyg5l0h0l00g"]
 
 [ext_resource type="Script" uid="uid://l4wan6e53aw0" path="res://addons/godot_jrpg/nodes/battle/battle.gd" id="battle"]
-[ext_resource type="Resource" uid="uid://caggj6rpows4p" path="res://addons/godot_jrpg/demo/battle/battle_settings.tres" id="settings"]
+[ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="settings"]
 [ext_resource type="PackedScene" uid="uid://bxyhpt281nd1" path="res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.tscn" id="stage"]
 [ext_resource type="Script" uid="uid://cyias6dpfredp" path="res://addons/godot_jrpg/nodes/battle/battle_ui.gd" id="ui"]
 [ext_resource type="PackedScene" uid="uid://bg5usakaeelmf" path="res://addons/godot_jrpg/nodes/battle/battlers/players/battle_player_ui.tscn" id="player_ui"]

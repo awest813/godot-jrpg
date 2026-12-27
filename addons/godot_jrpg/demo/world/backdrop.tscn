@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://b7h6yegvoxf1"]
+
+[ext_resource type="PackedScene" uid="uid://bs8flt6mnbjl3" path="res://addons/godot_jrpg/demo/world/meshes/town.glb" id="town"]
+[ext_resource type="Environment" uid="uid://b4co37eu2e0x" path="res://addons/godot_jrpg/demo/world/outdoors.tres" id="environment"]
+[ext_resource type="Script" uid="uid://bt18nkytjlcmc" path="res://addons/godot_jrpg/nodes/field/graphics_quality.gd" id="quality"]
+
+[node name="Backdrop" type="Node3D"]
+
+[node name="Town" parent="." instance=ExtResource("town")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-30, 40, 0)
+light_color = Color(1, 0.8, 0.56, 1)
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="GraphicsQuality" type="Node" parent="."]
+script = ExtResource("quality")

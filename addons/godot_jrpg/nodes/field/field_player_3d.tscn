@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bvghd0bbsc8x"]
+
+[ext_resource type="Script" uid="uid://cy4w0r8cfj0ud" path="res://addons/godot_jrpg/nodes/field/field_player_3d.gd" id="player"]
+[ext_resource type="Script" uid="uid://wv83yk37upg" path="res://addons/godot_jrpg/nodes/field/blob_shadow_3d.gd" id="shadow"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.35
+height = 1.7
+
+[node name="FieldPlayer3D" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("player")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("Shape")
+
+[node name="BlobShadow" type="Node3D" parent="."]
+script = ExtResource("shadow")

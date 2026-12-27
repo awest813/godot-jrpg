@@ -1,7 +1,9 @@
 ## Applies a [GraphicsPreset] to the 3D scene it is in, and undoes it when the scene closes.
 class_name GraphicsQuality extends Node
 
+## Empty uses the one that the player chose in the settings.
 @export var preset: GraphicsPreset: set = set_preset
+## Found in the scene when they are empty.
 @export var world_environment: WorldEnvironment
 @export var sun: DirectionalLight3D
 
@@ -18,6 +20,8 @@ func _enter_tree() -> void:
 		apply()
 
 func _ready() -> void:
+	if preset == null:
+		preset = GameSettings.get_graphics_preset()
 	apply()
 
 func _exit_tree() -> void:
@@ -33,6 +37,10 @@ func set_preset(value: GraphicsPreset) -> void:
 func apply() -> void:
 	if preset == null:
 		return
+	if world_environment == null:
+		world_environment = find_in_scene("WorldEnvironment") as WorldEnvironment
+	if sun == null:
+		sun = find_in_scene("DirectionalLight3D") as DirectionalLight3D
 	update_scale()
 	viewport.msaa_3d = preset.antialiasing
 	if sun:
@@ -53,3 +61,8 @@ func get_window_height() -> int:
 
 func _on_viewport_size_changed() -> void:
 	update_scale()
+
+## The first node of the scene with that class, or null.
+func find_in_scene(type: String) -> Node:
+	var nodes := owner.find_children("*", type, true, false) if owner else ([] as Array[Node])
+	return nodes[0] if nodes else null

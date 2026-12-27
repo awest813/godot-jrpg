@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bwk0vwbsj57r"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_t7m0q"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_6uoa8"]
+[ext_resource type="Script" uid="uid://bkqt5xivjwcxk" path="res://addons/godot_jrpg/resources/effects/effect_status_add.gd" id="3_7rfeq"]
+[ext_resource type="Resource" uid="uid://deh6p7jqoov6d" path="res://addons/godot_jrpg/resources/status/haste.tres" id="4_rkefa"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_v6w6j"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_8bck5"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_6lpeq"]
+[ext_resource type="Resource" uid="uid://bv2h6jk4bm5gq" path="res://addons/godot_jrpg/resources/vfx/vfx_heal.tres" id="8_n0ldb"]
+
+[sub_resource type="Resource" id="Resource_t7m0q"]
+script = ExtResource("3_7rfeq")
+status = ExtResource("4_rkefa")
+
+[sub_resource type="Resource" id="Resource_6uoa8"]
+script = ExtResource("5_v6w6j")
+entries = Array[ExtResource("1_t7m0q")]([SubResource("Resource_t7m0q")])
+
+[sub_resource type="Resource" id="Resource_7rfeq"]
+script = ExtResource("7_6lpeq")
+side = 1
+
+[resource]
+script = ExtResource("6_8bck5")
+display_name = "Haste"
+description = "One ally acts twice as often."
+used_on = 1
+effects = SubResource("Resource_6uoa8")
+targets = SubResource("Resource_7rfeq")
+message = "Haste"
+mp_cost = 10
+vfx = ExtResource("8_n0ldb")
+rank = 2

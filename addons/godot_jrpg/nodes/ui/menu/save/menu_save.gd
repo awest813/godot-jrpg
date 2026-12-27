@@ -8,16 +8,10 @@ class_name MenuSave extends Control
 
 func _ready() -> void:
 	MenuManager.register_menu(self)
-	call_deferred("center_on_screen")
 	list_saves()
 
 func _exit_tree():
 	MenuManager.unregister_menu(self)
-
-func center_on_screen() -> void:
-	var cam = get_viewport().get_camera_2d()
-	if cam:
-		global_position = cam.get_screen_center_position() - (size * scale / 2.0)
 
 func list_saves() -> void:
 	# 1. Clear panel

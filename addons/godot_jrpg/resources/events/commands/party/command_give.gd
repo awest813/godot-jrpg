@@ -1,0 +1,24 @@
+## Gives things or money to the party and tells the player.
+class_name CommandGive extends Command
+
+@export var stuff: Stuff
+@export var amount: int = 1
+@export var money: int = 0
+
+static func create(_stuff: Stuff, _amount: int = 1, _money: int = 0) -> CommandGive:
+	var cmd := CommandGive.new()
+	cmd.stuff = _stuff
+	cmd.amount = _amount
+	cmd.money = _money
+	return cmd
+
+func execute(context: CommandContext) -> void:
+	var found: PackedStringArray = []
+	if stuff:
+		GameManager.party.inventory.add_item(stuff, amount)
+		found.append(tr(stuff.display_name) if amount == 1 else "%s x%d" % [tr(stuff.display_name), amount])
+	if money:
+		GameManager.party.add_money(money)
+		found.append("%d %s" % [money, GameManager.money_name])
+	if found:
+		await CommandShowMessage.create(tr("Found: %s!") % ", ".join(found)).execute(context)

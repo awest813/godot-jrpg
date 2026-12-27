@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://b7bj7fvgtm6i"]
+
+[ext_resource type="Resource" uid="uid://b1027b4f0dq8i" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/feet.tres" id="1_50l4k"]
+[ext_resource type="Texture2D" uid="uid://bqdvckxb14x5i" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/accessory/accessory-shoes.png" id="2_ahk6k"]
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="3_s77cy"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="4_4qbnn"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="5_fwdr0"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="6_hhqrw"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="7_oents"]
+
+[sub_resource type="Resource" id="Resource_xuldb"]
+script = ExtResource("4_4qbnn")
+display_name = "Accuracy"
+id = 6
+
+[sub_resource type="Resource" id="Resource_mnrby"]
+script = ExtResource("4_4qbnn")
+display_name = "Attack"
+id = 2
+
+[sub_resource type="Resource" id="Resource_l16n6"]
+script = ExtResource("4_4qbnn")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_4e1ah"]
+script = ExtResource("4_4qbnn")
+display_name = "Critical"
+id = 11
+
+[sub_resource type="Resource" id="Resource_norr7"]
+script = ExtResource("4_4qbnn")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_v7ajn"]
+script = ExtResource("4_4qbnn")
+display_name = "Defense"
+id = 3
+
+[sub_resource type="Resource" id="Resource_oxchk"]
+script = ExtResource("4_4qbnn")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_7htq7"]
+script = ExtResource("4_4qbnn")
+display_name = "Evasion"
+id = 7
+
+[sub_resource type="Resource" id="Resource_iqq3e"]
+script = ExtResource("4_4qbnn")
+display_name = "HP"
+
+[sub_resource type="Resource" id="Resource_pggu2"]
+script = ExtResource("4_4qbnn")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_afmtb"]
+script = ExtResource("4_4qbnn")
+display_name = "Intelligence"
+id = 4
+
+[sub_resource type="Resource" id="Resource_gq63i"]
+script = ExtResource("4_4qbnn")
+display_name = "Luck"
+id = 8
+
+[sub_resource type="Resource" id="Resource_rkul0"]
+script = ExtResource("4_4qbnn")
+display_name = "MP"
+id = 1
+
+[sub_resource type="Resource" id="Resource_rri1k"]
+script = ExtResource("4_4qbnn")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_j1ow2"]
+script = ExtResource("4_4qbnn")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_crq3e"]
+script = ExtResource("4_4qbnn")
+display_name = "Speed"
+id = 5
+base_value = 4
+
+[sub_resource type="Resource" id="Resource_81cbl"]
+script = ExtResource("5_fwdr0")
+hp = SubResource("Resource_iqq3e")
+mp = SubResource("Resource_rkul0")
+attack = SubResource("Resource_mnrby")
+defense = SubResource("Resource_v7ajn")
+intelligence = SubResource("Resource_afmtb")
+speed = SubResource("Resource_crq3e")
+accuracy = SubResource("Resource_xuldb")
+evasion = SubResource("Resource_7htq7")
+luck = SubResource("Resource_gq63i")
+hp_regen = SubResource("Resource_pggu2")
+mp_regen = SubResource("Resource_rri1k")
+critical = SubResource("Resource_4e1ah")
+critical_dodge = SubResource("Resource_norr7")
+effect_dodge = SubResource("Resource_oxchk")
+reflection = SubResource("Resource_j1ow2")
+counter_attack = SubResource("Resource_l16n6")
+
+[sub_resource type="Resource" id="Resource_wrtd3"]
+script = ExtResource("7_oents")
+
+[resource]
+script = ExtResource("3_s77cy")
+accessory_type = ExtResource("1_50l4k")
+stats_modifiers = SubResource("Resource_81cbl")
+traits = SubResource("Resource_wrtd3")
+display_name = "Swift Boots"
+description = "The wearer acts sooner."
+icon = ExtResource("2_ahk6k")
+price = 150
+metadata/_custom_type_script = "uid://ck34vnnmgp4fr"

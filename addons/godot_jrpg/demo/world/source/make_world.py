@@ -349,10 +349,6 @@ def border(low, high, height=6.0):
     solid(x1, (z0 + z1) / 2, 1, z1 - z0, height)
 
 
-def rail(points, side, distance):
-    """Invisible walls next to a road, so the player can't leave it."""
-
-
 def save(name, *surfaces):
     print(name)
     kit.write_glb(OUT / f"meshes/{name}.glb", surfaces)
@@ -464,7 +460,10 @@ def hall(low, high, height, gaps=""):
 
 def make_ruins():
     """An entrance, a corridor and the hall of the boss, going north."""
-    hall((-5, 8), (5, 18), 4.0, "N")
+    hall((-5, 8), (5, 23), 4.0, "N")
+    # The way out.
+    kit.box("Trim", (-1.6, 0, 22.8), (1.6, 3.2, 23.2), size=0.6, faces="NEWU", solid=False)
+    kit.box("Black", (-1.15, 0, 22.75), (1.15, 2.8, 22.82), size=0.8, faces="N", solid=False)
     hall((-1.6, -4), (1.6, 7.2), 3.6, "NS")
     hall((-9, -25), (9, -4.8), 5.2, "S")
     for z in (-8.5, -13.5, -18.5):
@@ -474,7 +473,7 @@ def make_ruins():
     kit.box("Trim", (-3, 0, -25), (3, 0.3, -21.6), size=0.5, faces="NSEWU", solid=False)
     kit.box("Trim", (-1, 0.3, -24.8), (1, 0.8, -23.6), size=0.4, faces="NSEWU")
     kit.box("Trim", (-1, 0.8, -24.8), (1, 3.0, -24.4), size=0.4, faces="NSEWU")
-    for x, z, w in ((-4, 9.5, 0.7), (4.2, 16.5, 0.8), (3.6, 9.3, 0.5), (-7.8, -6, 0.9), (7.6, -22.5, 0.8)):
+    for x, z, w in ((-4, 9.5, 0.7), (4.2, 20.5, 0.8), (3.6, 9.3, 0.5), (-7.8, -6, 0.9), (7.6, -22.5, 0.8)):
         kit.box("Stone", (x - w / 2, 0, z - w / 2), (x + w / 2, w * 0.8, z + w / 2), scale=1.5, size=0.4, faces="NSEWU")
     kit.box("Trim", (-0.45, 0, 13.2), (0.45, 0.5, 14.1), size=0.3, faces="NSEWU")
     save("ruins")

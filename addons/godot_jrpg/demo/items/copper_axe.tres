@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://biofripvyvhb"]
+
+[ext_resource type="Texture2D" uid="uid://u4f3ejloib3m" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/weapon/weapon-copper-axe.png" id="1_sr1mg"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="2_k1u5l"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="3_4vbxw"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="4_yctf4"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="5_tcubi"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="6_oegvt"]
+[ext_resource type="Resource" uid="uid://baumq2ujtv2p3" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/axe.tres" id="7_i5m5o"]
+
+[sub_resource type="Resource" id="Resource_sr1mg"]
+script = ExtResource("3_4vbxw")
+display_name = "Accuracy"
+id = 6
+
+[sub_resource type="Resource" id="Resource_k1u5l"]
+script = ExtResource("3_4vbxw")
+display_name = "Attack"
+id = 2
+base_value = 3
+
+[sub_resource type="Resource" id="Resource_4vbxw"]
+script = ExtResource("3_4vbxw")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_yctf4"]
+script = ExtResource("3_4vbxw")
+display_name = "Critical"
+id = 11
+
+[sub_resource type="Resource" id="Resource_tcubi"]
+script = ExtResource("3_4vbxw")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_oegvt"]
+script = ExtResource("3_4vbxw")
+display_name = "Defense"
+id = 3
+
+[sub_resource type="Resource" id="Resource_i5m5o"]
+script = ExtResource("3_4vbxw")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_hyr2v"]
+script = ExtResource("3_4vbxw")
+display_name = "Evasion"
+id = 7
+
+[sub_resource type="Resource" id="Resource_erfpy"]
+script = ExtResource("3_4vbxw")
+display_name = "HP"
+
+[sub_resource type="Resource" id="Resource_lpghi"]
+script = ExtResource("3_4vbxw")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_w4vkb"]
+script = ExtResource("3_4vbxw")
+display_name = "Intelligence"
+id = 4
+
+[sub_resource type="Resource" id="Resource_py8ct"]
+script = ExtResource("3_4vbxw")
+display_name = "Luck"
+id = 8
+
+[sub_resource type="Resource" id="Resource_tluvg"]
+script = ExtResource("3_4vbxw")
+display_name = "MP"
+id = 1
+
+[sub_resource type="Resource" id="Resource_2wysl"]
+script = ExtResource("3_4vbxw")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_p6lc1"]
+script = ExtResource("3_4vbxw")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_4cc5h"]
+script = ExtResource("3_4vbxw")
+display_name = "Speed"
+id = 5
+
+[sub_resource type="Resource" id="Resource_j0wee"]
+script = ExtResource("4_yctf4")
+hp = SubResource("Resource_erfpy")
+mp = SubResource("Resource_tluvg")
+attack = SubResource("Resource_k1u5l")
+defense = SubResource("Resource_oegvt")
+intelligence = SubResource("Resource_w4vkb")
+speed = SubResource("Resource_4cc5h")
+accuracy = SubResource("Resource_sr1mg")
+evasion = SubResource("Resource_hyr2v")
+luck = SubResource("Resource_py8ct")
+hp_regen = SubResource("Resource_lpghi")
+mp_regen = SubResource("Resource_2wysl")
+critical = SubResource("Resource_yctf4")
+critical_dodge = SubResource("Resource_tcubi")
+effect_dodge = SubResource("Resource_i5m5o")
+reflection = SubResource("Resource_p6lc1")
+counter_attack = SubResource("Resource_4vbxw")
+
+[sub_resource type="Resource" id="Resource_hjffp"]
+script = ExtResource("6_oegvt")
+
+[resource]
+script = ExtResource("2_k1u5l")
+weapon_type = ExtResource("7_i5m5o")
+stats_modifiers = SubResource("Resource_j0wee")
+traits = SubResource("Resource_hjffp")
+display_name = "Copper Axe"
+description = "Heavy and honest."
+icon = ExtResource("1_sr1mg")
+price = 40
+metadata/_custom_type_script = "uid://dc8xx5obav1ec"

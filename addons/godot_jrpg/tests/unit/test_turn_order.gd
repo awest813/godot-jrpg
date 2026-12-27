@@ -13,6 +13,7 @@ func before_each() -> void:
 	for player in PARTY.players:
 		players.append(player.create_runtime_copy())
 		players.back().status.clear()
+		unequip(players.back())
 
 func start(speeds: Array[int]) -> void:
 	battlers.assign(players.slice(0, speeds.size()))

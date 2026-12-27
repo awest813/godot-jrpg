@@ -164,6 +164,12 @@ func is_alive() -> bool:
 	if not is_instance_valid(self) or is_queued_for_deletion(): return false
 	return not status.any(func(s: Status): return s.is_dead_state)
 
+## Gets up with 1 HP, if it was dead.
+func recover() -> void:
+	if not is_alive():
+		remove_status(dead_status)
+		current_hp = maxi(current_hp, 1)
+
 ## Checks if battler is stunned.
 func is_stunned() -> bool:
 	return status.any(func(s: Status): return s.action_restriction == s.ACTION_RESTRICTIONS.CANT_ACT)

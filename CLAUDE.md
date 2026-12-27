@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Godot JRPG is a Godot 4.7 framework/addon for building classic 2D JRPGs, inspired by RPG Maker VX Ace. All code lives under `addons/godot_jrpg/` and is written in GDScript.
+Godot JRPG is a Godot 4.7 framework/addon for building 3D JRPGs with the look of the PS2, inspired by RPG Maker VX Ace. The plan is in `docs/PS2_JRPG_MAKER_PLAN.md`. All code lives under `addons/godot_jrpg/` and is written in GDScript.
 
 ## Commands
 
@@ -34,7 +34,12 @@ godot --headless --path . --scene res://addons/godot_jrpg/tests/run_tests.tscn
 ```
 Add `-- --filter=<text>` to run only the tests whose `file.method` contains the text. After adding or moving files, run `godot --headless --import` first.
 
-Automated tests are `TestCase` scripts in `tests/unit/` and `tests/integration/` (inside `addons/godot_jrpg/`); any script or engine error during a test fails it. CI runs them on every push. The other folders in `tests/` are scenes to open by hand. The default game data (party, classes, enemy, encounter) is in `addons/godot_jrpg/demo/`, and nothing outside `tests/` may depend on `tests/`.
+**Play the whole demo automatically (a few seconds, exit code 1 if it can't be finished):**
+```
+godot --headless --path . --fixed-fps 60 --scene res://addons/godot_jrpg/tests/playthrough/playthrough.tscn
+```
+
+Automated tests are `TestCase` scripts in `tests/unit/` and `tests/integration/` (inside `addons/godot_jrpg/`); any script or engine error during a test fails it. CI runs them on every push. The other folders in `tests/` are scenes to open by hand. The demo game is in `addons/godot_jrpg/demo/`; the tests use their own data, in `tests/data/`. Nothing outside `tests/` may depend on `tests/`.
 
 ## Architecture
 
@@ -53,11 +58,13 @@ Registered in `project.godot`. These are always available globally:
 The rules and the screen are apart. `core/`, and the resources a battle uses, must not refer to nodes, autoloads or timers (`tests/unit/test_core.gd` checks it).
 
 - **`BattleEngine`** (`core/battle/battle_engine.gd`) — the rules. `BattleEngine.new(settings, party, presenter, seed)`, then `await run()` returns a `Result`.
-- **`BattlePresenter`** — `play(events)` shows an array of `BattleEvent`, `ask(request)` asks the player. `BattleUIPresenter` uses the 2D `BattleUI`; `HeadlessPresenter` shows nothing.
+- **`BattlePresenter`** — `play(events)` shows an array of `BattleEvent`, `ask(request)` asks the player. `BattleUIPresenter` uses the 3D `BattleStage3D` and the menus of `BattleUI`; `HeadlessPresenter` shows nothing.
 - **`BattleRequest`** — given to a controller to choose: `get_legal_actions()`, `get_target_groups(action)`, `preview(count, action, targets)`.
 - **`BattleAction`** subclasses — `perform(engine)` does it; `forecast()` tells the preview what it does to the turn order.
 - **`CTBScheduler`** — turns as in FFX: the wait is the delay (from speed, haste and slow) times the action's `rank`. The preview runs the same code on copies (`Battler.create_draft()`), so an effect that changes speed, status or turns needs a `forecast()`.
 - **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
+
+- **`BattleStage3D`** (`nodes/battle/stage/`) — a scene with the scenery and the places of both sides, set in `BattleSettings.stage`. It has a `BattlerView3D` per battler and a `BattleCamera3D`. The map leaves the tree during a battle.
 
 The engine calls `add_event()` for each change. The UI must read the values from the event, not from the battler, which may be ahead. Random choices use only `engine.rng` / `request.rng`, so a seed repeats a battle.
 
@@ -70,7 +77,7 @@ Actor (Resource)
         └── Enemy
 ```
 
-`Battler` holds `Stats`, `status: Array[Status]`, `traits: TraitList`, and a `BattlerController`. Stats have base values plus level-growth values; final values go through `TraitAggregator`.
+`Battler` holds `Stats`, `status: Array[Status]`, `traits: TraitList`, and a `BattlerController`. Stats have base values plus level-growth values; final values go through `TraitAggregator`, which also adds the `stats_modifiers` of the equipment. `Actor.visual` is its `CharacterVisual3D` scene (`demo/characters/README.md`).
 
 ### Trait System
 
@@ -99,18 +106,24 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 `BattlerController.choose(request)` returns the action of a battler:
 - `PlayerManualController` — asks the presenter.
-- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. Brains: `BrainDumb`, `BrainRandom`.
+- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. Brains: `BrainDumb`, `BrainRandom`, `BrainSkills`.
 
-### Event / Command System
+### Maps, events and commands
 
-Map events use `Event` nodes with an `EventBus` child. Triggering an event runs a `CommandList` through `EventRunner`. A command overrides `execute(context)`, which may use `await`; `context.cancel()` skips the rest of the list. Built-in `Command` subclasses: `CommandStartBattle`, `CommandChangeScene`, `CommandStartDialogue`, `CommandPlaySFX`, `CommandCameraShake`, `CommandWait`, `CommandChangeFace`.
+- A map is an inherited scene of `nodes/maps/map_3d.tscn` (`Map3D`). `SceneFlow` opens it, and the map creates the player at a `Marker3D`; markers look to -Z, character models to +Z.
+- `MapEvent3D` (an `Area3D`) runs a `CommandList` on `ACTION`, `TOUCH` or `AUTO`, and can depend on a switch. `EventRunner.run_event()` owns the flow, because the event may be freed meanwhile. Subclasses: `MapExit3D`, `Encounter3D`, `Chest3D`.
+- `ONCE` and `VANISH` events are remembered in a switch named `<map file>/<node path>`: renaming either changes old saves.
+- A command overrides `execute(context)`, which may use `await`; `context.cancel()` skips the rest of the list. They are in `resources/events/commands/`.
+- `GameManager.get_switch()` / `set_switch()` is the state of the story. Dialogues (`demo/dialogues/`) can use them too.
+- Physics layers: 1 World, 2 Events, 3 Characters.
 
-### 3D field (used only by the look test for now)
+### 3D look
 
-- `nodes/field/`: `FieldPlayer3D` (camera-relative movement), `FollowCamera3D` (turns a third-person `PhantomCamera3D`), `BlobShadow3D`, and `GraphicsQuality`, which applies a `GraphicsPreset` (`resources/graphics/low|medium|high.tres`).
+- `nodes/field/`: `FieldPlayer3D` (camera-relative movement), `FollowCamera3D` (turns a third-person `PhantomCamera3D`), `BlobShadow3D`, and `GraphicsQuality`, which applies a `GraphicsPreset` (`resources/graphics/low|medium|high.tres`). Without a preset it uses the one in `GameSettings`, chosen in the settings menu.
 - 3D surfaces use `resources/shaders/ps2/`: lighting per vertex, and baked shading in the vertex colours.
 - `PhantomCamera3D` moves itself below a spring arm at runtime: keep a reference to it, don't look it up by path.
-- `demo/look_test/` is the test room and benchmark. Its `source/` scripts make the meshes and textures.
+- The meshes of the demo are made by the scripts in the `source/` folders: change the script, not the `.glb`.
+- `demo/look_test/` is a test room and benchmark.
 
 ### Item / Equipment / Inventory
 

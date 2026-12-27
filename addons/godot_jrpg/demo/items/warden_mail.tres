@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://b22lbbowb41c"]
+
+[ext_resource type="Resource" uid="uid://dw3id8v8odu8w" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/light.tres" id="1_w427o"]
+[ext_resource type="Texture2D" uid="uid://bh70u30wnuddo" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/armor/armor-leather-armor.png" id="2_d8gk1"]
+[ext_resource type="Script" uid="uid://dngvhngdndfxx" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/armor.gd" id="3_le8h4"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="4_8mj4q"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="5_vb5mv"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="6_8l0w4"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="7_hkbci"]
+
+[sub_resource type="Resource" id="Resource_3fg0m"]
+script = ExtResource("4_8mj4q")
+display_name = "Accuracy"
+id = 6
+
+[sub_resource type="Resource" id="Resource_0nfms"]
+script = ExtResource("4_8mj4q")
+display_name = "Attack"
+id = 2
+
+[sub_resource type="Resource" id="Resource_to7jo"]
+script = ExtResource("4_8mj4q")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_ydgnt"]
+script = ExtResource("4_8mj4q")
+display_name = "Critical"
+id = 11
+
+[sub_resource type="Resource" id="Resource_g3viw"]
+script = ExtResource("4_8mj4q")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_5wjgi"]
+script = ExtResource("4_8mj4q")
+display_name = "Defense"
+id = 3
+base_value = 5
+
+[sub_resource type="Resource" id="Resource_d6u77"]
+script = ExtResource("4_8mj4q")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_jsssq"]
+script = ExtResource("4_8mj4q")
+display_name = "Evasion"
+id = 7
+
+[sub_resource type="Resource" id="Resource_51x5d"]
+script = ExtResource("4_8mj4q")
+display_name = "HP"
+base_value = 25
+
+[sub_resource type="Resource" id="Resource_aqdv8"]
+script = ExtResource("4_8mj4q")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_idy5v"]
+script = ExtResource("4_8mj4q")
+display_name = "Intelligence"
+id = 4
+
+[sub_resource type="Resource" id="Resource_88hb5"]
+script = ExtResource("4_8mj4q")
+display_name = "Luck"
+id = 8
+
+[sub_resource type="Resource" id="Resource_7rtfn"]
+script = ExtResource("4_8mj4q")
+display_name = "MP"
+id = 1
+
+[sub_resource type="Resource" id="Resource_hewyx"]
+script = ExtResource("4_8mj4q")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_ngqvj"]
+script = ExtResource("4_8mj4q")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_813o7"]
+script = ExtResource("4_8mj4q")
+display_name = "Speed"
+id = 5
+
+[sub_resource type="Resource" id="Resource_sot34"]
+script = ExtResource("5_vb5mv")
+hp = SubResource("Resource_51x5d")
+mp = SubResource("Resource_7rtfn")
+attack = SubResource("Resource_0nfms")
+defense = SubResource("Resource_5wjgi")
+intelligence = SubResource("Resource_idy5v")
+speed = SubResource("Resource_813o7")
+accuracy = SubResource("Resource_3fg0m")
+evasion = SubResource("Resource_jsssq")
+luck = SubResource("Resource_88hb5")
+hp_regen = SubResource("Resource_aqdv8")
+mp_regen = SubResource("Resource_hewyx")
+critical = SubResource("Resource_ydgnt")
+critical_dodge = SubResource("Resource_g3viw")
+effect_dodge = SubResource("Resource_d6u77")
+reflection = SubResource("Resource_ngqvj")
+counter_attack = SubResource("Resource_to7jo")
+
+[sub_resource type="Resource" id="Resource_wus2i"]
+script = ExtResource("7_hkbci")
+
+[resource]
+script = ExtResource("3_le8h4")
+armor_type = ExtResource("1_w427o")
+stats_modifiers = SubResource("Resource_sot34")
+traits = SubResource("Resource_wus2i")
+display_name = "Warden's Mail"
+description = "The wardens of the road wore it."
+icon = ExtResource("2_d8gk1")
+price = 180
+metadata/_custom_type_script = "uid://dngvhngdndfxx"

@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://b7fhj5l57l4t"]
+
+[ext_resource type="Script" uid="uid://gwov8u8flsnf" path="res://addons/godot_jrpg/nodes/events/chest_3d.gd" id="event"]
+[ext_resource type="Script" uid="uid://wv83yk37upg" path="res://addons/godot_jrpg/nodes/field/blob_shadow_3d.gd" id="shadow"]
+[ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="wood"]
+
+[sub_resource type="CylinderShape3D" id="Place"]
+radius = 0.8
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.95, 0.8, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+shading_mode = 2
+albedo_color = Color(0.86, 0.64, 0.26, 1)
+emission_enabled = true
+emission = Color(0.2, 0.13, 0.03, 1)
+
+[sub_resource type="BoxMesh" id="Box"]
+material = ExtResource("wood")
+size = Vector3(0.9, 0.42, 0.6)
+
+[sub_resource type="BoxMesh" id="Band"]
+material = SubResource("Gold")
+size = Vector3(0.09, 0.44, 0.63)
+
+[sub_resource type="CylinderMesh" id="Lid"]
+material = ExtResource("wood")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.9
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="LidBand"]
+material = SubResource("Gold")
+top_radius = 0.318
+bottom_radius = 0.318
+height = 0.09
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="Lock"]
+material = SubResource("Gold")
+size = Vector3(0.16, 0.18, 0.08)
+
+[node name="Chest3D" type="Area3D" node_paths=PackedStringArray("lid")]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+lid = NodePath("Lid")
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Place")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("Shape")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.21, 0)
+mesh = SubResource("Box")
+
+[node name="BandLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.3, 0.21, 0)
+mesh = SubResource("Band")
+
+[node name="BandRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 0.21, 0)
+mesh = SubResource("Band")
+
+[node name="Lid" type="Node3D" parent="."]
+position = Vector3(0, 0.42, -0.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Lid"]
+position = Vector3(0, 0, 0.3)
+rotation_degrees = Vector3(0, 0, 90)
+scale = Vector3(0.8, 1, 1)
+mesh = SubResource("Lid")
+
+[node name="BandLeft" type="MeshInstance3D" parent="Lid"]
+position = Vector3(-0.3, 0, 0.3)
+rotation_degrees = Vector3(0, 0, 90)
+scale = Vector3(0.8, 1, 1)
+mesh = SubResource("LidBand")
+
+[node name="BandRight" type="MeshInstance3D" parent="Lid"]
+position = Vector3(0.3, 0, 0.3)
+rotation_degrees = Vector3(0, 0, 90)
+scale = Vector3(0.8, 1, 1)
+mesh = SubResource("LidBand")
+
+[node name="Lock" type="MeshInstance3D" parent="Lid"]
+position = Vector3(0, -0.01, 0.62)
+mesh = SubResource("Lock")
+
+[node name="BlobShadow" type="Node3D" parent="."]
+script = ExtResource("shadow")
+strength = 0.5

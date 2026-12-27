@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://mop8nk44twu3" path="res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.gd" id="stage"]
 [ext_resource type="Script" uid="uid://sfqohrpejs66" path="res://addons/godot_jrpg/nodes/battle/stage/battle_camera_3d.gd" id="camera"]
 [ext_resource type="Script" uid="uid://bt18nkytjlcmc" path="res://addons/godot_jrpg/nodes/field/graphics_quality.gd" id="quality"]
-[ext_resource type="Resource" uid="uid://cnqfnqkqmaotx" path="res://addons/godot_jrpg/resources/graphics/medium.tres" id="medium"]
 [ext_resource type="PackedScene" uid="uid://b2v75rqt18lc" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn" id="fallback"]
 
 [sub_resource type="WorldBoundaryShape3D" id="Ground"]
@@ -30,7 +29,6 @@ script = ExtResource("camera")
 
 [node name="GraphicsQuality" type="Node" parent="."]
 script = ExtResource("quality")
-preset = ExtResource("medium")
 
 [node name="Ground" type="StaticBody3D" parent="."]
 

@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="Shield" format=3 uid="uid://bg8kmug4suyw"]
+
+[ext_resource type="Texture2D" uid="uid://sir2erurykn1" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/shield/shield-wooden-shield.png" id="1_rh5tv"]
+[ext_resource type="Script" uid="uid://b634qeky1f75i" path="res://addons/godot_jrpg/resources/stuff/equippable/shields/shield.gd" id="2_u87h7"]
+[ext_resource type="Resource" uid="uid://b4dkkqb56rp7t" path="res://addons/godot_jrpg/resources/stuff/equippable/shields/types/light.tres" id="3_evo3i"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="4_6eful"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="5_08nn7"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="6_l6o77"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="7_8q78u"]
+
+[sub_resource type="Resource" id="Resource_rh5tv"]
+script = ExtResource("4_6eful")
+display_name = "Accuracy"
+id = 6
+
+[sub_resource type="Resource" id="Resource_u87h7"]
+script = ExtResource("4_6eful")
+display_name = "Attack"
+id = 2
+
+[sub_resource type="Resource" id="Resource_evo3i"]
+script = ExtResource("4_6eful")
+display_name = "Counter-Attack"
+id = 15
+
+[sub_resource type="Resource" id="Resource_6eful"]
+script = ExtResource("4_6eful")
+display_name = "Critical"
+id = 11
+
+[sub_resource type="Resource" id="Resource_08nn7"]
+script = ExtResource("4_6eful")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_l6o77"]
+script = ExtResource("4_6eful")
+display_name = "Defense"
+id = 3
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_8q78u"]
+script = ExtResource("4_6eful")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_l42a0"]
+script = ExtResource("4_6eful")
+display_name = "Evasion"
+id = 7
+
+[sub_resource type="Resource" id="Resource_jxf5q"]
+script = ExtResource("4_6eful")
+display_name = "HP"
+
+[sub_resource type="Resource" id="Resource_eadwb"]
+script = ExtResource("4_6eful")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_mij3d"]
+script = ExtResource("4_6eful")
+display_name = "Intelligence"
+id = 4
+
+[sub_resource type="Resource" id="Resource_0pbqs"]
+script = ExtResource("4_6eful")
+display_name = "Luck"
+id = 8
+
+[sub_resource type="Resource" id="Resource_445do"]
+script = ExtResource("4_6eful")
+display_name = "MP"
+id = 1
+
+[sub_resource type="Resource" id="Resource_e38f8"]
+script = ExtResource("4_6eful")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_u1uuh"]
+script = ExtResource("4_6eful")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_321io"]
+script = ExtResource("4_6eful")
+display_name = "Speed"
+id = 5
+
+[sub_resource type="Resource" id="Resource_2r0dp"]
+script = ExtResource("5_08nn7")
+hp = SubResource("Resource_jxf5q")
+mp = SubResource("Resource_445do")
+attack = SubResource("Resource_u87h7")
+defense = SubResource("Resource_l6o77")
+intelligence = SubResource("Resource_mij3d")
+speed = SubResource("Resource_321io")
+accuracy = SubResource("Resource_rh5tv")
+evasion = SubResource("Resource_l42a0")
+luck = SubResource("Resource_0pbqs")
+hp_regen = SubResource("Resource_eadwb")
+mp_regen = SubResource("Resource_e38f8")
+critical = SubResource("Resource_6eful")
+critical_dodge = SubResource("Resource_08nn7")
+effect_dodge = SubResource("Resource_8q78u")
+reflection = SubResource("Resource_u1uuh")
+counter_attack = SubResource("Resource_evo3i")
+
+[sub_resource type="Resource" id="Resource_akdls"]
+script = ExtResource("7_8q78u")
+
+[resource]
+script = ExtResource("2_u87h7")
+shield_type = ExtResource("3_evo3i")
+stats_modifiers = SubResource("Resource_2r0dp")
+traits = SubResource("Resource_akdls")
+display_name = "Wooden Shield"
+description = "Oak, with a dent for every winter."
+icon = ExtResource("1_rh5tv")
+price = 25
+metadata/_custom_type_script = "uid://b634qeky1f75i"

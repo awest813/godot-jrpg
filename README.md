@@ -4,26 +4,37 @@
 
 *This is a work-in-progress project*.
 
-Godot JRPG is a framework for building 2D JRPGs (Japanese Role Playing Games) in Godot game engine, inspired by RPG Maker.
+Godot JRPG is a framework for building 3D JRPGs (Japanese Role Playing Games) with the look of the PlayStation 2 in the
+Godot game engine, inspired by RPG Maker.
 
-## Screenshots
-
-![](addons/godot_jrpg/assets/screenshots/ss01.png)
-![](addons/godot_jrpg/assets/screenshots/ss02.png)
-![](addons/godot_jrpg/assets/screenshots/ss03.png)
-![](addons/godot_jrpg/assets/screenshots/ss04.png)
-![](addons/godot_jrpg/assets/screenshots/ss05.png)
+![](docs/screenshots/town.jpg)
+![](docs/screenshots/battle.jpg)
+![](docs/screenshots/road.jpg)
+![](docs/screenshots/boss.jpg)
 
 ## What Godot JRPG is?
 
-- A framework build in Godot game engine for building classic 2D JRPGs like old Final Fantasy series;
+- A framework built in Godot for JRPGs with visible enemies on the map and turn-based battles, like Final Fantasy X;
 - A framework inspired by RPG Maker, specially RPG Maker VX Ace;
 - A flexible tool which can be extended with code.
 
 ## What Godot JRPG is not?
 
-- A "one-size-fits-all" tool for building RPGs. It doesn't work, for example, for 3D games, action RPGs, or JRPGs with complex battle systems like Fear and Hunger or Don't Look Outside. Nonetheless, you can use it as a base to build your own systems by extending the code;
-- An exact copy of RPG Maker. Godot have different approaches, and the main goal is not to avoid coding 100% by creating a "drag and drop" solution with editor tools and buttons that simply create everything like in RPG Maker. Otherwise, Godot RPG have nodes and resources that simplify a lot the process of creating a 2D JRPG.
+- A "one-size-fits-all" tool for building RPGs. It isn't made for action RPGs, for example. You can use it as a base and extend the code;
+- A maker without code, yet. The [plan](docs/PS2_JRPG_MAKER_PLAN.md) says what comes next.
+
+## Play the demo
+
+Install it as below, then run the project. "The Old Road" goes from a village to a boss in about 10 to 15 minutes, and
+its files are in `addons/godot_jrpg/demo/`. It has no music yet.
+
+| | Keyboard | Controller |
+|---|---|---|
+| Move | WASD or arrows | Left stick or d-pad |
+| Walk slowly | Shift | Left stick, a little |
+| Camera | Q and E | Right stick |
+| Talk, open, confirm | Enter, Space or C | A |
+| Menu, cancel | Esc, X or Backspace | B |
 
 ## Install
 
@@ -51,51 +62,17 @@ The project is structured in:
 - Resources
 - Tests
 
-## Already have features
+## Features
 
-- Skeleton for a battle system
-- Map system
-- Almost complete menu system
-- Splash screen
-- Main menu
-- Some traits for the traits system
-- Flexible formulas for damage, hit chance, critical chance and critical damage, so you can create your own calculations
-- Flexible formulas for leveling and stats growth, so you can create your own calculations
-- Skeleton for database editor, to create enemies, players, classes, skills, items, status, etc.
-- Resources and nodes which can help building the game
-- Equipment system
-- Status system
+- 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
+- Events made of commands, switches, and dialogues with choices
+- Turn-based battles where fast actions bring the next turn closer, with a preview of the turn order
+- Battles that run without a screen, for tests and balance
+- Traits, status, elements, equipment, items and skills
+- Formulas for damage, hit chance, criticals, levels and stats that can be swapped in the inspector
+- Menus, save and load, and settings with three graphics presets
 
-## Planned features
-
-- Almost all the RPG Maker VX ACE concepts, including Traits, powered by Godot features like tilemap and tilemap layer;
-- A separation between logic and UI, to be able to run the battle as a simulation (and export the data to Jupyter Notebook) or to connect to a RL ([Reinforcement Learning](https://en.wikipedia.org/wiki/Reinforcement_learning)) model to have an AI learning how to play your game;
-- Controllers to manage who will play: a player? an enemy? a npc? an AI? 
-- Local multiplayer (up to 4 player) in battle mode:
-	- Plannings to make a network multiplayer;
-	- Plannings to make a multiplayer in map too;
-
-## Goals
-
-- [x] Save system;
-- [ ] Load system;
-- [x] Map scene system (we barely have battle system);
-- [x] Menus system;
-- [ ] Use item in battle;
-- [ ] Use skill in battle;
-- [x] Defend in battle;
-- [ ] Develop traits:
-	- [x] Create traits system base;
-	- [x] Integrate traits in gameplay;
-	- [ ] Create all basic traits;
-- [x] Victory system;
-- [x] Game over system;
-- [x] Equip system;
-- [ ] Develop AI system:
-	- [ ] Create headless simulation to export data to Jupyter Notebook;
-	- [ ] Create integration with Godot RL Agents plugin;
-- [ ] Caterpillar party system;
-- [ ] A lot more I can't remember now...
+The [plan](docs/PS2_JRPG_MAKER_PLAN.md) has what is done and what is missing.
 
 ## Dependencies
 
@@ -109,6 +86,10 @@ This addon uses third-party plugins. You can install all at once using [gd-plug]
 - [Universal Fade](https://godotengine.org/asset-library/asset/1454)
 
 ## Credits
+
+### 3D characters
+
+- [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) and [KayKit Skeletons](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0) by Kay Lousberg, under CC0
 
 ### Sprites
 

@@ -49,3 +49,6 @@ jobs:
 
       - name: Run the tests
         run: godot --headless --path . --scene res://addons/godot_jrpg/tests/run_tests.tscn
+
+      - name: Play the demo from the title to the ending
+        run: godot --headless --path . --fixed-fps 60 --scene res://addons/godot_jrpg/tests/playthrough/playthrough.tscn

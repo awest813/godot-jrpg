@@ -16,7 +16,7 @@ class_name FollowCamera3D extends Node
 var time_since_turned: float = INF
 
 func _process(delta: float) -> void:
-	if not GameManager.can_act:
+	if player == null or not GameManager.can_act or SceneFlow.is_changing:
 		return
 	var input := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	var angles := camera.get_third_person_rotation()

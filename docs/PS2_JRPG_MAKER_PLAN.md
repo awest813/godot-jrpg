@@ -11,7 +11,7 @@ It is a usable base for the **rules and data**, but not yet for a 3D game or a m
 | Area | Decision | Why |
 |---|---|---|
 | Stats, traits, formulas, items, equipment, status, skills | **Keep, fix** | Data-driven and dimension-agnostic, but several parts are not wired into combat |
-| Battle phases, action pool | **Keep the idea, refactor** | Good turn structure, tangled with UI focus and timers |
+| Battle phases, action pool | **Replace the round flow, keep the actions** | FFX-style turns resolve one action at a time, so a round-wide pool no longer fits; `BattleAction` types and targeting rules carry over |
 | `BattleSignals` (75 signals), `BattleUI` | **Replace** | Typed around `Control`, `Vector2` and focus state |
 | `Command` / `CommandList` / `EventRunner` | **Keep the concept, rebuild the runner** | Right model for a maker; too small and can hang |
 | Menus | **Keep, restyle** | Screen-space, so they mostly work over 3D; remove `Camera2D` centring |
@@ -92,16 +92,28 @@ the project imports and runs on Godot 4.7 with the current plugin releases (afte
 
 ## 3. Target
 
-**Assumption: "maker" means a Godot editor plugin,** where creators build in Godot with database, event
+**Decided: the maker is a Godot editor plugin.** In it, creators build with database, event
 and encounter tools and need no code for a standard game. A standalone application would also need its own
 level editor, asset importer and exporter, and is a much larger product.
 
-**3D only.** Keep the 2D map running as a reference until the vertical slice (M3) works, then remove it.
+**Decided: 3D only.** Keep the 2D map running as a reference until the vertical slice (M3) works, then remove it.
 Supporting both would double every map, battle and editor feature. The cost is that merging future upstream
 changes will get harder.
 
 **First complete game a creator can make:** explore a town and a field, talk to NPCs, shop, rest, open
 chests, fight visible or random encounters, level up, equip, save, reload, and beat a boss.
+
+### Performance target
+
+**Decided:** no web or low-end-device export, but the low preset must run on somewhat modern integrated
+graphics. Proposed test baseline, to confirm in M1: Intel Iris Xe or Radeon Vega/600M-class graphics,
+60 fps on Low at 1080p output with 640x448 internal 3D, in the heaviest battle and field scene.
+
+| Preset | Internal 3D | Shadows | Effects |
+|---|---|---|---|
+| Low | 640x448 | Blob only | Fog; reduced particles; no bloom |
+| Medium | 2x | Blob + one directional shadow | Bloom |
+| High | Native | Directional + a few local | Bloom, MSAA, full particles |
 
 ### Art target
 
@@ -142,8 +154,8 @@ Presentation    BattleStage3D, BattlerView3D, camera, HUD   |  HeadlessPresenter
    hard-coded timers.
 3. **Selection is data, not focus.** The engine issues `BattleRequest(actor, legal_actions, legal_targets)`;
    a human, NPC, enemy brain or simulation controller answers it. The HUD handles its own cursor.
-4. **Turn order is a strategy.** `TurnScheduler` starts with the existing round-based mode. A
-   conditional turn-based mode (visible turn queue) follows; ATB is deferred.
+4. **Turns are conditional (CTB), as in *Final Fantasy X*.** See the next section. `TurnScheduler` stays an
+   interface so round-based or ATB modes can be added later, but only CTB is built for v1.
 5. **Visuals are attached data.** `CharacterVisual3D` maps a model and animation library to standard names
    (`idle, walk, run, attack, cast, hit, defend, ko, victory`), with attach points and scale.
    `SkillPresentation` holds camera shot, animation, VFX, SFX and hit-frame markers.
@@ -151,6 +163,22 @@ Presentation    BattleStage3D, BattlerView3D, camera, HUD   |  HeadlessPresenter
    pair and removes the hang. The context carries the triggering event, map and game state.
 7. **One scene-flow service** owns map changes, battle entry/return, load and fades, and places the player
    by spawn-point ID.
+
+### Turn system: FFX-style CTB
+
+- Each battler has a counter. The lowest acts next; time then advances by that amount for everyone. After
+  acting, the battler's counter becomes `base_delay(speed) x action_rank x haste/slow`.
+- Choose and resolve **one action at a time**. There is no round, so `action_pool`, `calc_action_order()`,
+  `BattlePhasePlayers` and `BattlePhaseResolveActions` are retired.
+- `SkillDef` and `ItemDef` gain a `rank`: quick actions return sooner, heavy ones later. Delay attacks push a
+  target's counter back.
+- The HUD shows the upcoming turns. `TurnScheduler.preview(action, targets)` is a pure function, so the queue
+  updates while the player is still hovering over a choice.
+- Statuses and buffs count down on the **affected battler's own turns**, replacing the round upkeep. Defend
+  lasts until that battler's next turn.
+- Swapping party members mid-battle fits this model and is planned for M4.
+- The delay calculation is a `Formula`, like the existing damage formulas, so creators can tune it.
+- Ties break by a fixed rule (speed, then party before enemies, then slot) to keep seeded battles repeatable.
 
 ### Existing pieces and their replacements
 
@@ -180,29 +208,33 @@ Each ends with something that runs. Sizes are relative.
 ### M1 - PS2 look and feel spike (S, can run alongside M0)
 - One small room and one rigged character: internal resolution, shared shader, fog, blob shadow, bloom,
   follow and fixed cameras, controller movement.
-- Decide the renderer. The project is on Compatibility; compare it with Mobile/Forward+ for the needed
-  look, lightmap **baking**, post-processing and low-end/web export. Do not lock in lighting before this.
-- **Done when:** side-by-side captures are approved as the art direction, and renderer and budgets are fixed.
+- Decide the renderer. With web export out, start from Mobile and compare it with Compatibility and
+  Forward+ on real integrated graphics: frame time, lightmap **baking** and post-processing. Do not lock in
+  lighting before this. Needs a physical test machine; a cloud session has no GPU.
+- **Done when:** side-by-side captures are approved as the art direction, and renderer and budgets are fixed,
+  and the room meets the performance target.
 
 ### M2 - Core/presentation split (L, highest risk)
 - Definition/runtime split, versioned saves, scene-flow service.
-- Presenter and request interfaces, `TurnScheduler`, new command execution.
-- Port 2D battle UI only as far as needed to prove parity; add `HeadlessPresenter`.
+- Presenter and request interfaces, new command execution, `HeadlessPresenter`.
+- CTB scheduler, action ranks, turn preview, own-turn status durations, delay/haste/slow.
+- Port the 2D battle UI only far enough to play a CTB battle with a plain turn list.
 - **Done when:** core has no reference to `Control`, `Node3D` or `Camera`; 1,000 seeded headless battles
-  finish with no hang and repeat exactly with the same seed.
+  finish with no hang and repeat exactly with the same seed;
+  the previewed turn order always matches what then happens.
 
 ### M3 - Playable 3D vertical slice (L)
 - `Map3D`, `FieldPlayer3D`, `MapEvent3D`, visible encounters, transitions, two connected maps.
 - `BattleStage3D`, `BattlerView3D`, attack/skill/item/defend/hit/KO/victory animations, battle camera,
-  in-world target cursor, damage numbers. Restyled HUD and menus.
+  in-world target cursor, damage numbers, turn-queue display with live preview. Restyled HUD and menus.
 - **Done when:** a 10-15 minute town -> field -> boss game is playable from title to ending with a
-  controller, at the frame rate set in M1. **Then remove the 2D map and battle code.**
+  controller, at the M1 performance target on integrated graphics. **Then remove the 2D map and battle code.**
 
 ### M4 - Complete JRPG feature set (M)
 - Commands: switches and variables, if/else, choices, loops, call common event, move route, transfer, camera,
   give item/money, party change, shop, inn, animation, wait.
 - Section 2.3 features, enemy skill AI with conditions, escape, revive, random encounters, chests, quest log,
-  party followers, settings menu, localisation of all text.
+  party followers, mid-battle party swap, graphics presets, settings menu, localisation of all text.
 - **Done when:** the slice can be rebuilt with commands and data only, with no custom script.
 
 ### M5 - The maker tools (L)
@@ -229,20 +261,26 @@ are still changing.
 |---|---|
 | Editor tooling grows without limit | Stay a Godot plugin; the M5 "Done when" test is the scope limit |
 | 3D art becomes the bottleneck | One shared humanoid skeleton and animation set; modular kits; prototype with CC0 assets |
-| M2 breaks battle rules unnoticed | M0 tests plus seeded battle comparisons before and after |
-| Renderer choice proves wrong late | M1 decision gate |
+| M2 breaks battle rules unnoticed | M0 tests on each action and formula. Whole battles cannot be compared before and after, because turn order changes by design |
+| Renderer or performance proves wrong late | M1 decision gate on real integrated graphics; re-measure at the end of M3, M4 and M6 |
+| CTB is hard to balance | Rank and delay are data; use headless battles to measure win rate and turns per battle |
 | Saves break as the maker evolves | Versioned saves with migrations from M2 |
 | Third-party plugin updates | Pin versions; wrap dialogue, camera and fade behind small adapters |
 
 **Out of scope for v1:** action combat, open-world streaming, online multiplayer, in-engine modelling, a
 standalone editor, and reinforcement-learning integration (the headless core keeps it possible).
 
-## 7. Decisions needed
+## 7. Decisions
 
-1. **Godot plugin or standalone app?** Plan assumes plugin. Changing this changes M5 completely.
-2. **Drop 2D after M3?** Plan assumes yes.
-3. **First battle style?** Plan assumes round-based first, then a turn queue in the style of *Final Fantasy X*.
-4. **Field camera?** Plan assumes a follow camera plus optional fixed-angle zones.
-5. **Must it export to web or low-end devices?** Affects the M1 renderer choice.
+| Question | Decision |
+|---|---|
+| Plugin or standalone app | Godot plugin |
+| Drop 2D after M3 | Yes |
+| First battle style | FFX-style CTB; round-based is not in v1 |
+| Web / low-end devices | No, but Low must run on somewhat modern integrated graphics |
 
-None of these block M0.
+Still open, needed by M1:
+
+- **Field camera:** the plan assumes a follow camera plus optional fixed-angle zones.
+- **Integrated-graphics baseline:** the plan proposes Iris Xe / Radeon Vega class at 60 fps.
+Neither blocks M0.

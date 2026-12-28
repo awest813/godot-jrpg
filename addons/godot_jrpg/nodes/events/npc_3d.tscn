@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://bnpcthreedxya"]
+
+[ext_resource type="Script" uid="uid://c18ws3k7a0uiv" path="res://addons/godot_jrpg/nodes/events/npc_3d.gd" id="event"]
+[ext_resource type="Script" uid="uid://wv83yk37upg" path="res://addons/godot_jrpg/nodes/field/blob_shadow_3d.gd" id="shadow"]
+
+[sub_resource type="CylinderShape3D" id="Place"]
+radius = 0.8
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.4
+height = 1.7
+
+[node name="NPC3D" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+prompt = "Talk"
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("Place")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("Body")
+
+[node name="BlobShadow" type="Node3D" parent="."]
+script = ExtResource("shadow")

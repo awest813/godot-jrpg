@@ -65,6 +65,7 @@ color_ramp = SubResource("GlintRamp")
 collision_layer = 2
 collision_mask = 4
 script = ExtResource("event")
+prompt = "Gather"
 plant = NodePath("Plant")
 text = NodePath("Text")
 

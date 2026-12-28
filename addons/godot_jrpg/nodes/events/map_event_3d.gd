@@ -26,6 +26,8 @@ enum After {
 ## The physics layers used by the maps. The world is on the first one.
 const EVENT_LAYER := 2
 const CHARACTER_LAYER := 4
+## To the player and back, in seconds.
+const TURN_TIME := 0.25
 
 @export var trigger: Trigger = Trigger.ACTION
 @export var after: After = After.REPEAT
@@ -34,7 +36,11 @@ const CHARACTER_LAYER := 4
 ## It is on the map only while this switch has the value below. Empty means always.
 @export var switch_name: String
 @export var switch_value: bool = true
+## The same with anything else, like a quest or a member of the party. Both have to be true.
+@export var condition: Condition
 @export_group("Look")
+## What the action button does, shown when the player is in front of it: Talk, Open, Read...
+@export var prompt: String
 ## A character turns to the player before the commands start.
 @export var turns_to_player: bool = true
 
@@ -47,6 +53,9 @@ var is_acting: bool = false
 ## True while the player stays in it, so touching it counts once.
 var is_touched: bool = false
 var was_started: bool = false
+## The [ActionPrompt3D] is over it.
+var is_pointed: bool = false
+var turning: Tween
 
 func _ready() -> void:
 	add_to_group("event")
@@ -57,6 +66,8 @@ func _ready() -> void:
 			visual = child
 			home_rotation = visual.rotation.y
 	GameManager.switch_changed.connect(_on_switch_changed)
+	if condition:
+		GameManager.game_state_changed.connect(_on_game_state_changed)
 	update_presence()
 
 func _physics_process(_delta: float) -> void:
@@ -87,7 +98,8 @@ func can_start() -> bool:
 func start(player: Node3D = null) -> void:
 	if can_start():
 		if visual and turns_to_player and player:
-			visual.face(player.global_position)
+			var way := player.global_position - global_position
+			turn_visual(atan2(way.x, way.z) - global_rotation.y)
 		EventRunner.run_event(self)
 
 ## What it does. Override it to decide in code.
@@ -98,9 +110,27 @@ func get_commands() -> CommandList:
 func finish(is_canceled: bool) -> void:
 	is_running = false
 	if visual and turns_to_player:
-		visual.rotation.y = home_rotation
+		turn_visual(home_rotation)
 	if not is_canceled and after != After.REPEAT:
 		GameManager.set_switch(get_self_switch(), true)
+
+## Turns the character without waiting for it. The angle is the one of its [code]rotation.y[/code].
+func turn_visual(angle: float) -> void:
+	stop_turning()
+	if absf(angle_difference(visual.rotation.y, angle)) < 0.01:
+		return
+	var from := visual.rotation.y
+	turning = create_tween()
+	turning.tween_method(func(weight: float): visual.rotation.y = lerp_angle(from, angle, weight), 0.0, 1.0, TURN_TIME)
+
+## Whoever turns the character in another way calls it before.
+func stop_turning() -> void:
+	if turning:
+		turning.kill()
+
+## In metres. Texts go above the character.
+func get_text_height() -> float:
+	return visual.height + 0.25 if visual else 1.5
 
 # --- What the game remembers ---
 ## The switch that tells whether it already happened. It has the name of the map and of this node, so
@@ -119,7 +149,8 @@ func is_done() -> bool:
 func should_be_present() -> bool:
 	if after == After.VANISH and is_done():
 		return false
-	return switch_name == "" or GameManager.get_switch(switch_name) == switch_value
+	return (switch_name == "" or GameManager.get_switch(switch_name) == switch_value) \
+			and (condition == null or condition.is_met())
 
 func update_presence() -> void:
 	is_present = should_be_present()
@@ -129,3 +160,8 @@ func update_presence() -> void:
 
 func _on_switch_changed(_switch_name: String) -> void:
 	update_presence()
+
+## Quests, members and things don't have their own signals, but they only change in events, battles and menus.
+func _on_game_state_changed() -> void:
+	if GameManager.game_state == GameManager.GameStates.MAP:
+		update_presence()

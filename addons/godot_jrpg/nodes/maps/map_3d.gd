@@ -14,6 +14,8 @@ class_name Map3D extends Node3D
 @export var encounters: EncounterTable
 ## The rest of the party walks behind the player.
 @export var shows_party: bool = true
+## Tells what the action button does, over the thing in front of the player.
+@export var shows_prompts: bool = true
 ## Where the player appears when nothing else was asked. The player looks where the marker looks (-Z).
 @export var default_spawn: Marker3D
 
@@ -62,6 +64,10 @@ func add_player() -> void:
 		followers = PartyFollowers3D.new()
 		followers.player = player
 		add_child(followers)
+	if shows_prompts:
+		var prompt := ActionPrompt3D.new()
+		prompt.player = player
+		add_child(prompt)
 	random_encounters = RandomEncounters.new(self)
 	add_child(random_encounters)
 	player.walked.connect(random_encounters._on_player_walked)

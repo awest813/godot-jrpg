@@ -111,6 +111,7 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="Sign" parent="Events" instance=ExtResource("e8")]
 position = Vector3(2.4, 0, 32)
 commands = SubResource("r2")
+prompt = "Read"
 
 [node name="Post" type="MeshInstance3D" parent="Events/Sign"]
 position = Vector3(0, 0.75, 0)

@@ -136,3 +136,15 @@ func test_finds_mistakes_in_traits_effects_and_loot() -> void:
 	validator.problems.clear()
 	validator.check_resource(enemy)
 	check_eq(find(validator.problems, "Loot").size(), 1, "an empty loot")
+
+func test_finds_mistakes_in_people() -> void:
+	var npc := (load("res://addons/godot_jrpg/nodes/events/npc_3d.tscn") as PackedScene).instantiate() as NPC3D
+	npc.add_child((load("res://addons/godot_jrpg/demo/characters/villager.tscn") as PackedScene).instantiate())
+	npc.movement = NPC3D.Movement.ROUTE
+	npc.gestures = [&"idle", &"juggle"]
+	npc.news = ConditionSwitch.new()
+	var validator := JRPGValidator.new()
+	validator.check_person(npc, null)
+	for text in ["nothing to say", "two markers", "called juggle", "\"Switch Name\" is empty"]:
+		check_eq(find(validator.problems, text).size(), 1, text)
+	npc.free()

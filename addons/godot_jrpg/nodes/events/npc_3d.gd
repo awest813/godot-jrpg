@@ -1,0 +1,219 @@
+## Someone who lives on a map. They can walk around, make gestures, look at the player, say something when the
+## player passes by, and show that they have news. What they do when the player talks to them are the
+## [member MapEvent3D.commands].
+##
+## Use [code]npc_3d.tscn[/code], with a [CharacterVisual3D] below it.
+class_name NPC3D extends MapEvent3D
+
+enum Movement {
+	## Stays in its place.
+	STILL,
+	## Walks around its place, up to [member distance].
+	WANDER,
+	## Goes to each marker of [member route], and starts over after the last one.
+	ROUTE,
+}
+
+## Who walks stops when the player is this near, in metres, to be easy to talk to.
+const COMPANY := 1.7
+## Who is pushed for a moment steps aside, so nobody closes a street.
+const PUSH_DISTANCE := 1.15
+const PUSH_TIME := 0.35
+const STEP_ASIDE := 1.3
+const TURN_SPEED := 8.0
+## After this long behind something, they go to the next place, in seconds.
+const PATIENCE := 2.5
+const REMARK_TIME := 3.5
+## Between two remarks, in seconds.
+const REMARK_PAUSE := 10.0
+const MARK := "!"
+const MARK_COLOR := Color(1.0, 0.82, 0.25)
+
+@export_group("Movement")
+@export var movement: Movement = Movement.STILL
+## Who goes faster than 3 runs.
+@export var walk_speed: float = 1.2
+## For [constant WANDER], in metres.
+@export var distance: float = 3.0
+## For [constant ROUTE]. They go in a straight line, so put a marker on each corner.
+@export var route: Array[Marker3D] = []
+## How long they stand in each place, in seconds.
+@export var pause_min: float = 1.5
+@export var pause_max: float = 5.0
+@export_group("Life")
+## Animations of the model that they play now and then while they stand.
+@export var gestures: Array[StringName] = []
+## Seconds between two gestures, more or less.
+@export var gesture_pause: float = 7.0
+## They look at the player from this far, in metres. 0 is never.
+@export var notice_distance: float = 3.5
+## Said over the head, one each time that the player passes by.
+@export_multiline var remarks: PackedStringArray = []
+@export var remark_distance: float = 4.0
+## While it is true, a mark over the head tells that there is something new to hear.
+@export var news: Condition
+
+var home: Vector3
+var goal: Vector3
+var next_point: int = 0
+var pause: float = 0.0
+var is_walking: bool = false
+var is_stepping_aside: bool = false
+var blocked_time: float = 0.0
+var pushed_time: float = 0.0
+var gesture_wait: float = 0.0
+var remark_wait: float = 0.0
+var next_remark: int = 0
+## The player was already there, so the next remark waits until they come back.
+var is_player_near: bool = false
+var own_bodies: Array[RID] = []
+var mark: FloatingText3D
+var remark: FloatingText3D
+
+func _ready() -> void:
+	super()
+	home = global_position
+	goal = home
+	pause = randf_range(0.0, pause_max)
+	gesture_wait = randf_range(0.3, 1.0) * gesture_pause
+	for body: CollisionObject3D in find_children("*", "CollisionObject3D", true, false):
+		own_bodies.append(body.get_rid())
+	mark = FloatingText3D.new()
+	mark.text = MARK
+	mark.modulate = MARK_COLOR
+	mark.font_size = 120
+	mark.outline_size = 16
+	add_child(mark)
+	remark = FloatingText3D.new()
+	add_child(remark)
+	for text: FloatingText3D in [mark, remark]:
+		text.position.y = get_text_height()
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	var player := get_tree().get_first_node_in_group("player") as FieldPlayer3D
+	var far := player.global_position.distance_to(global_position) if player else INF
+	if visual:
+		visual.look_at_node(player if far < notice_distance and not is_acting else null)
+	update_texts(far, delta)
+	if is_acting:
+		is_walking = false
+		return
+	if is_running or not GameManager.can_act or SceneFlow.is_changing:
+		stand()
+		return
+	if movement != Movement.STILL:
+		move(player, far, delta)
+	if not is_walking:
+		wait_for_gesture(delta)
+
+# --- Walking ---
+func move(player: FieldPlayer3D, far: float, delta: float) -> void:
+	pushed_time = pushed_time + delta if is_pushed_by(player, far) else 0.0
+	if pushed_time > PUSH_TIME and not is_stepping_aside:
+		step_aside(player)
+	if far < COMPANY and not is_stepping_aside:
+		stand()
+		return
+	if pause > 0.0:
+		pause -= delta
+		stand()
+		if pause <= 0.0:
+			choose_goal()
+		return
+	var way := goal - global_position
+	way.y = 0.0
+	if way.length() < 0.1:
+		arrive()
+		return
+	if not can_go(way.normalized()):
+		stand()
+		blocked_time += delta
+		if movement == Movement.WANDER or is_stepping_aside or blocked_time > PATIENCE:
+			arrive()
+		return
+	blocked_time = 0.0
+	is_walking = true
+	var step := way.normalized() * minf(walk_speed * delta, way.length())
+	global_position = CharacterMover.get_ground(self, global_position + step)
+	if visual:
+		stop_turning()
+		visual.global_rotation.y = lerp_angle(visual.global_rotation.y, atan2(way.x, way.z), 1.0 - exp(-TURN_SPEED * delta))
+		home_rotation = visual.rotation.y
+		CharacterMover.play_steps(visual, walk_speed)
+
+func stand() -> void:
+	if is_walking and visual:
+		visual.play(CharacterVisual3D.IDLE)
+	is_walking = false
+
+func arrive() -> void:
+	stand()
+	blocked_time = 0.0
+	if is_stepping_aside:
+		is_stepping_aside = false
+		pause = 1.0
+	else:
+		pause = maxf(randf_range(pause_min, pause_max), 0.05)
+		next_point += 1
+
+func choose_goal() -> void:
+	if movement == Movement.WANDER:
+		goal = home + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * sqrt(randf()) * distance
+	elif route:
+		var point := route[next_point % route.size()]
+		goal = point.global_position if point else global_position
+
+func is_pushed_by(player: FieldPlayer3D, far: float) -> bool:
+	return player != null and far < PUSH_DISTANCE and player.wanted_velocity != Vector3.ZERO \
+			and player.wanted_velocity.normalized().dot((global_position - player.global_position).normalized()) > 0.5
+
+## To the side with more room, away from where the player goes.
+func step_aside(player: FieldPlayer3D) -> void:
+	var side := player.wanted_velocity.normalized().cross(Vector3.UP)
+	if side.dot(global_position - player.global_position) < 0.0:
+		side = -side
+	if not can_go(side):
+		side = -side
+	goal = global_position + side * STEP_ASIDE
+	pause = 0.0
+	is_stepping_aside = true
+
+## False if there is a wall, somebody, or no floor of about the same height.
+func can_go(direction: Vector3) -> bool:
+	var from := global_position + Vector3.UP * 0.5
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 0.8, 1 | CHARACTER_LAYER)
+	query.exclude = own_bodies
+	if get_world_3d().direct_space_state.intersect_ray(query):
+		return false
+	var ahead := from + direction * 0.5
+	var floor_query := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.5, ahead + Vector3.DOWN * 1.1, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(floor_query)
+	return hit and absf(hit.position.y - global_position.y) < 0.45
+
+# --- Standing ---
+func wait_for_gesture(delta: float) -> void:
+	if gestures.is_empty() or visual == null:
+		return
+	gesture_wait -= delta
+	if gesture_wait <= 0.0:
+		gesture_wait = visual.play_once(gestures.pick_random()) + gesture_pause * randf_range(0.6, 1.4)
+
+# --- Over the head ---
+func update_texts(far: float, delta: float) -> void:
+	remark_wait -= delta
+	var is_free := GameManager.can_act and not SceneFlow.is_changing
+	if far > remark_distance:
+		is_player_near = false
+	elif is_free and not is_player_near and remarks and remark_wait <= 0.0:
+		is_player_near = true
+		remark.text = remarks[next_remark % remarks.size()]
+		next_remark += 1
+		remark_wait = REMARK_TIME + REMARK_PAUSE
+	remark.visible = is_free and not is_pointed and remark_wait > REMARK_PAUSE
+	mark.visible = is_free and not is_pointed and not remark.visible and news != null and news.is_met()
+
+func finish(is_canceled: bool) -> void:
+	super(is_canceled)
+	# What they said is more than a remark.
+	remark_wait = REMARK_PAUSE

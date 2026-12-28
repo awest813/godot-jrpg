@@ -72,3 +72,10 @@ if not GameManager.get_switch("stew_told")
 	=> END
 Child: The skeletons are scared of fire! Well, they burn. It's almost the same. [#animation=victory]
 => END
+
+~ neighbour
+if GameManager.get_switch("mission")
+	Neighbour: So it's you who goes north. I'll walk past your house, too, then. Somebody should.
+	=> END
+Neighbour: I walk round the houses every evening. If I stop, I hear them walking too.
+=> END

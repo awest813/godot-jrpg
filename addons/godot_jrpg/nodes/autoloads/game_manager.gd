@@ -33,6 +33,7 @@ var can_act: bool = true
 ## Emitted when a switch gets another value.
 signal switch_changed(switch_name: String)
 signal variable_changed(variable_name: String)
+signal game_state_changed
 
 var starting_party: Party
 var starting_switches: Dictionary[String, Switch]
@@ -49,6 +50,7 @@ func change_game_state(state: GameStates):
 	last_game_state = game_state
 	game_state = state
 	match_game_state()
+	game_state_changed.emit()
 	print("[GameManager] Current game state: ", game_state)
 	print("[GameManager] Last game state: ", last_game_state)
 	print("[GameManager] Can open menu: ", can_open_menu)

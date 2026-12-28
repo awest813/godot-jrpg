@@ -746,12 +746,16 @@ it reacts.
 - `trigger`: `ACTION` (the player presses the button in front of it), `TOUCH` or `AUTO` (when the map opens).
 - `after`: `REPEAT`, `ONCE` or `VANISH`. The game remembers the last two in a switch with the names of the map and the
   event, so renaming either makes old saves forget it.
-- `switch_name` and `switch_value`: the event is only there while that switch has that value. To make a person say
-  something else after a quest, use two events with opposite values.
+- `switch_name` and `switch_value`: the event is only there while that switch has that value.
+- `condition`: the same with any `Condition`, like a quest. It is asked again after each event, battle and menu.
+- `prompt`: what the button does, shown over the event when the player is in front of it. `Map3D.shows_prompts` turns
+  them off for a map.
+- To make a person say something else after a quest, use the command "If", or two events with opposite conditions.
 
 | Scene | What it is |
 |---|---|
-| `character_event_3d.tscn` | A person or a thing. Add a `CharacterVisual3D` below it |
+| `npc_3d.tscn` | A person. Add a `CharacterVisual3D` below it. See 14.7 |
+| `character_event_3d.tscn` | A thing, like a sign. Add its model below it |
 | `encounter_3d.tscn` | An enemy that walks around, chases the player and starts `settings`. Add its visual below it |
 | `map_exit_3d.tscn` | Opens `target_map` at the marker called `spawn_point` |
 | `chest_3d.tscn` | Gives `contents` or `money`, once |
@@ -783,3 +787,16 @@ Three commands act on a character: "Walk", "Turn" and "Play an animation". The c
 - **After the scene:** Characters are back in their place when the player returns to the map. For someone who moves for good, use two events that depend on a switch, like Tam in the demo's town.
 
 "Check the project" finds names that are not on the map. The commands use `CharacterMover`, which can also be called from code.
+
+#### 14.7. People
+
+`NPC3D` is a `MapEvent3D` that looks alive while nobody talks to it.
+
+- **Movement:** `STILL`, `WANDER` (around its place, up to `distance`) or `ROUTE` (to each `Marker3D` of `route`, and again). They go in a straight line, stop before walls, other people and high steps, and stand between `pause_min` and `pause_max` seconds in each place.
+- **With the player near:** Who walks stops, so it is easy to talk to them, and steps aside when the player pushes. Who is `STILL` never moves, like a guard.
+- **Looking:** The head follows the player from `notice_distance`. The model needs the bone `CharacterVisual3D.head_bone`.
+- **Gestures:** Animations of the model, played now and then while they stand.
+- **Remarks:** Short lines over the head, one each time the player passes by.
+- **News:** While this condition is true, a "!" tells that they have something new to say. With `ConditionAny` it can wait for several things, like the hunter of the demo: a quest to give, and one to thank for.
+
+They stand still during events and menus, and start from their place when the player returns to the map. `CharacterVisual3D.look_at_node()` also works for any other character.

@@ -350,13 +350,14 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 		if not JRPGLibrary.is_a(node, &"MapEvent3D"):
 			continue
 		place = String(map.get_path_to(node))
-		check_required(node)
-		read(node.get("switch_name"))
+		check_parts(node)
 		var commands: Resource = node.get("commands")
 		if JRPGLibrary.is_a(node, &"MapExit3D"):
 			check_way(node.get("target_map"), node.get("spawn_point"), reached)
 		elif JRPGLibrary.get_class_of(node) == &"MapEvent3D" and (commands == null or (commands.get("commands") as Array).is_empty()):
 			add(Severity.WARNING, "The event does nothing")
+		elif JRPGLibrary.is_a(node, &"NPC3D"):
+			check_person(node, commands)
 		elif JRPGLibrary.is_a(node, &"GatherPoint3D"):
 			var finds: Array = node.get("finds")
 			if finds.is_empty() or finds.any(func(find: Resource): return find == null or find.get("item") == null):
@@ -368,6 +369,22 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 	map.free()
 	map_names.clear()
 	place = ""
+
+func check_person(node: Node, commands: Resource) -> void:
+	if (commands == null or (commands.get("commands") as Array).is_empty()) and (node.get("remarks") as PackedStringArray).is_empty():
+		add(Severity.WARNING, "This person has nothing to say")
+	if node.get("news"):
+		check_parts(node.get("news"))
+	var route: Array = node.get("route")
+	if node.get("movement") == JRPGLibrary.get_constant(node.get_script(), "Movement", {}).get("ROUTE"):
+		if route.size() < 2 or route.has(null):
+			add(Severity.ERROR, "The \"Route\" needs two markers or more, and no empty places")
+	for visual in node.get_children():
+		if JRPGLibrary.is_a(visual, &"CharacterVisual3D"):
+			var player := visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			for gesture: StringName in node.get("gestures"):
+				if player == null or not player.has_animation(visual.get("animation_names").get(gesture, gesture)):
+					add(Severity.WARNING, "The model has no animation called %s" % gesture)
 
 ## An empty target was already found by [method check_required].
 func check_way(target: String, spawn: String, reached: Dictionary[String, bool]) -> void:
@@ -443,8 +460,8 @@ func check_character_names(names: Array) -> void:
 		if map_names and character and character not in ["player", "this"] and not map_names.has(character):
 			add(Severity.ERROR, "The map has nobody and no marker called \"%s\"" % character)
 
-## The command and the conditions inside it.
-func check_parts(object: Resource) -> void:
+## The command or the event, and the conditions inside it.
+func check_parts(object: Object) -> void:
 	check_required(object)
 	for property: String in ["player", "player_class", "quest", "recipe"]:
 		var used := object.get(property) as Resource

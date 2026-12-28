@@ -108,7 +108,7 @@ func is_foreign() -> bool:
 
 ## Chests, exits, enemies... already do something without commands.
 func has_own_action() -> bool:
-	return target is Node and JRPGLibrary.get_class_of(target) != &"MapEvent3D"
+	return target is Node and JRPGLibrary.get_class_of(target) not in [&"MapEvent3D", &"NPC3D"]
 
 ## A place in the tree: the list that is in [param owner], or the target itself without an owner.
 func get_list(place: Dictionary) -> Resource:

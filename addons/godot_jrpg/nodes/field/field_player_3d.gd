@@ -37,6 +37,8 @@ const KEPT_ANGLE := 0.45
 @onready var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var animation_player: AnimationPlayer
+## Where the player wants to go, even if something is in the way.
+var wanted_velocity: Vector3
 ## Who the model is.
 var leader: Player
 ## A command moves or poses it. See [CharacterMover].
@@ -93,12 +95,14 @@ func _physics_process(delta: float) -> void:
 	if is_acting:
 		if not GameManager.can_act or CharacterMover.is_walking(self):
 			velocity = Vector3.ZERO
+			wanted_velocity = Vector3.ZERO
 			return
 		is_acting = false
 	var input := Vector2.ZERO
 	if GameManager.can_act and not SceneFlow.is_changing:
 		input = Input.get_vector("left", "right", "up", "down")
 	var target := get_camera_direction(input) * get_target_speed(input)
+	wanted_velocity = target
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - gravity * delta, flat.z)
 	var before := global_position

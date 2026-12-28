@@ -49,6 +49,9 @@ const ENTRANCE := &"entrance"
 @export var shield_bone: StringName = &"handslot.l"
 ## Someone who holds nothing has empty hands. Otherwise they keep what their model has.
 @export var has_empty_hands: bool = true
+@export_group("Head")
+## The bone that turns to what the character looks at.
+@export var head_bone: StringName = &"head"
 @export_group("Moments")
 ## The second of each animation when it does its effect.
 @export var attack_moment: float = 0.45
@@ -60,6 +63,7 @@ const ENTRANCE := &"entrance"
 var animation_player: AnimationPlayer
 var own_materials: Array[ShaderMaterial] = []
 var trails: Array[WeaponTrail3D] = []
+var head: HeadLook3D
 
 func _ready() -> void:
 	animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -181,6 +185,26 @@ func face(point: Vector3) -> void:
 	var direction := point - global_position
 	if Vector2(direction.x, direction.z).length() > 0.01:
 		global_rotation.y = atan2(direction.x, direction.z)
+
+## Keeps the head turned to a character or a thing, as far as a neck can. Null looks ahead again.
+## A model without a [member head_bone] does nothing.
+func look_at_node(target: Node3D) -> void:
+	if head == null:
+		if target == null:
+			return
+		head = HeadLook3D.new()
+		head.visual = self
+		for skeleton: Skeleton3D in find_children("*", "Skeleton3D", true, false):
+			if skeleton.find_bone(head_bone) >= 0:
+				head.bone = skeleton.find_bone(head_bone)
+				skeleton.add_child(head)
+				break
+		if head.bone < 0:
+			add_child(head)
+			head.active = false
+	head.target = target
+	if target and head.bone >= 0:
+		head.active = true
 
 ## Covers the model with a colour. The alpha is how much of it.
 func set_tint(color: Color) -> void:

@@ -21,7 +21,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var is_free := GameManager.game_state == GameManager.GameStates.MAP and not SceneFlow.is_changing and MenuManager.stack.is_empty()
-	if tween and tween.is_valid():
+	if tween:
 		# A menu or a dialogue would cover it. It goes on afterwards.
 		visible = is_free
 		if is_free:
@@ -53,4 +53,8 @@ func show_news(quest: Quest, kind: QuestLog.News) -> void:
 	tween.tween_property(self, "modulate:a", 1.0, FADE_TIME)
 	tween.tween_interval(TIME)
 	tween.tween_property(self, "modulate:a", 0.0, FADE_TIME)
-	tween.tween_callback(hide)
+	tween.tween_callback(finish)
+
+func finish() -> void:
+	hide()
+	tween = null

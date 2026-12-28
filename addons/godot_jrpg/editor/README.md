@@ -48,6 +48,9 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 ## Events
 
 - A command goes after the selected one, or inside the selected branch. Drag it, or use the arrows, to move it.
+- **People** can walk (*Movement*), make *Gestures*, say *Remarks* when the player passes by, and show a "!" while their
+  *News* is true. All of it is in the inspector. For a route, put markers with **Add event > Place to walk to**, and add
+  them to *Route* in order.
 - *If*, *Ask with choices* and *Repeat* have their own commands inside.
 - The commands of a save point come with its scene. *Change it only here* makes a copy for this map.
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.

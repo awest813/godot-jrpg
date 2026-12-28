@@ -48,6 +48,7 @@ size = Vector3(0.16, 0.18, 0.08)
 collision_layer = 2
 collision_mask = 4
 script = ExtResource("event")
+prompt = "Open"
 lid = NodePath("Lid")
 
 [node name="Place" type="CollisionShape3D" parent="."]

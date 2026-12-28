@@ -22,7 +22,7 @@ func fill_menu() -> void:
 	entries.clear()
 	var people := add_submenu(popup, "Person")
 	for path in JRPGLibrary.find_scenes(&"CharacterVisual3D"):
-		add_entry(people, {title = get_file_title(path), scene = EVENTS + "character_event_3d.tscn", visual = path, message = true})
+		add_entry(people, {title = get_file_title(path), scene = EVENTS + "npc_3d.tscn", visual = path, message = true})
 	var fights := add_submenu(popup, "Enemy")
 	for path in JRPGLibrary.find_resources(&"BattleSettings"):
 		add_entry(fights, {title = get_file_title(path), scene = EVENTS + "encounter_3d.tscn", battle = path})
@@ -38,7 +38,8 @@ func fill_menu() -> void:
 	add_entry(popup, {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true})
 	popup.add_separator()
 	add_entry(popup, {title = "Fixed camera", scene = "res://addons/godot_jrpg/nodes/camera/camera_zone_3d.tscn", node_name = "CameraZone", is_editable = true})
-	add_entry(popup, {title = "Place to arrive", scene = "", node_name = "Spawn"})
+	add_entry(popup, {title = "Place to arrive", scene = "", node_name = "Spawn", parent = "Spawns"})
+	add_entry(popup, {title = "Place to walk to", scene = "", node_name = "Place", parent = "Places"})
 
 func add_submenu(popup: PopupMenu, title: String) -> PopupMenu:
 	var menu := PopupMenu.new()
@@ -114,7 +115,7 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 	if entry.has("message"):
 		node.set("commands", make_greeting())
 
-	var parent_name := "Events" if entry.scene else "Spawns"
+	var parent_name := String(entry.get("parent", "Events"))
 	var parent := root.get_node_or_null(parent_name) as Node3D
 	var undo_redo := EditorInterface.get_editor_undo_redo()
 	undo_redo.create_action("Add %s" % entry.title, UndoRedo.MERGE_DISABLE, root)

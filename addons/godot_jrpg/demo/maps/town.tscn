@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="e7"]
 [ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="e8"]
 [ext_resource type="Script" uid="uid://d3sv0nmxwouoe" path="res://addons/godot_jrpg/resources/events/commands/system/command_set_switch.gd" id="e9"]
-[ext_resource type="PackedScene" uid="uid://bmailgl4r8vb" path="res://addons/godot_jrpg/nodes/events/character_event_3d.tscn" id="e10"]
+[ext_resource type="PackedScene" uid="uid://bnpcthreedxya" path="res://addons/godot_jrpg/nodes/events/npc_3d.tscn" id="e10"]
 [ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="e11"]
 [ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="e12"]
 [ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="e13"]
@@ -45,6 +45,9 @@
 [ext_resource type="Script" uid="uid://d2y4ru3cbnvl0" path="res://addons/godot_jrpg/resources/events/commands/party/command_open_mixing.gd" id="mix"]
 [ext_resource type="Script" uid="uid://1kqm4i21jyap" path="res://addons/godot_jrpg/resources/events/commands/party/command_learn_recipe.gd" id="learn"]
 [ext_resource type="Resource" uid="uid://bdt6veo8j8a6" path="res://addons/godot_jrpg/demo/recipes/camp_stew.tres" id="stew"]
+
+[ext_resource type="Script" uid="uid://bowmsgatsghuy" path="res://addons/godot_jrpg/resources/events/conditions/condition_any.gd" id="any"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="ifswitch"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -287,6 +290,29 @@ title = "Lyra's Cauldron"
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("c_talk"), SubResource("c_mix")])
 
+[sub_resource type="Resource" id="n_elder"]
+script = ExtResource("ifswitch")
+switch_name = "mission"
+value = false
+
+[sub_resource type="Resource" id="n_hunter"]
+script = ExtResource("any")
+conditions = Array[Resource]([SubResource("c_unknown"), SubResource("c_told")])
+
+[sub_resource type="Resource" id="n_child"]
+script = ExtResource("ifswitch")
+switch_name = "stew_told"
+value = false
+
+[sub_resource type="Resource" id="nb1"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "neighbour"
+
+[sub_resource type="Resource" id="nb2"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("nb1")])
+
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
 footstep = ExtResource("steps")
@@ -326,6 +352,20 @@ rotation_degrees = Vector3(-26, 28, 0)
 position = Vector3(2.6, 2, 13.4)
 rotation_degrees = Vector3(-10, 32, 0)
 
+[node name="Places" type="Node3D" parent="."]
+
+[node name="Round1" type="Marker3D" parent="Places"]
+position = Vector3(-2.3, 0, -3)
+
+[node name="Round2" type="Marker3D" parent="Places"]
+position = Vector3(-3.2, 0, -9)
+
+[node name="Round3" type="Marker3D" parent="Places"]
+position = Vector3(3.2, 0, -9)
+
+[node name="Round4" type="Marker3D" parent="Places"]
+position = Vector3(3.2, 0, -3)
+
 [node name="Opening" type="Area3D" parent="Events"]
 script = ExtResource("e4")
 trigger = 2
@@ -335,6 +375,9 @@ commands = SubResource("r2")
 [node name="Elder" parent="Events" instance=ExtResource("e10")]
 position = Vector3(2.4, 0, 3.2)
 commands = SubResource("r5")
+gestures = Array[StringName]([&"item"])
+gesture_pause = 9.0
+news = SubResource("n_elder")
 
 [node name="Visual" parent="Events/Elder" instance=ExtResource("e11")]
 rotation_degrees = Vector3(0, 60, 0)
@@ -344,6 +387,7 @@ position = Vector3(0, 0, -15.4)
 commands = SubResource("r7")
 switch_name = "mission"
 switch_value = false
+remarks = PackedStringArray("Not tonight, friend.")
 
 [node name="Visual" parent="Events/Tam" instance=ExtResource("e12")]
 rotation_degrees = Vector3(0, 0, 0)
@@ -376,6 +420,8 @@ rotation_degrees = Vector3(0, 40, 0)
 [node name="Innkeeper" parent="Events" instance=ExtResource("e10")]
 position = Vector3(1.8, 0, 13.4)
 commands = SubResource("r14")
+gestures = Array[StringName]([&"item"])
+remarks = PackedStringArray("Beds! Dry ones!", "Soup's on.")
 
 [node name="Visual" parent="Events/Innkeeper" instance=ExtResource("e15")]
 rotation_degrees = Vector3(0, 180, 0)
@@ -383,6 +429,9 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="Hunter" parent="Events" instance=ExtResource("e10")]
 position = Vector3(-6.6, 0, 2.6)
 commands = SubResource("r16")
+gestures = Array[StringName]([&"defend"])
+gesture_pause = 12.0
+news = SubResource("n_hunter")
 
 [node name="Visual" parent="Events/Hunter" instance=ExtResource("e15")]
 rotation_degrees = Vector3(0, 70, 0)
@@ -390,6 +439,14 @@ rotation_degrees = Vector3(0, 70, 0)
 [node name="Child" parent="Events" instance=ExtResource("e10")]
 position = Vector3(6.4, 0, 4.2)
 commands = SubResource("r18")
+movement = 1
+walk_speed = 3.2
+distance = 2.2
+pause_min = 0.5
+pause_max = 2.5
+gestures = Array[StringName]([&"victory"])
+remarks = PackedStringArray("Rattle rattle! I'm a skeleton!", "Can't catch me!")
+news = SubResource("n_child")
 
 [node name="Visual" parent="Events/Child" instance=ExtResource("e12")]
 rotation_degrees = Vector3(0, -60, 0)
@@ -397,9 +454,20 @@ rotation_degrees = Vector3(0, -60, 0)
 [node name="Merchant" parent="Events" instance=ExtResource("e10")]
 position = Vector3(-4.4, 0, 8.7)
 commands = SubResource("r21")
+gestures = Array[StringName]([&"item"])
+remarks = PackedStringArray("Tonics! Fresh tonics!", "Boots, barely haunted!")
 
 [node name="Visual" parent="Events/Merchant" instance=ExtResource("e12")]
 rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Neighbour" parent="Events" node_paths=PackedStringArray("route") instance=ExtResource("e10")]
+position = Vector3(-2.3, 0, -3)
+commands = SubResource("nb2")
+movement = 2
+route = [NodePath("../../Places/Round1"), NodePath("../../Places/Round2"), NodePath("../../Places/Round3"), NodePath("../../Places/Round4")]
+remarks = PackedStringArray("Lock your door tonight.", "Did you hear that?")
+
+[node name="Visual" parent="Events/Neighbour" instance=ExtResource("e15")]
 
 [node name="Chest" parent="Events" instance=ExtResource("e17")]
 position = Vector3(12.7, 0, -6.2)

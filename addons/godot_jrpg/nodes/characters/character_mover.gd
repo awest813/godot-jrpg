@@ -25,6 +25,11 @@ static func set_acting(character: Node3D, value: bool) -> void:
 static func is_walking(character: Node3D) -> bool:
 	return character.has_meta(&"walk") and (character.get_meta(&"walk") as Tween).is_running()
 
+## The animation of someone who goes at this speed.
+static func play_steps(visual: CharacterVisual3D, speed: float) -> void:
+	var is_running := speed > (WALK_SPEED + RUN_SPEED) / 2.0
+	visual.play(CharacterVisual3D.RUN if is_running else CharacterVisual3D.WALK, speed / (RUN_SPEED if is_running else WALK_SPEED))
+
 ## Returns when the character arrived at the last point.
 static func walk(character: Node3D, points: Array[Vector3], speed: float) -> void:
 	# Its tween would never end.
@@ -44,8 +49,9 @@ static func walk(character: Node3D, points: Array[Vector3], speed: float) -> voi
 	set_acting(character, true)
 	var visual := get_visual(character)
 	if visual:
-		var is_running := speed > (WALK_SPEED + RUN_SPEED) / 2.0
-		visual.play(CharacterVisual3D.RUN if is_running else CharacterVisual3D.WALK, speed / (RUN_SPEED if is_running else WALK_SPEED))
+		play_steps(visual, speed)
+	if character is MapEvent3D:
+		character.stop_turning()
 	var tween := character.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	character.set_meta(&"walk", tween)
 	tween.tween_method(func(distance: float): step_to(character, get_point(path, distance)), 0.0, length, length / speed)
@@ -80,6 +86,8 @@ static func turn(character: Node3D, point: Vector3) -> void:
 	var way := point - character.global_position
 	if not body.is_inside_tree() or not body.can_process() or Vector2(way.x, way.z).length() < 0.01:
 		return
+	if character is MapEvent3D:
+		character.stop_turning()
 	var from := body.global_rotation.y
 	var tween := body.create_tween()
 	tween.tween_method(func(weight: float): body.global_rotation.y = lerp_angle(from, atan2(way.x, way.z), weight), 0.0, 1.0, TURN_TIME)

@@ -811,3 +811,10 @@ They stand still during events and menus, and start from their place when the pl
 - **In the editor:** the tab *Day* of the panel *Event* has all of this, and draws the ways on the map (`editor/README.md`).
 - **Other things:** `ConditionTime` works in events, battles, quests and in the command "If". `lamp_post_3d.tscn` and `HoursOnly3D` have what is only there at some hours.
 - **Changing it:** The command "Change the time" waits until an hour, and `wakes_at` of the inn is the next morning. In a dialogue: `if GameManager.clock.is_night()`.
+
+#### 14.9. Conversations and Party Chat
+
+- **`CommandTalk`** ("Conversation") has its words in the event, as `TalkLine`s: who says it, the text, a `mood` (`Speaker.moods`) and an `animation`. `CommandShowChoices` asks something, also with a speaker. Files made in the screen Dialogue are still the best for conversations with many branches.
+- **Party chat:** With T, or Y on a gamepad, the party talks about the place and the story. `Map3D.party_talks` is for a map, and the project setting *Godot Jrpg > Game > Party Talks* for anywhere. Each is a `PartyTalkList`.
+- What is new and available goes first, with the ones of the map before the others, and then they repeat what they said. A `PartyTalk` is available while its `condition` is true and everybody who talks is in the party.
+- Three dots appear for a moment over the party when there is something new. The game remembers what was said by its words, so a talk that you rewrite is new again.

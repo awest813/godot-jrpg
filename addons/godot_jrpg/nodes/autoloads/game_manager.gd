@@ -22,6 +22,8 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var map_player: PackedScene
 ## The faces of the dialogues. See [ProjectOptions].
 @export var cast: SpeakerCast
+## What the party says anywhere, when the player asks them. See [PartyChat].
+@export var party_talks: PartyTalkList
 
 var quests := QuestLog.new()
 ## Always the same object, so nodes can listen to it.
@@ -44,6 +46,7 @@ var starting_variables: Dictionary[String, int]
 func _ready() -> void:
 	starting_party = ProjectOptions.get_resource(ProjectOptions.STARTING_PARTY, party) as Party
 	cast = ProjectOptions.get_resource(ProjectOptions.CAST, cast) as SpeakerCast
+	party_talks = ProjectOptions.get_resource(ProjectOptions.PARTY_TALKS, party_talks) as PartyTalkList
 	starting_switches = switches
 	starting_variables = variables
 	start_new_game()

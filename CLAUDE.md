@@ -134,6 +134,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `GameManager.quests` is the `QuestLog`: `Quest` files are data and never change, and the state is in the log. `CommandQuest` starts and advances them, `ConditionQuest` asks. A `QuestStep` with an `enemy` or a `condition` ends alone; a new condition that counts something overrides `get_progress()`.
 - `Map3D.scene_camera` (`nodes/camera/`) is the camera of the scenes: `show_view()`, then `release()`, which `EventRunner` does when an event ends. `CameraZone3D` is a fixed camera while the player is in it. Priorities: player 10, zone 20, scene 30.
 - `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]` and `[#animation=...]`. `CommandStartDialogue.shows_speakers` frames both.
+- `CommandTalk` has `TalkLine`s, which become a dialogue at runtime: `to_script_line()` keeps any words from being read as syntax. `PartyChat` (in each `Map3D`) plays the `PartyTalkList`s of the map and of `GameManager`.
 - Commands find characters by name with `context.find_character()` and move them with `CharacterMover`; `is_acting` tells the player and the events not to change their animation meanwhile.
 - `PartyFollowers3D` (`Map3D.followers`): the party behind the player. They have no bodies and only copy its trail; `Map3D.shows_party` turns them off.
 - Physics layers: 1 World, 2 Events, 3 Characters.
@@ -164,6 +165,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 `editor/` (see its README): the Database, the event editor, `EventPlacer`, `JRPGValidator`, `JRPGProjectSetup`, `JRPGCharacterImport`.
 
 - `events/event_panel.gd` is the dock "Event": the commands, and for an `NPC3D` the tabs of `people/`. `JRPGPeople` has their logic without the editor, so it can be tested. Routines are changed on copies, because duplicated nodes share them. `map_view.gd` draws in the edited scene without an owner, so it is never saved.
+- `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.
 - Game scripts are not `@tool`: in the editor only `get()`/`set()` of exported properties and constants of scripts work on their objects. `in` misses empty properties: use `JRPGLibrary.has_property()`. New ones come from `JRPGLibrary.create()`.
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.

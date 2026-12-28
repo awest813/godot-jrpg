@@ -7,6 +7,8 @@ const STARTING_PARTY := "godot_jrpg/game/starting_party"
 const FIRST_MAP := "godot_jrpg/game/first_map"
 const TITLE := "godot_jrpg/game/title"
 const CAST := "godot_jrpg/game/cast"
+## A [PartyTalkList].
+const PARTY_TALKS := "godot_jrpg/game/party_talks"
 ## A [SystemSounds].
 const SOUNDS := "godot_jrpg/game/sounds"
 ## From 0 to 24. See [GameClock].

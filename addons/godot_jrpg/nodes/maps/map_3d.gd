@@ -21,6 +21,8 @@ class_name Map3D extends Node3D
 @export_range(0.0, 60.0, 0.1) var time_speed: float = 0.0
 ## The rest of the party walks behind the player.
 @export var shows_party: bool = true
+## What the party says about this place. What they say anywhere is in the project settings.
+@export var party_talks: PartyTalkList
 ## Tells what the action button does, over the thing in front of the player.
 @export var shows_prompts: bool = true
 ## Where the player appears when nothing else was asked. The player looks where the marker looks (-Z).
@@ -88,6 +90,7 @@ func add_player() -> void:
 		var prompt := ActionPrompt3D.new()
 		prompt.player = player
 		add_child(prompt)
+	add_child(PartyChat.new(self))
 	random_encounters = RandomEncounters.new(self)
 	add_child(random_encounters)
 	player.walked.connect(random_encounters._on_player_walked)

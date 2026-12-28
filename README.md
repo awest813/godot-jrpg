@@ -35,6 +35,7 @@ its files are in `addons/godot_jrpg/demo/`. It has no music yet.
 | Walk slowly | Shift | Left stick, a little |
 | Camera | Q and E, or the right mouse button | Right stick |
 | Camera behind the player | R | Right stick, pressed |
+| Talk with the party | T | Y |
 | Talk, open, confirm | Enter, Space or C | A |
 | Menu, cancel | Esc, X or Backspace | B |
 

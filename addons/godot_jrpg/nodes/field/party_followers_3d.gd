@@ -25,6 +25,7 @@ class Follower:
 	var distance: float
 	var side: float
 	var fade: float = 0.0
+	var is_walking: bool = false
 
 @export var player: FieldPlayer3D
 ## At most this many follow. The members of the reserve go last.
@@ -33,6 +34,8 @@ class Follower:
 var followers: Array[Follower] = []
 ## Where the player walked, from the oldest point to the newest one.
 var trail: Array[Vector3] = []
+## They look at the player. See [PartyChat].
+var is_talking: bool = false
 
 func _ready() -> void:
 	GameManager.party.members_changed.connect(update_members)
@@ -60,6 +63,16 @@ func get_members() -> Array[Player]:
 	for follower in followers:
 		members.append(follower.member)
 	return members
+
+## The model of someone who can be seen now, or null.
+func get_visual(member: Player) -> CharacterVisual3D:
+	for follower in followers:
+		if follower.member == member and follower.visual.visible:
+			return follower.visual
+	return null
+
+func get_first_visual() -> CharacterVisual3D:
+	return followers[0].visual if followers and followers[0].visual.visible else null
 
 func add_follower(member: Player) -> void:
 	var follower := Follower.new()
@@ -161,12 +174,16 @@ func move(follower: Follower, place: Dictionary, delta: float) -> void:
 	var speed := way.length() / delta
 	if speed > 0.3:
 		visual.global_rotation.y = lerp_angle(visual.global_rotation.y, atan2(way.x, way.y), 1.0 - exp(-TURN_SPEED * delta))
+	visual.look_at_node(player if is_talking else null)
 	if speed < 0.3:
-		visual.play(CharacterVisual3D.IDLE)
+		# Only once, because they can make a gesture while they talk.
+		if follower.is_walking:
+			visual.play(CharacterVisual3D.IDLE)
 	elif speed < (player.walk_speed + player.run_speed) / 2.0:
 		visual.play(CharacterVisual3D.WALK, speed / CharacterMover.WALK_SPEED)
 	else:
 		visual.play(CharacterVisual3D.RUN, speed / CharacterMover.RUN_SPEED)
+	follower.is_walking = speed >= 0.3
 	show_faded(follower, move_toward(follower.fade, get_fade(follower, place.length), FADE_SPEED * delta))
 
 func show_faded(follower: Follower, fade: float) -> void:

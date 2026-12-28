@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="PartyTalkList" format=3 uid="uid://bpartytalkrod"]
+
+[ext_resource type="Script" uid="uid://bemf38rrpa7hg" path="res://addons/godot_jrpg/resources/dialogue/party_talk_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://b8e5eo2itbdup" path="res://addons/godot_jrpg/resources/dialogue/party_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "Stay on the path. The grass moves when there is no wind."
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "And if we want it to move?"
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "Then walk right in. They love that."
+
+[sub_resource type="Resource" id="t4"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("l1"), SubResource("l2"), SubResource("l3")])
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "Those red leaves are good for tonics. Pick them if you see any."
+animation = &"item"
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "I see grass."
+
+[sub_resource type="Resource" id="t7"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("l5"), SubResource("l6")])
+
+[resource]
+script = ExtResource("list")
+talks = Array[ExtResource("talk")]([SubResource("t4"), SubResource("t7")])

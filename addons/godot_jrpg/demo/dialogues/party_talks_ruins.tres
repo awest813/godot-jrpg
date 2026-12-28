@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="PartyTalkList" format=3 uid="uid://bpartytalkrui"]
+
+[ext_resource type="Script" uid="uid://bemf38rrpa7hg" path="res://addons/godot_jrpg/resources/dialogue/party_talk_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://b8e5eo2itbdup" path="res://addons/godot_jrpg/resources/dialogue/party_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="switch"]
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("switch")
+switch_name = "king_defeated"
+value = false
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "He is awake. I can feel him counting us."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "Good. Saves me from introducing myself."
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "Heal first. All of you."
+
+[sub_resource type="Resource" id="t5"]
+script = ExtResource("talk")
+condition = SubResource("c1")
+lines = Array[ExtResource("line")]([SubResource("l2"), SubResource("l3"), SubResource("l4")])
+
+[resource]
+script = ExtResource("list")
+talks = Array[ExtResource("talk")]([SubResource("t5")])

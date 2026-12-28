@@ -53,7 +53,22 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
 - In the list: Ctrl+C, Ctrl+V and Ctrl+D copy, paste and duplicate, Alt+Up and Alt+Down move, and Delete deletes. Copied
   commands can be pasted in another event or map.
-- For conversations with many answers, use *Start a dialogue* with a file made in the screen Dialogue.
+
+## Conversations
+
+*Add > Talk > Conversation* shows a row for each line, with the face of who says it. A new person already has one.
+
+![A conversation in the event editor](../assets/screenshots/editor_talk.png)
+
+- **Enter** makes the next line, for who answers. Shift+Enter is a new row in the same line, and Alt+Up and Alt+Down move it.
+- **Paste a script** reads a text from anywhere, with a name before each line: `Lyra: The stones are warm.`
+- The list of names has the speakers of the game and the characters of the party. *Another name...* is for anyone else. Faces and
+  moods are in Database > **Speakers**.
+- **Then ask something** adds a question. Write the answers on the right, and add what each one does below it on the left.
+- For conversations with many branches, use *Start a dialogue* with a file made in the screen Dialogue.
+- Database > **Party talks** is what the party says when the player presses T. Each talk can have a condition, like a part of the
+  story, and only needs its speakers to be in the party. Put a list in *Party Talks* of a map, or in the project settings for
+  the whole game.
 
 - A duplicated event shares its commands with the original, and the panel says so. *Change it only here* separates them.
 

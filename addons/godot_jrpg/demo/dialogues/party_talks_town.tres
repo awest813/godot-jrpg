@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="PartyTalkList" format=3 uid="uid://bpartytalktwn"]
+
+[ext_resource type="Script" uid="uid://bemf38rrpa7hg" path="res://addons/godot_jrpg/resources/dialogue/party_talk_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://b8e5eo2itbdup" path="res://addons/godot_jrpg/resources/dialogue/party_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://bnarse8n5w3gk" path="res://addons/godot_jrpg/resources/events/conditions/condition_time.gd" id="time"]
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("time")
+from_hour = 20
+to_hour = 6
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "Look, the lamps. My teacher said that every one of them is a promise."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "What does it promise?"
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "That somebody will still be here in the morning to put it out."
+
+[sub_resource type="Resource" id="t5"]
+script = ExtResource("talk")
+condition = SubResource("c1")
+lines = Array[ExtResource("line")]([SubResource("l2"), SubResource("l3"), SubResource("l4")])
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "I built half of that fence, you know."
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "Which half?"
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "The half that is standing."
+animation = &"victory"
+
+[sub_resource type="Resource" id="t9"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("l6"), SubResource("l7"), SubResource("l8")])
+
+[resource]
+script = ExtResource("list")
+talks = Array[ExtResource("talk")]([SubResource("t5"), SubResource("t9")])

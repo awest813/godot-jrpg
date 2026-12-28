@@ -116,6 +116,8 @@ func find_body(member: Player) -> Node3D:
 	var found := map.find_child(line.character.to_pascal_case(), true, false) as Node3D if line.character else null
 	if found:
 		return found
+	if member and map.followers and map.followers.get_visual(member):
+		return map.followers.get_visual(member)
 	return null if member else EventRunner.current_event
 
 # --- Answers ---

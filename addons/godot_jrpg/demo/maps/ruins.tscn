@@ -40,6 +40,7 @@
 [ext_resource type="Resource" uid="uid://bplyhwwxgxq1" path="res://addons/godot_jrpg/demo/items/ember_shard.tres" id="g_ember_shard"]
 [ext_resource type="Script" uid="uid://1kqm4i21jyap" path="res://addons/godot_jrpg/resources/events/commands/party/command_learn_recipe.gd" id="learn"]
 [ext_resource type="Resource" uid="uid://bgvn0ea4del6" path="res://addons/godot_jrpg/demo/recipes/garrison_shield.tres" id="recipe"]
+[ext_resource type="Resource" uid="uid://bpartytalkrui" path="res://addons/godot_jrpg/demo/dialogues/party_talks_ruins.tres" id="ptalks"]
 
 [sub_resource type="BoxShape3D" id="zonebox"]
 size = Vector3(9, 4, 9)
@@ -127,6 +128,7 @@ commands = Array[ExtResource("e7")]([SubResource("teach")])
 display_name = "The King's Rest"
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")
+party_talks = ExtResource("ptalks")
 music = ExtResource("music")
 default_spawn = NodePath("Spawns/FromRoad")
 

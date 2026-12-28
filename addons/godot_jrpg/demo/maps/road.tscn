@@ -36,6 +36,7 @@
 
 [ext_resource type="Resource" uid="uid://bdaylookdemab" path="res://addons/godot_jrpg/demo/world/day.tres" id="day"]
 [ext_resource type="Resource" uid="uid://bcricketsamb" path="res://addons/godot_jrpg/resources/audio/ambience/crickets.tres" id="crickets"]
+[ext_resource type="Resource" uid="uid://bpartytalkrod" path="res://addons/godot_jrpg/demo/dialogues/party_talks_road.tres" id="ptalks"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e5")
@@ -84,6 +85,7 @@ chance = 0.2
 display_name = "The Old Road"
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")
+party_talks = ExtResource("ptalks")
 night_ambience = ExtResource("crickets")
 day_look = ExtResource("day")
 time_speed = 2.0

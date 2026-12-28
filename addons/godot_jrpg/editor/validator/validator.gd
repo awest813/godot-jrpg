@@ -32,7 +32,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable", &"Music", &"SFX"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -107,6 +107,8 @@ func check_resource(resource: Resource) -> void:
 			add(Severity.ERROR, "It has no file to play")
 	elif JRPGLibrary.is_a(resource, &"SpeakerCast"):
 		check_cast(resource)
+	elif JRPGLibrary.is_a(resource, &"PartyTalkList"):
+		check_party_talks(resource)
 	elif JRPGLibrary.is_a(resource, &"Party"):
 		var players: Array = resource.get("players")
 		if players.is_empty() or players.has(null):
@@ -140,6 +142,25 @@ func check_required(object: Object) -> void:
 	for property: String in JRPGLibrary.get_constant(object.get_script(), "EDITOR_REQUIRED", PackedStringArray()):
 		if not object.get(property):
 			add(Severity.ERROR, "%s: \"%s\" is empty" % [JRPGLibrary.humanize(JRPGLibrary.get_class_of(object)), property.capitalize()])
+
+## Someone who can't be in the party would silence the whole talk.
+func check_party_talks(list: Resource) -> void:
+	var names := Array(JRPGLibrary.find_resources(&"Player")).map(func(file: String): return load(file).get("name"))
+	for talk: Resource in list.get("talks"):
+		if talk == null or (talk.get("lines") as Array).is_empty():
+			add(Severity.ERROR, "There is an empty talk")
+			continue
+		if talk.get("condition"):
+			check_parts(talk.get("condition"))
+		check_lines(talk.get("lines"))
+		for line: Resource in talk.get("lines"):
+			if line and line.get("speaker") and not names.has(line.get("speaker")):
+				add(Severity.ERROR, "%s can't be in the party, so nobody says: %s" % [line.get("speaker"), JRPGLibrary.describe(line)])
+
+func check_lines(lines: Array) -> void:
+	for line: Resource in lines:
+		if line == null or (line.get("text") as String).strip_edges() == "":
+			add(Severity.WARNING, "There is a line without words in a conversation")
 
 ## The list can also be in a file of its own, or missing.
 func check_traits(list: Resource) -> void:
@@ -462,6 +483,8 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				learn(command.get("recipe"))
 			&"CommandMoveCamera":
 				check_character_names([command.get("target")])
+			&"CommandTalk":
+				check_lines(command.get("lines"))
 			&"CommandStartDialogue":
 				var dialogue: Resource = command.get("dialogue")
 				if dialogue and not (dialogue.get("cues") as Dictionary).has(command.get("title")):

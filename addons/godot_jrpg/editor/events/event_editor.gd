@@ -9,11 +9,14 @@ extends VBoxContainer
 signal attention_requested
 signal target_changed(target: Object)
 
+const TalkEditor := preload("res://addons/godot_jrpg/editor/talk/talk_editor.gd")
 const COMMAND_SCRIPT := "res://addons/godot_jrpg/resources/events/commands/command.gd"
 
 var title_label: Label
 var tree: Tree
 var inspector: EditorInspector
+## It takes the place of the inspector for a conversation and a question.
+var talk_editor: TalkEditor
 var add_button: MenuButton
 var up_button: Button
 var down_button: Button
@@ -78,6 +81,10 @@ func build() -> void:
 	inspector.property_edited.connect(_on_property_edited)
 	inspector.resource_selected.connect(func(resource: Resource, _path: String): EditorInterface.edit_resource(resource))
 	body.add_child(inspector)
+	talk_editor = TalkEditor.new()
+	talk_editor.hide()
+	talk_editor.question_wanted.connect(_on_question_wanted)
+	body.add_child(talk_editor)
 
 func make_button(parent: Control, text: String, icon: String, action: Callable) -> Button:
 	var button := Button.new()
@@ -91,9 +98,30 @@ func make_button(parent: Control, text: String, icon: String, action: Callable) 
 # --- What is being edited ---
 func set_target(object: Object) -> void:
 	target = object
-	inspector.edit(null)
+	edit_command(null)
 	refresh()
+	# The first one is usually what they say.
+	if target and tree.get_root() and tree.get_root().get_child_count():
+		tree.get_root().get_child(0).select(0)
 	target_changed.emit(target)
+
+## Shows the form of a command, or nothing.
+func edit_command(command: Object) -> void:
+	var is_talk := JRPGLibrary.is_a(command, &"CommandTalk") or JRPGLibrary.is_a(command, &"CommandShowChoices")
+	if is_talk:
+		inspector.edit(null)
+		talk_editor.edit(command, target, get_speaker())
+	else:
+		talk_editor.edit(null)
+		inspector.edit(command)
+	inspector.visible = not is_talk
+	talk_editor.visible = is_talk
+	# Words need more room.
+	tree.size_flags_stretch_ratio = 0.7 if is_talk else 1.6
+
+## The name of a person in the conversations, if it is them who talk.
+func get_speaker() -> String:
+	return String(target.name) if target is Node and JRPGLibrary.is_a(target, &"NPC3D") else ""
 
 func get_root_list() -> Resource:
 	if not is_instance_valid(target):
@@ -169,7 +197,7 @@ func append(commands: Array) -> void:
 func remove(place: Dictionary, index: int) -> void:
 	var commands := get_commands(place)
 	commands.remove_at(index)
-	inspector.edit(null)
+	edit_command(null)
 	change("Delete a command", [{place = place, commands = commands}])
 	if commands:
 		select(commands[mini(index, commands.size() - 1)])
@@ -196,7 +224,10 @@ func make_command(type: StringName) -> Resource:
 	var command := JRPGLibrary.create(type)
 	if type == &"CommandIf":
 		command.set("condition", JRPGLibrary.create(&"ConditionSwitch"))
+	elif type == &"CommandTalk":
+		command.set("lines", JRPGTalk.make_lines([JRPGTalk.make_line(get_speaker())]))
 	elif type == &"CommandShowChoices":
+		command.set("speaker", get_speaker())
 		var choices: Array = []
 		for text: String in ["Yes", "No"]:
 			var choice := JRPGLibrary.create(&"Choice")
@@ -230,9 +261,10 @@ func refresh() -> void:
 					else " - what it does is in the inspector. Commands added here run too."
 	if selected and find_row(selected):
 		select(selected)
+		talk_editor.refresh()
 	elif selected:
 		# It was undone, and could be freed.
-		inspector.edit(null)
+		edit_command(null)
 	update_buttons()
 
 func add_rows(parent: TreeItem, place: Dictionary) -> void:
@@ -379,13 +411,17 @@ func _on_history_changed() -> void:
 	refresh()
 
 func _on_item_selected() -> void:
-	inspector.edit(get_selected().command if not is_foreign() else null)
+	edit_command(get_selected().command if not is_foreign() else null)
 	update_buttons()
 
 func _on_property_edited(_property: String) -> void:
 	if target is Node:
 		EditorInterface.mark_scene_as_unsaved()
 	refresh()
+
+func _on_question_wanted() -> void:
+	var row := get_selected()
+	insert(row.place, row.index + 1, make_command(&"CommandShowChoices"))
 
 func _on_tree_gui_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:

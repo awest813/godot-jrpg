@@ -171,7 +171,7 @@ static func make(type: StringName, values: Dictionary) -> Resource:
 	return resource
 
 static func make_message(text: String) -> Resource:
-	return make(&"CommandShowMessage", {text = text})
+	return make(&"CommandTalk", {lines = JRPGTalk.make_lines([JRPGTalk.make_line("", text)])})
 
 static func make_quest_condition(quest: Resource, state: String) -> Resource:
 	var states: Dictionary = JRPGLibrary.get_constant(JRPGLibrary.get_script_of(&"QuestLog"), "State")

@@ -114,7 +114,7 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 		node.set("spawn_point", places[0] if places else "")
 		node.name = "To" + String(entry.title).to_pascal_case()
 	if entry.has("message"):
-		node.set("commands", make_greeting())
+		node.set("commands", JRPGPeople.make_list([JRPGPeople.make_message("Hello!")]))
 
 	var parent_name := String(entry.get("parent", "Events"))
 	var parent := root.get_node_or_null(parent_name) as Node3D
@@ -151,10 +151,3 @@ func get_battle_visual(settings: Resource) -> String:
 		if visual:
 			return visual.resource_path
 	return ""
-
-func make_greeting() -> Resource:
-	var message := JRPGLibrary.create(&"CommandShowMessage")
-	message.set("text", "Hello!")
-	var list := JRPGLibrary.create(&"CommandList")
-	list.set("commands", Array([message], TYPE_OBJECT, &"Resource", load("res://addons/godot_jrpg/resources/events/commands/command.gd")))
-	return list

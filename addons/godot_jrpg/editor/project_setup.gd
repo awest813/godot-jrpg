@@ -14,6 +14,7 @@ static func register_settings() -> void:
 		[ProjectOptions.FIRST_MAP, "", PROPERTY_HINT_FILE, "*.tscn"],
 		[ProjectOptions.TITLE, "", PROPERTY_HINT_NONE, ""],
 		[ProjectOptions.CAST, "", PROPERTY_HINT_FILE, "*.tres"],
+		[ProjectOptions.PARTY_TALKS, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.SOUNDS, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.START_HOUR, 9.0, PROPERTY_HINT_RANGE, "0,24,0.5"],
 		[JRPGLibrary.IGNORED_FOLDERS_SETTING, JRPGLibrary.DEFAULT_IGNORED_FOLDERS, PROPERTY_HINT_NONE, ""],
@@ -37,11 +38,13 @@ static func create_game(folder: String, title: String, hero: String) -> String:
 	party.set("players", Array([player], TYPE_OBJECT, &"Resource", JRPGLibrary.get_script_of(&"Player")))
 	var party_path := save(party, folder.path_join("actors"), "party")
 	var cast_path := save(JRPGLibrary.create_filled(&"SpeakerCast"), folder.path_join("dialogues"), "cast")
+	var talks_path := save(JRPGLibrary.create_filled(&"PartyTalkList"), folder.path_join("dialogues"), "party talks")
 	var map_path := create_map(folder.path_join("maps"), "First map")
 	ProjectSettings.set_setting(ProjectOptions.STARTING_PARTY, party_path)
 	ProjectSettings.set_setting(ProjectOptions.FIRST_MAP, map_path)
 	ProjectSettings.set_setting(ProjectOptions.TITLE, title)
 	ProjectSettings.set_setting(ProjectOptions.CAST, cast_path)
+	ProjectSettings.set_setting(ProjectOptions.PARTY_TALKS, talks_path)
 	ProjectSettings.set_setting("application/config/name", title)
 	ProjectSettings.save()
 	return map_path

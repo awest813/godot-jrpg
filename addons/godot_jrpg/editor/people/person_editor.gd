@@ -5,7 +5,7 @@ extends "res://addons/godot_jrpg/editor/people/person_form.gd"
 ## New commands for the person. The tab "Commands" shows them.
 signal job_given(commands: Array)
 
-const NEWS_NONE := "Never"
+const ConditionField := preload("res://addons/godot_jrpg/editor/people/condition_field.gd")
 
 var viewport: SubViewport
 var model: Node3D
@@ -27,9 +27,7 @@ var gesture_number: SpinBox
 var notice_number: SpinBox
 var remarks_edit: TextEdit
 var remark_number: SpinBox
-var condition_buttons: Dictionary[StringName, MenuButton] = {}
-var condition_edits: Dictionary[StringName, Button] = {}
-var condition_types: Array[StringName] = []
+var conditions: Dictionary[StringName, ConditionField] = {}
 var looks: PackedStringArray = []
 var shops: PackedStringArray = []
 var quests: PackedStringArray = []
@@ -126,14 +124,10 @@ func add_menu(parent: Control, text: String, tooltip: String, filler: Callable, 
 	return button
 
 func add_condition(parent: Control, title: String, property: StringName, nothing: String, tooltip: String) -> void:
-	var row := HBoxContainer.new()
-	var button := add_menu(row, nothing, tooltip, fill_conditions.bind(property, nothing), choose_condition.bind(property))
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.set_meta(&"nothing", nothing)
-	condition_buttons[property] = button
-	condition_edits[property] = make_button(row, "", "Edit", edit_condition.bind(property), "Fill it in, in the inspector.")
-	add_field(parent, title, row, tooltip)
+	var field := ConditionField.new(nothing, tooltip)
+	field.chosen.connect(func(condition: Resource): change("Change a condition", property, condition))
+	conditions[property] = field
+	add_field(parent, title, field, tooltip)
 
 # --- Showing ---
 func fill() -> void:
@@ -161,10 +155,8 @@ func fill() -> void:
 	draw_button.set_pressed_no_signal(is_drawing)
 	var count: int = person.get("route").size()
 	route_label.text = drawer.HINT if is_drawing else "The route has %d places." % count if count > 1 else "The route needs two places or more."
-	for property in condition_buttons:
-		var condition: Resource = person.get(property)
-		condition_buttons[property].text = JRPGLibrary.describe(condition) if condition else condition_buttons[property].get_meta(&"nothing")
-		condition_edits[property].disabled = condition == null
+	for property in conditions:
+		conditions[property].show_condition(person.get(property))
 
 func show_model() -> void:
 	var visual := JRPGPeople.get_visual(person)
@@ -278,22 +270,6 @@ func choose_job(id: int) -> void:
 		job_given.emit(JRPGPeople.make_shopkeeper(load(shops[id - 1000])))
 	elif id == 0:
 		job_given.emit(JRPGPeople.make_innkeeper())
-
-func fill_conditions(property: StringName, nothing: String) -> void:
-	var popup := condition_buttons[property].get_popup()
-	popup.clear()
-	popup.add_item(nothing, 0)
-	condition_types = JRPGLibrary.get_concrete_classes(&"Condition")
-	for i in condition_types.size():
-		popup.add_item(JRPGLibrary.humanize(String(condition_types[i]).trim_prefix("Condition")), i + 1)
-
-func choose_condition(id: int, property: StringName) -> void:
-	change("Change a condition", property, JRPGLibrary.create(condition_types[id - 1]) if id > 0 else null)
-	if id > 0:
-		edit_condition(property)
-
-func edit_condition(property: StringName) -> void:
-	EditorInterface.edit_resource(person.get(property))
 
 # --- Signals ---
 func _on_gesture_pressed(gesture: StringName, button: Button) -> void:

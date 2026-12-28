@@ -2,9 +2,13 @@
 class_name CommandShowChoices extends Command
 
 const EDITOR_MENU := "Talk/Ask with choices"
-const EDITOR_TEXT := "Ask: {text}"
+const EDITOR_TEXT := "Ask: [{speaker}: ]{text}"
 
 @export_multiline var text: String = "Really?"
+## Who asks, like in a [TalkLine]. Empty can also have the name in the text: "Maro: Really?"
+@export var speaker: String
+## Another face of who asks.
+@export var mood: StringName
 @export var choices: Array[Choice] = []
 
 ## What the dialogue writes the answer in.
@@ -13,7 +17,7 @@ class Answer extends RefCounted:
 
 func execute(context: CommandContext) -> void:
 	var shown := choices.filter(func(choice: Choice): return choice.condition == null or choice.condition.is_met())
-	var answer := await ask(text, shown.map(func(choice: Choice): return choice.text))
+	var answer := await ask(TalkLine.create(speaker, text, mood).to_script_line() if speaker else text, shown.map(func(choice: Choice): return choice.text))
 	if answer >= 0:
 		await EventRunner.run_in(shown[answer].commands, context)
 

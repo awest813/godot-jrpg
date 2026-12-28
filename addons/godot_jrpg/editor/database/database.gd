@@ -6,6 +6,7 @@
 extends HSplitContainer
 
 const FormationEditor := preload("res://addons/godot_jrpg/editor/database/formation_editor.gd")
+const PartyTalkEditor := preload("res://addons/godot_jrpg/editor/talk/party_talk_editor.gd")
 const TestBattle := preload("res://addons/godot_jrpg/editor/battle_test/test_battle.gd")
 const TABS: Array[Dictionary] = [
 	{title = "Players", type = &"Player", folder = "actors"},
@@ -25,6 +26,7 @@ const TABS: Array[Dictionary] = [
 	{title = "Status", type = &"Status", folder = "status"},
 	{title = "Elements", type = &"Element", folder = "elements"},
 	{title = "Speakers", type = &"SpeakerCast", folder = "dialogues"},
+	{title = "Party talks", type = &"PartyTalkList", folder = "dialogues"},
 	{title = "Music", type = &"Music", folder = "audio/music"},
 	{title = "Sounds", type = &"SFX", folder = "audio/sounds"},
 	{title = "Sounds of the game", type = &"SystemSounds", folder = "audio"},
@@ -41,6 +43,8 @@ var path_label: Label
 var message: Label
 var hint: Label
 var formation: FormationEditor
+## It takes the place of the form of a [PartyTalkList].
+var party_talks: PartyTalkEditor
 ## What "Check the project" found. It takes the place of the form.
 var problem_tree: Tree
 var duplicate_button: Button
@@ -147,6 +151,9 @@ func build() -> void:
 	formation = FormationEditor.new()
 	formation.changed.connect(update_state)
 	form.add_child(formation)
+	party_talks = PartyTalkEditor.new()
+	party_talks.changed.connect(update_state)
+	form.add_child(party_talks)
 	hint = Label.new()
 	hint.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -237,7 +244,9 @@ func select(path: String) -> void:
 
 ## Refreshes everything that depends on the values being edited.
 func update_state() -> void:
-	inspector.visible = current != null and not problem_tree.visible
+	var has_talks := not problem_tree.visible and JRPGLibrary.is_a(current, &"PartyTalkList")
+	party_talks.edit(current if has_talks else null)
+	inspector.visible = current != null and not problem_tree.visible and not has_talks
 	hint.visible = current == null and not problem_tree.visible
 	hint.text = "Choose something on the left, or make a new one." if paths else "There are no %s yet." % tab.title.to_lower()
 	if not problem_tree.visible:

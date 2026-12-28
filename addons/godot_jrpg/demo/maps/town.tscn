@@ -53,6 +53,7 @@
 [ext_resource type="Resource" uid="uid://bcricketsamb" path="res://addons/godot_jrpg/resources/audio/ambience/crickets.tres" id="crickets"]
 [ext_resource type="PackedScene" uid="uid://blamppostabcd" path="res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn" id="lamp"]
 [ext_resource type="Script" uid="uid://bqnjnie7rnhxn" path="res://addons/godot_jrpg/resources/time/npc_routine.gd" id="routine"]
+[ext_resource type="Resource" uid="uid://bpartytalktwn" path="res://addons/godot_jrpg/demo/dialogues/party_talks_town.tres" id="ptalks"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -357,6 +358,7 @@ is_inside = true
 display_name = "Brackenford"
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")
+party_talks = ExtResource("ptalks")
 night_ambience = ExtResource("crickets")
 day_look = ExtResource("day")
 time_speed = 2.0

@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="PartyTalkList" format=3 uid="uid://bpartytalksab"]
+
+[ext_resource type="Script" uid="uid://bemf38rrpa7hg" path="res://addons/godot_jrpg/resources/dialogue/party_talk_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://b8e5eo2itbdup" path="res://addons/godot_jrpg/resources/dialogue/party_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="switch"]
+[ext_resource type="Script" uid="uid://bnarse8n5w3gk" path="res://addons/godot_jrpg/resources/events/conditions/condition_time.gd" id="time"]
+[ext_resource type="Script" uid="uid://dcribyvl7uj67" path="res://addons/godot_jrpg/resources/events/conditions/condition_all.gd" id="all"]
+[ext_resource type="Script" uid="uid://dtjhfq2k4u4gd" path="res://addons/godot_jrpg/resources/events/conditions/condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("switch")
+switch_name = "king_defeated"
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "It is quiet. I keep listening for them, and there is only wind."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "I could get used to quiet."
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "Give it a week. You will be bored by then."
+
+[sub_resource type="Resource" id="t5"]
+script = ExtResource("talk")
+condition = SubResource("c1")
+lines = Array[ExtResource("line")]([SubResource("l2"), SubResource("l3"), SubResource("l4")])
+
+[sub_resource type="Resource" id="c7"]
+script = ExtResource("switch")
+switch_name = "mission"
+
+[sub_resource type="Resource" id="c8"]
+script = ExtResource("time")
+from_hour = 20
+to_hour = 6
+
+[sub_resource type="Resource" id="c6"]
+script = ExtResource("all")
+conditions = Array[ExtResource("condition")]([SubResource("c7"), SubResource("c8")])
+
+[sub_resource type="Resource" id="l9"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "There are more of them after dark. I counted."
+
+[sub_resource type="Resource" id="l10"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "How many more?"
+
+[sub_resource type="Resource" id="l11"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "I stopped counting."
+
+[sub_resource type="Resource" id="t12"]
+script = ExtResource("talk")
+condition = SubResource("c6")
+lines = Array[ExtResource("line")]([SubResource("l9"), SubResource("l10"), SubResource("l11")])
+
+[sub_resource type="Resource" id="c13a"]
+script = ExtResource("switch")
+switch_name = "mission"
+
+[sub_resource type="Resource" id="c13b"]
+script = ExtResource("switch")
+switch_name = "king_defeated"
+value = false
+
+[sub_resource type="Resource" id="c13"]
+script = ExtResource("all")
+conditions = Array[ExtResource("condition")]([SubResource("c13a"), SubResource("c13b")])
+
+[sub_resource type="Resource" id="l14"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "North, along the old road, and down into the ruins. That is all there is to it."
+
+[sub_resource type="Resource" id="l15"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "You always say that before it gets complicated."
+animation = &"item"
+
+[sub_resource type="Resource" id="t16"]
+script = ExtResource("talk")
+condition = SubResource("c13")
+lines = Array[ExtResource("line")]([SubResource("l14"), SubResource("l15")])
+
+[sub_resource type="Resource" id="c17"]
+script = ExtResource("switch")
+switch_name = "mission"
+value = false
+
+[sub_resource type="Resource" id="l18"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "Maro will know what to do. He is by the well, as always."
+
+[sub_resource type="Resource" id="l19"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "He was old when I was a boy. What if he IS one of them?"
+
+[sub_resource type="Resource" id="l20"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "Brandt."
+
+[sub_resource type="Resource" id="t21"]
+script = ExtResource("talk")
+condition = SubResource("c17")
+lines = Array[ExtResource("line")]([SubResource("l18"), SubResource("l19"), SubResource("l20")])
+
+[resource]
+script = ExtResource("list")
+talks = Array[ExtResource("talk")]([SubResource("t5"), SubResource("t12"), SubResource("t16"), SubResource("t21")])

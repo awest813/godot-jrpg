@@ -32,7 +32,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable", &"Music", &"SFX"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable", &"Music", &"SFX"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -88,6 +88,8 @@ func check_files() -> void:
 # --- Resources ---
 func check_resource(resource: Resource) -> void:
 	check_required(resource)
+	for property: String in ["traits", "mastery_traits"]:
+		check_traits(resource.get(property))
 	if JRPGLibrary.is_a(resource, &"BattleSettings"):
 		check_battle(resource)
 	elif JRPGLibrary.is_a(resource, &"Battler"):
@@ -122,6 +124,8 @@ func check_resource(resource: Resource) -> void:
 			add(Severity.ERROR, "It has no targets, so it can't be used")
 		if effects == null or (effects.get("entries") as Array).is_empty():
 			add(Severity.WARNING, "It has no effects, so it does nothing")
+		else:
+			check_effects(effects.get("entries"), resource.get("used_on") == 1)
 	elif JRPGLibrary.is_a(resource, &"Shop"):
 		var stock: Array = resource.get("stock")
 		if stock.is_empty() or stock.has(null):
@@ -136,6 +140,26 @@ func check_required(object: Object) -> void:
 	for property: String in JRPGLibrary.get_constant(object.get_script(), "EDITOR_REQUIRED", PackedStringArray()):
 		if not object.get(property):
 			add(Severity.ERROR, "%s: \"%s\" is empty" % [JRPGLibrary.humanize(JRPGLibrary.get_class_of(object)), property.capitalize()])
+
+## The list can also be in a file of its own, or missing.
+func check_traits(list: Resource) -> void:
+	for entry: Resource in (list.get("entries") if list else []):
+		if entry == null:
+			add(Severity.WARNING, "There is an empty trait")
+			continue
+		check_required(entry)
+		var stat: Resource = entry.get("stat") if JRPGLibrary.is_a(entry, &"TraitStat") else null
+		if stat and stat.get("id") >= Stat.ID.HP_REGEN and entry.get("sum") == 0:
+			add(Severity.WARNING, "%s starts at 0, so multiplying it does nothing: use \"Sum\"" % stat.get("display_name"))
+
+func check_effects(effects: Array, is_only_in_battle: bool) -> void:
+	for effect: Resource in effects:
+		if effect == null:
+			add(Severity.WARNING, "There is an empty effect")
+			continue
+		check_required(effect)
+		if is_only_in_battle and JRPGLibrary.is_a(effect, &"EffectStatModifier") and effect.get("duration") < 0:
+			add(Severity.WARNING, "The change of %s never ends, not even after the battle: set its \"Duration\"" % effect.get("stat_name"))
 
 func check_battle(settings: Resource) -> void:
 	var enemies: Array = settings.get("enemies")
@@ -156,6 +180,12 @@ func check_battler(battler: Resource) -> void:
 		for tactic: Resource in controller.get("brain").get("tactics"):
 			if tactic and tactic.get("kind") == 1 and not (battler.get("skills") as Array).has(tactic.get("skill")):
 				add(Severity.ERROR, "A tactic uses a skill that the battler doesn't know: %s" % JRPGLibrary.get_title(tactic.get("skill")))
+	if (battler.get("skills") as Array).has(null):
+		add(Severity.WARNING, "There is an empty skill")
+	if JRPGLibrary.is_a(battler, &"Enemy"):
+		for loot: Resource in battler.get("loot"):
+			if loot == null or loot.get("item") == null:
+				add(Severity.ERROR, "There is an empty place in its \"Loot\"")
 	if JRPGLibrary.is_a(battler, &"Player") and battler.get("player_class") == null:
 		add(Severity.WARNING, "Without a class, levels don't make this character stronger")
 	if JRPGLibrary.is_a(battler, &"Player"):

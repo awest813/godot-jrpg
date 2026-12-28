@@ -1,5 +1,7 @@
 class_name EffectDamage extends Effect
 
+const EDITOR_REQUIRED: PackedStringArray = ["damage_formula"]
+
 @export var damage_formula: FormulaEffectDamage
 @export var chance_formula: FormulaEffectChance
 @export var critical_chance_formula: FormulaEffectCriticalChance

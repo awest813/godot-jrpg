@@ -137,7 +137,7 @@ func build() -> void:
 	add_button(battle_buttons, "Play", "PlayScene", _on_test_battle_pressed.bind(false)) \
 			.tooltip_text = "Fights this battle with the starting party."
 	add_button(battle_buttons, "Simulate 200", "Reload", _on_test_battle_pressed.bind(true)) \
-			.tooltip_text = "Plays it 200 times without a screen, with characters that choose at random, and shows how often they win."
+			.tooltip_text = "Plays it 200 times without a screen, with a party that attacks and uses skills without a plan, and shows how often it wins."
 	save_button = add_button(bar, "Save", "Save", save_all)
 	inspector = EditorInspector.new()
 	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -185,6 +185,11 @@ func open_path(path: String) -> void:
 			open_tab(i)
 			select(path)
 			return
+	# It has no tab.
+	if ResourceLoader.exists(path):
+		EditorInterface.edit_resource(load(path))
+	else:
+		EditorInterface.select_file(path)
 
 func fill_list() -> void:
 	var entries: Array[Dictionary] = []

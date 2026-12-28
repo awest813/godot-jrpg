@@ -10,6 +10,8 @@ enum Type {
 	SWAPPED, ## The battler took the place of [member other], and it is its turn now.
 	TURN_SKIPPED, ## The battler can't act.
 	ACTION_STARTED, ## See [member action].
+	COUNTERED, ## The battler strikes back. See [member action].
+	REFLECTED, ## The battler sends the skill back to [member other].
 	MISSED,
 	DAMAGED, ## [member amount] is the damage.
 	HEALED, ## [member amount] is the HP restored.
@@ -18,6 +20,8 @@ enum Type {
 	FOCUS_CHANGED, ## [member amount] is the difference.
 	STATUS_ADDED,
 	STATUS_REMOVED,
+	RESISTED, ## The battler didn't get [member status].
+	WEAKENED, ## [member amount] is the HP that [member status] took, like poison. It can be empty.
 	STAT_CHANGED, ## [member stat] changed by [member amount].
 	TURN_DELAYED, ## [member amount] is 1 when the next turn moved away, and -1 when it got closer.
 	DIED,
@@ -33,7 +37,7 @@ enum Type {
 var type: Type
 ## Who it happened to. Empty when it is about the whole battle.
 var battler: Battler
-## Who left, when someone takes their place.
+## Who left, when someone takes their place, or who gets their own skill back.
 var other: Battler
 var amount: int = 0
 var is_critical: bool = false
@@ -70,7 +74,7 @@ func _to_string() -> String:
 	if battler:
 		parts.append("%s hp=%d mp=%d charge=%d focus=%d %s" % [battler.name, hp, mp, charge, focus, statuses.map(func(s: Status): return s.name)])
 	if other:
-		parts.append("for %s" % other.name)
+		parts.append("%s %s" % ["to" if type == Type.REFLECTED else "for", other.name])
 	if action:
 		parts.append("%s -> %s" % [action.get_label(), action.targets.map(func(target: Battler): return target.name)])
 	if status:

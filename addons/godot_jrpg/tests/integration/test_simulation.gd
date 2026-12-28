@@ -17,6 +17,9 @@ class CheckingPresenter extends HeadlessPresenter:
 	func play(new_events: Array[BattleEvent]) -> void:
 		super(new_events)
 		for event in new_events:
+			if event.type == BattleEvent.Type.REFLECTED:
+				# Chance, like a miss: the preview shows what happens without it.
+				expected = []
 			if event.type == BattleEvent.Type.TURN_STARTED and expected:
 				# The preview can't know who dies, and only that can change it.
 				while expected and not expected[0].is_alive() and expected[0] != event.battler:

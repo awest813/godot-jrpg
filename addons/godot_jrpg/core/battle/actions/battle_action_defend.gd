@@ -14,8 +14,7 @@ func get_target() -> Target:
 	return target
 
 func perform(engine: BattleEngine) -> void:
-	var status := actor.add_status(engine.rules.defend_status, engine.rng)
-	engine.add_event(BattleEvent.Type.STATUS_ADDED, actor).status = status
+	engine.add_status(actor, engine.rules.defend_status)
 
 func get_label() -> String:
 	return "Defend"

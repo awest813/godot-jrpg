@@ -67,4 +67,13 @@ static func describe(item: ItemEquippable) -> String:
 				parts.append(TranslationServer.translate("gives %s") % TranslationServer.translate(_trait.skill.display_name))
 			elif _trait is TraitStatusChanceAttack:
 				parts.append("%s %d%%" % [TranslationServer.translate(_trait.status.name), _trait.chance])
+			elif _trait is TraitStatusCancel:
+				parts.append(TranslationServer.translate("stops %s") % TranslationServer.translate(_trait.status.name))
+			elif _trait is TraitElementOfAttack:
+				parts.append(TranslationServer.translate(_trait.element.name))
+			elif _trait is TraitAdditionalAttack:
+				parts.append(TranslationServer.translate("hits %d times") % (_trait.extra_attacks_number + 1))
+			# The others are in the table of stats.
+			elif _trait is TraitStat and _trait.stat.id >= Stat.ID.HP_REGEN and _trait.sum:
+				parts.append("%s %+d%%" % [TranslationServer.translate(_trait.stat.display_name), _trait.sum])
 	return ", ".join(parts)

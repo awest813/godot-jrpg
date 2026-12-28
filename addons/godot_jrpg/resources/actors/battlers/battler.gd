@@ -90,12 +90,17 @@ func refresh_traits() -> void:
 		current_mp = get_max_mp()
 
 ## Adds a status to battler and returns the added copy. A status that was already there starts over.
-## [param rng] decides how long it lasts, when that is random.
+## [param rng] decides how long it lasts, when that is random. Returns null if a [TraitStatusCancel] stops it.
 func add_status(_status: Status, rng: RandomNumberGenerator = null) -> Status:
+	if is_immune_to(_status):
+		return null
 	var added := _status.create_runtime_copy()
 	added.roll_duration(rng)
 	put_status(added)
 	return added
+
+func is_immune_to(_status: Status) -> bool:
+	return trait_aggregator.is_status_canceled(_status)
 
 func put_status(new_status: Status) -> void:
 	for i in range(status.size() - 1, -1, -1):
@@ -146,6 +151,22 @@ func count_status(moment: Status.CountdownMoment) -> Array[Status]:
 		remove_status(s)
 	return ended
 
+## Counts what it walked on the map, for the status that end that way.
+func walk(steps: int) -> void:
+	for s: Status in status.duplicate():
+		if s.is_ended_by_steps:
+			s.steps_left -= steps
+			if s.steps_left <= 0:
+				remove_status(s)
+
+## The first status that takes its HP in each turn, or null.
+func find_harmful_status() -> Status:
+	for s in status:
+		if s.traits and s.traits.entries.any(func(_trait: Trait):
+				return _trait is TraitStat and _trait.stat and _trait.stat.id == Stat.ID.HP_REGEN and _trait.sum < 0):
+			return s
+	return null
+
 ## Whether something in the battler will end after some turns.
 func has_temporary_changes() -> bool:
 	return status.any(func(s: Status): return s.turns_left > 0) \
@@ -184,7 +205,8 @@ func is_alive() -> bool:
 ## Gets up with 1 HP, if it was dead.
 func recover() -> void:
 	if not is_alive():
-		remove_status(dead_status)
+		status = status.filter(func(s: Status): return not s.is_dead_state)
+		refresh_traits()
 		current_hp = maxi(current_hp, 1)
 
 ## Checks if battler is stunned.
@@ -224,116 +246,81 @@ func get_known_skills() -> Array[Skill]:
 func has_strong_move() -> bool:
 	return get_skills().any(func(skill: Skill): return skill.is_strong)
 
-## The elements of its normal attacks.
+## The elements of its normal attacks: its own and the ones of its traits.
 func get_attack_elements() -> Array[Element]:
-	return elements
+	var result: Array[Element] = elements.duplicate()
+	for element in trait_aggregator.get_attack_elements():
+		if not result.has(element):
+			result.append(element)
+	return result
 
 ## Makes the battler take damage
 func take_damage(damage: int) -> void:
 	current_hp -= damage
 
-## Kills the battler
-func die() -> void:
+## Kills the battler. [param how] is another dead state, if it has one of its own.
+func die(how: Status = null) -> void:
 	focus = 0
 	status.clear()
-	status.append(dead_status)
+	status.append(how if how else dead_status)
 	refresh_traits()
 
 # --- Get stats methods ---
+## A stat with everything that changes it. One that the battler doesn't have is 0.
+func get_final_stat(stat: Stat, id: Stat.ID) -> int:
+	return trait_aggregator.get_stat_modified(id, stat.get_value() if stat else 0)
+
 # -- Main stats --
-## Get max hp from the battler
 func get_max_hp() -> int:
-	var base_val = float(stats.hp.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.HP, base_val)
-	return int(final_val)
+	return get_final_stat(stats.hp, Stat.ID.HP)
 
-## Get max mp from the battler
 func get_max_mp() -> int:
-	var base_val = float(stats.mp.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.MP, base_val)
-	return int(final_val)
+	return get_final_stat(stats.mp, Stat.ID.MP)
 
-## Get attack from the battler
 func get_attack() -> int:
-	var base_val = float(stats.attack.get_value()) 
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.ATTACK, base_val)
-	return int(final_val)
+	return get_final_stat(stats.attack, Stat.ID.ATTACK)
 
-## Get defense from the battler
 func get_defense() -> int:
-	var base_val = float(stats.defense.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.DEFENSE, base_val)
-	return int(final_val)
+	return get_final_stat(stats.defense, Stat.ID.DEFENSE)
 
-## Get intelligence from the battler
 func get_intelligence() -> int:
-	var base_val = float(stats.intelligence.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.INTELLIGENCE, base_val)
-	return int(final_val)
+	return get_final_stat(stats.intelligence, Stat.ID.INTELLIGENCE)
 
-## Get speed from the battler
 func get_speed() -> int:
-	var base_val = float(stats.speed.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.SPEED, base_val)
-	return int(final_val)
+	return get_final_stat(stats.speed, Stat.ID.SPEED)
 
-## Get accuracy from the battler
 func get_accuracy() -> int:
-	var base_val = float(stats.accuracy.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.ACCURACY, base_val)
-	return int(final_val)
+	return get_final_stat(stats.accuracy, Stat.ID.ACCURACY)
 
-## Get evasion from the battler
 func get_evasion() -> int:
-	var base_val = float(stats.evasion.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.EVASION, base_val)
-	return int(final_val)
+	return get_final_stat(stats.evasion, Stat.ID.EVASION)
 
-## Get luck from the battler
 func get_luck() -> int:
-	var base_val = float(stats.luck.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.LUCK, base_val)
-	return int(final_val)
+	return get_final_stat(stats.luck, Stat.ID.LUCK)
 
-# -- Other stats
-## Get the hp regeneration rate from the battler
+# -- Other stats, all of them percentages --
+## The part of its HP that it gets back in each of its turns, or loses when it is negative.
 func get_hp_regen() -> int:
-	var base_val = float(stats.hp_regen.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.HP_REGEN, base_val)
-	return int(final_val)
+	return get_final_stat(stats.hp_regen, Stat.ID.HP_REGEN)
 
-## Get the mp regeneration rate from the battler
+## Like [method get_hp_regen], for its MP.
 func get_mp_regen() -> int:
-	var base_val = float(stats.mp_regen.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.MP_REGEN, base_val)
-	return int(final_val)
+	return get_final_stat(stats.mp_regen, Stat.ID.MP_REGEN)
 
-## Get the critical chance rate from the battler
 func get_critical() -> int:
-	var base_val = float(stats.critical.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.CRITICAL, base_val)
-	return int(final_val)
+	return get_final_stat(stats.critical, Stat.ID.CRITICAL)
 
-## Get the critical dodge chance rate from the battler
 func get_critical_dodge() -> int:
-	var base_val = float(stats.critical_dodge.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.CRITICAL_DODGE, base_val)
-	return int(final_val)
+	return get_final_stat(stats.critical_dodge, Stat.ID.CRITICAL_DODGE)
 
-## Get the magical dodge chance rate from the battler
+## The chance to avoid the damage of skills and items.
 func get_effect_dodge() -> int:
-	var base_val = float(stats.effect_dodge.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.EFFECT_DODGE, base_val)
-	return int(final_val)
+	return get_final_stat(stats.effect_dodge, Stat.ID.EFFECT_DODGE)
 
-## Get the reflection (skill) chance rate from the battler
+## The chance to send a skill of the other side back to its user.
 func get_reflection() -> int:
-	var base_val = float(stats.reflection.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.REFLECTION, base_val)
-	return int(final_val)
+	return get_final_stat(stats.reflection, Stat.ID.REFLECTION)
 
-## Get the counter-attack (attack) chance rate from the battler
+## The chance to strike back when it is attacked.
 func get_counter_attack() -> int:
-	var base_val = float(stats.counter_attack.get_value())
-	var final_val = trait_aggregator.get_stat_modified(Stat.ID.COUNTER_ATTACK, base_val)
-	return int(final_val)
+	return get_final_stat(stats.counter_attack, Stat.ID.COUNTER_ATTACK)

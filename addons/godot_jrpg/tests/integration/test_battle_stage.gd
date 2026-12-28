@@ -105,3 +105,48 @@ func test_only_blades_leave_a_light() -> void:
 	check(visual.trails.all(func(trail: WeaponTrail3D): return trail.is_on), "on")
 	visual.set_trails(false)
 	check(not visual.trails.any(func(trail: WeaponTrail3D): return trail.is_on), "off")
+
+func test_who_falls_beside_a_target_goes_back() -> void:
+	var view := stage.get_view(players[0])
+	await view.start_attack([stage.get_view(enemies[2])])
+	await view.die()
+	await view.finish_action()
+	check(view.is_down and view.visible, "still on the ground")
+	check(view.global_position.distance_to(view.home) < 0.01, "in its own place")
+	check_near(view.shadow.strength, BattlerView3D.SHADOW, "its shadow", 0.001)
+	await stage.get_view(enemies[0]).die()
+	stage.get_view(enemies[0]).revive()
+	check_near(stage.get_view(enemies[0]).shadow.strength, BattlerView3D.SHADOW, "the shadow of an enemy that comes back", 0.001)
+
+func test_the_screen_shows_everything_that_can_happen() -> void:
+	var battle := preload("res://addons/godot_jrpg/nodes/battle/battle.tscn").instantiate() as Battle
+	add_child(battle)
+	var ui := battle.ui
+	ui.setup(stage, players)
+	var on_enemy: Array[Battler] = [enemies[0]]
+	var on_player: Array[Battler] = [players[0]]
+	var poison: Status = load("res://addons/godot_jrpg/resources/status/poisoned.tres")
+	var events: Array[BattleEvent] = []
+	var add := func(type: BattleEvent.Type, battler: Battler, amount: int = 0) -> BattleEvent:
+		events.append(BattleEvent.new(type, battler))
+		events.back().amount = amount
+		return events.back()
+	add.call(BattleEvent.Type.ACTION_STARTED, players[0]).action = BattleActionAttack.new(players[0]).with_targets(on_enemy)
+	add.call(BattleEvent.Type.DAMAGED, enemies[0], 0)
+	add.call(BattleEvent.Type.COUNTERED, enemies[0]).action = BattleActionAttack.new(enemies[0]).with_targets(on_player)
+	add.call(BattleEvent.Type.DAMAGED, players[0], 5)
+	add.call(BattleEvent.Type.RESISTED, enemies[0]).status = poison
+	await ui.play(events)
+	check(ui.current_action == null and ui.played_actions.is_empty(), "the actions ended")
+	for battler: Battler in [players[0], enemies[0]]:
+		check(stage.get_view(battler).global_position.distance_to(stage.get_view(battler).home) < 0.01, "%s is back" % battler.name)
+	events.clear()
+	add.call(BattleEvent.Type.WEAKENED, players[0], 5).status = poison
+	add.call(BattleEvent.Type.WEAKENED, players[0], 5)
+	add.call(BattleEvent.Type.ACTION_STARTED, players[0]).action = BattleActionSkill.new(players[0],
+			load("res://addons/godot_jrpg/demo/skills/fire.tres")).with_targets(on_enemy)
+	add.call(BattleEvent.Type.REFLECTED, enemies[0]).other = players[0]
+	await ui.play(events)
+	check(ui.played_actions.is_empty(), "the skill ended")
+	battle.queue_free()
+	await battle.tree_exited

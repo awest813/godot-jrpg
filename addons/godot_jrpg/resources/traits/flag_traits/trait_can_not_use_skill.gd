@@ -4,4 +4,6 @@
 ## More info [url=https://rpgm.fandom.com/wiki/Traits]here[/url]
 class_name TraitCanNotUseSkill extends TraitObject
 
+const EDITOR_REQUIRED: PackedStringArray = ["skill"]
+
 @export var skill: Skill

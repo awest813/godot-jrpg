@@ -14,9 +14,12 @@ func get_charge(rules: BattleRules) -> int:
 func uses_focus() -> bool:
 	return true
 
+func is_close() -> bool:
+	return true
+
 func perform(engine: BattleEngine) -> void:
-	for battler in targets:
-		if can_affect(battler):
+	for i in actor.trait_aggregator.get_attack_count():
+		for battler in targets:
 			engine.attack(actor, battler)
 
 func get_label() -> String:

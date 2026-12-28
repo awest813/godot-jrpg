@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="6_j30pm"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="7_pft27"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="8_i7xln"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Resource" uid="uid://ckikpifkd0a71" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/counter_attack.tres" id="counter"]
 
 [sub_resource type="Resource" id="Resource_mkjf8"]
 script = ExtResource("5_2sqjo")
@@ -25,8 +27,14 @@ script = ExtResource("6_j30pm")
 hp = SubResource("Resource_e5fa5")
 defense = SubResource("Resource_mkjf8")
 
+[sub_resource type="Resource" id="Counter"]
+script = ExtResource("trait_stat")
+stat = ExtResource("counter")
+sum = 15
+
 [sub_resource type="Resource" id="Resource_8d1mh"]
 script = ExtResource("8_i7xln")
+entries = Array[ExtResource("7_pft27")]([SubResource("Counter")])
 
 [resource]
 script = ExtResource("3_x5o4h")
@@ -35,6 +43,6 @@ stats_modifiers = SubResource("Resource_c3s4q")
 traits = SubResource("Resource_8d1mh")
 model = ExtResource("2_swevq")
 display_name = "Garrison Shield"
-description = "A door, nearly."
+description = "A door, nearly. It hits back."
 icon = ExtResource("1_uncxv")
 price = 130

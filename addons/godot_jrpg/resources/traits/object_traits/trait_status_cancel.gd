@@ -4,4 +4,6 @@
 ## More info [url=https://rpgm.fandom.com/wiki/Traits]here[/url]
 class_name TraitStatusCancel extends TraitObject
 
+const EDITOR_REQUIRED: PackedStringArray = ["status"]
+
 @export var status: Status

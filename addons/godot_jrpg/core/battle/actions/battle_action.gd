@@ -31,6 +31,10 @@ func get_charge(rules: BattleRules) -> int:
 func uses_focus() -> bool:
 	return false
 
+## Whether the actor goes near its targets, who can strike back.
+func is_close() -> bool:
+	return false
+
 ## Whether the actor can pay for it.
 func can_use() -> bool:
 	return true

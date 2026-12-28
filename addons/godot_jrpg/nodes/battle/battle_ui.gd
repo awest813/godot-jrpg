@@ -38,8 +38,13 @@ var request: BattleRequest
 var target_groups: Array[Array] = []
 var target_index: int = 0
 var target_action: BattleAction
-## The action being played.
+## The menu that is open, and the button that opened the last one.
+var step: Step = Step.FIGHT
+var last_button: Button
+## The action being played. When someone strikes back, theirs.
 var current_action: BattleAction
+## Everything that was played since the last pause. Its actors aren't in their places.
+var played_actions: Array[BattleAction] = []
 
 ## Emitted when the player chose something in the current step: a [enum Step], a [BattleAction] or an
 ## array of targets. It is null when the player went back.
@@ -98,9 +103,10 @@ func play(events: Array[BattleEvent]) -> void:
 		if stage.get_view(event.battler) and event.hp > 0:
 			stage.get_view(event.battler).aura.show_level(event.focus)
 		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]))
-	if current_action:
-		var action := current_action
-		current_action = null
+	current_action = null
+	var played := played_actions
+	played_actions = []
+	for action in played:
 		await stage.finish_action(action)
 
 ## Whether the next event is the same hit on another target.
@@ -131,10 +137,24 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await show_message(tr("%s can't act.") % battler_name, 1.0)
 		BattleEvent.Type.ACTION_STARTED:
 			await play_action(event.action)
+		BattleEvent.Type.COUNTERED:
+			show_text(tr("Counter!"), view)
+			await play_action(event.action)
+		BattleEvent.Type.REFLECTED:
+			await play_reflection(view, stage.get_view(event.other))
+		BattleEvent.Type.RESISTED:
+			show_text(tr("No effect"), view)
+			await wait(STAGGER if has_twin else 0.6)
+		BattleEvent.Type.WEAKENED:
+			await play_weakening(event, view)
 		BattleEvent.Type.MISSED:
 			show_text(tr("Miss"), view)
 			Audio.play_sfx(Audio.sounds.miss)
 			view.dodge()
+			await wait(STAGGER if has_twin else 0.6)
+		BattleEvent.Type.DAMAGED when event.amount <= 0:
+			show_text(tr("No effect"), view)
+			Audio.play_sfx(Audio.sounds.block)
 			await wait(STAGGER if has_twin else 0.6)
 		BattleEvent.Type.DAMAGED:
 			show_value(view, event.amount, false, event.is_critical)
@@ -207,8 +227,31 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 		BattleEvent.Type.ITEM_FOUND:
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
 
+## The skill goes back to its user.
+func play_reflection(from: BattlerView3D, to: BattlerView3D) -> void:
+	show_text(tr("Reflected!"), from)
+	from.flash(Color(0.6, 0.85, 1.0))
+	Audio.play_sfx(Audio.sounds.block)
+	await wait(0.35)
+	var vfx := get_vfx(current_action)
+	if vfx:
+		var targets: Array[BattlerView3D] = [to]
+		await stage.throw_projectiles(vfx, from, targets)
+		Audio.play_sfx(vfx.sound)
+		stage.play_vfx(vfx, to)
+
+## What poison and the like take in each turn.
+func play_weakening(event: BattleEvent, view: BattlerView3D) -> void:
+	show_value(view, event.amount, false)
+	view.flash(Color(0.55, 0.2, 0.7))
+	Audio.play_sfx(Audio.sounds.weaken)
+	if event.status:
+		await show_status_message(event, event.status.message_continuous_effect_ally, event.status.message_continuous_effect_enemy)
+	await wait(0.3)
+
 func play_action(action: BattleAction) -> void:
 	current_action = action
+	played_actions.append(action)
 	if action is BattleActionAttack or action is BattleActionDefend or action is BattleActionFocus:
 		messenger.hide()
 	elif action is BattleActionEscape:
@@ -259,7 +302,9 @@ func play_blow(view: BattlerView3D, is_critical: bool) -> void:
 
 func get_targets_label(action: BattleAction) -> String:
 	if action.targets.size() == 1:
-		return action.targets[0].name
+		var target := action.targets[0]
+		var names := target.status.filter(func(status: Status): return not status.is_dead_state).map(func(status: Status): return tr(status.name))
+		return "%s (%s)" % [target.name, ", ".join(names)] if names else target.name
 	var has_enemies := action.targets.any(func(battler: Battler): return battler is Enemy)
 	var has_players := action.targets.any(func(battler: Battler): return battler is Player)
 	if has_enemies and has_players:
@@ -305,10 +350,13 @@ func ask(_request: BattleRequest) -> BattleAction:
 	Audio.play_sfx(Audio.sounds.turn)
 	var menu := Step.FIGHT
 	var choice: BattleAction = null
+	var last: BattleAction = null
+	last_button = attack_button
 	while choice == null:
-		open_menu(menu)
+		open_menu(menu, last)
 		var answer: Variant = await answered
 		if answer is BattleAction:
+			last = answer
 			choice = await ask_targets(answer)
 		else:
 			menu = answer if answer is int else Step.FIGHT
@@ -319,16 +367,18 @@ func ask(_request: BattleRequest) -> BattleAction:
 	stage.camera.show_all()
 	return choice
 
-func open_menu(menu: Step) -> void:
+## Going back finds the cursor where it was: on the button of the menu, or on [param last].
+func open_menu(menu: Step, last: BattleAction = null) -> void:
+	step = menu
 	messenger.hide()
 	stage.camera.show_actor(stage.get_view(request.actor).global_position)
 	menu_fight.show()
 	set_fight_menu_enabled(menu == Step.FIGHT)
 	action_menu.visible = menu != Step.FIGHT
 	if menu == Step.FIGHT:
-		attack_button.grab_focus()
+		last_button.grab_focus()
 	else:
-		action_menu.open(get_menu_actions(menu))
+		action_menu.open(get_menu_actions(menu), last)
 
 func get_fight_buttons() -> Array[Button]:
 	return [attack_button, defend_button, focus_button, skills_button, items_button, swap_button, escape_button]
@@ -351,9 +401,11 @@ func get_menu_actions(menu: Step) -> Array[BattleAction]:
 	if menu == Step.PARTY:
 		return request.actions.filter(func(action: BattleAction): return action is BattleActionSwap)
 	if menu == Step.SKILLS:
-		# The strong ones go first.
+		# The strong ones go first when they are ready, and last while they charge.
 		var skills := request.actions.filter(func(action: BattleAction): return action is BattleActionSkill)
-		return skills.filter(action_menu.is_strong) + skills.filter(func(action: BattleAction): return not action.skill.is_strong)
+		var strong := skills.filter(action_menu.is_strong)
+		var normal := skills.filter(func(action: BattleAction): return not action.skill.is_strong)
+		return strong + normal if has_strong_move() else normal + strong
 	return request.actions.filter(func(action: BattleAction): return action is BattleActionItem)
 
 func has_strong_move() -> bool:
@@ -405,6 +457,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if request == null or UI.is_locked:
 		return
 	if event.is_action_pressed("cancel"):
+		if step == Step.FIGHT and target_groups.is_empty():
+			return
 		Audio.play_sfx(Audio.sounds.cancel)
 		answer_now(null)
 	elif target_groups:
@@ -417,7 +471,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			answer_now(target_groups[target_index])
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_on_battler_pressed(stage.find_battler(event.position))
-
 
 func move_target(step: int) -> void:
 	target_index = wrapi(target_index + step, 0, target_groups.size())
@@ -455,6 +508,7 @@ func _on_action_focused(action: BattleAction) -> void:
 
 func _on_fight_button_focused(button: Button) -> void:
 	if request:
+		last_button = button
 		messenger.hide()
 		if button == focus_button:
 			show_message(tr("The next move will be %s times as strong.") % str(find_action(BattleActionFocus).get_next_multiplier()))

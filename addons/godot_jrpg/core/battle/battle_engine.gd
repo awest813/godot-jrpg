@@ -122,7 +122,12 @@ func take_turn() -> void:
 		history.get_or_add(current_battler, []).append(action)
 	else:
 		add_event(BattleEvent.Type.TURN_SKIPPED, current_battler)
+	check_result()
+	# What follows happens when the actor is back in its place.
+	await present()
 
+	if result == Result.NONE and current_battler.is_alive():
+		regenerate(current_battler)
 	scheduler.refresh()
 	if current_battler.is_alive():
 		for status in current_battler.end_turn():
@@ -141,6 +146,53 @@ func perform(action: BattleAction) -> void:
 	power = 1.0
 	if actor.is_alive():
 		change_charge(actor, get_charge_gain(actor, action.get_charge(rules)))
+	if action.is_close():
+		for target in action.targets:
+			counter(target, actor)
+
+## Strikes back, by chance, at who came to attack. Nobody strikes back at that.
+func counter(battler: Battler, attacker: Battler) -> void:
+	if not battler.is_alive() or not attacker.is_alive() or is_ally(battler, attacker) or battler.is_stunned() \
+			or not roll_percentage(battler.get_counter_attack()):
+		return
+	var targets: Array[Battler] = [attacker]
+	add_event(BattleEvent.Type.COUNTERED, battler).action = BattleActionAttack.new(battler).with_targets(targets)
+	attack(battler, attacker)
+
+## Whether [param target] sends a skill of the other side back to its user.
+func reflect(target: Battler, user: Battler) -> bool:
+	if is_ally(target, user) or not roll_percentage(target.get_reflection()):
+		return false
+	add_event(BattleEvent.Type.REFLECTED, target).other = user
+	return true
+
+func is_ally(battler: Battler, other: Battler) -> bool:
+	return (battler is Player) == (other is Player)
+
+## What the battler gets back in each turn, or loses, like with poison. See [method Battler.get_hp_regen].
+func regenerate(battler: Battler) -> void:
+	var mp := get_part(battler.get_mp_regen(), battler.get_max_mp())
+	var mp_before := battler.current_mp
+	battler.current_mp += mp
+	if battler.current_mp != mp_before:
+		add_event(BattleEvent.Type.MP_CHANGED, battler).amount = battler.current_mp - mp_before
+	var hp := get_part(battler.get_hp_regen(), battler.get_max_hp())
+	var hp_before := battler.current_hp
+	if hp > 0 and hp_before < battler.get_max_hp():
+		battler.current_hp += hp
+		add_event(BattleEvent.Type.HEALED, battler).amount = battler.current_hp - hp_before
+	elif hp < 0:
+		battler.take_damage(-hp)
+		var event := add_event(BattleEvent.Type.WEAKENED, battler)
+		event.amount = -hp
+		event.status = battler.find_harmful_status()
+		if battler.current_hp <= 0:
+			kill(battler)
+
+## A percentage of a maximum: at least 1, unless it is 0.
+func get_part(percentage: int, maximum: int) -> int:
+	percentage = clampi(percentage, -100, 100)
+	return signi(percentage) * maxi(roundi(maximum * absi(percentage) / 100.0), 1)
 
 ## Returns what the current battler does, or null when it can't act.
 func choose_action() -> BattleAction:
@@ -280,6 +332,8 @@ func present() -> void:
 
 # --- What actions and effects do ---
 func attack(attacker: Battler, target: Battler) -> void:
+	if not target.is_alive() or not attacker.is_alive():
+		return
 	if is_attack_missed(attacker, target):
 		add_event(BattleEvent.Type.MISSED, target)
 		return
@@ -291,8 +345,19 @@ func attack(attacker: Battler, target: Battler) -> void:
 ## The chances go from 0 to 100.
 func add_status_by_chance(chances: Dictionary[Status, float], target: Battler) -> void:
 	for status in chances:
-		if target.is_alive() and roll(chances[status] / 100.0):
-			add_event(BattleEvent.Type.STATUS_ADDED, target).status = target.add_status(status, rng)
+		# Nobody tried to do it, so nothing tells that it failed.
+		if target.is_alive() and not target.is_immune_to(status) and roll(chances[status] / 100.0):
+			add_status(target, status)
+
+## Tries to give a status. [param chance] goes from 0 to 100.
+func add_status(target: Battler, status: Status, chance: float = 100.0) -> void:
+	if target.is_immune_to(status) or chance < 100.0 and not roll(chance / 100.0):
+		add_event(BattleEvent.Type.RESISTED, target).status = status
+	elif status.is_dead_state:
+		target.current_hp = 0
+		kill(target, status)
+	else:
+		add_event(BattleEvent.Type.STATUS_ADDED, target).status = target.add_status(status, rng)
 
 func damage(target: Battler, amount: int) -> void:
 	var lost := mini(amount, target.current_hp)
@@ -304,8 +369,20 @@ func damage(target: Battler, amount: int) -> void:
 	event.is_critical = is_last_hit_critical
 	is_last_hit_critical = false
 	if target.current_hp <= 0:
-		target.die()
-		add_event(BattleEvent.Type.DIED, target)
+		kill(target)
+	else:
+		end_status_by_damage(target, 100.0 * lost / target.get_max_hp())
+
+func kill(battler: Battler, dead_status: Status = null) -> void:
+	battler.die(dead_status)
+	add_event(BattleEvent.Type.DIED, battler)
+
+## A blow wakes up who sleeps. [param percentage] is the part of the HP that it took.
+func end_status_by_damage(battler: Battler, percentage: float) -> void:
+	for status: Status in battler.status.duplicate():
+		if status.is_ended_by_damage and percentage > 0.0 and percentage >= status.damage_percentage:
+			battler.remove_status(status)
+			add_event(BattleEvent.Type.STATUS_REMOVED, battler).status = status
 
 ## The multiplier for a blow or a cure of the current action. What was gathered by focusing is spent when the
 ## action ends, but only if something used it.
@@ -364,6 +441,10 @@ func delay_turn(target: Battler, ranks: float) -> void:
 # --- Chances ---
 func roll(chance: float) -> bool:
 	return rng.randf() < chance
+
+## From 0 to 100. What can't happen doesn't use up a random number.
+func roll_percentage(chance: int) -> bool:
+	return chance > 0 and roll(chance / 100.0)
 
 func is_attack_critical(attacker: Battler, defender: Battler) -> bool:
 	var param := FormulaCriticalChanceParameter.new()

@@ -112,7 +112,10 @@ func _physics_process(delta: float) -> void:
 
 func count_steps(distance: float) -> void:
 	step += distance / STEP_LENGTH
-	GameManager.steps_walked += int(step)
+	if step >= 1.0:
+		GameManager.steps_walked += int(step)
+		for member in GameManager.party.get_members():
+			member.walk(int(step))
 	step = fposmod(step, 1.0)
 	walked.emit(distance)
 

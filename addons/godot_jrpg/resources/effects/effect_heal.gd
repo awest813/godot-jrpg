@@ -3,6 +3,9 @@ class_name EffectHeal extends Effect
 @export var amount: int = 20
 
 func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = null):
+	# It takes more than that to get up: see [EffectStatusCure].
+	if not target.is_alive():
+		return
 	var before := target.current_hp
 	# The battler keeps the value inside its maximum HP.
 	target.current_hp += int(amount * engine.use_power()) if engine else amount

@@ -142,7 +142,7 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 - **Delay** comes from the speed (`FormulaTurnDelay`) and from `TraitTurnDelay`. Haste multiplies it by 0.5 and Slow by 2. A change in speed also moves the turn that is already waiting.
 - **Rank** is how heavy an action is. Attacks, skills and most items have 3 or less; give a powerful skill a higher `rank` so its user waits longer.
 - **`EffectTurnDelay`** pushes the target's next turn back, or brings it closer with a negative value.
-- **`request.preview(count, action, targets)`** returns the next turns if the actor chose that action. It runs the real scheduler on copies, so it is always right, except for what can't be known: misses and deaths.
+- **`request.preview(count, action, targets)`** returns the next turns if the actor chose that action. It runs the real scheduler on copies, so it is always right, except for what can't be known: misses, reflections and deaths.
 
 `TurnScheduler` is abstract, so another turn system can replace `CTBScheduler`.
 
@@ -152,7 +152,7 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 2. If a status stops the battler, the turn is skipped. If it forces an attack, the engine picks the target.
 3. Otherwise its controller answers a `BattleRequest`. The engine refuses an action that is not legal, and defends instead.
 4. The action is performed, and the presenter plays its events.
-5. The durations of the battler's status and buffs go down, and it goes back to the queue.
+5. Its regeneration heals it, or poison hurts it. Then the durations of its status and buffs go down, and it goes back to the queue.
 6. The battle ends when one side is dead. A victory gives the rewards.
 
 ### 2.4. Running Away
@@ -169,6 +169,16 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 - **Strong moves** are skills with `is_strong`. They need a full charge (`Battler.charge`, up to 100) and empty it. The charge grows by attacking, by focusing and most of all by receiving damage, as the `charge_on_...` values of the rules say. It stays between battles and in the saves. A battler without strong moves charges nothing and shows no bar.
 - **`EffectCharge`** fills or empties both, for an item or for an enemy that takes them away. **`TraitChargeRate`** changes how fast the charge grows, for a class or a ring.
 - **Enemies** focus with the tactic `Focus`. Together with a great blow one turn later, it warns the player to defend, as the Bone King does.
+
+### 2.6. Regeneration, Counter-Attacks and Reflection
+
+These stats are percentages, usually 0. Give them with the stats of an enemy, or with the *Sum* of a `TraitStat` in a class, an equipment or a status. A *Multiplier* does nothing to a 0.
+
+- **HP Regen** and **MP Regen** are the part of the maximum that comes back at the end of each of the battler's turns. When negative, it is lost, and it can kill.
+- **Counter-Attack** is the chance to strike back at an attack or a melee skill, also when it misses. Someone who can't act doesn't, and nobody strikes back at a counter-attack.
+- **Skill Reflection** is the chance to send a skill of the other side back to its user. It doesn't stop melee skills or items.
+- **`TraitAdditionalAttack`** gives more blows to the normal attack, and **`TraitElementOfAttack`** an element.
+- A damage trait with a *Multiplier* of 0 is an immunity. Otherwise a blow always takes 1 HP or more.
 
 ---
 
@@ -528,12 +538,12 @@ A `Status` is not a script with its own logic running in the background. It is a
     
 - **Payload (`TraitList`):** A list of modifiers that affect whoever holds it.
     
-- **Practical Example:** The "Poisoned" status doesn't have a `deal_damage()` function. It simply carries a `TraitEffectHPRegen` trait with a negative value (e.g., -10%).
+- **Practical Example:** The "Poisoned" status doesn't have a `deal_damage()` function. It simply carries a `TraitStat` of HP Regen with a negative *Sum* (e.g., -10, which is 10% of the maximum HP in each turn).
     
 
 ### 9.2. Application via Effects
 
-Statuses don't apply themselves. As seen in Chapter 8, Items and Skills have `Effects`. When a Fire Spell with a Burn chance is performed, the Engine calls `EffectStatusAdd`. This effect checks the success chance, reads the target's immunity in the `TraitAggregator`, and if successful, adds the `Status` Resource to the `Battler`'s active status list.
+Statuses don't apply themselves. As seen in Chapter 8, Items and Skills have `Effects`. When a Fire Spell with a Burn chance is performed, the Engine calls `EffectStatusAdd`. This effect reads the target's immunity in the `TraitAggregator`, rolls its `chance`, and if successful, adds the `Status` Resource to the `Battler`'s active status list.
 
 ### 9.3. The Magic of Temporary Recalculation
 
@@ -553,11 +563,14 @@ A duration counts the turns of the **battler that has the status**, not rounds.
 - Adding a status that is already there starts its duration again.
 - A status marked `is_battle_only` ends with the battle. The others, like Poisoned, go back to the map with the player.
 
-HP and MP regeneration traits, used by Poisoned and Burning, are not applied yet.
+A status can also end before its turns do:
+
+- **`is_ended_by_damage`**: with a blow that takes at least `damage_percentage` of the maximum HP, like waking up someone who sleeps. Poison doesn't count.
+- **`is_ended_by_steps`**: after that many steps on the map.
 
 ### 9.5. Conflict Resolution and Immunities
 
-To prevent a Final Boss from being instantly defeated by a Death spell, the framework supports preemptive blocking. Before an `EffectApplyStatus` pushes the `Status` to the entity, the code queries the defender's unified `all_traits` list looking for a `TraitStatusImmunity` matching that ID. If the Trait is found (injected by the Boss's race or an immunity ring), the effect is silently ignored (or raises an "Immune" flag for the UI to draw on screen).
+To prevent a Final Boss from being instantly defeated by a Death spell, give it a `TraitStatusCancel` with that status, in its own traits, its class or a ring. The status never enters its list, and the screen shows "No effect". `BrainTactics` and `BrainSkills` don't waste turns on it. The Bone King of the demo can't be poisoned.
 
 ---
 

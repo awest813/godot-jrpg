@@ -15,7 +15,7 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
    *Spawn Point*, in the inspector, is the name of the place where the player appears. **Add event > Place to arrive** makes one.
 5. Database > **Enemies** > New, then choose its *Visual* and its *Stats*.
 6. Database > **Battles** > New, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate 200** says
-   how often a party that chooses at random wins.
+   how often a party that attacks and uses skills without a plan wins.
 7. On the second map, **Add event > Enemy > your battle**. Turn off *Comes Back* for a boss.
 8. **Check the project**, and press F5.
 
@@ -33,7 +33,7 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - **Import character** makes a character from a 3D model (`.glb`, `.gltf`, `.fbx`), which must already be in the project.
   It guesses the animations by their names, sets the height, and changes the materials for the PS2 ones.
 - **Check the project** finds exits to nowhere, battles without enemies, missing files, animations and dialogue parts,
-  maps without a way in, and switches that nothing changes. It looks at the saved files.
+  maps without a way in, traits and effects that do nothing, and switches that nothing changes. It looks at the saved files.
 
 - **Classes**: *Levels* say how many class points each one takes and which skills it teaches. *Mastery Traits* stay when all
   are done. *Equipment* says what the class can wear; empty is everything. The commands *Teach a class* and *Change a
@@ -51,6 +51,8 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - *If*, *Ask with choices* and *Repeat* have their own commands inside.
 - The commands of a save point come with its scene. *Change it only here* makes a copy for this map.
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
+- In the list: Ctrl+C, Ctrl+V and Ctrl+D copy, paste and duplicate, Alt+Up and Alt+Down move, and Delete deletes. Copied
+  commands can be pasted in another event or map.
 - For conversations with many answers, use *Start a dialogue* with a file made in the screen Dialogue.
 
 ## Random battles and quests

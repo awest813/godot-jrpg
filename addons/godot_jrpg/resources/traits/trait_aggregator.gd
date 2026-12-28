@@ -27,7 +27,8 @@ func collect_traits():
 		if source == null: 
 			continue
 		for _trait in source.entries:
-			all_traits.entries.append(_trait)
+			if _trait:
+				all_traits.entries.append(_trait)
 
 ## Adds the base values of [member ItemEquippable.stats_modifiers].
 func add_equipment_stats(modifiers: Stats) -> void:
@@ -63,66 +64,54 @@ func get_sources():
 func get_stat_modified(target_stat_id: Stat.ID, base_value: float) -> int:
 	var sum: int = equipment_stats.get(target_stat_id, 0)
 	var mult: float = 1.0
-	
 	for _trait in all_traits.entries:
-		if _trait is TraitStat:
-			if _trait.stat.id == target_stat_id:
-				sum += _trait.sum
-				mult *= _trait.multiplier
-				
+		if _trait is TraitStat and _trait.stat and _trait.stat.id == target_stat_id:
+			sum += _trait.sum
+			mult *= _trait.multiplier
 	return int((base_value + sum) * mult)
 
-func get_elemental_damage_dealt_modified(target_element: Element, base_damage: float) -> int:
+## What the traits of a kind do to a damage: at least 1 is left, except when one of them makes it 0.
+## [param way] is -1 when their sums protect. Only the traits of [param element] count, if there is one.
+func modify_damage(type: Script, damage: float, way: int, element: Element = null) -> int:
 	var sum: int = 0
 	var mult: float = 1.0
-	
 	for _trait in all_traits.entries:
-		if _trait is TraitElementDamageDealt:
-			if _trait.element.name == target_element.name:
-				sum += _trait.sum
-				mult *= _trait.multiplier
-				
-	return max(int((base_damage + sum) * mult), 1)
-
-func get_elemental_damage_received_modified(target_element: Element, base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
-	for _trait in all_traits.entries:
-		if _trait is TraitElementDamageReceived:
-			if _trait.element.name == target_element.name:
-				sum += _trait.sum
-				mult *= _trait.multiplier
-				
-	return max(int((base_damage - sum) * mult), 1)
-
-func get_damage_dealt_modified(base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
-	for _trait in all_traits.entries:
-		if _trait is TraitDamageDealt:
+		if is_instance_of(_trait, type) and (element == null or _trait.element and _trait.element.name == element.name):
 			sum += _trait.sum
 			mult *= _trait.multiplier
-				
-	return max(int((base_damage + sum) * mult), 1)
+	if damage <= 0.0 or mult <= 0.0:
+		return 0
+	return maxi(int((damage + way * sum) * mult), 1)
 
-func get_damage_received_modified(base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
-	for _trait in all_traits.entries:
-		if _trait is TraitDamageReceived:
-			sum += _trait.sum
-			mult *= _trait.multiplier
+func get_damage_dealt_modified(damage: float) -> int:
+	return modify_damage(TraitDamageDealt, damage, 1)
 
-	return max(int((base_damage - sum) * mult), 1)
+func get_damage_received_modified(damage: float) -> int:
+	return modify_damage(TraitDamageReceived, damage, -1)
+
+func get_elemental_damage_dealt_modified(element: Element, damage: float) -> int:
+	return modify_damage(TraitElementDamageDealt, damage, 1, element)
+
+func get_elemental_damage_received_modified(element: Element, damage: float) -> int:
+	return modify_damage(TraitElementDamageReceived, damage, -1, element)
+
+func get_effect_damage_dealt_modified(damage: float) -> int:
+	return modify_damage(TraitEffectDamageDealt, damage, 1)
+
+func get_effect_damage_received_modified(damage: float) -> int:
+	return modify_damage(TraitEffectDamageReceived, damage, -1)
+
+func get_effect_elemental_damage_dealt_modified(element: Element, damage: float) -> int:
+	return modify_damage(TraitEffectElementDamageDealt, damage, 1, element)
+
+func get_effect_elemental_damage_received_modified(element: Element, damage: float) -> int:
+	return modify_damage(TraitEffectElementDamageReceived, damage, -1, element)
 
 func get_status_chance_on_attack() -> Dictionary[Status, float]:
 	var status_with_chance: Dictionary[Status, float] = {}
 	
 	for _trait in all_traits.entries:
-		if _trait is TraitStatusChanceAttack:
+		if _trait is TraitStatusChanceAttack and _trait.status:
 			var current_highest = status_with_chance.get(_trait.status, 0.0)
 			if _trait.chance > current_highest:
 				status_with_chance[_trait.status] = _trait.chance
@@ -133,58 +122,31 @@ func get_status_chance_on_defend() -> Dictionary[Status, float]:
 	var status_with_chance: Dictionary[Status, float] = {}
 	
 	for _trait in all_traits.entries:
-		if _trait is TraitStatusChanceDefend:
+		if _trait is TraitStatusChanceDefend and _trait.status:
 			var current_highest = status_with_chance.get(_trait.status, 0.0)
 			if _trait.chance > current_highest:
 				status_with_chance[_trait.status] = _trait.chance
 				
 	return status_with_chance
 
-func get_effect_elemental_damage_dealt_modified(target_element: Element, base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
-	for _trait in all_traits.entries:
-		if _trait is TraitEffectElementDamageDealt:
-			if _trait.element.name == target_element.name:
-				sum += _trait.sum
-				mult *= _trait.multiplier
-				
-	return max(int((base_damage + sum) * mult), 1)
+func is_status_canceled(status: Status) -> bool:
+	return all_traits.entries.any(func(_trait: Trait):
+		return _trait is TraitStatusCancel and _trait.status and _trait.status.name == status.name)
 
-func get_effect_elemental_damage_received_modified(target_element: Element, base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
+func get_attack_elements() -> Array[Element]:
+	var elements: Array[Element] = []
 	for _trait in all_traits.entries:
-		if _trait is TraitEffectElementDamageReceived:
-			if _trait.element.name == target_element.name:
-				sum += _trait.sum
-				mult *= _trait.multiplier
-				
-	return max(int((base_damage - sum) * mult), 1)
+		if _trait is TraitElementOfAttack and _trait.element:
+			elements.append(_trait.element)
+	return elements
 
-func get_effect_damage_dealt_modified(base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
+## How many times it hits with a normal attack.
+func get_attack_count() -> int:
+	var count: int = 1
 	for _trait in all_traits.entries:
-		if _trait is TraitEffectDamageDealt:
-			sum += _trait.sum
-			mult *= _trait.multiplier
-				
-	return max(int((base_damage + sum) * mult), 1)
-
-func get_effect_damage_received_modified(base_damage: float) -> int:
-	var sum: int = 0
-	var mult: float = 1.0
-	
-	for _trait in all_traits.entries:
-		if _trait is TraitEffectDamageReceived:
-			sum += _trait.sum
-			mult *= _trait.multiplier
-
-	return max(int((base_damage - sum) * mult), 1)
+		if _trait is TraitAdditionalAttack:
+			count += _trait.extra_attacks_number
+	return maxi(count, 1)
 
 func get_turn_delay_modified(base_delay: int) -> int:
 	var mult: float = 1.0

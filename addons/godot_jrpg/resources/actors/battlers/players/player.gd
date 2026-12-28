@@ -234,7 +234,7 @@ func rate_equipment(player: Player) -> float:
 			+ (player.get_accuracy() + player.get_evasion() + player.get_luck()) * 0.5
 
 func get_attack_elements() -> Array[Element]:
-	var result := elements.duplicate()
+	var result := super()
 	if equip.weapon.item:
 		for element in equip.weapon.item.elements:
 			if not result.has(element):

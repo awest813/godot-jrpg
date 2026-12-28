@@ -28,9 +28,9 @@ class_name Stats extends Resource
 @export var luck: Stat
 
 @export_group("Other Stats")
-## The hp regeneration rate. This stat is a percentage. Values greater than 100 will be considered 100.
+## The part of the maximum HP that the battler gets back in each of its turns, as a percentage. It loses them when it is negative.
 @export var hp_regen: Stat
-## The mp regeneration rate. This stat is a percentage. Values greater than 100 will be considered 100.
+## Like [member hp_regen], for the MP.
 @export var mp_regen: Stat
 ## The critical chance rate. This stat is a percentage. Values greater than 100 will be considered 100.
 @export var critical: Stat
@@ -38,9 +38,9 @@ class_name Stats extends Resource
 @export var critical_dodge: Stat
 ## The magical dodge chance rate. This stat is a percentage. Values greater than 100 will be considered 100.
 @export var effect_dodge: Stat
-## The reflection (skill) chance rate. This stat is a percentage. Values greater than 100 will be considered 100.
+## The chance to send a skill of the other side back to its user. This stat is a percentage. Values greater than 100 will be considered 100.
 @export var reflection: Stat
-## The counter-attack (attack) chance rate. This stat is a percentage. Values greater than 100 will be considered 100.
+## The chance to strike back at who attacks, if they come near. This stat is a percentage. Values greater than 100 will be considered 100.
 @export var counter_attack: Stat
 
 ## Internal cache for searches by name.
@@ -52,7 +52,6 @@ func get_stat_by_name(stat_name: StringName) -> Stat:
 		initialize_stat_map()
 	return stat_map.get(StringName(stat_name.to_lower().replace(" ", "_").replace("-", "_")))
 
-## Maps Stats to its IDs.
 ## Returns a copy whose stats can change, including what changed in this one during the game.
 func create_draft() -> Stats:
 	var draft := Stats.new()
@@ -69,6 +68,7 @@ func get_stat_names() -> Array:
 		initialize_stat_map()
 	return stat_map.keys()
 
+## Maps the names of the stats to them.
 func initialize_stat_map() -> void:
 	stat_map = {
 		## Main stats

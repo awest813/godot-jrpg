@@ -54,19 +54,19 @@ enum CountdownMoment {
 ## The chance to end the status in the period defined by [member duration_min] and [member
 ## duration_max].
 @export_range(0.0, 1.0, 0.01) var chance_to_end: float = 0.5
-## If the status is ended by a percentage of damage received by battler.
+## Whether a hard blow ends it, like waking up someone who sleeps.
 @export var is_ended_by_damage: bool = false:
 	set(v):
 		is_ended_by_damage = v
 		notify_property_list_changed()
-## The percentage of damage the battler must receive to end the status.
+## The part of the maximum HP that a single blow must take. With 0, any blow ends it.
 @export_range(0.0, 100.0, 0.1) var damage_percentage: float = 0.0
 ## If the status is ended by the number of steps in the map.
 @export var is_ended_by_steps: bool = false:
 	set(v):
 		is_ended_by_steps = v
 		notify_property_list_changed()
-## The number of steps to dissipate status.
+## The number of steps to dissipate status. Only the ones that leave the battle with the player count them.
 @export_range(0, 1000000, 1) var steps: int = 0
 
 @export_group("Messages")
@@ -74,9 +74,9 @@ enum CountdownMoment {
 @export var message_ally_affected: String
 # The message when enemy is affected.
 @export var message_enemy_affected: String
-# The message when the effect continues to affect the ally.
+# The message when it takes HP from the ally, in each turn.
 @export var message_continuous_effect_ally: String
-# The message when the effect continues to affect the enemy.
+# The message when it takes HP from the enemy, in each turn.
 @export var message_continuous_effect_enemy: String
 ## The message when the status dissipates on ally.
 @export var message_restore_ally: String
@@ -85,6 +85,8 @@ enum CountdownMoment {
 
 ## How many of the battler's own turns are left. -1 is forever.
 var turns_left: int = -1
+## How many steps on the map are left, if [member is_ended_by_steps].
+var steps_left: int = 0
 ## Whether it was there when the current turn started. See [method Battler.begin_turn].
 var is_counting: bool = false
 ## The path of the resource this status was copied from. See [method create_runtime_copy].
@@ -95,6 +97,7 @@ func create_runtime_copy() -> Status:
 	var copy: Status = duplicate()
 	copy.definition_path = definition_path if definition_path else resource_path
 	copy.turns_left = turns_left
+	copy.steps_left = steps_left if definition_path else steps
 	copy.is_counting = is_counting
 	if turns_left == -1 and definition_path == "":
 		copy.turns_left = get_longest_duration()

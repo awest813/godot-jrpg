@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="Resource_l2pm2"]
 script = ExtResource("4_t4ngv")
 stat = ExtResource("5_173t2")
-multiplier = -0.1
+sum = -6
 metadata/_custom_type_script = "uid://cuqvw14m0anvs"
 
 [sub_resource type="Resource" id="Resource_gf7wd"]
@@ -25,7 +25,8 @@ traits = SubResource("Resource_gf7wd")
 icon = ExtResource("1_rkiud")
 duration_min = 3
 duration_max = 5
-steps = 10
+is_ended_by_steps = true
+steps = 60
 message_ally_affected = "is burning!"
 message_enemy_affected = "is burning!"
 message_continuous_effect_ally = "burns..."

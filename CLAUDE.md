@@ -65,6 +65,7 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - **`CTBScheduler`** — turns as in FFX: the wait is the delay (from speed, haste and slow) times the action's `rank`. The preview runs the same code on copies (`Battler.create_draft()`), so an effect that changes speed, status or turns needs a `forecast()`.
 - **`BattleActionSwap`** — a member of `Party.reserve` takes the actor's place and acts in the same turn. It changes `engine.players`, never the party. `engine.fought` has everyone who took part.
 - **Focus and strong moves** — `Battler.focus` multiplies the next action that calls `engine.use_power()`: any new effect whose amount should grow must call it. A `Skill.is_strong` needs `Battler.charge` at 100. Change them with `engine.change_focus()` and `change_charge()`.
+- **Status and counters** — effects give a status with `engine.add_status()`, which checks `TraitStatusCancel`, and kill with `engine.kill()`. `engine.perform()` lets the targets of an action that `is_close()` strike back; `take_turn()` applies `regenerate()` (poison is a negative HP Regen).
 - **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
 
 - **`BattleStage3D`** (`nodes/battle/stage/`) — a scene with the scenery and the places of both sides, set in `BattleSettings.stage`. It has a `BattlerView3D` per battler and a `BattleCamera3D`. The map leaves the tree during a battle.

@@ -56,6 +56,7 @@ base_value = 17
 script = ExtResource("9_e8fe8")
 display_name = "Counter-Attack"
 id = 15
+base_value = 20
 
 [sub_resource type="Resource" id="Resource_id8xu"]
 script = ExtResource("9_e8fe8")

@@ -20,7 +20,7 @@
 
 ## Returns who takes the next [param count] turns, without changing anything. During a turn it starts
 ## with the turn after it, as if the current battler did [param action] to [param targets]. It assumes
-## that actions hit, that nobody dies, and that later turns are normal ones.
+## that actions hit and nobody sends them back, that nobody dies, and that later turns are normal ones.
 @abstract func preview(count: int, action: BattleAction = null, targets: Array[Battler] = []) -> Array[Battler]
 
 ## Returns a copy of the battler that an action may change while it is being previewed. See

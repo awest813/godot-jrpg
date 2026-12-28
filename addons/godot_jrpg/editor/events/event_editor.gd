@@ -47,12 +47,12 @@ func build() -> void:
 	add_button.icon = get_theme_icon("Add", "EditorIcons")
 	add_button.about_to_popup.connect(fill_menu)
 	bar.add_child(add_button)
-	up_button = make_button(bar, "Move up", "MoveUp", _on_move_pressed.bind(-1))
-	down_button = make_button(bar, "Move down", "MoveDown", _on_move_pressed.bind(1))
-	duplicate_button = make_button(bar, "Duplicate", "Duplicate", _on_duplicate_pressed)
-	copy_button = make_button(bar, "Copy", "ActionCopy", _on_copy_pressed)
-	paste_button = make_button(bar, "Paste", "ActionPaste", _on_paste_pressed)
-	delete_button = make_button(bar, "Delete", "Remove", _on_delete_pressed)
+	up_button = make_button(bar, "Move up (Alt+Up)", "MoveUp", _on_move_pressed.bind(-1))
+	down_button = make_button(bar, "Move down (Alt+Down)", "MoveDown", _on_move_pressed.bind(1))
+	duplicate_button = make_button(bar, "Duplicate (Ctrl+D)", "Duplicate", _on_duplicate_pressed)
+	copy_button = make_button(bar, "Copy (Ctrl+C)", "ActionCopy", _on_copy_pressed)
+	paste_button = make_button(bar, "Paste (Ctrl+V)", "ActionPaste", _on_paste_pressed)
+	delete_button = make_button(bar, "Delete (Delete)", "Remove", _on_delete_pressed)
 	title_label = Label.new()
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -105,6 +105,10 @@ func is_foreign() -> bool:
 		return false
 	var root := EditorInterface.get_edited_scene_root()
 	return root != null and list.resource_path.get_slice("::", 0) != root.scene_file_path
+
+## Chests, exits, enemies... already do something without commands.
+func has_own_action() -> bool:
+	return target is Node and JRPGLibrary.get_class_of(target) != &"MapEvent3D"
 
 ## A place in the tree: the list that is in [param owner], or the target itself without an owner.
 func get_list(place: Dictionary) -> Resource:
@@ -200,7 +204,8 @@ func refresh() -> void:
 		root.set_metadata(0, {place = get_root_place(), index = -1, command = null})
 		add_rows(root, get_root_place())
 		if root.get_child_count() == 0:
-			title_label.text += " - nothing happens yet. Add a command."
+			title_label.text += " - nothing happens yet. Add a command." if not has_own_action() \
+					else " - what it does is in the inspector. Commands added here run too."
 	if selected:
 		select(selected)
 	update_buttons()
@@ -248,8 +253,12 @@ func update_buttons() -> void:
 	var can_add := target != null and not is_foreign()
 	add_button.disabled = not can_add
 	paste_button.disabled = not can_add or clipboard == null
-	for button: Button in [up_button, down_button, duplicate_button, delete_button, copy_button]:
-		button.disabled = not is_command
+	delete_button.disabled = not is_command
+	duplicate_button.disabled = not is_command or row.command == null
+	up_button.disabled = not is_command or row.index == 0
+	down_button.disabled = not is_command or row.index >= get_commands(row.place).size() - 1
+	# Copying changes nothing, so it also works with the commands of another scene.
+	copy_button.disabled = row.is_empty() or row.command == null
 
 ## After the selected command, at the end of the selected branch, or at the end of everything.
 func get_insert_point() -> Dictionary:
@@ -317,6 +326,21 @@ func drop_row(at: Vector2, data: Variant) -> void:
 	else:
 		move(from.place, from.index, row.place, row.index if tree.get_drop_section_at_position(at) < 0 else row.index + 1)
 
+## The button that a key presses in the tree, or null.
+func get_shortcut_button(event: InputEventKey) -> Button:
+	if event.is_command_or_control_pressed():
+		match event.keycode:
+			KEY_C: return copy_button
+			KEY_V: return paste_button
+			KEY_D: return duplicate_button
+	elif event.alt_pressed:
+		match event.keycode:
+			KEY_UP: return up_button
+			KEY_DOWN: return down_button
+	elif event.keycode == KEY_DELETE:
+		return delete_button
+	return null
+
 # --- Signals ---
 func _on_selection_changed() -> void:
 	var nodes := EditorInterface.get_selection().get_selected_nodes()
@@ -339,8 +363,11 @@ func _on_property_edited(_property: String) -> void:
 	refresh()
 
 func _on_tree_gui_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_DELETE and not delete_button.disabled:
-		_on_delete_pressed()
+	if not event is InputEventKey or not event.pressed:
+		return
+	var button := get_shortcut_button(event)
+	if button and not button.disabled:
+		button.pressed.emit()
 		tree.accept_event()
 
 func _on_move_pressed(way: int) -> void:

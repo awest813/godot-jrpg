@@ -11,7 +11,8 @@ const READY_COLOR := Color(1.0, 0.86, 0.45)
 
 @onready var grid: GridContainer = %ActionsGrid
 
-func open(actions: Array[BattleAction]) -> void:
+## [param chosen] gets the cursor, or the first one that can be used.
+func open(actions: Array[BattleAction], chosen: BattleAction = null) -> void:
 	for button in grid.get_children():
 		grid.remove_child(button)
 		button.queue_free()
@@ -27,7 +28,10 @@ func open(actions: Array[BattleAction]) -> void:
 		button.focus_entered.connect(action_focused.emit.bind(action))
 		grid.add_child(button)
 	if grid.get_child_count() > 0:
-		grid.get_child(0).grab_focus()
+		var index := actions.find(chosen)
+		if index < 0:
+			index = actions.find_custom(func(action: BattleAction): return action.can_use())
+		grid.get_child(maxi(index, 0)).grab_focus()
 
 func is_strong(action: BattleAction) -> bool:
 	return action is BattleActionSkill and action.skill.is_strong

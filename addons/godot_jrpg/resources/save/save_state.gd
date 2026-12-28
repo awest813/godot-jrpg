@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 8
+const CURRENT_VERSION := 9
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -73,6 +73,9 @@ func migrate() -> void:
 			for player: Dictionary in party_data.get(list, []):
 				player["charge"] = 0
 		version = 8
+	if version == 8:
+		# Version 9 has the steps that a status has left. Without them, it starts again.
+		version = 9
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -169,7 +172,7 @@ func store_player(player: Player) -> Dictionary:
 		"growth": growth,
 		"modifiers": modifiers,
 		"equip": equip,
-		"status": player.status.map(func(s: Status): return [get_id(s), s.turns_left]),
+		"status": player.status.map(func(s: Status): return [get_id(s), s.turns_left, s.steps_left]),
 		"skills": player.skills.map(get_id),
 		"grimoire": player.grimoire.skills.map(get_id) if player.grimoire else [],
 		"class": get_id(player.player_class),
@@ -207,6 +210,8 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 		if status:
 			status = status.create_runtime_copy()
 			status.turns_left = entry[1]
+			if entry.size() > 2:
+				status.steps_left = entry[2]
 			player.status.append(status)
 	player.skills.assign(data.skills.map(load_id).filter(func(skill): return skill != null))
 	if player.grimoire:

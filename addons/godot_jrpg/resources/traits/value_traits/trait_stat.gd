@@ -2,6 +2,8 @@
 ## This trait defines multiplicative modifiers for core actor/enemy stats.
 class_name TraitStat extends TraitValue
 
+const EDITOR_REQUIRED: PackedStringArray = ["stat"]
+
 ## The core statistic to be modified.
 @export var stat: Stat
 ## The multiplier applied to the base parameter.

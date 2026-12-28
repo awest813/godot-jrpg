@@ -4,6 +4,7 @@ class_name BattlerView3D extends Node3D
 const RUN_SPEED := 9.0
 const FLASH_TIME := 0.28
 const DEATH_TIME := 0.9
+const SHADOW := 0.7
 ## How far a hit pushes the body, in metres.
 const RECOIL := 0.18
 
@@ -115,6 +116,7 @@ func gather_focus() -> void:
 func finish_action() -> void:
 	visual.set_trails(false)
 	if is_down:
+		await return_body()
 		return
 	if global_position.distance_to(home) > 0.1:
 		visual.play(CharacterVisual3D.RUN, 1.4)
@@ -122,6 +124,23 @@ func finish_action() -> void:
 		await move_to(home)
 	global_rotation.y = home_rotation
 	rest()
+
+## Someone who fell far from their place, because a target struck back.
+func return_body() -> void:
+	if global_position.distance_to(home) <= 0.1:
+		return
+	if visible:
+		await fade(1.0, 0.0, 0.3)
+	global_position = home
+	global_rotation.y = home_rotation
+	if visible:
+		await fade(0.0, 1.0, 0.3)
+
+func fade(from: float, to: float, time: float) -> void:
+	var tween := create_tween()
+	tween.tween_method(visual.set_fade, from, to, time)
+	tween.parallel().tween_property(shadow, "strength", to * SHADOW, time)
+	await tween.finished
 
 func move_to(point: Vector3) -> void:
 	if move_tween:
@@ -206,16 +225,14 @@ func die() -> void:
 	pose = CharacterVisual3D.BATTLE_IDLE
 	await wait(visual.play_once(CharacterVisual3D.KO, &"") * 0.8)
 	if battler is Enemy:
-		var tween := create_tween()
-		tween.tween_method(visual.set_fade, 1.0, 0.0, DEATH_TIME)
-		tween.parallel().tween_property(shadow, "strength", 0.0, DEATH_TIME)
-		await tween.finished
+		await fade(1.0, 0.0, DEATH_TIME)
 		hide()
 
 func revive() -> void:
 	is_down = false
 	show()
 	visual.set_fade(1.0)
+	shadow.strength = SHADOW
 	if not visual.play_once(CharacterVisual3D.GET_UP, get_pose(), 0.1, 1.6):
 		rest()
 

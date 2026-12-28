@@ -1,6 +1,8 @@
 ## This trait defines how much damage is taken from a specific element for an effect.
 class_name TraitEffectElementDamageDealt extends TraitValue
 
+const EDITOR_REQUIRED: PackedStringArray = ["element"]
+
 ## Reference to your custom Element Resource (e.g., Fire.tres, Ice.tres)
 @export var element: Element
 ## Damage multiplier: 

@@ -62,7 +62,7 @@ Run button, status-on-hit and status-on-defend chances, skill/equipment restrict
 regeneration, reflection, counter-attack, step-based status expiry, play time and step counters, and
 switches (saved, but no command reads or writes them). Enemies only basic-attack random targets.
 
-Since then: run, switches, enemy skills, status on hit and on defend, and the restriction traits work.
+Since then all of it works.
 
 ### 2.4 Architecture problems for 3D
 
@@ -268,7 +268,7 @@ Still open: run the benchmark on integrated graphics, to fix the renderer and bu
 - The preview assumes that the action hits and nobody dies.
 - There is no Fight/Run menu before each turn. Escape comes in M4.
 - The reinforcement learning controllers were removed. A `Brain` and `HeadlessPresenter` do that job now.
-- Regeneration, poison damage and the other parts of section 2.3 are still for M4.
+- Regeneration, poison damage and the other parts of section 2.3 were left for M4, and are done.
 
 - Definition/runtime split, versioned saves, scene-flow service.
 - Presenter and request interfaces, new command execution, `HeadlessPresenter`.

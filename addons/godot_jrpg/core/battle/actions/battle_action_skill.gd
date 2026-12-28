@@ -21,6 +21,9 @@ func get_charge(rules: BattleRules) -> int:
 func uses_focus() -> bool:
 	return true
 
+func is_close() -> bool:
+	return skill.is_melee
+
 func can_use() -> bool:
 	return skill.can_pay_cost(actor)
 
@@ -31,7 +34,12 @@ func perform(engine: BattleEngine) -> void:
 	if skill.is_strong:
 		engine.add_event(BattleEvent.Type.CHARGE_CHANGED, actor).amount = -Battler.MAX_CHARGE
 	for target in targets:
-		if can_affect(target):
+		if not can_affect(target):
+			continue
+		if not is_close() and engine.reflect(target, actor):
+			if actor.is_alive():
+				skill.apply_effects(actor, actor, engine)
+		else:
 			skill.apply_effects(target, actor, engine)
 
 func forecast(scheduler: TurnScheduler, _targets: Array[Battler]) -> void:

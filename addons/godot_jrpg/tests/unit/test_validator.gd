@@ -107,3 +107,32 @@ func test_finds_broken_recipes() -> void:
 	validator.check_resource(recipe)
 	check_eq(find(validator.problems, "part of the recipe is empty").size(), 1, "an empty part")
 	check_eq(find(validator.problems, "makes nothing").size(), 1, "no result")
+
+func test_finds_mistakes_in_traits_effects_and_loot() -> void:
+	var validator := JRPGValidator.new()
+	var status := Status.new()
+	status.traits = TraitList.new()
+	var regeneration := TraitStat.new()
+	regeneration.stat = Stat.new()
+	regeneration.stat.display_name = "HP Regen"
+	regeneration.stat.id = Stat.ID.HP_REGEN
+	regeneration.multiplier = -0.2
+	status.traits.entries = [null, TraitStatusCancel.new(), regeneration]
+	validator.check_resource(status)
+	check_eq(find(validator.problems, "empty trait").size(), 1, "an empty trait")
+	check_eq(find(validator.problems, "\"Status\" is empty").size(), 1, "an immunity to nothing")
+	check_eq(find(validator.problems, "HP Regen starts at 0").size(), 1, "a poison that does nothing")
+	var skill := Skill.new()
+	skill.used_on = Skill.USED_ON.BATTLE
+	skill.targets = Target.new()
+	skill.effects = EffectList.new()
+	skill.effects.entries = [EffectStatModifier.new(), EffectStatusAdd.new(), null]
+	validator.problems.clear()
+	validator.check_resource(skill)
+	check_eq(find(validator.problems, "never ends").size(), 1, "a change forever")
+	check_eq(find(validator.problems, "empty").size(), 2, "an empty effect and an empty status")
+	var enemy := Enemy.new()
+	enemy.loot = [null]
+	validator.problems.clear()
+	validator.check_resource(enemy)
+	check_eq(find(validator.problems, "Loot").size(), 1, "an empty loot")

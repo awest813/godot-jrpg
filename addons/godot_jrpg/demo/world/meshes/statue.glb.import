@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bstatuemeshes"
-path=""
+path="res://.godot/imported/statue.glb-c8fb0fbc8e146801e5900b2d18265195.scn"
 
 [deps]
 
 source_file="res://addons/godot_jrpg/demo/world/meshes/statue.glb"
-dest_files=[]
+dest_files=["res://.godot/imported/statue.glb-c8fb0fbc8e146801e5900b2d18265195.scn"]
 
 [params]
 
@@ -41,21 +41,20 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"trim": {
+"marble": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/trim.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/trim.tres"
+"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/marble.tres",
+"use_external/path": "uid://bmarblemater"
 },
 "stone": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/stone.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/stone.tres"
+"use_external/path": "uid://bltl2ytm5xca"
 },
-"marble": {
+"trim": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/marble.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/marble.tres"
-}
+"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/trim.tres",
+"use_external/path": "uid://b7raywjq82ak"
 }
 }
 }

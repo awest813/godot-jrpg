@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bcampmeshes"
-path=""
+path="res://.godot/imported/camp.glb-2eb84ad6624aff511cadde6e024d123f.scn"
 
 [deps]
 
 source_file="res://addons/godot_jrpg/demo/world/meshes/camp.glb"
-dest_files=[]
+dest_files=["res://.godot/imported/camp.glb-2eb84ad6624aff511cadde6e024d123f.scn"]
 
 [params]
 
@@ -41,31 +41,30 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"rock": {
+"bark": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/rock.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/rock.tres"
-},
-"mat": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/mat.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/mat.tres"
+"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/bark.tres",
+"use_external/path": "uid://b4xcetjgbhuk"
 },
 "canvas": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/canvas.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/canvas.tres"
+"use_external/path": "uid://bcanvasmater"
+},
+"mat": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/mat.tres",
+"use_external/path": "uid://bsitmatmater"
+},
+"rock": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/rock.tres",
+"use_external/path": "uid://bxae1sc1uqkt"
 },
 "wood": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/wood.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/wood.tres"
-},
-"bark": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://addons/godot_jrpg/demo/world/materials/bark.tres",
-"use_external/path": "res://addons/godot_jrpg/demo/world/materials/bark.tres"
-}
+"use_external/path": "uid://b46a2g7i64uh"
 }
 }
 }

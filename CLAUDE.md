@@ -51,7 +51,8 @@ Registered in `project.godot`. These are always available globally:
 - **`MenuManager`** — stack-based menu system. Menus push/pop on a stack; manages process mode and focus history.
 - **`SceneFlow`** — the only place that changes scenes: `change_scene()`, `start_battle()`, spawn points and fades.
 - **`EventRunner`** — runs `CommandList` resources sequentially, awaiting commands marked `is_wait`.
-- **`Audio`**, **`UI`**, **`VFXManager`** — audio playback, UI helpers, and visual effects.
+- **`Audio`** — music with fades (`play_music()`, `play_jingle()`, `get_music_state()`), sounds and the ambience of maps. `Audio.sounds` is the `SystemSounds` of the game. Null is silent.
+- **`UI`**, **`VFXManager`** — UI helpers and visual effects.
 
 ### Battle System
 
@@ -136,6 +137,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - 3D surfaces use `resources/shaders/ps2/`: lighting per vertex, and baked shading in the vertex colours.
 - `PhantomCamera3D` moves itself below a spring arm at runtime: keep a reference to it, don't look it up by path.
 - The meshes of the demo are made by the scripts in the `source/` folders: change the script, not the `.glb`.
+- Music and sounds are made by the scripts in `assets/audio/source/`: change the script, not the `.ogg` or `.wav`.
 - `demo/look_test/` is a test room and benchmark.
 
 ### Item / Equipment / Inventory

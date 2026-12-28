@@ -24,8 +24,7 @@ func setup(settings: BattleSettings) -> void:
 	move_child(stage, 0)
 	stage.setup(engine.players, engine.enemies, settings.enemies)
 	ui.setup(stage, engine.players)
-	if settings.music:
-		Audio.play_music(settings.music)
+	Audio.play_music(settings.music if settings.music else Audio.sounds.battle_music)
 
 ## Plays the battle and returns how it ended.
 func run() -> BattleEngine.Result:

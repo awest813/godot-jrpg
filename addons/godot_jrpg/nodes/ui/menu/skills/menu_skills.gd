@@ -96,12 +96,12 @@ func get_button_for_skill(target_skill: Skill) -> SkillButton:
 func _on_skill_clicked(skill: Skill):
 	if skill.used_on == Skill.USED_ON.BATTLE:
 		print("[Skill] This skill can't be used in menu.")
-		Audio.play_sfx(Audio.sfx_bank_ui.bank["cancel"])
+		Audio.play_sfx(Audio.sounds.cancel)
 		return
 		
 	if caster.current_mp < skill.mp_cost:
 		print("[Skill] You don't have necessary MP!")
-		Audio.play_sfx(Audio.sfx_bank_ui.bank["cancel"])
+		Audio.play_sfx(Audio.sounds.cancel)
 		return
 
 	# Without a target, the caster uses it on themselves.
@@ -113,7 +113,7 @@ func _on_skill_clicked(skill: Skill):
 	match skill.targets.side:
 		Target.Side.ENEMIES:
 			print("[Skill] Invalid target.")
-			Audio.play_sfx(Audio.sfx_bank_ui.bank["cancel"])
+			Audio.play_sfx(Audio.sounds.cancel)
 			return
 		Target.Side.SELF:
 			apply_skill_effect(skill, caster)

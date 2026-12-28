@@ -5,6 +5,7 @@ const EDITOR_MENU := "Party/Heal everybody"
 const EDITOR_TEXT := "Heal everybody"
 
 func execute(_context: CommandContext) -> void:
+	Audio.play_sfx(Audio.sounds.heal)
 	for player in GameManager.party.get_members():
 		player.status.clear()
 		player.refresh_traits()

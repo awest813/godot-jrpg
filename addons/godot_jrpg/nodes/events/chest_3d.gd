@@ -23,5 +23,6 @@ func get_commands() -> CommandList:
 
 func start(player: Node3D = null) -> void:
 	if can_start():
+		Audio.play_sfx(Audio.sounds.chest)
 		create_tween().tween_property(lid, "rotation_degrees:x", OPEN_ANGLE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	super(player)

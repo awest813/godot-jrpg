@@ -153,9 +153,11 @@ func use(item: Item, targets: Array[Player]) -> bool:
 	var helped := targets.filter(item.is_useful)
 	if helped.is_empty():
 		description.text = tr("It would do nothing now.")
+		Audio.play_sfx(Audio.sounds.denied)
 		return false
 	for target: Player in helped:
 		item.apply_effects(target)
+	Audio.play_sfx(item.vfx.sound if item.vfx and item.vfx.sound else Audio.sounds.heal)
 	item.consume(party.inventory)
 	update_members()
 	return true

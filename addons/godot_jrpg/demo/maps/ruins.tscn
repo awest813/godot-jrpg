@@ -30,6 +30,10 @@
 [ext_resource type="Script" uid="uid://c6puhul80h8vg" path="res://addons/godot_jrpg/resources/events/commands/system/command_quest.gd" id="quest"]
 [ext_resource type="Resource" uid="uid://bw607uektdbj" path="res://addons/godot_jrpg/demo/quests/kings_rest.tres" id="main"]
 [ext_resource type="Script" uid="uid://clmof8x0ukh8o" path="res://addons/godot_jrpg/nodes/camera/camera_zone_3d.gd" id="zone"]
+[ext_resource type="Resource" uid="uid://b2catieqi2rn" path="res://addons/godot_jrpg/resources/audio/music/ruins.tres" id="music"]
+[ext_resource type="Resource" uid="uid://bc0d2vdfenid" path="res://addons/godot_jrpg/resources/audio/ambience/cave.tres" id="ambience"]
+[ext_resource type="Resource" uid="uid://bcpopyhkpen8" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_stone.tres" id="steps"]
+[ext_resource type="Script" uid="uid://dti01311ogtty" path="res://addons/godot_jrpg/resources/events/commands/audio/command_stop_music.gd" id="hush"]
 
 [sub_resource type="BoxShape3D" id="zonebox"]
 size = Vector3(9, 4, 9)
@@ -88,12 +92,18 @@ script = ExtResource("e22")
 target_path = "res://addons/godot_jrpg/demo/ending/ending.tscn"
 fade_time = 3.0
 
+[sub_resource type="Resource" id="hush1"]
+script = ExtResource("hush")
+
 [sub_resource type="Resource" id="r9"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("cam1"), SubResource("r4"), SubResource("r30"), SubResource("r31"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
+commands = Array[ExtResource("e7")]([SubResource("hush1"), SubResource("cam1"), SubResource("r4"), SubResource("r30"), SubResource("r31"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
 
 [node name="Ruins" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The King's Rest"
+footstep = ExtResource("steps")
+ambience = ExtResource("ambience")
+music = ExtResource("music")
 default_spawn = NodePath("Spawns/FromRoad")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]

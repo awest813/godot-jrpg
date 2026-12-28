@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://dqvc0ky01aql4" path="res://addons/godot_jrpg/nodes/characters/character_visual_3d.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://oojgjja8t8xi" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.glb" id="2"]
+[ext_resource type="Resource" uid="uid://bohcv4k50heb" path="res://addons/godot_jrpg/resources/audio/sfx/battle/hit_blade.tres" id="snd"]
 
 [node name="SkeletonMinion" type="Node3D"]
 script = ExtResource("1")
+attack_sound = ExtResource("snd")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 scale = Vector3(0.75, 0.75, 0.75)

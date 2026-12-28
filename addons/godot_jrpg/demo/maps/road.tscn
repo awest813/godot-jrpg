@@ -25,6 +25,10 @@
 [ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e23"]
 [ext_resource type="PackedScene" uid="uid://be7iylodvqn8" path="res://addons/godot_jrpg/nodes/events/encounter_zone_3d.tscn" id="zone"]
 [ext_resource type="Resource" uid="uid://biqvp5yvi5sq" path="res://addons/godot_jrpg/demo/battle/tall_grass.tres" id="grass"]
+[ext_resource type="Resource" uid="uid://blhvav4wki8i" path="res://addons/godot_jrpg/resources/audio/music/field.tres" id="music"]
+[ext_resource type="Resource" uid="uid://bw8c4utw8i50" path="res://addons/godot_jrpg/resources/audio/ambience/birds.tres" id="ambience"]
+[ext_resource type="Resource" uid="uid://bbofoldokfn2" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_dirt.tres" id="steps"]
+[ext_resource type="Resource" uid="uid://b382hks5wtnb" path="res://addons/godot_jrpg/resources/audio/sfx/map/door.tres" id="door"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e5")
@@ -51,6 +55,9 @@ size = Vector3(5, 3, 7)
 
 [node name="Road" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The Old Road"
+footstep = ExtResource("steps")
+ambience = ExtResource("ambience")
+music = ExtResource("music")
 default_spawn = NodePath("Spawns/FromTown")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -142,6 +149,7 @@ spawn_point = &"FromRoad"
 
 [node name="ToRuins" parent="Events" instance=ExtResource("e23")]
 position = Vector3(0, 0, -58.6)
+sound = ExtResource("door")
 target_map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
 spawn_point = &"FromRoad"
 

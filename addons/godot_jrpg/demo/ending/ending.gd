@@ -2,6 +2,7 @@
 extends Control
 
 @export var title_scene: PackedScene
+@export var music: Music
 @export var scroll_time: float = 26.0
 
 @onready var text: Label = %Text
@@ -12,6 +13,7 @@ var is_leaving: bool = false
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.INTRO)
 	GameManager.can_act = false
+	Audio.play_music(music)
 	text.position.y = size.y
 	var tween := create_tween()
 	tween.tween_property(text, "position:y", (size.y - text.size.y) / 2.0 if text.size.y < size.y else size.y - text.size.y - 24.0, scroll_time)

@@ -33,6 +33,9 @@
 [ext_resource type="Resource" uid="uid://bgyrd3y0xt3n" path="res://addons/godot_jrpg/demo/actors/classes/woodcutter.tres" id="woodcutter"]
 [ext_resource type="Resource" uid="uid://b5373s1a7rwl" path="res://addons/godot_jrpg/demo/actors/classes/mage.tres" id="mage"]
 [ext_resource type="Resource" uid="uid://bsp1h77wbl2g" path="res://addons/godot_jrpg/demo/actors/classes/scout.tres" id="scout"]
+[ext_resource type="Resource" uid="uid://bv18gu5l1x8m" path="res://addons/godot_jrpg/resources/audio/music/town.tres" id="music"]
+[ext_resource type="Resource" uid="uid://bw8c4utw8i50" path="res://addons/godot_jrpg/resources/audio/ambience/birds.tres" id="ambience"]
+[ext_resource type="Resource" uid="uid://bbofoldokfn2" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_dirt.tres" id="steps"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -245,6 +248,9 @@ commands = Array[ExtResource("e7")]([SubResource("r19"), SubResource("r20")])
 
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
+footstep = ExtResource("steps")
+ambience = ExtResource("ambience")
+music = ExtResource("music")
 default_spawn = NodePath("Spawns/Start")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]

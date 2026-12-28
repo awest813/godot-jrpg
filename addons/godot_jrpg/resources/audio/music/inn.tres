@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Music" format=3 uid="uid://bsngs5ig8alu"]
+
+[ext_resource type="Script" uid="uid://r2amrohijk15" path="res://addons/godot_jrpg/resources/audio/music/music.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://bbmhvwwgqkqb0" path="res://addons/godot_jrpg/assets/audio/music/inn.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+volume_db = 1.0
+loop = false

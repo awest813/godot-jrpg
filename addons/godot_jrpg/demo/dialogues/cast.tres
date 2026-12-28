@@ -6,16 +6,22 @@
 [ext_resource type="Texture2D" uid="uid://csg1onw8d8ivp" path="res://addons/godot_jrpg/demo/characters/faces/villager.png" id="villager"]
 [ext_resource type="Texture2D" uid="uid://c1pdbenjv4bi4" path="res://addons/godot_jrpg/demo/characters/faces/traveler.png" id="traveler"]
 [ext_resource type="Texture2D" uid="uid://cg5afbbd4qo6k" path="res://addons/godot_jrpg/demo/characters/faces/skeleton_warrior.png" id="skeleton_warrior"]
+[ext_resource type="Texture2D" uid="uid://bokhx6vfd5c0f" path="res://addons/godot_jrpg/demo/characters/faces/knight.png" id="face_knight"]
+[ext_resource type="Texture2D" uid="uid://bv5482uekfajm" path="res://addons/godot_jrpg/demo/characters/faces/barbarian.png" id="face_barbarian"]
+[ext_resource type="Texture2D" uid="uid://ou1afuoxquv" path="res://addons/godot_jrpg/demo/characters/faces/mage.png" id="face_mage"]
+[ext_resource type="Texture2D" uid="uid://bxcwjkkj0cv5e" path="res://addons/godot_jrpg/demo/characters/faces/rogue.png" id="face_rogue"]
 
 [sub_resource type="Resource" id="p0"]
 script = ExtResource("s")
 name = "Maro"
+voice_pitch = 0.75
 face = ExtResource("scholar")
 color = Color(0.75, 0.85, 1, 1)
 
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("s")
 name = "Tam"
+voice_pitch = 0.9
 face = ExtResource("villager")
 color = Color(0.8, 1, 0.75, 1)
 
@@ -28,27 +34,60 @@ color = Color(1, 0.8, 0.65, 1)
 [sub_resource type="Resource" id="p3"]
 script = ExtResource("s")
 name = "Hunter"
+voice_pitch = 0.8
 face = ExtResource("traveler")
 color = Color(0.8, 1, 0.75, 1)
 
 [sub_resource type="Resource" id="p4"]
 script = ExtResource("s")
 name = "Merchant"
+voice_pitch = 1.1
 face = ExtResource("villager")
 color = Color(1, 0.8, 0.65, 1)
 
 [sub_resource type="Resource" id="p5"]
 script = ExtResource("s")
 name = "Child"
+voice_pitch = 1.6
 face = ExtResource("villager")
 color = Color(1, 0.8, 0.95, 1)
 
 [sub_resource type="Resource" id="p6"]
 script = ExtResource("s")
 name = "Bone King"
+voice_pitch = 0.5
 face = ExtResource("skeleton_warrior")
 color = Color(1, 0.45, 0.4, 1)
 
+[sub_resource type="Resource" id="v0"]
+script = ExtResource("s")
+name = "Rowan"
+face = ExtResource("face_knight")
+voice_pitch = 0.9
+
+[sub_resource type="Resource" id="v1"]
+script = ExtResource("s")
+name = "Brandt"
+face = ExtResource("face_barbarian")
+voice_pitch = 0.65
+
+[sub_resource type="Resource" id="v2"]
+script = ExtResource("s")
+name = "Lyra"
+face = ExtResource("face_mage")
+voice_pitch = 1.3
+
+[sub_resource type="Resource" id="v3"]
+script = ExtResource("s")
+name = "Wren"
+face = ExtResource("face_rogue")
+voice_pitch = 1.2
+
+[sub_resource type="Resource" id="v4"]
+script = ExtResource("s")
+name = "Old sign"
+voice_pitch = 0.0
+
 [resource]
 script = ExtResource("c")
-speakers = Array[ExtResource("s")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6")])
+speakers = Array[ExtResource("s")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("v0"), SubResource("v1"), SubResource("v2"), SubResource("v3"), SubResource("v4")])

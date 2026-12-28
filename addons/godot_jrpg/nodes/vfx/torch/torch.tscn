@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://be8dhev1yge48" path="res://addons/godot_jrpg/nodes/vfx/torch/torch_light.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bl6qv8l30sna3" path="res://addons/godot_jrpg/assets/sprites/vfx/soft_dot.png" id="2"]
+[ext_resource type="AudioStream" uid="uid://i2tv1md75amx" path="res://addons/godot_jrpg/assets/audio/sfx/ambience/torch.ogg" id="sound"]
 
 [sub_resource type="StandardMaterial3D" id="Flame"]
 transparency = 1
@@ -84,3 +85,11 @@ fixed_fps = 30
 visibility_aabb = AABB(-1.5, -0.3, -1.5, 3, 4, 3)
 process_material = SubResource("EmberProcess")
 draw_pass_1 = SubResource("EmberQuad")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("sound")
+volume_db = -8.0
+unit_size = 2.5
+max_distance = 14.0
+autoplay = true
+bus = &"SFX"

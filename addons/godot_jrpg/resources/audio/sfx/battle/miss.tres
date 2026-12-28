@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SFX" format=3 uid="uid://b8t2bf8530xk"]
+
+[ext_resource type="Script" uid="uid://bv8reig1fhqiw" path="res://addons/godot_jrpg/resources/audio/sfx/sfx.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://drqov08phb7gn" path="res://addons/godot_jrpg/assets/audio/sfx/battle/miss.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+volume_db = -8.0
+pitch_variation = 0.04

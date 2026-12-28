@@ -75,8 +75,11 @@ func test_walking_starts_a_battle_and_comes_back() -> void:
 	Input.action_press("up")
 	check(await wait_until(func(): return GameManager.game_state in [GameManager.GameStates.BATTLE, GameManager.GameStates.BATTLE_ACT]), "a battle starts")
 	Input.action_release("up")
+	check(await wait_until(func(): return Audio.music == Audio.sounds.battle_music), "with its music")
 	check(await wait_until(func(): return GameManager.game_state == GameManager.GameStates.MAP and map.is_inside_tree() and not SceneFlow.is_changing, 40.0), "the battle ends on the map")
 	check_eq(GameManager.quests.get_step_number(hunt), 2, "the victory counts for the hunt")
+	check_eq(Audio.music, map.music, "the music of the map is back")
+	check_eq(Audio.ambience, map.ambience, "and the sound of the place")
 	check(GameManager.steps_walked > steps, "the steps are counted")
 	check_near(map.random_encounters.danger, 0.0, "the danger starts again", 0.05)
 

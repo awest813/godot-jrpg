@@ -172,7 +172,9 @@ func _on_row_pressed(stuff: Stuff) -> void:
 	amount_bar.hide()
 	if get_max_amount(stuff) > 0:
 		go_to_amount()
-	elif is_selling:
+		return
+	Audio.play_sfx(Audio.sounds.denied)
+	if is_selling:
 		description.text = tr("Nobody here wants this.")
 	elif party.inventory.get_amount(stuff) >= Shop.MAX_AMOUNT:
 		description.text = tr("You can't carry more.")
@@ -180,6 +182,7 @@ func _on_row_pressed(stuff: Stuff) -> void:
 		description.text = tr("You don't have enough %s.") % tr(GameManager.money_name)
 
 func _on_confirm_pressed() -> void:
+	Audio.play_sfx(Audio.sounds.buy)
 	if is_selling:
 		shop.sell(party, chosen, amount)
 		var index := things.find(chosen)

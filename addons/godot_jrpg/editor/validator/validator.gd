@@ -30,7 +30,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable"]:
+	for type: StringName in [&"Quest", &"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable", &"Music", &"SFX"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -91,6 +91,9 @@ func check_resource(resource: Resource) -> void:
 		check_quest(resource)
 	elif JRPGLibrary.is_a(resource, &"EncounterTable"):
 		check_encounters(resource)
+	elif JRPGLibrary.is_a(resource, &"Music") or JRPGLibrary.is_a(resource, &"SFX"):
+		if resource.get("stream") == null:
+			add(Severity.ERROR, "It has no file to play")
 	elif JRPGLibrary.is_a(resource, &"SpeakerCast"):
 		check_cast(resource)
 	elif JRPGLibrary.is_a(resource, &"Party"):
@@ -206,7 +209,8 @@ func check_cast(cast: Resource) -> void:
 			add(Severity.WARNING, "%s is twice in the list" % speaker.get("name"))
 		else:
 			names.append(speaker.get("name"))
-			if speaker.get("face") == null:
+			# What has no voice is a thing, like a sign.
+			if speaker.get("face") == null and speaker.get("voice_pitch") > 0.0:
 				add(Severity.WARNING, "%s has no face" % speaker.get("name"))
 
 ## What a character wears at the start must be something that their class can use.

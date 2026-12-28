@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="SystemSounds" format=3 uid="uid://bmpjqbvvper3"]
+
+[ext_resource type="Script" uid="uid://c2gxa2r1p5nll" path="res://addons/godot_jrpg/resources/audio/system_sounds.gd" id="main"]
+[ext_resource type="Resource" uid="uid://chr3rr5i45n03" path="res://addons/godot_jrpg/resources/audio/sfx/ui/cursor.tres" id="sfx_ui_cursor"]
+[ext_resource type="Resource" uid="uid://bjagqv44h4i64" path="res://addons/godot_jrpg/resources/audio/sfx/ui/select.tres" id="sfx_ui_select"]
+[ext_resource type="Resource" uid="uid://c8n6ex642wvef" path="res://addons/godot_jrpg/resources/audio/sfx/ui/cancel.tres" id="sfx_ui_cancel"]
+[ext_resource type="Resource" uid="uid://bku8xjgd1dfh" path="res://addons/godot_jrpg/resources/audio/sfx/ui/denied.tres" id="sfx_ui_denied"]
+[ext_resource type="Resource" uid="uid://bi5xihejvk6n" path="res://addons/godot_jrpg/resources/audio/sfx/ui/equip.tres" id="sfx_ui_equip"]
+[ext_resource type="Resource" uid="uid://b5uqykvdu0ef" path="res://addons/godot_jrpg/resources/audio/sfx/ui/buy.tres" id="sfx_ui_buy"]
+[ext_resource type="Resource" uid="uid://bqthad5vk1wv" path="res://addons/godot_jrpg/resources/audio/sfx/ui/save.tres" id="sfx_ui_save"]
+[ext_resource type="Resource" uid="uid://bfg43yqt1vdl" path="res://addons/godot_jrpg/resources/audio/sfx/ui/text.tres" id="sfx_ui_text"]
+[ext_resource type="Resource" uid="uid://bbofoldokfn2" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_dirt.tres" id="sfx_map_step_dirt"]
+[ext_resource type="Resource" uid="uid://bkb7lkpuod0k" path="res://addons/godot_jrpg/resources/audio/sfx/map/chest.tres" id="sfx_map_chest"]
+[ext_resource type="Resource" uid="uid://byq1xykwn857" path="res://addons/godot_jrpg/resources/audio/sfx/map/encounter.tres" id="sfx_map_encounter"]
+[ext_resource type="Resource" uid="uid://bm8vn542u5hk" path="res://addons/godot_jrpg/resources/audio/sfx/battle/boost.tres" id="sfx_battle_boost"]
+[ext_resource type="Resource" uid="uid://b6dithmgp1ik" path="res://addons/godot_jrpg/resources/audio/music/item_found.tres" id="music_item_found"]
+[ext_resource type="Resource" uid="uid://bvdjsj8xmj3c" path="res://addons/godot_jrpg/resources/audio/music/quest_done.tres" id="music_quest_done"]
+[ext_resource type="Resource" uid="uid://bsngs5ig8alu" path="res://addons/godot_jrpg/resources/audio/music/inn.tres" id="music_inn"]
+[ext_resource type="Resource" uid="uid://be1hko4m1j44" path="res://addons/godot_jrpg/resources/audio/sfx/battle/hit.tres" id="sfx_battle_hit"]
+[ext_resource type="Resource" uid="uid://be3v1thgw44k" path="res://addons/godot_jrpg/resources/audio/sfx/battle/critical.tres" id="sfx_battle_critical"]
+[ext_resource type="Resource" uid="uid://b8t2bf8530xk" path="res://addons/godot_jrpg/resources/audio/sfx/battle/miss.tres" id="sfx_battle_miss"]
+[ext_resource type="Resource" uid="uid://bgfwkqdon0vq" path="res://addons/godot_jrpg/resources/audio/sfx/battle/block.tres" id="sfx_battle_block"]
+[ext_resource type="Resource" uid="uid://blo402wlge4v" path="res://addons/godot_jrpg/resources/audio/sfx/battle/defend.tres" id="sfx_battle_defend"]
+[ext_resource type="Resource" uid="uid://bpfnr8bedsgg" path="res://addons/godot_jrpg/resources/audio/sfx/battle/cast.tres" id="sfx_battle_cast"]
+[ext_resource type="Resource" uid="uid://b1yk8tfrop5t" path="res://addons/godot_jrpg/resources/audio/sfx/battle/heal.tres" id="sfx_battle_heal"]
+[ext_resource type="Resource" uid="uid://b4s7r2fp1gar" path="res://addons/godot_jrpg/resources/audio/sfx/battle/weaken.tres" id="sfx_battle_weaken"]
+[ext_resource type="Resource" uid="uid://bigwmdlg7efc" path="res://addons/godot_jrpg/resources/audio/sfx/battle/fall_down.tres" id="sfx_battle_fall_down"]
+[ext_resource type="Resource" uid="uid://bb01l2v5co8c" path="res://addons/godot_jrpg/resources/audio/sfx/battle/enemy_down.tres" id="sfx_battle_enemy_down"]
+[ext_resource type="Resource" uid="uid://b1xgeyyen8et" path="res://addons/godot_jrpg/resources/audio/sfx/battle/turn.tres" id="sfx_battle_turn"]
+[ext_resource type="Resource" uid="uid://bln4ssyaofyx" path="res://addons/godot_jrpg/resources/audio/sfx/battle/swap.tres" id="sfx_battle_swap"]
+[ext_resource type="Resource" uid="uid://bombas588y2s" path="res://addons/godot_jrpg/resources/audio/sfx/battle/escape.tres" id="sfx_battle_escape"]
+[ext_resource type="Resource" uid="uid://btcv81ulmh6n" path="res://addons/godot_jrpg/resources/audio/music/level_up.tres" id="music_level_up"]
+[ext_resource type="Resource" uid="uid://b0daoj4jqigy" path="res://addons/godot_jrpg/resources/audio/music/title.tres" id="music_title"]
+[ext_resource type="Resource" uid="uid://bwm71oap1kcn" path="res://addons/godot_jrpg/resources/audio/music/battle.tres" id="music_battle"]
+[ext_resource type="Resource" uid="uid://bwtfy3103fx7" path="res://addons/godot_jrpg/resources/audio/music/victory.tres" id="music_victory"]
+[ext_resource type="Resource" uid="uid://bkr37un8tthw" path="res://addons/godot_jrpg/resources/audio/music/game_over.tres" id="music_game_over"]
+
+[resource]
+script = ExtResource("main")
+cursor = ExtResource("sfx_ui_cursor")
+select = ExtResource("sfx_ui_select")
+cancel = ExtResource("sfx_ui_cancel")
+denied = ExtResource("sfx_ui_denied")
+equip = ExtResource("sfx_ui_equip")
+buy = ExtResource("sfx_ui_buy")
+save = ExtResource("sfx_ui_save")
+text = ExtResource("sfx_ui_text")
+footstep = ExtResource("sfx_map_step_dirt")
+chest = ExtResource("sfx_map_chest")
+encounter = ExtResource("sfx_map_encounter")
+quest_news = ExtResource("sfx_battle_boost")
+item_found = ExtResource("music_item_found")
+quest_done = ExtResource("music_quest_done")
+inn = ExtResource("music_inn")
+hit = ExtResource("sfx_battle_hit")
+critical = ExtResource("sfx_battle_critical")
+miss = ExtResource("sfx_battle_miss")
+block = ExtResource("sfx_battle_block")
+defend = ExtResource("sfx_battle_defend")
+cast = ExtResource("sfx_battle_cast")
+heal = ExtResource("sfx_battle_heal")
+boost = ExtResource("sfx_battle_boost")
+weaken = ExtResource("sfx_battle_weaken")
+player_down = ExtResource("sfx_battle_fall_down")
+enemy_down = ExtResource("sfx_battle_enemy_down")
+turn = ExtResource("sfx_battle_turn")
+swap = ExtResource("sfx_battle_swap")
+escape = ExtResource("sfx_battle_escape")
+money = ExtResource("sfx_ui_buy")
+level_up = ExtResource("music_level_up")
+title_music = ExtResource("music_title")
+battle_music = ExtResource("music_battle")
+victory_music = ExtResource("music_victory")
+game_over_music = ExtResource("music_game_over")

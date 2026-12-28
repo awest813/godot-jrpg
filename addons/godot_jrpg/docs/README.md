@@ -666,36 +666,28 @@ For camera control on the map — whether following the player smoothly, focusin
 
 Just like the character stats and items, the audio system in this framework avoids hardcoded node dependencies. It uses a strictly Data-Driven approach managed by a global Singleton, ensuring that sound effects and music can be configured by sound designers without altering game logic.
 
-#### 12.1. Data-Driven Audio (Resources)
+#### 12.1. Sounds and Tunes (Resources)
 
-Instead of attaching standard `AudioStreamPlayer` nodes directly to scenes and hardcoding their streams, the framework wraps audio data within custom Resources: `SFX` and `Music`.
+- **`SFX`** is a sound with its volume and pitch. `pitch_variation` changes it a bit each time, for steps and blows.
+- **`Music`** is a tune, or the sound of a place. It repeats from `loop_start`, so an introduction is heard once. The way the file was imported doesn't matter.
 
-- **Encapsulation:** Each resource holds the `AudioStream` alongside its default `volume_db`, `pitch_scale`, and the target audio bus (`"SFX"` or `"Music"`).
-    
-- **Designer Freedom:** This allows a sound designer to tweak the exact volume and pitch of a specific sound effect (like a sword slash) directly in the Godot Inspector. When the engine plays this resource, it automatically respects these pre-configured values.
-    
+#### 12.2. The Sounds of the Game
 
-#### 12.2. Audio Banks
+`SystemSounds` (`resources/audio/system_sounds.tres`) has what the game plays by itself: menus, steps, blows, the title, the battles, the victory and the short tunes. `Audio.sounds` is the one in use. A game can have its own in the project settings: **Godot Jrpg > Game > Sounds**.
 
-To organize a large scale of sounds, the framework utilizes `AudioBank` resources (extended into `SFXBank` and `MusicBank`).
+Other things have their own sound: `Map3D` (`music`, `ambience`, `footstep`), `BattleSettings.music`, `VFX.sound` for skills and items, `WeaponType.sound`, `CharacterVisual3D.attack_sound` for enemies, `MapExit3D.sound` and `Speaker.voice_pitch`.
 
-- **Dictionary Grouping:** These banks are essentially dictionaries (`Dictionary[String, SFX]` or `Dictionary[String, Music]`) that group related sounds together.
-    
-- **Contextual Loading:** You can have specific banks for different contexts (e.g., `sfx_bank_ui.tres` for menu blips, or `sfx_bank_battle.tres` for combat sounds). This makes it trivial to retrieve a sound by a semantic string key (like `"hit"` or `"cursor_move"`) without worrying about absolute file paths.
-    
+#### 12.3. The `Audio` Autoload
 
-#### 12.3. The Global Audio Manager (Autoload)
+- `play_sfx(sfx)` plays a sound, and `play_sfx_3d(sfx, position)` plays it at a place of the map. Null is silent.
+- `play_music(music)` changes the music with a fade. The same one goes on. `stop_music()` ends it.
+- `play_jingle(music)` plays a short tune while the music gets quiet.
+- `play_ambience(music)` is for the sound of a place. The map does it.
+- `get_music_state()` and `restore_music()` go back to where a tune was. `SceneFlow` uses them around a battle.
 
-The actual playback is orchestrated by the `Audio` Autoload (`audio.gd`), which acts as the global sound manager. It handles non-spatial Sound Effects and Background Music using two distinct architectural approaches:
+#### 12.4. The Files
 
-- **SFX Playback (`play_sfx`):** Sound effects often overlap (e.g., multiple characters taking damage simultaneously). When `play_sfx(sfx)` is called, the manager dynamically instantiates a new `AudioStreamPlayer` node, assigns the resource's properties, and adds it to the tree. Once the sound finishes playing, the node safely destroys itself (`queue_free()`). This ensures overlapping without audio clipping or memory leaks.
-    
-- **Music Playback (`play_music`):** Unlike SFX, background music requires a single, continuous stream. The `play_music(music)` function reuses a dedicated `music_player` node. If a track is already playing, it automatically stops the current stream, assigns the new `Music` resource parameters, and starts the new track, ensuring only one background song plays at a time.
-    
-
-#### 12.4. Sounds in the Map
-
-`Audio.play_sfx_3d(sfx, position)` plays a sound at a position of the map, and removes the player at the end.
+`assets/audio/source/` has two scripts that make them. `make_music.py` has the notes of the tunes, and `make_sounds.py` makes the sounds from noise and waves. Change the script, not the file. The cursor, select and cancel sounds are the only ones that don't come from there.
 
 ---
 ### 13. Visual Effects (VFX) System

@@ -121,6 +121,7 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			turn_list.show_order(event.battler, event.turn_order)
 			set_active(event.battler)
 			show_message(tr("%s takes the place of %s.") % [battler_name, event.other.name])
+			Audio.play_sfx(Audio.sounds.swap)
 			await stage.swap(event.other, event.battler)
 		BattleEvent.Type.TURN_SKIPPED:
 			await show_message(tr("%s can't act.") % battler_name, 1.0)
@@ -128,15 +129,19 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await play_action(event.action)
 		BattleEvent.Type.MISSED:
 			show_text(tr("Miss"), view)
+			Audio.play_sfx(Audio.sounds.miss)
 			view.dodge()
 			await wait(STAGGER if has_twin else 0.6)
 		BattleEvent.Type.DAMAGED:
 			show_value(view, event.amount, false, event.is_critical)
+			play_blow(view, event.is_critical)
 			stage.play_vfx(VFXManager.vfx_bank_battle.bank["hit"], view)
 			stage.play_impact(stage.get_view(current_action.actor) if current_action else null, view, event.is_critical)
 			await wait(STAGGER if has_twin else 0.6)
 		BattleEvent.Type.HEALED:
 			show_value(view, event.amount, true)
+			if get_vfx(current_action) == null or get_vfx(current_action).sound == null:
+				Audio.play_sfx(Audio.sounds.heal)
 			await wait(STAGGER if has_twin else 0.6)
 		BattleEvent.Type.STATUS_ADDED:
 			await show_status_message(event, event.status.message_ally_affected, event.status.message_enemy_affected)
@@ -144,12 +149,15 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await show_status_message(event, event.status.message_restore_ally, event.status.message_restore_enemy)
 		BattleEvent.Type.STAT_CHANGED:
 			if event.amount != 0:
+				Audio.play_sfx(Audio.sounds.boost if event.amount > 0 else Audio.sounds.weaken)
 				var text := tr("%s: %s rose.") if event.amount > 0 else tr("%s: %s fell.")
 				await show_message(text % [battler_name, tr(event.stat.display_name)], 0.8)
 		BattleEvent.Type.TURN_DELAYED:
 			var text := tr("%s's next turn was pushed back.") if event.amount > 0 else tr("%s's next turn comes sooner.")
+			Audio.play_sfx(Audio.sounds.weaken if event.amount > 0 else Audio.sounds.boost)
 			await show_message(text % battler_name, 0.8)
 		BattleEvent.Type.DIED:
+			Audio.play_sfx(Audio.sounds.enemy_down if event.battler is Enemy else Audio.sounds.player_down)
 			await view.die()
 		BattleEvent.Type.ESCAPE_FAILED:
 			await show_message(tr("The way is blocked!"), 1.0)
@@ -159,20 +167,25 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 				var party: Array[Battler] = []
 				party.assign(players)
 				stage.celebrate(party)
+				Audio.play_music(Audio.sounds.victory_music, 0.15)
 				await show_message(tr("Victory!"), 2.0)
 			elif event.result == BattleEngine.Result.ESCAPED:
+				Audio.play_sfx(Audio.sounds.escape)
 				for player in players:
 					stage.get_view(player).flee()
 				await show_message(tr("Got away!"), 1.0)
 			else:
 				await wait(1.5)
 		BattleEvent.Type.MONEY_EARNED:
+			Audio.play_sfx(Audio.sounds.money)
 			await show_message(tr("Earned %d %s.") % [event.amount, GameManager.money_name], 1.5)
 		BattleEvent.Type.XP_EARNED:
 			await show_message(tr("Party earned %d XP.") % event.amount, 1.5)
 		BattleEvent.Type.LEVELED_UP:
+			Audio.play_jingle(Audio.sounds.level_up)
 			await show_message(tr("%s reached level %d!") % [battler_name, event.amount], 1.5)
 		BattleEvent.Type.CLASS_LEVELED_UP:
+			Audio.play_jingle(Audio.sounds.level_up)
 			await show_message(tr("%s: %s level %d!") % [battler_name, tr(event.player_class.name), event.amount], 1.5)
 			for skill in event.skills:
 				await show_message(tr("%s learned %s!") % [battler_name, tr(skill.display_name)], 1.5)
@@ -187,19 +200,43 @@ func play_action(action: BattleAction) -> void:
 		await show_message(tr("%s looks for a way out...") % action.actor.name, 0.8)
 	else:
 		show_message(tr(action.get_label()))
+	var vfx := get_vfx(action)
+	if action is BattleActionDefend:
+		Audio.play_sfx(Audio.sounds.defend)
+	elif action is BattleActionSkill and not action.skill.is_melee:
+		Audio.play_sfx(vfx.start_sound if vfx and vfx.start_sound else Audio.sounds.cast)
+	elif vfx:
+		Audio.play_sfx(vfx.start_sound)
 	await stage.start_action(action)
-	var vfx: VFX = null
-	if action is BattleActionSkill:
-		vfx = action.skill.vfx
-	elif action is BattleActionItem:
-		vfx = action.item.vfx
-	elif action is BattleActionAttack and action.actor is Player and action.actor.equip.weapon.item:
-		vfx = action.actor.equip.weapon.item.vfx
 	if vfx:
 		var targets := stage.get_views(action.targets)
 		await stage.throw_projectiles(vfx, stage.get_view(action.actor), targets)
+		Audio.play_sfx(vfx.sound)
 		for target in targets:
 			stage.play_vfx(vfx, target)
+
+func get_vfx(action: BattleAction) -> VFX:
+	if action is BattleActionSkill:
+		return action.skill.vfx
+	if action is BattleActionItem:
+		return action.item.vfx
+	if action is BattleActionAttack and action.actor is Player and action.actor.equip.weapon.item:
+		return action.actor.equip.weapon.item.vfx
+	return null
+
+## The weapon, and what happened to it. A spell has its own sound, which was already heard.
+func play_blow(view: BattlerView3D, is_critical: bool) -> void:
+	var action := current_action
+	if action is BattleActionAttack or action is BattleActionSkill and action.skill.is_melee:
+		var weapon: Weapon = action.actor.equip.weapon.item if action.actor is Player else null
+		var sound: SFX = weapon.weapon_type.sound if weapon and weapon.weapon_type else stage.get_view(action.actor).visual.attack_sound
+		Audio.play_sfx(sound if sound else Audio.sounds.hit)
+	elif get_vfx(action) == null or get_vfx(action).sound == null:
+		Audio.play_sfx(Audio.sounds.hit)
+	if is_critical:
+		Audio.play_sfx(Audio.sounds.critical)
+	if view.pose == CharacterVisual3D.DEFEND:
+		Audio.play_sfx(Audio.sounds.block)
 
 func get_targets_label(action: BattleAction) -> String:
 	if action.targets.size() == 1:
@@ -246,6 +283,7 @@ func wait(seconds: float) -> void:
 func ask(_request: BattleRequest) -> BattleAction:
 	request = _request
 	actor_name.text = request.actor.name
+	Audio.play_sfx(Audio.sounds.turn)
 	var menu := Step.FIGHT
 	var choice: BattleAction = null
 	while choice == null:
@@ -340,7 +378,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if request == null or UI.is_locked:
 		return
 	if event.is_action_pressed("cancel"):
-		Audio.play_sfx(Audio.sfx_bank_ui.bank["cancel"])
+		Audio.play_sfx(Audio.sounds.cancel)
 		answer_now(null)
 	elif target_groups:
 		if event.is_action_pressed("ui_left", true) or event.is_action_pressed("ui_up", true):
@@ -348,7 +386,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_right", true) or event.is_action_pressed("ui_down", true):
 			move_target(1)
 		elif event.is_action_pressed("action") or event.is_action_pressed("ui_accept"):
-			Audio.play_sfx(Audio.sfx_bank_ui.bank["select"])
+			Audio.play_sfx(Audio.sounds.select)
 			answer_now(target_groups[target_index])
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_on_battler_pressed(stage.find_battler(event.position))
@@ -356,7 +394,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func move_target(step: int) -> void:
 	target_index = wrapi(target_index + step, 0, target_groups.size())
-	Audio.play_sfx(Audio.sfx_bank_ui.bank["cursor"])
+	Audio.play_sfx(Audio.sounds.cursor)
 	focus_target()
 	get_viewport().set_input_as_handled()
 

@@ -55,10 +55,12 @@ func create_label(text: String) -> void:
 
 func _on_save_selected(path: String) -> void:
 	GameManager.save_game(path)
+	Audio.play_sfx(Audio.sounds.save)
 	list_saves()
 	options_list.get_child(-1).get_child(0).grab_focus()
 
 func _on_new_file_button_pressed():
 	GameManager.save_game("")
+	Audio.play_sfx(Audio.sounds.save)
 	list_saves()
 	options_list.get_child(-1).get_child(0).grab_focus()

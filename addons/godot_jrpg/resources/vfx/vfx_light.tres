@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://diobl2lg54y6d" path="res://addons/godot_jrpg/resources/vfx/vfx.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://b1f46wpyrn6l" path="res://addons/godot_jrpg/nodes/vfx/vfx_light.tscn" id="2"]
+[ext_resource type="Resource" uid="uid://bol4856t8xro" path="res://addons/godot_jrpg/resources/audio/sfx/battle/light.tres" id="snd"]
 
 [resource]
 script = ExtResource("1")
 vfx_node = ExtResource("2")
+sound = ExtResource("snd")

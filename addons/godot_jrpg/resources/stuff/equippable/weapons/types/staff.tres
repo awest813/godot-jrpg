@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="WeaponType" format=3 uid="uid://brpk657bs0k2"]
 
 [ext_resource type="Script" uid="uid://b3e4khmkglbj0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/weapon_type.gd" id="1_518g6"]
+[ext_resource type="Resource" uid="uid://b6pkiq8m68wf" path="res://addons/godot_jrpg/resources/audio/sfx/battle/hit_blunt.tres" id="snd"]
 
 [resource]
 script = ExtResource("1_518g6")
 name = "Staff"
+sound = ExtResource("snd")

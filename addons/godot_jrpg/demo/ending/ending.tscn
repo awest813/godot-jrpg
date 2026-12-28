@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dhva6doqjr83k" path="res://addons/godot_jrpg/demo/ending/ending.gd" id="main"]
 [ext_resource type="PackedScene" uid="uid://daeh6hcpb60r1" path="res://addons/godot_jrpg/nodes/ui/title_menu/title_menu.tscn" id="title"]
 [ext_resource type="PackedScene" uid="uid://b7h6yegvoxf1" path="res://addons/godot_jrpg/demo/world/backdrop.tscn" id="backdrop"]
+[ext_resource type="Resource" uid="uid://b1x1vkjdbqac" path="res://addons/godot_jrpg/resources/audio/music/ending.tres" id="snd"]
 
 [node name="Ending" type="Control"]
 layout_mode = 3
@@ -10,6 +11,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("main")
+music = ExtResource("snd")
 title_scene = ExtResource("title")
 
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]
@@ -48,6 +50,9 @@ Made with Godot JRPG
 
 Characters
 KayKit by Kay Lousberg
+
+Instruments
+FluidR3 by Frank Wen
 
 Thank you for playing"
 horizontal_alignment = 1

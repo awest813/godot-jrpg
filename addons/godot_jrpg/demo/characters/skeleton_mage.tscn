@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://dqvc0ky01aql4" path="res://addons/godot_jrpg/nodes/characters/character_visual_3d.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://c11ytk7w1ftas" path="res://addons/godot_jrpg/demo/characters/skeleton_mage.glb" id="2"]
+[ext_resource type="Resource" uid="uid://b6pkiq8m68wf" path="res://addons/godot_jrpg/resources/audio/sfx/battle/hit_blunt.tres" id="snd"]
 
 [node name="SkeletonMage" type="Node3D"]
 script = ExtResource("1")
+attack_sound = ExtResource("snd")
 attack_moment = 0.6
 height = 2.0
 other_moments = Dictionary[StringName, float]({

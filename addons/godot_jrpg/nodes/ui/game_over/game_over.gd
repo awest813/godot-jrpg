@@ -6,6 +6,7 @@ var can_change_scene: bool = false
 var is_fading: bool = false
 
 func _ready() -> void:
+	Audio.play_music(Audio.sounds.game_over_music)
 	await get_tree().create_timer(4.0).timeout
 	can_change_scene = true
 

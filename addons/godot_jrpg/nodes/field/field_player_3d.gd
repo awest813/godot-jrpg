@@ -30,6 +30,9 @@ const KEPT_ANGLE := 0.45
 @export var walk_animation_speed: float = 1.7
 @export var run_animation_speed: float = 4.6
 @export var blend_time: float = 0.18
+## The parts of each animation when a foot lands, for the sound of the steps.
+@export var walk_landings: Array[float] = [0.0, 0.5]
+@export var run_landings: Array[float] = [0.17, 0.67]
 
 @onready var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -40,6 +43,9 @@ var leader: Player
 var is_acting: bool = false
 ## The part of the current step that is done.
 var step: float = 0.0
+var footstep: SFX
+## The part of the animation in the last frame.
+var last_moment: float = 0.0
 ## After a cut to another camera, the stick means the same as before until it moves.
 var kept_yaw: float
 var kept_input: Vector2 = Vector2.ZERO
@@ -179,6 +185,20 @@ func update_animation() -> void:
 		play(walk_animation, speed / walk_animation_speed)
 	else:
 		play(run_animation, speed / run_animation_speed)
+	play_footsteps()
+
+## Heard when a foot of the animation lands.
+func play_footsteps() -> void:
+	var animation := animation_player.current_animation
+	if animation == String(idle_animation) or animation_player.current_animation_length <= 0.0:
+		last_moment = -1.0
+		return
+	var moment := animation_player.current_animation_position / animation_player.current_animation_length
+	for landing in walk_landings if animation == String(walk_animation) else run_landings:
+		if last_moment >= 0.0 and fposmod(landing - last_moment, 1.0) <= fposmod(moment - last_moment, 1.0) and moment != last_moment:
+			Audio.play_sfx(footstep if footstep else Audio.sounds.footstep, -5.0 if animation == String(walk_animation) else 0.0)
+			break
+	last_moment = moment
 
 func play(animation: StringName, speed: float) -> void:
 	if animation_player.current_animation != animation:

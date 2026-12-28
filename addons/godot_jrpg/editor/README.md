@@ -65,6 +65,15 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - *Change a quest* starts it, and *If* with *Quest* makes people talk about it. The hunter of the demo's town does both.
 - *Take items or money* is for the quests that ask for something.
 
+## Sound
+
+- A map has *Music*, *Ambience* (the sound of the place) and *Footstep*. A battle has its *Music*.
+- Database > **Music** and **Sounds** are the files with their volume. *Loop Start* is where a tune goes on after its end.
+- Database > **Sounds of the game** has what the menus, the battles and the short tunes use. To have your own, duplicate
+  it and choose the copy in the project settings: *Godot Jrpg > Game > Sounds*.
+- Weapon types, visual effects, exits and speakers have their own sound too. A speaker's *Voice Pitch* is how deep they talk.
+- Events can play and stop music, go back to the music of the map, and play a short tune or a sound.
+
 ## Camera and dialogues
 
 - *Show a place or someone* moves the camera to a **Marker3D** (which looks to its -Z) or in front of

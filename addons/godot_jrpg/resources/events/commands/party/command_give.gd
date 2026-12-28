@@ -24,4 +24,5 @@ func execute(context: CommandContext) -> void:
 		GameManager.party.add_money(money)
 		found.append("%d %s" % [money, GameManager.money_name])
 	if found:
+		Audio.play_jingle(Audio.sounds.item_found)
 		await CommandShowMessage.create(tr("Found: %s!") % ", ".join(found)).execute(context)

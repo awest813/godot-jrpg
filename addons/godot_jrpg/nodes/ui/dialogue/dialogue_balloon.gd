@@ -11,6 +11,8 @@ const FAST_LINE_TIME := 0.07
 ## How long a text stays when it goes on alone: always, and for each letter.
 const AUTO_TIME := 1.0
 const AUTO_LETTER_TIME := 0.045
+## One of this many letters is heard.
+const VOICE_STEP := 3
 const LOG_SPEED := 260.0
 
 @onready var box: PanelContainer = %Box
@@ -30,11 +32,13 @@ var extra_game_states: Array = []
 var line: DialogueLine
 ## What was said, for the log.
 var said: PackedStringArray = []
+var voice_pitch: float = 1.0
 var hold_time: float = 0.0
 var shown_time: float = 0.0
 
 func _ready() -> void:
 	hide()
+	dialogue_label.spoke.connect(_on_letter_spoken)
 
 func _process(delta: float) -> void:
 	progress.visible = is_waiting()
@@ -83,6 +87,7 @@ func show_line(_line: DialogueLine) -> void:
 func show_speaker() -> void:
 	var speaker := GameManager.cast.find(line.character) if GameManager.cast else null
 	var member := find_member(line.character)
+	voice_pitch = speaker.voice_pitch if speaker else 1.0
 	face.texture = speaker.get_face(line.get_tag_value("mood")) if speaker else null
 	if face.texture == null and member:
 		face.texture = member.face
@@ -176,7 +181,12 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			show_log()
 
+func _on_letter_spoken(_letter: String, index: int, _speed: float) -> void:
+	if index % VOICE_STEP == 0 and voice_pitch > 0.0:
+		Audio.play_sfx(Audio.sounds.text, 0.0, voice_pitch)
+
 func _on_response_pressed(response: DialogueResponse) -> void:
+	Audio.play_sfx(Audio.sounds.select)
 	remember(response.text)
 	line = null
 	go_on(response.next_id)

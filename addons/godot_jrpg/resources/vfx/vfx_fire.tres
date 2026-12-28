@@ -3,8 +3,10 @@
 [ext_resource type="Script" uid="uid://diobl2lg54y6d" path="res://addons/godot_jrpg/resources/vfx/vfx.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://b5uraqf55q8q" path="res://addons/godot_jrpg/nodes/vfx/vfx_fire.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://bw0k0vwdrpdi" path="res://addons/godot_jrpg/nodes/vfx/projectile_fire.tscn" id="3"]
+[ext_resource type="Resource" uid="uid://bq1e7fvtigdo" path="res://addons/godot_jrpg/resources/audio/sfx/battle/fire.tres" id="snd"]
 
 [resource]
 script = ExtResource("1")
 vfx_node = ExtResource("2")
 projectile = ExtResource("3")
+sound = ExtResource("snd")

@@ -15,6 +15,7 @@ var menu: Node
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.TITLE)
+	Audio.play_music(Audio.sounds.title_music, 0.0)
 	if ProjectOptions.get_text(ProjectOptions.TITLE):
 		title_label.text = ProjectOptions.get_text(ProjectOptions.TITLE)
 	if SceneFlow.is_changing:

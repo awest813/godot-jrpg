@@ -94,3 +94,8 @@ func test_finds_quests_that_never_start_or_end() -> void:
 	validator.check_commands(CommandList.new().add_command(CommandQuest.create(quest)).add_command(CommandQuest.create(quest, CommandQuest.Action.NEXT_STEP)))
 	validator.check_quest_flow()
 	check_eq(validator.problems, [] as Array[Dictionary], "events that do both")
+
+func test_finds_sounds_without_a_file() -> void:
+	var validator := JRPGValidator.new()
+	validator.check_resource(Music.new())
+	check_eq(find(validator.problems, "no file").size(), 1, "an empty tune")

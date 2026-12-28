@@ -1,0 +1,55 @@
+## The sounds and the music that the game uses by itself. An empty one is silent. A game can have its own:
+## see [ProjectOptions].
+class_name SystemSounds extends Resource
+
+@export_group("Menus")
+@export var cursor: SFX
+@export var select: SFX
+@export var cancel: SFX
+## Something that can't be done.
+@export var denied: SFX
+@export var equip: SFX
+## Buying and selling.
+@export var buy: SFX
+@export var save: SFX
+## The voice of the dialogues. See [member Speaker.voice_pitch].
+@export var text: SFX
+
+@export_group("Maps")
+## When the map has none.
+@export var footstep: SFX
+@export var chest: SFX
+## A battle starts.
+@export var encounter: SFX
+@export var quest_news: SFX
+@export var item_found: Music
+@export var quest_done: Music
+@export var inn: Music
+
+@export_group("Battles")
+## A blow, when the weapon has no sound.
+@export var hit: SFX
+@export var critical: SFX
+@export var miss: SFX
+@export var block: SFX
+@export var defend: SFX
+@export var cast: SFX
+@export var heal: SFX
+## A stat rose, or the next turn is closer.
+@export var boost: SFX
+@export var weaken: SFX
+@export var player_down: SFX
+@export var enemy_down: SFX
+## A player has to choose.
+@export var turn: SFX
+@export var swap: SFX
+@export var escape: SFX
+@export var money: SFX
+@export var level_up: Music
+
+@export_group("Music")
+@export var title_music: Music
+## When the [BattleSettings] have none.
+@export var battle_music: Music
+@export var victory_music: Music
+@export var game_over_music: Music

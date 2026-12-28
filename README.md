@@ -75,6 +75,7 @@ The project is structured in:
 - Tools inside Godot: a database, an event editor, a battle editor, and a check that finds mistakes
 - 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
 - Random battles by map or by area, with weights, conditions and equipment that changes how many there are
+- Original music and sounds: themes for places and battles that fade and resume, footsteps, weapons, spells and voices
 - Quests with steps, hunts, rewards, a log, and news on the screen
 - Events made of commands, switches, and dialogues with choices
 - Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log
@@ -103,6 +104,10 @@ This addon uses third-party plugins. You can install all at once using [gd-plug]
 ### 3D characters
 
 - [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) and [KayKit Skeletons](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0) by Kay Lousberg, under CC0
+
+### Music
+
+- Original tunes, played with the instruments of FluidR3 GM by Frank Wen, under MIT ([license](THIRD_PARTY.md))
 
 ### Sprites
 

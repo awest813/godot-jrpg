@@ -41,6 +41,10 @@ func show_news(quest: Quest, kind: QuestLog.News) -> void:
 			text.text = ""
 		_:
 			text.text = GameManager.quests.get_step_text(quest)
+	if kind == QuestLog.News.DONE:
+		Audio.play_jingle(Audio.sounds.quest_done)
+	else:
+		Audio.play_sfx(Audio.sounds.quest_news)
 	text.visible = text.text != ""
 	reset_size()
 	modulate.a = 0.0

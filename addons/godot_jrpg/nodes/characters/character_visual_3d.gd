@@ -38,6 +38,8 @@ const ENTRANCE := &"entrance"
 @export var is_ranged: bool = false
 ## For a model whose animations have other names: the standard one, and the one in the model.
 @export var animation_names: Dictionary[StringName, StringName] = {}
+## The blow of one who has no [Weapon], like an enemy.
+@export var attack_sound: SFX
 @export_group("Equipment")
 ## The bones that hold the weapon and the shield. An [ItemEquippable] with a [member ItemEquippable.model]
 ## replaces what the model has there.

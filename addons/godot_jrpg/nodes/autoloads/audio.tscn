@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://dkod14f143sv2"]
 
 [ext_resource type="Script" uid="uid://cxi3c0cj1mdpf" path="res://addons/godot_jrpg/nodes/autoloads/audio.gd" id="1_uo3k5"]
+[ext_resource type="Resource" uid="uid://bmpjqbvvper3" path="res://addons/godot_jrpg/resources/audio/system_sounds.tres" id="sounds"]
 
 [node name="Audio" type="Node" unique_id=676465935]
 script = ExtResource("1_uo3k5")
+sounds = ExtResource("sounds")

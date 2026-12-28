@@ -23,6 +23,9 @@ const TABS: Array[Dictionary] = [
 	{title = "Status", type = &"Status", folder = "status"},
 	{title = "Elements", type = &"Element", folder = "elements"},
 	{title = "Speakers", type = &"SpeakerCast", folder = "dialogues"},
+	{title = "Music", type = &"Music", folder = "audio/music"},
+	{title = "Sounds", type = &"SFX", folder = "audio/sounds"},
+	{title = "Sounds of the game", type = &"SystemSounds", folder = "audio"},
 	{title = "Shared events", type = &"CommandList", folder = "events"},
 ]
 ## Where the new files go when there is nothing of that type yet.

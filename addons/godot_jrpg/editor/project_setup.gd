@@ -14,6 +14,7 @@ static func register_settings() -> void:
 		[ProjectOptions.FIRST_MAP, "", PROPERTY_HINT_FILE, "*.tscn"],
 		[ProjectOptions.TITLE, "", PROPERTY_HINT_NONE, ""],
 		[ProjectOptions.CAST, "", PROPERTY_HINT_FILE, "*.tres"],
+		[ProjectOptions.SOUNDS, "", PROPERTY_HINT_FILE, "*.tres"],
 		[JRPGLibrary.IGNORED_FOLDERS_SETTING, JRPGLibrary.DEFAULT_IGNORED_FOLDERS, PROPERTY_HINT_NONE, ""],
 	]:
 		if not ProjectSettings.has_setting(setting[0]):
@@ -56,6 +57,7 @@ static func create_map(folder: String, title: String) -> String:
 	var map := (load(MAP_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN_INHERITED)
 	map.name = title.to_pascal_case().validate_node_name()
 	map.set("display_name", title)
+	map.set("ambience", load("res://addons/godot_jrpg/resources/audio/ambience/birds.tres"))
 	var environment := WorldEnvironment.new()
 	environment.environment = load(DEMO + "world/outdoors.tres")
 	add(map, environment, "WorldEnvironment", map)

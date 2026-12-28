@@ -51,6 +51,9 @@ func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null, fade
 		return BattleEngine.Result.NONE
 	var previous_state: GameManager.GameStates = GameManager.game_state
 	GameManager.change_game_state(GameManager.GameStates.BATTLE)
+	var music := Audio.get_music_state()
+	Audio.stop_music(0.4)
+	Audio.play_sfx(Audio.sounds.encounter)
 	await Fade.fade_out(fade_time, Color.BLACK, fade_pattern, false, true).finished
 
 	var battle := (load(BATTLE_SCENE) as PackedScene).instantiate() as Battle
@@ -76,6 +79,7 @@ func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null, fade
 		for entry in settings.enemies:
 			defeated.append(entry.enemy)
 		GameManager.quests.count_defeated(defeated)
+	Audio.restore_music(music)
 	battle.queue_free()
 	parent.add_child(map)
 	if not Director.instance:

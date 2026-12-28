@@ -7,6 +7,9 @@ class_name CommandStayAtInn extends Command
 const EDITOR_MENU := "Party/Stay at an inn"
 const EDITOR_TEXT := "Inn for {price} money"
 
+## How long the screen stays dark, in seconds.
+const NIGHT_TIME := 3.5
+
 ## 0 is free.
 @export var price: int = 10
 @export_group("Texts")
@@ -28,7 +31,9 @@ func execute(context: CommandContext) -> void:
 	await say(after_yes, context)
 	await Fade.fade_out(1.0).finished
 	await CommandHealParty.new().execute(context)
-	await CommandWait.create(0.6).execute(context)
+	# Its end is heard while they wake up.
+	Audio.play_jingle(Audio.sounds.inn)
+	await CommandWait.create(NIGHT_TIME).execute(context)
 	await Fade.fade_in(1.0).finished
 
 func say(text: String, context: CommandContext) -> void:

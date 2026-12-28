@@ -4,7 +4,12 @@ class_name Map3D extends Node3D
 
 ## Shown when the player arrives. Leave it empty to show nothing.
 @export var display_name: String
+## Empty goes on with the one of the map before.
 @export var music: Music
+## The sound of the place, like birds or wind.
+@export var ambience: Music
+## The steps of the player. Empty is the one of [SystemSounds].
+@export var footstep: SFX
 ## The random battles of the whole map. An [EncounterZone3D] has its own.
 @export var encounters: EncounterTable
 ## Where the player appears when nothing else was asked. The player looks where the marker looks (-Z).
@@ -24,9 +29,15 @@ func _ready() -> void:
 	scene_camera = SceneCamera3D.new()
 	add_child(scene_camera)
 	add_player()
-	if music:
-		Audio.play_music(music)
+	Audio.play_music(music)
 	show_name()
+
+## Also after a battle, which takes the map out of the tree.
+func _enter_tree() -> void:
+	Audio.play_ambience(ambience)
+
+func _exit_tree() -> void:
+	Audio.play_ambience(null)
 
 func add_player() -> void:
 	if GameManager.map_player == null:
@@ -37,6 +48,8 @@ func add_player() -> void:
 	player.transform = Transform3D(Basis.IDENTITY, spawn.origin)
 	add_child(player)
 	player.look_towards(-spawn.basis.z)
+	if footstep:
+		player.footstep = footstep
 	player_camera.follow_target = player
 	player_camera.set_third_person_rotation(Vector3(player_camera.rotation.x, spawn.basis.get_euler().y, 0.0))
 	player_camera.teleport_position()

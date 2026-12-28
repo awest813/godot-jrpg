@@ -6,6 +6,7 @@
 [ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="4_uah55"]
 [ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="5_rgb34"]
 [ext_resource type="PackedScene" uid="uid://bgfk5jhub1mq" path="res://addons/godot_jrpg/demo/battle/stage_ruins.tscn" id="6_udwvo"]
+[ext_resource type="Resource" uid="uid://bctfgndsi5yq" path="res://addons/godot_jrpg/resources/audio/music/boss.tres" id="music"]
 
 [sub_resource type="Resource" id="Resource_xyrem"]
 script = ExtResource("1_65utl")
@@ -25,3 +26,4 @@ script = ExtResource("5_rgb34")
 can_escape = false
 stage = ExtResource("6_udwvo")
 enemies = Array[ExtResource("1_65utl")]([SubResource("Resource_xyrem"), SubResource("Resource_iccm8"), SubResource("Resource_g8xqa")])
+music = ExtResource("music")

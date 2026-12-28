@@ -121,7 +121,9 @@ func _on_item_pressed(item: ItemEquippable) -> void:
 		player.take_off(get_slot(), get_inventory())
 	elif not player.wear(item, get_inventory()):
 		description.text = tr("%s can't use this.") % tr(player.name)
+		Audio.play_sfx(Audio.sounds.denied)
 		return
+	Audio.play_sfx(Audio.sounds.equip)
 	refresh()
 
 func _on_command_focused() -> void:
@@ -132,9 +134,11 @@ func _on_command_focused() -> void:
 
 func _on_best_pressed() -> void:
 	player.wear_best(get_inventory())
+	Audio.play_sfx(Audio.sounds.equip)
 	refresh()
 
 func _on_clear_pressed() -> void:
 	for slot in player.equip.get_slots():
 		player.take_off(slot, get_inventory())
+	Audio.play_sfx(Audio.sounds.equip)
 	refresh()

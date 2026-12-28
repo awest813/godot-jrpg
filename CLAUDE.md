@@ -163,6 +163,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 `editor/` (see its README): the Database, the event editor, `EventPlacer`, `JRPGValidator`, `JRPGProjectSetup`, `JRPGCharacterImport`.
 
+- `events/event_panel.gd` is the dock "Event": the commands, and for an `NPC3D` the tabs of `people/`. `JRPGPeople` has their logic without the editor, so it can be tested. Routines are changed on copies, because duplicated nodes share them. `map_view.gd` draws in the edited scene without an owner, so it is never saved.
+- An exported packed array needs a typed constant as its default, or the editor sees another type.
 - Game scripts are not `@tool`: in the editor only `get()`/`set()` of exported properties and constants of scripts work on their objects. `in` misses empty properties: use `JRPGLibrary.has_property()`. New ones come from `JRPGLibrary.create()`.
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.
 - Changes go through `EditorUndoRedoManager`; listen to `history_changed` and `version_changed` (undo).

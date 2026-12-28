@@ -27,6 +27,8 @@ const REMARK_TIME := 3.5
 ## Between two remarks, in seconds.
 const REMARK_PAUSE := 10.0
 const MARK := "!"
+## With its type, because the editor only knows the value of a constant.
+const NOTHING: PackedStringArray = []
 const MARK_COLOR := Color(1.0, 0.82, 0.25)
 
 @export_group("Movement")
@@ -52,7 +54,7 @@ const MARK_COLOR := Color(1.0, 0.82, 0.25)
 ## They look at the player from this far, in metres. 0 is never.
 @export var notice_distance: float = 3.5
 ## Said over the head, one each time that the player passes by.
-@export_multiline var remarks: PackedStringArray = []
+@export_multiline var remarks: PackedStringArray = NOTHING
 @export var remark_distance: float = 4.0
 ## While it is true, a mark over the head tells that there is something new to hear.
 @export var news: Condition

@@ -48,17 +48,33 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 ## Events
 
 - A command goes after the selected one, or inside the selected branch. Drag it, or use the arrows, to move it.
-- **People** can walk (*Movement*), make *Gestures*, say *Remarks* when the player passes by, and show a "!" while their
-  *News* is true. All of it is in the inspector. For a route, put markers with **Add event > Place to walk to**, and add
-  them to *Route* in order.
-- **Day and night**: a map needs a *Day Look* and a *Time Speed*. The *Routines* of a person say where they are from each
-  hour; use **Place to walk to** for their doors and corners. **Add event > Street lamp** lights up in the evening.
 - *If*, *Ask with choices* and *Repeat* have their own commands inside.
 - The commands of a save point come with its scene. *Change it only here* makes a copy for this map.
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
 - In the list: Ctrl+C, Ctrl+V and Ctrl+D copy, paste and duplicate, Alt+Up and Alt+Down move, and Delete deletes. Copied
   commands can be pasted in another event or map.
 - For conversations with many answers, use *Start a dialogue* with a file made in the screen Dialogue.
+
+- A duplicated event shares its commands with the original, and the panel says so. *Change it only here* separates them.
+
+## People
+
+Select a person, and the panel **Event** has three tabs.
+
+![The day of the people of a village](../assets/screenshots/editor_people.png)
+
+- **Commands** is what happens when the player talks to them.
+- **Person** is the rest. *Change the look* chooses the model. *Give a job* adds the commands of a shopkeeper, an innkeeper or
+  someone with a quest, with its "!". Click the gestures to try them. Each line of the remarks is said when the player
+  passes by. *News* shows a "!" while it is true, and *Is here if* says when they are on the map.
+- **Draw the route**: click on the ground for each corner, and press Enter. A click on a place that exists uses it, and
+  the places can be moved later like anything else. The map shows the route, and the circle of who walks around.
+- **Day** has everybody on the map. Drag where a part of the day starts to change its hour, and click a part to edit it. Drag
+  the line at the top to see on the map where everybody is at that hour, like whether the shop is still open.
+- *Goes home at night* makes a day in one click: then draw the way to their door.
+- The time only passes in a map with a *Time Speed* and a *Day Look*: *Turn on day and night* sets both. **Add event >
+  Street lamp** lights up in the evening.
+- Everything can be undone with Ctrl+Z.
 
 ## Random battles and quests
 

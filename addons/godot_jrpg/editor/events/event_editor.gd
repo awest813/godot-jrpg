@@ -1,4 +1,4 @@
-## The dock "Event": the commands of the event selected on the map, or of a shared [CommandList].
+## The commands of the event selected on the map, or of a shared [CommandList].
 ##
 ## The tree shows the commands and their branches, and the inspector next to it edits the selected one.
 ## Every change goes through [method change], so all of them can be undone.
@@ -7,6 +7,7 @@ extends VBoxContainer
 
 ## Asks for the dock to be shown.
 signal attention_requested
+signal target_changed(target: Object)
 
 const COMMAND_SCRIPT := "res://addons/godot_jrpg/resources/events/commands/command.gd"
 
@@ -92,6 +93,7 @@ func set_target(object: Object) -> void:
 	target = object
 	inspector.edit(null)
 	refresh()
+	target_changed.emit(target)
 
 func get_root_list() -> Resource:
 	if not is_instance_valid(target):
@@ -105,6 +107,16 @@ func is_foreign() -> bool:
 		return false
 	var root := EditorInterface.get_edited_scene_root()
 	return root != null and list.resource_path.get_slice("::", 0) != root.scene_file_path
+
+## The names of the events of this map with the same commands, because one is a copy of the other.
+func get_sharers() -> PackedStringArray:
+	var names: PackedStringArray = []
+	var list := get_root_list()
+	if target is Node and list and JRPGLibrary.is_local(list) and target.is_inside_tree():
+		for node in EditorInterface.get_edited_scene_root().find_children("*", "Area3D", true, false):
+			if node != target and JRPGLibrary.is_a(node, &"MapEvent3D") and node.get("commands") == list:
+				names.append(node.name)
+	return names
 
 ## Chests, exits, enemies... already do something without commands.
 func has_own_action() -> bool:
@@ -145,6 +157,14 @@ func insert(place: Dictionary, index: int, command: Resource) -> void:
 	commands.insert(clampi(index, 0, commands.size()), command)
 	change("Add a command", [{place = place, commands = commands}])
 	select(command)
+
+## After everything else.
+func append(commands: Array) -> void:
+	var place := get_root_place()
+	if is_foreign():
+		_on_local_pressed()
+	change("Add commands", [{place = place, commands = get_commands(place) + commands}])
+	select(commands[-1])
 
 func remove(place: Dictionary, index: int) -> void:
 	var commands := get_commands(place)
@@ -195,19 +215,24 @@ func refresh() -> void:
 	tree.clear()
 	var foreign := is_foreign()
 	body.visible = target != null
-	local_button.visible = foreign
+	var sharers := get_sharers() if not foreign else PackedStringArray()
+	local_button.visible = foreign or not sharers.is_empty()
 	title_label.text = "Select an event on the map to edit what it does."
 	if target:
 		title_label.text = "%s%s" % [target.name if target is Node else JRPGLibrary.get_title(target),
-				" - these commands come from %s" % get_root_list().resource_path.get_file().get_slice("::", 0) if foreign else ""]
+				" - these commands come from %s" % get_root_list().resource_path.get_file().get_slice("::", 0) if foreign \
+				else " - %s has the same commands, and changes with this one" % ", ".join(sharers) if sharers else ""]
 		var root := tree.create_item()
 		root.set_metadata(0, {place = get_root_place(), index = -1, command = null})
 		add_rows(root, get_root_place())
 		if root.get_child_count() == 0:
 			title_label.text += " - nothing happens yet. Add a command." if not has_own_action() \
 					else " - what it does is in the inspector. Commands added here run too."
-	if selected:
+	if selected and find_row(selected):
 		select(selected)
+	elif selected:
+		# It was undone, and could be freed.
+		inspector.edit(null)
 	update_buttons()
 
 func add_rows(parent: TreeItem, place: Dictionary) -> void:
@@ -347,7 +372,7 @@ func _on_selection_changed() -> void:
 	if nodes.size() == 1 and JRPGLibrary.is_a(nodes[0], &"MapEvent3D"):
 		set_target(nodes[0])
 		attention_requested.emit()
-	elif target is Node or not is_instance_valid(target):
+	elif not is_instance_valid(target) or target is Node:
 		set_target(null)
 
 func _on_history_changed() -> void:
@@ -395,7 +420,10 @@ func _on_delete_pressed() -> void:
 func _on_local_pressed() -> void:
 	var undo_redo := EditorInterface.get_editor_undo_redo()
 	undo_redo.create_action("Change the commands only here", UndoRedo.MERGE_DISABLE, target)
-	undo_redo.add_do_property(target, "commands", JRPGLibrary.duplicate_resource(get_root_list()))
-	undo_redo.add_undo_property(target, "commands", get_root_list())
+	for property: String in ["commands", "condition", "news"]:
+		var resource := target.get(property) as Resource
+		if resource and JRPGLibrary.is_local(resource):
+			undo_redo.add_do_property(target, property, JRPGLibrary.duplicate_resource(resource))
+			undo_redo.add_undo_property(target, property, resource)
 	undo_redo.commit_action()
 	refresh()

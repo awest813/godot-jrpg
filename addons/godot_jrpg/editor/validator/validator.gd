@@ -378,11 +378,17 @@ func check_person(node: Node, commands: Resource) -> void:
 	if node.get("news"):
 		check_parts(node.get("news"))
 	var moves: Array = [node.get("movement")]
+	var hours: Array[int] = []
 	for routine: Resource in node.get("routines"):
 		if routine == null:
 			add(Severity.ERROR, "There is an empty place in \"Routines\"")
 		else:
 			moves.append(routine.get("movement"))
+			if hours.has(routine.get("from_hour")):
+				add(Severity.WARNING, "Two \"Routines\" start at %d:00, and only one is used" % routine.get("from_hour"))
+			hours.append(routine.get("from_hour"))
+			if routine.get("is_inside") and (routine.get("way") as Array).is_empty():
+				add(Severity.WARNING, "At %d:00 they disappear where they stand: the routine has no way to a door" % routine.get("from_hour"))
 			check_character_names(routine.get("way"))
 	var route: Array = node.get("route")
 	if moves.has(JRPGLibrary.get_constant(node.get_script(), "Movement", {}).get("ROUTE")):

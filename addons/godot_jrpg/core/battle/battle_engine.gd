@@ -298,6 +298,8 @@ func give_rewards() -> void:
 			player.add_xp(xp)
 			if player.level > old_level:
 				add_event(BattleEvent.Type.LEVELED_UP, player).amount = player.level
+				if player.skill_board and player.skill_board.points_per_level and player.get_learned_panels().size() < player.skill_board.panels.size():
+					add_event(BattleEvent.Type.SKILL_POINTS_EARNED, player).amount = (player.level - old_level) * player.skill_board.points_per_level
 	for player in party.get_members():
 		if player not in fought and not player.trait_aggregator.has_trait_no_xp():
 			player.add_xp(roundi(xp * rules.reserve_xp_rate))

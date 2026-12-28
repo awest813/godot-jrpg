@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://csmokeskabcd"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_2ap8l"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_uaads"]
+[ext_resource type="Script" uid="uid://dp281065k4vlo" path="res://addons/godot_jrpg/resources/effects/effect_stat_modifier.gd" id="3_7jf2s"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="4_os6u7"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="5_d3lgb"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="6_fs24c"]
+[ext_resource type="Resource" uid="uid://bsou7k5yv4bs" path="res://addons/godot_jrpg/resources/vfx/vfx_light.tres" id="7_cnikw"]
+
+[sub_resource type="Resource" id="Resource_gwynh"]
+script = ExtResource("3_7jf2s")
+stat_name = "Evasion"
+effect_id = &"smoke"
+value_add = 20
+duration = 3
+
+[sub_resource type="Resource" id="Resource_4jq0g"]
+script = ExtResource("4_os6u7")
+entries = Array[ExtResource("1_2ap8l")]([SubResource("Resource_gwynh")])
+
+[sub_resource type="Resource" id="Resource_jhqf1"]
+script = ExtResource("6_fs24c")
+scope = 1
+side = 1
+
+[resource]
+script = ExtResource("5_d3lgb")
+display_name = "Smoke"
+description = "The whole party is harder to hit for a while."
+used_on = 1
+effects = SubResource("Resource_4jq0g")
+targets = SubResource("Resource_jhqf1")
+message = "Smoke"
+mp_cost = 9
+vfx = ExtResource("7_cnikw")
+animation = &"cast"

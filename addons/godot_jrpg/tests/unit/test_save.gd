@@ -79,6 +79,17 @@ func test_classes() -> void:
 	check_eq(loaded.get_classes().size(), 3, "classes to choose from")
 	check_eq(loaded.get_skills(), skills, "skills")
 
+func test_skill_board() -> void:
+	var player := GameManager.party.players[0]
+	player.raise_to_level(6)
+	player.bonus_skill_points = 4
+	for i in 3:
+		check(player.learn_panel(player.skill_board.panels[i]), "learned")
+	var expected := [player.get_skill_points(), player.get_max_hp(), player.learned_panels]
+	save_and_reload()
+	var loaded := GameManager.party.players[0]
+	check_eq([loaded.get_skill_points(), loaded.get_max_hp(), loaded.learned_panels], expected, "points and panels")
+
 func test_status_and_death() -> void:
 	var poisoned: Status = load("res://addons/godot_jrpg/resources/status/poisoned.tres")
 	var player := GameManager.party.players[1]

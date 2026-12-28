@@ -54,6 +54,18 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - In the list: Ctrl+C, Ctrl+V and Ctrl+D copy, paste and duplicate, Alt+Up and Alt+Down move, and Delete deletes. Copied
   commands can be pasted in another event or map.
 
+## Skill boards
+
+Database > **Skill boards** draws the hexagons that a character learns with skill points. Put the board in *Skill Board* of the character.
+
+![A skill board in the Database](../assets/screenshots/editor_board.png)
+
+- Click an empty hexagon to make a panel, and drag a panel to move it. Delete removes the chosen one. The wheel zooms, and the
+  right button moves the view.
+- A panel gives a skill, adds to a stat, or has any trait. Yellow ones are open from the start, and red ones do nothing yet or
+  can't be reached.
+- Below the board is the level that pays for all of it.
+
 ## Conversations
 
 *Add > Talk > Conversation* shows a row for each line, with the face of who says it. A new person already has one.

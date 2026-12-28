@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://b1ttbqs5172w" path="res://addons/godot_jrpg/demo/characters/barbarian.tscn" id="23_5bgpf"]
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="24_1b5vk"]
 [ext_resource type="Resource" uid="uid://c1whol5fore3b" path="res://addons/godot_jrpg/demo/skills/whole_forest.tres" id="strong"]
+[ext_resource type="Resource" uid="uid://cboardbrandt" path="res://addons/godot_jrpg/demo/actors/boards/brandt.tres" id="board"]
 
 [sub_resource type="Resource" id="Resource_xgg1v"]
 script = ExtResource("1_xgg1v")
@@ -176,6 +177,7 @@ script = ExtResource("24_1b5vk")
 script = ExtResource("17_4nrt6")
 face = ExtResource("12_v27ad")
 player_class = ExtResource("16_g0vtp")
+skill_board = ExtResource("board")
 xp_formula = SubResource("Resource_ieo57")
 equip = SubResource("Resource_gpk6s")
 stats = SubResource("Resource_jby87")

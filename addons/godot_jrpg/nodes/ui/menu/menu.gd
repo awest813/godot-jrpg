@@ -4,6 +4,7 @@ class_name Menu extends Control
 @onready var first_button: Button = %Items
 @onready var party_button: Button = %Party
 @onready var class_button: Button = %Class
+@onready var panels_button: Button = %Panels
 @onready var quests_button: Button = %Quests
 @onready var time_label: Label = %Time
 
@@ -12,6 +13,7 @@ class_name Menu extends Control
 @export var menu_equip_scene: PackedScene
 @export var menu_status_scene: PackedScene
 @export var menu_class_scene: PackedScene
+@export var menu_panels_scene: PackedScene
 @export var menu_quests_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
@@ -19,7 +21,7 @@ class_name Menu extends Control
 
 @export var menu_signals: MenuSignals
 
-enum MENU_STATES {MENU, EQUIP, STATUS, SKILLS, CLASS}
+enum MENU_STATES {MENU, EQUIP, STATUS, SKILLS, CLASS, PANELS}
 var menu_state
 
 var menu: Control
@@ -32,6 +34,7 @@ func _ready() -> void:
 	menu_state = MENU_STATES.MENU
 	instantiate_players()
 	show_time()
+	show_panel_news()
 	first_button.grab_focus()
 
 func _exit_tree():
@@ -57,6 +60,8 @@ func connect_signals():
 	# Until the story gives another class, there is nothing to choose.
 	class_button.visible = GameManager.party.get_members().any(func(player: Player): return player.get_classes().size() > 1)
 	class_button.button_up.connect(_on_class_button_up)
+	panels_button.visible = GameManager.party.get_members().any(func(player: Player): return player.skill_board != null)
+	panels_button.button_up.connect(_on_panels_button_up)
 	quests_button.visible = not GameManager.quests.entries.is_empty()
 	quests_button.button_up.connect(_on_quests_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
@@ -75,6 +80,11 @@ func instantiate_players():
 		var player_button: MenuPlayerButton = player_instance.get_child(0)
 		player_button.player = player
 		players_container.add_child(player_instance)
+
+## Yellow when someone has points to spend.
+func show_panel_news() -> void:
+	var has_news := GameManager.party.get_members().any(func(player: Player): return player.can_learn_something())
+	panels_button.self_modulate = Color(1.0, 0.85, 0.35) if has_news else Color.WHITE
 
 ## Only where the time can be seen.
 func show_time() -> void:
@@ -110,6 +120,11 @@ func open_menu_class(player: Player):
 	menu.player = player
 	get_tree().root.add_child(menu)
 
+func open_menu_panels(player: Player):
+	menu = menu_panels_scene.instantiate()
+	menu.player = player
+	get_tree().root.add_child(menu)
+
 func open_menu_quests():
 	menu = menu_quests_scene.instantiate()
 	get_tree().root.add_child(menu)
@@ -128,6 +143,7 @@ func _on_visibility_changed():
 	if is_visible_in_tree():
 		for panel in players_container.get_children():
 			(panel.get_child(0) as MenuPlayerButton).refresh()
+		show_panel_news()
 
 func _on_party_button_up():
 	open_menu_party()
@@ -151,6 +167,10 @@ func _on_class_button_up():
 	menu_state = MENU_STATES.CLASS
 	go_to_players_menu()
 
+func _on_panels_button_up():
+	menu_state = MENU_STATES.PANELS
+	go_to_players_menu()
+
 func _on_quests_button_up():
 	open_menu_quests()
 
@@ -166,3 +186,5 @@ func _on_player_selected(player: Player):
 		open_menu_skills(player)
 	elif menu_state == MENU_STATES.CLASS:
 		open_menu_class(player)
+	elif menu_state == MENU_STATES.PANELS and player.skill_board:
+		open_menu_panels(player)

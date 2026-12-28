@@ -29,8 +29,11 @@ static func register_settings() -> void:
 static func create_game(folder: String, title: String, hero: String) -> String:
 	var player_class := JRPGLibrary.create_filled(&"PlayerClass", "Adventurer")
 	save(player_class, folder.path_join("actors/classes"), "Adventurer")
+	var board := JRPGLibrary.create_filled(&"SkillBoard", hero)
+	save(board, folder.path_join("actors/boards"), hero)
 	var player := JRPGLibrary.create_filled(&"Player", hero)
 	player.set("player_class", player_class)
+	player.set("skill_board", board)
 	player.set("visual", load(DEMO + "characters/knight.tscn"))
 	player.set("face", load(DEMO + "characters/faces/knight.png"))
 	save(player, folder.path_join("actors"), hero)

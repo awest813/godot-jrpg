@@ -303,6 +303,12 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		resource.set("steps", Array([create(&"QuestStep")], TYPE_OBJECT, &"Resource", get_script_of(&"QuestStep")))
 	elif type == &"EncounterTable":
 		resource.set("entries", Array([create(&"EncounterEntry")], TYPE_OBJECT, &"Resource", get_script_of(&"EncounterEntry")))
+	elif type == &"SkillBoard":
+		var panel := JRPGBoards.make_panel(resource, Vector2i.ZERO)
+		panel.set("amount", 10)
+		resource.set("panels", JRPGBoards.to_panels([panel]))
+		resource.set("last_id", 1)
+		resource.set("starting_points", 3)
 	elif type == &"Party":
 		resource.set("inventory", create(&"Inventory"))
 	return resource

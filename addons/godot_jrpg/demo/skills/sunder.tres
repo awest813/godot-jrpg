@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://csunderskab"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_coujd"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_brqhw"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_jopn0"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="4_ds3rw"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_6mocu"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_526dd"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_u5let"]
+[ext_resource type="Script" uid="uid://dp281065k4vlo" path="res://addons/godot_jrpg/resources/effects/effect_stat_modifier.gd" id="mod"]
+
+[sub_resource type="Resource" id="weak"]
+script = ExtResource("mod")
+stat_name = "Defense"
+effect_id = &"sunder"
+value_multiply = 0.65
+duration = 3
+
+[sub_resource type="Resource" id="Resource_coujd"]
+script = ExtResource("2_brqhw")
+multiplier = 0.9
+
+[sub_resource type="Resource" id="Resource_brqhw"]
+script = ExtResource("4_ds3rw")
+damage_formula = SubResource("Resource_coujd")
+
+[sub_resource type="Resource" id="Resource_jopn0"]
+script = ExtResource("5_6mocu")
+entries = Array[ExtResource("1_coujd")]([SubResource("Resource_brqhw"), SubResource("weak")])
+
+[sub_resource type="Resource" id="Resource_ds3rw"]
+script = ExtResource("7_u5let")
+
+[resource]
+script = ExtResource("6_526dd")
+display_name = "Sunder"
+description = "A blow that splits armor. The target defends worse for a while."
+used_on = 1
+effects = SubResource("Resource_jopn0")
+targets = SubResource("Resource_ds3rw")
+message = "Sunder"
+mp_cost = 7
+rank = 3
+animation = &"slam"
+is_melee = true

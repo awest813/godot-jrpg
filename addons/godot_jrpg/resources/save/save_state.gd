@@ -6,11 +6,11 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 10
+const CURRENT_VERSION := 11
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
-	"class", "second_class", "classes", "class_points"]
+	"class", "second_class", "classes", "class_points", "panels", "skill_points"]
 
 ## The version of the format. Files made before versions existed have 0, and no party data.
 @export var version: int = 0
@@ -82,6 +82,12 @@ func migrate() -> void:
 	if version == 9:
 		# Version 10 has the time of the day.
 		version = 10
+	if version == 10:
+		# Version 11 has the skill boards. The points of the levels are there to spend.
+		for list: String in ["players", "reserve", "away"]:
+			for player: Dictionary in party_data.get(list, []):
+				player.merge({"panels": [], "skill_points": 0})
+		version = 11
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -185,6 +191,8 @@ func store_player(player: Player) -> Dictionary:
 		"second_class": get_id(player.second_class),
 		"classes": player.classes.map(get_id),
 		"class_points": store_amounts(player.class_points),
+		"panels": Array(player.learned_panels, TYPE_NIL, "", null),
+		"skill_points": player.bonus_skill_points,
 	}
 
 func restore_player(data: Dictionary, starting_party: Party) -> Player:
@@ -207,6 +215,9 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 		for mod: Array in data.modifiers[stat_name]:
 			stat.add_modifier(StatModifier.new(StringName(mod[0]), mod[1], mod[2], mod[3]))
 	restore_classes(data, player)
+	# A panel that is not in the board anymore gives its points back.
+	player.learned_panels.assign(data.panels.filter(func(id: int): return player.skill_board and player.skill_board.get_panel(id)))
+	player.bonus_skill_points = data.skill_points
 	for slot_name: String in data.equip:
 		player.equip.get(slot_name).item = load_id(data.equip[slot_name])
 

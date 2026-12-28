@@ -32,7 +32,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -96,6 +96,8 @@ func check_resource(resource: Resource) -> void:
 		check_battler(resource)
 	elif JRPGLibrary.is_a(resource, &"PlayerClass"):
 		check_class(resource)
+	elif JRPGLibrary.is_a(resource, &"SkillBoard"):
+		check_board(resource)
 	elif JRPGLibrary.is_a(resource, &"Quest"):
 		check_quest(resource)
 	elif JRPGLibrary.is_a(resource, &"Recipe"):
@@ -225,6 +227,27 @@ func check_class(player_class: Resource) -> void:
 			add(Severity.WARNING, "A level needs no points, so everybody has it from the start")
 		elif (level.get("skills") as Array).has(null):
 			add(Severity.ERROR, "A level teaches an empty skill")
+
+func check_board(board: Resource) -> void:
+	var places := {}
+	var ids := {}
+	for panel: Resource in JRPGBoards.get_panels(board):
+		var title := JRPGBoards.get_title(panel)
+		if not JRPGBoards.does_something(panel):
+			add(Severity.WARNING, "The panel %d does nothing" % panel.get("id"))
+		check_traits(panel.get("traits"))
+		if places.has(panel.get("place")):
+			add(Severity.ERROR, "Two panels are in the same place: %s" % title)
+		if ids.has(panel.get("id")):
+			add(Severity.ERROR, "Two panels have the same id, so they are learned together: %s" % title)
+		places[panel.get("place")] = true
+		ids[panel.get("id")] = true
+	for panel: Resource in JRPGBoards.find_unreachable(board):
+		add(Severity.ERROR, "Nobody can learn the panel \"%s\": it isn't next to the others or a start" % JRPGBoards.get_title(panel))
+	if places.is_empty():
+		add(Severity.ERROR, "The board has no panels")
+	elif JRPGBoards.get_full_level(board) == 0:
+		add(Severity.WARNING, "The levels give no skill points")
 
 ## Who starts it and who ends its steps is known after everything else: see [method check_quest_flow].
 func check_quest(quest: Resource) -> void:

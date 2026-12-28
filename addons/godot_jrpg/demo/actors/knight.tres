@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" uid="uid://b3pyrasv1hjj" path="res://addons/godot_jrpg/demo/characters/knight.tscn" id="24_aggcx"]
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="25_iw25y"]
 [ext_resource type="Resource" uid="uid://c1kept4prom2a" path="res://addons/godot_jrpg/demo/skills/kept_promise.tres" id="strong"]
+[ext_resource type="Resource" uid="uid://cboardrowanb" path="res://addons/godot_jrpg/demo/actors/boards/rowan.tres" id="board"]
 
 [sub_resource type="Resource" id="Resource_ssin0"]
 script = ExtResource("1_ssin0")
@@ -179,6 +180,7 @@ script = ExtResource("25_iw25y")
 script = ExtResource("18_2baji")
 face = ExtResource("13_rwdl5")
 player_class = ExtResource("17_2e7d1")
+skill_board = ExtResource("board")
 xp_formula = SubResource("Resource_deq5q")
 equip = SubResource("Resource_frj5j")
 stats = SubResource("Resource_iw25y")

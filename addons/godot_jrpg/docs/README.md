@@ -818,3 +818,14 @@ They stand still during events and menus, and start from their place when the pl
 - **Party chat:** With T, or Y on a gamepad, the party talks about the place and the story. `Map3D.party_talks` is for a map, and the project setting *Godot Jrpg > Game > Party Talks* for anywhere. Each is a `PartyTalkList`.
 - What is new and available goes first, with the ones of the map before the others, and then they repeat what they said. A `PartyTalk` is available while its `condition` is true and everybody who talks is in the party.
 - Three dots appear for a moment over the party when there is something new. The game remembers what was said by its words, so a talk that you rewrite is new again.
+
+### 15. Skill Boards
+
+As in Dragon Quest XI, a character has a board of hexagons (`Player.skill_board`), and spends skill points on the ones next to those already learned. Classes and boards work together, and a game can use one, both or none.
+
+- **`SkillPanel`:** A `skill`, a `stat` with its `amount`, `traits` for anything else, or all of them. `is_start` needs no neighbour. Like the equipment, it adds to the stats without changing them.
+- **`SkillBoard`:** `starting_points` are for level 1, and `points_per_level` for each of the others. The points are counted from the level, so changing the costs of a board later never breaks a save.
+- **Saves** remember the `id` of each panel, so a panel can move. The points of one that you delete come back.
+- **Commands:** "Give skill points" is for rewards, and "Give the spent skill points back" lets the player choose again, like a church or a trainer would.
+- **In the menu:** "Panels" is there when somebody has a board, and it is yellow when there is something to learn.
+- **In the editor:** Database > *Skill boards* (`editor/README.md`).

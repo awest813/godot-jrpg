@@ -62,7 +62,8 @@ func _init() -> void:
 func create_runtime_copy() -> Battler:
 	var copy: Battler = duplicate(true)
 	copy.definition_path = definition_path if definition_path else resource_path
-	copy.stats = stats.duplicate(true)
+	# With what the levels added, which is not a property of the file.
+	copy.stats = stats.create_draft()
 	copy.skills = skills.duplicate()
 	if grimoire:
 		copy.grimoire = grimoire.create_runtime_copy()
@@ -71,7 +72,13 @@ func create_runtime_copy() -> Battler:
 		if s != null:
 			copy.status.append(s.create_runtime_copy())
 	copy.refresh_traits()
+	copy.copy_condition(self)
 	return copy
+
+## Its HP and MP. They go after everything that changes their limits.
+func copy_condition(other: Battler) -> void:
+	current_hp = other.current_hp
+	current_mp = other.current_mp
 
 ## Starts with all its HP and MP, unless it starts dead.
 func fill_up() -> void:

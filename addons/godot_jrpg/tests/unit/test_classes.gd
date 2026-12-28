@@ -15,6 +15,18 @@ func make_skill(title: String) -> Skill:
 	skill.display_name = title
 	return skill
 
+func test_previews_count_the_levels() -> void:
+	var player := make_player()
+	player.raise_to_level(12)
+	player.fill_up()
+	player.add_status(load("res://addons/godot_jrpg/resources/status/haste.tres"))
+	var copy := player.create_runtime_copy() as Player
+	for stat in StatsView.STATS:
+		check_eq(copy.call("get_" + stat), player.call("get_" + stat), stat)
+	check_eq([copy.current_hp, copy.current_mp], [player.current_hp, player.current_mp], "HP and MP")
+	var preview := player.preview_equipment(player.equip.accessory, player.equip.accessory.item)
+	check_eq(StatsView.compare(player, preview), "", "the same accessory")
+
 func test_class_points_teach_skills() -> void:
 	var skills := [make_skill("One"), make_skill("Two")]
 	var player := make_player()

@@ -9,6 +9,8 @@ class_name SystemSounds extends Resource
 ## Something that can't be done.
 @export var denied: SFX
 @export var equip: SFX
+## A panel of a skill board was learned.
+@export var panel_learned: SFX
 ## Buying and selling.
 @export var buy: SFX
 @export var save: SFX

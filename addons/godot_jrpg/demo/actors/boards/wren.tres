@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="SkillBoard" format=3 uid="uid://cboardwrenab"]
+
+[ext_resource type="Script" uid="uid://bstr1kqpiffad" path="res://addons/godot_jrpg/resources/skills/board/skill_board.gd" id="board"]
+[ext_resource type="Script" uid="uid://cmb757s7buws" path="res://addons/godot_jrpg/resources/skills/board/skill_panel.gd" id="panel"]
+[ext_resource type="Resource" uid="uid://csmokeskabcd" path="res://addons/godot_jrpg/demo/skills/smoke.tres" id="s_smoke"]
+[ext_resource type="Resource" uid="uid://ctwinfangsab" path="res://addons/godot_jrpg/demo/skills/twin_fangs.tres" id="s_twin_fangs"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://dfck85v6aerpq" path="res://addons/godot_jrpg/resources/traits/chance_traits/trait_status_chance_attack.gd" id="t_venom"]
+[ext_resource type="Resource" uid="uid://dpg6cw7dmte3r" path="res://addons/godot_jrpg/resources/status/poisoned.tres" id="poison"]
+[ext_resource type="Script" uid="uid://b78sx7iljpxfq" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_charge_rate.gd" id="t_ardor"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("panel")
+id = 1
+place = Vector2i(0, 0)
+cost = 2
+is_start = true
+stat = 5
+amount = 1
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("panel")
+id = 2
+place = Vector2i(-1, 0)
+cost = 2
+stat = 7
+amount = 4
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("panel")
+id = 3
+place = Vector2i(1, 0)
+cost = 2
+stat = 2
+amount = 2
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("panel")
+id = 4
+place = Vector2i(-2, 0)
+cost = 4
+skill = ExtResource("s_smoke")
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("panel")
+id = 5
+place = Vector2i(2, 0)
+cost = 4
+skill = ExtResource("s_twin_fangs")
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("panel")
+id = 6
+place = Vector2i(-1, -1)
+cost = 3
+stat = 8
+amount = 4
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("panel")
+id = 7
+place = Vector2i(1, 1)
+cost = 3
+stat = 11
+amount = 5
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("panel")
+id = 8
+place = Vector2i(0, -1)
+cost = 3
+amount = 12
+
+[sub_resource type="Resource" id="p9"]
+script = ExtResource("panel")
+id = 9
+place = Vector2i(0, 1)
+cost = 3
+stat = 1
+amount = 8
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("panel")
+id = 10
+place = Vector2i(0, -2)
+cost = 5
+stat = 5
+amount = 2
+
+[sub_resource type="Resource" id="p11"]
+script = ExtResource("panel")
+id = 11
+place = Vector2i(0, 2)
+cost = 5
+stat = 2
+amount = 3
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("t_venom")
+chance = 20.0
+status = ExtResource("poison")
+
+[sub_resource type="Resource" id="l12"]
+script = ExtResource("list")
+entries = Array[ExtResource("trait")]([SubResource("e12")])
+
+[sub_resource type="Resource" id="p12"]
+script = ExtResource("panel")
+id = 12
+place = Vector2i(3, -1)
+cost = 5
+traits = SubResource("l12")
+name = "Venom"
+description = "Normal attacks can poison."
+
+[sub_resource type="Resource" id="p13"]
+script = ExtResource("panel")
+id = 13
+place = Vector2i(-3, 1)
+cost = 4
+stat = 13
+amount = 10
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("t_ardor")
+multiplier = 1.25
+
+[sub_resource type="Resource" id="l14"]
+script = ExtResource("list")
+entries = Array[ExtResource("trait")]([SubResource("e14")])
+
+[sub_resource type="Resource" id="p14"]
+script = ExtResource("panel")
+id = 14
+place = Vector2i(1, -2)
+cost = 5
+traits = SubResource("l14")
+name = "Ardor"
+description = "The strong move charges faster."
+
+[resource]
+script = ExtResource("board")
+name = "The Scout"
+panels = Array[ExtResource("panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11"), SubResource("p12"), SubResource("p13"), SubResource("p14")])
+starting_points = 3
+last_id = 14

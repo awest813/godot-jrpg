@@ -101,6 +101,10 @@ Call `battler.refresh_traits()` after any equipment change, status change, or le
 
 `PlayerClass.levels` teach skills for the class points of the battles, and `mastery_traits` stay forever once they are all done. A `Player` has `player_class` and a `second_class`, which gives its skills but not its stats; `classes` are the unlocked ones. Read skills with `battler.get_skills()`, never `skills`: it adds the ones of classes and traits. `Player.can_equip()` asks the class (`weapon_types`, `closed_slots`...), and then the traits.
 
+### Skill boards
+
+`Player.skill_board` is a `SkillBoard` of `SkillPanel`s (`resources/skills/board/`). `learn_panel()` spends `get_skill_points()`, which are counted from the level minus the learned panels: only `learned_panels` (ids) and `bonus_skill_points` are saved. `HexGrid` has the maths and `HexPainter` the drawing, for the menu (`SkillBoardView`) and the editor (`editor/skill_board/`, with `JRPGBoards` as its logic).
+
 ### Formula System
 
 All game-math uses pluggable `Formula extends Resource` objects with a `calculate(parameter)` method. Swap formulas in the inspector without touching game logic. Families:
@@ -166,6 +170,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 - `events/event_panel.gd` is the dock "Event": the commands, and for an `NPC3D` the tabs of `people/`. `JRPGPeople` has their logic without the editor, so it can be tested. Routines are changed on copies, because duplicated nodes share them. `map_view.gd` draws in the edited scene without an owner, so it is never saved.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
+- `Battler.create_runtime_copy()` keeps levels, HP and MP: previews and simulations depend on it.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.
 - Game scripts are not `@tool`: in the editor only `get()`/`set()` of exported properties and constants of scripts work on their objects. `in` misses empty properties: use `JRPGLibrary.has_property()`. New ones come from `JRPGLibrary.create()`.
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.

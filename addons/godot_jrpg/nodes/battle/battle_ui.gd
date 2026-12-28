@@ -219,6 +219,8 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 		BattleEvent.Type.LEVELED_UP:
 			Audio.play_jingle(Audio.sounds.level_up)
 			await show_message(tr("%s reached level %d!") % [battler_name, event.amount], 1.5)
+		BattleEvent.Type.SKILL_POINTS_EARNED:
+			await show_message(tr("%s has %d more skill points!") % [battler_name, event.amount], 1.5)
 		BattleEvent.Type.CLASS_LEVELED_UP:
 			Audio.play_jingle(Audio.sounds.level_up)
 			await show_message(tr("%s: %s level %d!") % [battler_name, tr(event.player_class.name), event.amount], 1.5)

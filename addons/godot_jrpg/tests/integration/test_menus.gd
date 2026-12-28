@@ -235,7 +235,7 @@ func test_menus_fit_the_screen() -> void:
 	GameManager.save_game("")
 	var screen := get_viewport().get_visible_rect()
 	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate(),
-			load("res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn").instantiate(), load("uid://bf2h4f7idv1x").instantiate(), load("uid://c7cp17ambp815").instantiate(), load("uid://de6e343s07542").instantiate()]:
+			load("res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn").instantiate(), load("uid://bf2h4f7idv1x").instantiate(), load("res://addons/godot_jrpg/nodes/ui/menu/panels/menu_panels.tscn").instantiate(), load("uid://c7cp17ambp815").instantiate(), load("uid://de6e343s07542").instantiate()]:
 		if menu is MemberMenu:
 			menu.player = GameManager.party.players[0]
 		get_tree().root.add_child(menu)
@@ -337,3 +337,40 @@ func test_load_menu_disables_saves_it_can_not_open() -> void:
 	var newest := load_menu.options_list.get_child(0)
 	var button: Button = newest if newest is Button else newest.find_child("*Button*", true, false)
 	check(button.disabled, "the button of an old save is disabled")
+
+func test_panels_menu() -> void:
+	await open_map()
+	var player := GameManager.party.players[0]
+	await press_cancel()
+	var main := get_top_menu() as Menu
+	if main == null: return check(false, "the menu opens")
+	check(main.panels_button.visible, "there are boards")
+	main.panels_button.button_up.emit()
+	main.menu_signals.menu_player_selected.emit(player)
+	var menu := get_top_menu() as MenuPanels
+	if menu == null: return check(false, "the menu opens")
+	var points := player.get_skill_points()
+	var first := menu.view.current
+	check(first.is_start and menu.view.has_focus(), "the start")
+	press_ui("ui_accept")
+	check(player.has_panel(first), "learned")
+	check_eq(player.get_skill_points(), points - first.cost, "paid")
+	press_ui("ui_right")
+	check(menu.view.current != first, "the cursor moves")
+	player.level = 1
+	player.bonus_skill_points = -99
+	press_ui("ui_accept")
+	check_eq(player.learned_panels.size(), 1, "too expensive")
+	player.bonus_skill_points = 0
+	menu.change_member(1)
+	check(menu.player != player and menu.view.player == menu.player, "the next one")
+	var context := CommandContext.new(null, director.current_scene)
+	CommandForgetPanels.new().execute(context)
+	check_eq(player.get_skill_points(), points, "the points come back")
+
+func press_ui(action: String) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		get_viewport().push_input(event)

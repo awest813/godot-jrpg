@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cblaseskabcd"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_eu44q"]
+[ext_resource type="Script" uid="uid://b6ofka062hcd0" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_rpg_maker.gd" id="2_5ivw7"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_oup1p"]
+[ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="4_ofpev"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="5_xrsfe"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="6_njbyt"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="7_h8h8a"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="8_8r1jr"]
+[ext_resource type="Resource" uid="uid://b0h8fay80l0m" path="res://addons/godot_jrpg/resources/vfx/vfx_fire.tres" id="9_u1hea"]
+
+[sub_resource type="Resource" id="Resource_eu44q"]
+script = ExtResource("2_5ivw7")
+base_damage = 10
+
+[sub_resource type="Resource" id="Resource_5ivw7"]
+script = ExtResource("5_xrsfe")
+damage_formula = SubResource("Resource_eu44q")
+elements = Array[ExtResource("3_oup1p")]([ExtResource("4_ofpev")])
+
+[sub_resource type="Resource" id="Resource_oup1p"]
+script = ExtResource("6_njbyt")
+entries = Array[ExtResource("1_eu44q")]([SubResource("Resource_5ivw7")])
+
+[sub_resource type="Resource" id="Resource_ofpev"]
+script = ExtResource("8_8r1jr")
+scope = 1
+
+[resource]
+script = ExtResource("7_h8h8a")
+display_name = "Blaze"
+description = "Burns every enemy."
+used_on = 1
+effects = SubResource("Resource_oup1p")
+targets = SubResource("Resource_ofpev")
+message = "Blaze"
+mp_cost = 13
+vfx = ExtResource("9_u1hea")
+rank = 4
+animation = &"cast_long"

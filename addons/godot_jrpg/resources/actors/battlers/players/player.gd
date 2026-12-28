@@ -13,6 +13,8 @@ class_name Player extends Battler
 @export var classes: Array[PlayerClass] = []
 ## Gives the skills that the player learned in it, and nothing else.
 @export var second_class: PlayerClass
+## What the player can learn with the skill points of the levels. Empty is nothing.
+@export var skill_board: SkillBoard
 ## The formula used to calculate the necessary xp required to achieve a certain level.
 @export var xp_formula: FormulaXP
 ## The character equipment
@@ -24,6 +26,10 @@ signal equipment_changed
 
 ## What the player earned in each class. It stays when the class changes.
 @export_storage var class_points: Dictionary[PlayerClass, int] = {}
+## The [member SkillPanel.id] of what the player learned in the [member skill_board].
+@export_storage var learned_panels: Array[int] = []
+## The skill points that were not of a level. See [CommandGiveSkillPoints].
+@export_storage var bonus_skill_points: int = 0
 
 func _init() -> void:
 	super()
@@ -36,15 +42,20 @@ func create_runtime_copy() -> Battler:
 	copy.second_class = second_class
 	copy.classes = classes.duplicate()
 	copy.class_points = class_points.duplicate()
+	copy.skill_board = skill_board
+	copy.learned_panels = learned_panels.duplicate()
 	copy.refresh_traits()
+	copy.copy_condition(self)
 	return copy
 
-## Its own skills, and what it learned in its two classes.
+## Its own skills, and what it learned in its two classes and in its board.
 func get_known_skills() -> Array[Skill]:
 	var result := super()
 	for each in [player_class, second_class]:
 		if each:
 			result.append_array(get_class_skills(each))
+	for panel in get_learned_panels():
+		result.append(panel.skill)
 	return result
 
 # --- Classes ---
@@ -109,6 +120,50 @@ func change_second_class(new_class: PlayerClass) -> bool:
 		classes.append(second_class)
 	second_class = new_class
 	return true
+
+# --- Skill board ---
+## The skill points to spend. They are counted from the level, so changing a board never loses any.
+func get_skill_points() -> int:
+	if skill_board == null:
+		return 0
+	var points := skill_board.get_points_for(level) + bonus_skill_points
+	for panel in get_learned_panels():
+		points -= panel.cost
+	return maxi(points, 0)
+
+func get_learned_panels() -> Array[SkillPanel]:
+	var result: Array[SkillPanel] = []
+	if skill_board:
+		result = skill_board.panels.filter(has_panel)
+	return result
+
+func has_panel(panel: SkillPanel) -> bool:
+	return learned_panels.has(panel.id)
+
+## Whether it is a start, or next to a panel that the player learned.
+func is_panel_open(panel: SkillPanel) -> bool:
+	return panel.is_start or get_learned_panels().any(func(other: SkillPanel): return HexGrid.are_neighbours(panel.place, other.place))
+
+func can_learn_panel(panel: SkillPanel) -> bool:
+	return skill_board != null and skill_board.panels.has(panel) and not has_panel(panel) \
+			and is_panel_open(panel) and panel.cost <= get_skill_points()
+
+## Whether there is a panel to learn now.
+func can_learn_something() -> bool:
+	return skill_board != null and skill_board.panels.any(can_learn_panel)
+
+## Returns false, changing nothing, if the player can't have it yet.
+func learn_panel(panel: SkillPanel) -> bool:
+	if not can_learn_panel(panel):
+		return false
+	learned_panels.append(panel.id)
+	refresh_traits()
+	return true
+
+## All the points come back.
+func forget_panels() -> void:
+	learned_panels.clear()
+	refresh_traits()
 
 # --- Level ---
 ## Adds an amount of xp to player.

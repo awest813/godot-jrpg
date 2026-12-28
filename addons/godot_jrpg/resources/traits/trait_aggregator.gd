@@ -5,8 +5,8 @@ var all_traits: TraitList = TraitList.new()
 # Weak, because the battler already owns this object: two strong references would never be freed.
 var battler_ref: WeakRef
 var sources: Array[TraitList] = []
-## What the equipment adds to each stat.
-var equipment_stats: Dictionary[Stat.ID, int] = {}
+## What the equipment and the skill board add to each stat.
+var bonus_stats: Dictionary[Stat.ID, int] = {}
 
 func _init(_battler: Battler) -> void:
 	battler_ref = weakref(_battler)
@@ -19,7 +19,7 @@ func refresh():
 func clear_cache() -> void:
 	all_traits.entries.clear()
 	sources.clear()
-	equipment_stats.clear()
+	bonus_stats.clear()
 
 func collect_traits():
 	get_sources()
@@ -38,7 +38,10 @@ func add_equipment_stats(modifiers: Stats) -> void:
 		var stat: Stat = modifiers.get(stat_name.to_lower())
 		if stat and stat.base_value != 0:
 			var id: Stat.ID = Stat.ID[stat_name]
-			equipment_stats[id] = equipment_stats.get(id, 0) + stat.base_value
+			add_bonus(id, stat.base_value)
+
+func add_bonus(id: Stat.ID, amount: int) -> void:
+	bonus_stats[id] = bonus_stats.get(id, 0) + amount
 
 func get_sources():
 	var battler: Battler = battler_ref.get_ref()
@@ -52,6 +55,10 @@ func get_sources():
 			if slot.item:
 				sources.append(slot.item.traits)
 				add_equipment_stats(slot.item.stats_modifiers)
+		for panel: SkillPanel in battler.get_learned_panels():
+			add_bonus(panel.stat, panel.amount)
+			if panel.traits:
+				sources.append(panel.traits)
 	if battler.traits:
 		sources.append(battler.traits)
 	for s in battler.status:
@@ -62,7 +69,7 @@ func get_sources():
 #--- FACADES ---
 #---------------
 func get_stat_modified(target_stat_id: Stat.ID, base_value: float) -> int:
-	var sum: int = equipment_stats.get(target_stat_id, 0)
+	var sum: int = bonus_stats.get(target_stat_id, 0)
 	var mult: float = 1.0
 	for _trait in all_traits.entries:
 		if _trait is TraitStat and _trait.stat and _trait.stat.id == target_stat_id:

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="PartyTalkList" format=3 uid="uid://bcamptalksabc"]
+
+[ext_resource type="Script" uid="uid://bemf38rrpa7hg" path="res://addons/godot_jrpg/resources/dialogue/party_talk_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://b8e5eo2itbdup" path="res://addons/godot_jrpg/resources/dialogue/party_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="switch"]
+
+[sub_resource type="Resource" id="king"]
+script = ExtResource("switch")
+switch_name = "king_defeated"
+
+[sub_resource type="Resource" id="before"]
+script = ExtResource("switch")
+switch_name = "king_defeated"
+value = false
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "First watch is mine. You all snore."
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "I do not snore."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "Brandt, the owls left."
+
+[sub_resource type="Resource" id="t0"]
+script = ExtResource("talk")
+condition = SubResource("before")
+lines = Array[ExtResource("line")]([SubResource("l1"), SubResource("l2"), SubResource("l3")])
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "The ruins are right behind that wall."
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "Then eat first. Nobody should meet a king with an empty stomach."
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "For once, I agree with the stew."
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("talk")
+condition = SubResource("before")
+lines = Array[ExtResource("line")]([SubResource("l4"), SubResource("l5"), SubResource("l6")])
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "I keep listening for the road. It is quiet now."
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "It sounds like a road again."
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("talk")
+condition = SubResource("king")
+lines = Array[ExtResource("line")]([SubResource("l7"), SubResource("l8")])
+
+[sub_resource type="Resource" id="l9"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "They say the dead only want to be remembered."
+
+[sub_resource type="Resource" id="l10"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "And the king?"
+
+[sub_resource type="Resource" id="l11"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "He wants to be obeyed. That is different."
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("talk")
+condition = SubResource("before")
+lines = Array[ExtResource("line")]([SubResource("l9"), SubResource("l10"), SubResource("l11")])
+
+[resource]
+script = ExtResource("list")
+talks = Array[ExtResource("talk")]([SubResource("t0"), SubResource("t1"), SubResource("t2"), SubResource("t3")])

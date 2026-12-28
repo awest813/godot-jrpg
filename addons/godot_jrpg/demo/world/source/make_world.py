@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Makes the meshes and textures of the demo game: the town, the old road, the ruins and the battle stages.
+"""Makes the meshes and textures of the demo game: the town, the old road, the ruins, the battle
+stages, the camp and the statue.
 
     python3 make_world.py
 
@@ -408,7 +409,8 @@ def make_town():
 
 ROAD = [(0, 40), (0, 28), (-7, 18), (-8, 8), (2, 0), (9, -8), (8, -18), (-2, -26), (-4, -36), (0, -46), (0, -58)]
 TALL_GRASS = [(5, 30, 5, 9), (-2, 13, 5, 7), (3, -12, 5, 7), (2, -34, 5, 7)]
-CLEARINGS = [[(-8, 12), (-17, 11)], [(9, -12), (18, -13)], [(-3, -31), (-13, -33)]]
+# The last one is where the party camps.
+CLEARINGS = [[(-8, 12), (-17, 11)], [(9, -12), (18, -13)], [(-3, -31), (-13, -33)], [(-1, -48), (9, -48.5)]]
 
 
 def make_road():
@@ -416,7 +418,7 @@ def make_road():
     ground = Ground((-34, -66), (34, 46), [ROAD, *CLEARINGS], width=1.7, flat=5.0, hills=5.0)
     for x, z in ((-17.5, 9), (18.5, -11), (-14, -35)):
         rock(x, z, 0, 0.8)
-    for x, z, size in ((4, 24, 1.1), (-12.5, 17, 0.9), (13.6, -5, 1.3), (3, -21, 1.0), (-9, -40, 1.2), (4.5, -44, 0.9)):
+    for x, z, size in ((4, 24, 1.1), (-12.5, 17, 0.9), (13.6, -5, 1.3), (3, -21, 1.0), (-9, -40, 1.2), (12.5, -45.5, 0.9)):
         rock(x, z, ground.height((x, z))[0], size)
     # The gate of the ruins.
     for s in (-1, 1):
@@ -426,8 +428,10 @@ def make_road():
     kit.box("Stone", (-3.2, -0.5, -66), (3.2, 6.5, -60), scale=3.0, size=0.8, faces="SEWU")
     kit.box("Trim", (-1.6, 0, -60.1), (1.6, 3.4, -59.7), size=0.6, faces="SEWU")
     kit.box("Black", (-1.15, 0, -59.72), (1.15, 2.9, -59.65), size=0.8, faces="S")
-    forest(ground, 60, 5.6, 9.5, gap=2.6)
-    forest(ground, 110, 9.5, 26, (1.1, 1.8), gap=3.0, collide=False)
+    # Nothing between the camera and the camp.
+    camp = [(9, -41.5, 5.5)]
+    forest(ground, 60, 5.6, 9.5, gap=2.6, keep_out=camp)
+    forest(ground, 110, 9.5, 26, (1.1, 1.8), gap=3.0, collide=False, keep_out=camp)
     ground.build()
     # The hills can't be climbed.
     walls = []
@@ -520,10 +524,141 @@ def make_stage_ruins():
     save("stage_ruins")
 
 
+# --- Things of the events -------------------------------------------------------------------------
+
+
+def lathe(name, points, middle=(0, 0, 0), sides=10, depth=1.0):
+    """Turns a line of (radius, height) around the vertical axis. `depth` flattens it from the front."""
+    points = np.asarray(points, float)
+    angle = np.linspace(0, 2 * np.pi, sides + 1)
+    ring = np.stack([np.sin(angle), np.zeros(sides + 1), np.cos(angle) * depth], 1)
+    slope = np.gradient(points, axis=0)
+    positions, normals, uvs = [], [], []
+    for (radius, height), (across, up) in zip(points, slope):
+        positions.append(ring * radius + UP * height + np.asarray(middle, float))
+        normal = np.stack([np.sin(angle) * depth, np.zeros(sides + 1), np.cos(angle)], 1) * up - UP * across
+        normals.append(normal / np.maximum(np.linalg.norm(normal, axis=1), 1e-6)[:, None])
+        uvs.append(np.stack([np.linspace(0, 1, sides + 1), np.full(sides + 1, -height)], 1))
+    i = (np.arange(len(points) - 1)[:, None] * (sides + 1) + np.arange(sides)[None, :]).ravel()
+    kit.add(name, np.concatenate(positions), np.concatenate(normals), np.concatenate(uvs),
+            np.stack([i, i + 1, i + sides + 2, i, i + sides + 2, i + sides + 1], 1).ravel())
+
+
+def sheet(name, corners, size=0.45):
+    """Cloth between four corners (or three, repeating one), seen from both sides."""
+    a, b, c, d = (np.asarray(p, float) for p in corners)
+    n = max(1, round(max(np.linalg.norm(b - a), np.linalg.norm(d - a)) / size))
+    u, v = (k.ravel()[:, None] for k in np.meshgrid(np.linspace(0, 1, n + 1), np.linspace(0, 1, n + 1)))
+    positions = (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v
+    normal = np.cross(b - a, d - a) + np.cross(c - b, d - b)
+    normal /= np.linalg.norm(normal)
+    i = (np.arange(n)[:, None] * (n + 1) + np.arange(n)[None, :]).ravel()
+    index = np.stack([i, i + 1, i + n + 2, i, i + n + 2, i + n + 1], 1).ravel()
+    for side in (1, -1):
+        kit.add(name, positions + normal * side * 0.006, np.tile(normal * side, (len(positions), 1)), np.hstack([u, v]) * 1.5, index[::side])
+
+
+def make_camp():
+    """A ring of stones for the fire, mats to sit on, and a tent behind them. The front is +Z."""
+    for k in range(9):
+        angle = k / 9 * 2 * np.pi
+        rock(np.sin(angle) * 0.52, np.cos(angle) * 0.52, -0.02, rng.uniform(0.13, 0.17), collide=False)
+    for x, z in ((-0.62, -1.4), (0.62, -1.4), (-1.5, -0.25), (1.5, -0.25)):
+        turn = np.arctan2(x, z)
+        out, across = np.array([np.sin(turn), 0, np.cos(turn)]), np.array([np.cos(turn), 0, -np.sin(turn)])
+        middle = np.array([x, 0.025, z]) + out * 0.08
+        kit.quad("Mat", middle - out * 0.42 - across * 0.45, across * 0.9, out * 0.84, 0.3, 1.0)
+        for piece in kit.parts["Mat"][-1:]:
+            # Always seen from above.
+            if piece[1][0, 1] < 0:
+                piece[1] *= -1
+                piece[3] = piece[3][::-1]
+    # The tent.
+    x, z, half, long, tall = 0.0, -4.4, 1.35, 2.5, 1.75
+    front, back = z + long / 2, z - long / 2
+    ridge, far = np.array([x, tall, front + 0.15]), np.array([x, tall, back])
+    for s in (-1, 1):
+        low, low_far = np.array([x + s * half, 0, front]), np.array([x + s * half, 0, back])
+        middle, middle_far = (ridge + low) / 2 - [s * 0.09, 0.05, 0], (far + low_far) / 2 - [s * 0.09, 0.05, 0]
+        sheet("Canvas", (low, low_far, middle_far, middle)[::s])
+        sheet("Canvas", (middle, middle_far, far, ridge)[::s])
+        sheet("Canvas", (low_far, [x, 0, back], far, far)[::s])
+        # The flaps are open.
+        sheet("Canvas", (low, [x + s * half * 0.62, 0, front + 0.3], ridge, ridge)[::s])
+        tube("Wood", (x + s * 0.16, 0, front + 0.2), (x - s * 0.07, tall + 0.2, front + 0.13), 0.035, 0.03, 5)
+        for at in (front, back):
+            tube("Wood", (x + s * (half + 0.3), -0.05, at), (x + s * (half + 0.36), 0.16, at), 0.03, 0.03, 5)
+    solid(x, z, half * 1.8, long * 0.96, 1.5)
+    kit.occluders.append((np.array([x - half * 0.5, 0, back + 0.2]), np.array([x + half * 0.5, tall * 0.5, front - 0.2])))
+    # A pile of firewood.
+    for k, (dx, y) in enumerate(((0, 0.09), (0.19, 0.09), (0.38, 0.09), (0.1, 0.25), (0.29, 0.25))):
+        log(2.0 + dx, y, -3.3 + 0.04 * (k % 2), 0.72, 0.09)
+    solid(2.2, -2.95, 0.6, 0.7, 0.3)
+    save("camp")
+
+
+def log(x, y, z, length, radius, sides=6):
+    """A piece of wood that lies along Z."""
+    angle = np.linspace(0, 2 * np.pi, sides + 1)
+    ring = np.stack([np.cos(angle), np.sin(angle), np.zeros(sides + 1)], 1)
+    positions = np.concatenate([ring * radius + [x, y, z], ring * radius + [x, y, z + length]])
+    i = np.arange(sides)
+    n = sides + 1
+    kit.add("Bark", positions, np.tile(ring, (2, 1)), np.stack([np.tile(np.linspace(0, 1, n), 2), np.repeat([0, 1], n)], 1),
+            np.stack([i, i + 1, i + n + 1, i, i + n + 1, i + n], 1).ravel())
+    for at, way in ((z, -1), (z + length, 1)):
+        end = np.concatenate([[[x, y, at]], ring * radius + [x, y, at]])
+        kit.add("Wood", end, np.tile([0, 0, float(way)], (n + 1, 1)), end[:, :2] * 2, np.stack([i * 0, i + 1, i + 2], 1).ravel()[::way])
+
+
+def make_statue():
+    """A winged guardian who prays, on a pedestal. The front is +Z."""
+    for half, low, high in ((0.62, 0, 0.18), (0.48, 0.18, 0.72), (0.55, 0.72, 0.84)):
+        kit.box("Stone" if half == 0.48 else "Trim", (-half, low, -half), (half, high, half), scale=1.4, size=0.3, faces="NSEWU", solid=False)
+    solid(0, 0, 1.24, 1.24, 2.4, 0)
+    y = 0.84
+    # The robe has folds, so its edge isn't round.
+    lathe("Marble", [(0.36, y), (0.33, y + 0.05), (0.27, y + 0.35), (0.215, y + 0.7), (0.165, y + 0.92), (0.2, y + 1.08), (0.225, y + 1.2),
+                     (0.17, y + 1.32), (0.065, y + 1.38), (0.055, y + 1.45)], sides=12, depth=0.78)
+    for piece in kit.parts["Marble"]:
+        angle = np.arctan2(piece[0][:, 0], piece[0][:, 2])
+        fold = np.clip((y + 0.9 - piece[0][:, 1]) / 0.9, 0, 1) * 0.1 * np.cos(angle * 6)
+        piece[0][:, [0, 2]] *= (1 + fold)[:, None]
+    head = y + 1.57
+    lathe("Marble", [(0.0, head - 0.15), (0.065, head - 0.13), (0.105, head - 0.05), (0.115, head + 0.03), (0.09, head + 0.11), (0.0, head + 0.145)], (0, 0, 0.015), 10)
+    # The hair falls on the back.
+    lathe("Marble", [(0.1, head - 0.42), (0.14, head - 0.25), (0.135, head), (0.115, head + 0.11), (0.0, head + 0.17)], (0, 0, -0.045), 8, 0.8)
+    for s in (-1, 1):
+        shoulder, elbow, hand = (s * 0.2, y + 1.25, 0.0), (s * 0.25, y + 0.98, 0.13), (s * 0.02, y + 1.13, 0.26)
+        tube("Marble", elbow, shoulder, 0.06, 0.062, 7)
+        limb(elbow, hand, 0.062, 0.034)
+        # Three rows of feathers.
+        root = np.array([s * 0.07, y + 1.2, -0.15])
+        for reach, rise, drop, back in ((0.78, 0.62, 0.0, -0.32), (0.74, 0.18, -0.02, -0.26), (0.56, -0.3, -0.04, -0.2)):
+            tip = root + [s * reach, rise, back]
+            sheet("Marble", (root + [0, 0.12, drop], tip + [0, 0.1, 0], tip - [s * 0.12, 0.26, 0], root - [0, 0.24, -drop])[::s], 0.3)
+    limb((0, y + 1.1, 0.25), (0, y + 1.25, 0.275), 0.04, 0.014)
+    save("statue")
+
+
+def limb(start, end, r0, r1, sides=7):
+    """A tube in any direction."""
+    start, end = np.asarray(start, float), np.asarray(end, float)
+    way = (end - start) / np.linalg.norm(end - start)
+    across = np.cross(way, [0.0, 0, 1] if abs(way[2]) < 0.9 else [1.0, 0, 0])
+    across /= np.linalg.norm(across)
+    other = np.cross(way, across)
+    angle = np.linspace(0, 2 * np.pi, sides + 1)[:, None]
+    ring = across * np.cos(angle) + other * np.sin(angle)
+    i, n = np.arange(sides), sides + 1
+    kit.add("Marble", np.concatenate([start + ring * r0, end + ring * r1]), np.tile(ring, (2, 1)),
+            np.stack([np.tile(np.linspace(0, 1, n), 2), np.repeat([0, 0.4], n)], 1), np.stack([i, i + n + 1, i + 1, i, i + n, i + n + 1], 1).ravel()[::-1])
+
+
 if __name__ == "__main__":
     make_textures()
     chosen = sys.argv[1:]
-    for name in ("town", "road", "ruins", "stage_field", "stage_ruins"):
+    for name in ("town", "road", "ruins", "stage_field", "stage_ruins", "camp", "statue"):
         if not chosen or name in chosen:
             rng = np.random.default_rng(3)
             globals()[f"make_{name}"]()

@@ -760,6 +760,8 @@ it reacts.
 | `map_exit_3d.tscn` | Opens `target_map` at the marker called `spawn_point` |
 | `chest_3d.tscn` | Gives `contents` or `money`, once |
 | `save_point_3d.tscn` | Heals the party and opens the save menu |
+| `campfire_3d.tscn` | A place to camp. See 14.10 |
+| `statue_3d.tscn` | Saves the game and gives skill points back |
 
 #### 14.3. Graphics
 
@@ -818,6 +820,17 @@ They stand still during events and menus, and start from their place when the pl
 - **Party chat:** With T, or Y on a gamepad, the party talks about the place and the story. `Map3D.party_talks` is for a map, and the project setting *Godot Jrpg > Game > Party Talks* for anywhere. Each is a `PartyTalkList`.
 - What is new and available goes first, with the ones of the map before the others, and then they repeat what they said. A `PartyTalk` is available while its `condition` is true and everybody who talks is in the party.
 - Three dots appear for a moment over the party when there is something new. The game remembers what was said by its words, so a talk that you rewrite is new again.
+
+#### 14.10. Camping
+
+As in Dragon Quest XI, the party can rest at a fire on the way. `campfire_3d.tscn` runs `CommandCamp` ("Make camp"), which works in any other event too.
+
+- **Resting:** They sleep until the hour `morning` or `evening`, and wake up healed. -1 takes one of them away.
+- **Talking:** `talks` is a `PartyTalkList` for this fire. Then come the ones of the map and of the game, as in 14.9.
+- **Mixing:** It is there once the party knows a recipe. `can_mix` turns it off, and `recipes` limits it.
+- **Who sits where:** `CampScene3D` puts each member on a marker of the node *Seats*, looking to the fire, and the camera on the marker *View*. Without them, it makes a circle around the event. The model needs an animation `sit`; without it, they stand.
+- **Danger:** A fire doesn't stop the enemies. Put it away from them, or in an `EncounterZone3D` without a table.
+- **The statue** (`statue_3d.tscn`) is made of common commands, so it can be changed in the panel *Event*. "Give the spent skill points back" with `asks` lets the player choose who.
 
 ### 15. Skill Boards
 

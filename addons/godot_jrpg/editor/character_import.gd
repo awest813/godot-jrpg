@@ -21,6 +21,7 @@ const WORDS: Dictionary[StringName, Array] = {
 	&"dodge": ["dodge", "evade"],
 	&"get_up": ["get_up", "standup", "stand_up"],
 	&"victory": ["victory", "win", "cheer", "celebrate", "dance"],
+	&"sit": ["sit_floor_idle", "sit_idle", "sitting", "sit"],
 }
 
 ## The animations of the model.

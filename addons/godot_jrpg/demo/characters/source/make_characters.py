@@ -22,10 +22,12 @@ ANIMATIONS = {
     "idle": "Idle", "walk": "Walking_A", "run": "Running_A", "attack": "1H_Melee_Attack_Slice_Diagonal",
     "cast": "Spellcast_Shoot", "item": "Use_Item", "hit": "Hit_A", "defend": "Blocking", "ko": "Death_A", "victory": "Cheer",
 }
+# Only for people.
+HERO = {"sit": "Sit_Floor_Idle"}
 # Only for the ones who fight.
 BATTLE = {"attack_2": "1H_Melee_Attack_Slice_Horizontal", "block": "Block_Hit", "dodge": "Dodge_Backward",
           "get_up": "Lie_StandUp", "cast_long": "Spellcast_Long"}
-LOOPS = {"idle", "battle_idle", "walk", "run", "defend", "victory"}
+LOOPS = {"idle", "battle_idle", "walk", "run", "defend", "victory", "sit"}
 SKELETON = BATTLE | {"entrance": "Skeletons_Awaken_Standing", "walk": "Walking_D_Skeletons", "battle_idle": "Idle_Combat", "ko": "Death_C_Skeletons"}
 TEXTURE_SIZE = 512
 
@@ -168,7 +170,7 @@ def make(name, source, texture, removed=(), weapons={}, animations={}):
 
 heroes, skeletons = Path(sys.argv[1]), Path(sys.argv[2])
 for name, (file, texture, removed, animations) in HEROES.items():
-    make(name, heroes / f"{file}.glb", texture, removed, animations=animations)
+    make(name, heroes / f"{file}.glb", texture, removed, animations=HERO | animations)
 for name, (file, weapons, animations) in SKELETONS.items():
     make(name, skeletons / f"Characters/gltf/{file}.glb", "skeleton", animations=SKELETON | animations,
          weapons={slot: skeletons / f"Assets/gltf/{weapon}.gltf" for slot, weapon in weapons.items()})

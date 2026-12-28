@@ -11,6 +11,7 @@ Godot game engine, inspired by RPG Maker.
 ![](docs/screenshots/battle.jpg)
 ![](docs/screenshots/road.jpg)
 ![](docs/screenshots/boss.jpg)
+![](docs/screenshots/camp.jpg)
 
 ## What Godot JRPG is?
 
@@ -83,6 +84,7 @@ The project is structured in:
 - Events made of commands, switches, and dialogues with choices
 - Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log
 - Classes that teach skills, a second class, and weapons that are seen in the hands
+- Camps on the way, where the party rests until morning, talks around the fire and mixes recipes
 - Skill boards: hexagons to learn with the skill points of the levels, and an editor that draws them
 - Turn-based battles where fast actions bring the next turn closer, with a preview of the turn order
 - Strong moves that charge by fighting, and turns spent to make the next blow stronger

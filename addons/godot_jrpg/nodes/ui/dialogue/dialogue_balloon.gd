@@ -111,6 +111,8 @@ func find_body(member: Player) -> Node3D:
 	var map := SceneFlow.get_active_scene() as Map3D
 	if map == null:
 		return null
+	if member and map.stand_ins.has(member):
+		return map.stand_ins[member]
 	if member and member == map.player.leader:
 		return map.player
 	var found := map.find_child(line.character.to_pascal_case(), true, false) as Node3D if line.character else null

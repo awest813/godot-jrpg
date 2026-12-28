@@ -38,6 +38,8 @@ var scene_camera: SceneCamera3D
 var random_encounters: RandomEncounters
 ## Null if the map doesn't show them.
 var followers: PartyFollowers3D
+## Who plays a member of the party in a scene, while the player and the followers are hidden. See [CampScene3D].
+var stand_ins: Dictionary[Player, CharacterVisual3D] = {}
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.MAP)
@@ -94,6 +96,14 @@ func add_player() -> void:
 	random_encounters = RandomEncounters.new(self)
 	add_child(random_encounters)
 	player.walked.connect(random_encounters._on_player_walked)
+
+## What the party can say now: about the map, and then anywhere.
+func get_party_talks() -> Array[PartyTalk]:
+	var talks: Array[PartyTalk] = []
+	for list: PartyTalkList in [party_talks, GameManager.party_talks]:
+		if list:
+			talks.append_array(list.get_available())
+	return talks
 
 func show_name() -> void:
 	name_label.text = display_name

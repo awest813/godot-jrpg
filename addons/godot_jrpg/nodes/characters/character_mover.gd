@@ -101,7 +101,7 @@ static func play(character: Node3D, animation: StringName, stays: bool = false) 
 		push_warning("[CharacterMover] %s can't play the animation %s." % [character.name, animation])
 		return
 	set_acting(character, true)
-	var length := visual.play_once(animation, &"" if stays else CharacterVisual3D.IDLE)
+	var length := visual.play_once(animation, &"" if stays else visual.rest)
 	if stays:
 		return
 	var tween := character.create_tween()

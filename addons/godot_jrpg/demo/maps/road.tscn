@@ -37,6 +37,18 @@
 [ext_resource type="Resource" uid="uid://bdaylookdemab" path="res://addons/godot_jrpg/demo/world/day.tres" id="day"]
 [ext_resource type="Resource" uid="uid://bcricketsamb" path="res://addons/godot_jrpg/resources/audio/ambience/crickets.tres" id="crickets"]
 [ext_resource type="Resource" uid="uid://bpartytalkrod" path="res://addons/godot_jrpg/demo/dialogues/party_talks_road.tres" id="ptalks"]
+[ext_resource type="PackedScene" uid="uid://bcampfireabcd" path="res://addons/godot_jrpg/nodes/events/campfire_3d.tscn" id="campfire"]
+[ext_resource type="PackedScene" uid="uid://bstatueabcde" path="res://addons/godot_jrpg/nodes/events/statue_3d.tscn" id="statue"]
+[ext_resource type="Script" uid="uid://ctskhlxrneore" path="res://addons/godot_jrpg/resources/events/commands/party/command_camp.gd" id="camp"]
+[ext_resource type="Resource" uid="uid://bcamptalksabc" path="res://addons/godot_jrpg/demo/dialogues/party_talks_camp.tres" id="camptalks"]
+
+[sub_resource type="Resource" id="CampCommand"]
+script = ExtResource("camp")
+talks = ExtResource("camptalks")
+
+[sub_resource type="Resource" id="CampList"]
+script = ExtResource("e7")
+commands = Array[ExtResource("e6")]([SubResource("CampCommand")])
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e5")
@@ -245,6 +257,13 @@ position = Vector3(14.6, 0, -14.8)
 color = Color(0.5, 0.72, 0.95, 1)
 amount_max = 1
 finds = Array[ExtResource("loot")]([SubResource("rare_moonleaf"), SubResource("rare_red_herb")])
+
+[node name="Campfire" parent="Events" instance=ExtResource("campfire")]
+position = Vector3(8.2, 0, -47.8)
+commands = SubResource("CampList")
+
+[node name="Statue" parent="Events" instance=ExtResource("statue")]
+position = Vector3(4.4, 0, -51.2)
 
 [editable path="TallGrass1"]
 [editable path="TallGrass2"]

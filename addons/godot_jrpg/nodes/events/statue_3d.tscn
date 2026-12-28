@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://bstatueabcde"]
+
+[ext_resource type="Script" uid="uid://dismxg2fngjbm" path="res://addons/godot_jrpg/nodes/events/map_event_3d.gd" id="event"]
+[ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="command"]
+[ext_resource type="Script" uid="uid://8ucow4yfbufs" path="res://addons/godot_jrpg/resources/events/commands/flow/command_show_choices.gd" id="ask"]
+[ext_resource type="Script" uid="uid://vbm3y478lolv" path="res://addons/godot_jrpg/resources/events/commands/flow/choice.gd" id="choice"]
+[ext_resource type="Script" uid="uid://cvw0lyspocg6v" path="res://addons/godot_jrpg/resources/events/commands/system/command_open_save_menu.gd" id="save"]
+[ext_resource type="Script" uid="uid://cjo4lnxfxn77q" path="res://addons/godot_jrpg/resources/events/commands/party/command_forget_panels.gd" id="forget"]
+[ext_resource type="PackedScene" uid="uid://bstatuemeshes" path="res://addons/godot_jrpg/demo/world/meshes/statue.glb" id="model"]
+
+[sub_resource type="Resource" id="Save"]
+script = ExtResource("save")
+
+[sub_resource type="Resource" id="SaveList"]
+script = ExtResource("list")
+commands = Array[ExtResource("command")]([SubResource("Save")])
+
+[sub_resource type="Resource" id="SaveChoice"]
+script = ExtResource("choice")
+text = "Save the game"
+commands = SubResource("SaveList")
+
+[sub_resource type="Resource" id="Forget"]
+script = ExtResource("forget")
+asks = true
+
+[sub_resource type="Resource" id="ForgetList"]
+script = ExtResource("list")
+commands = Array[ExtResource("command")]([SubResource("Forget")])
+
+[sub_resource type="Resource" id="ForgetChoice"]
+script = ExtResource("choice")
+text = "Take skill points back"
+commands = SubResource("ForgetList")
+
+[sub_resource type="Resource" id="LeaveChoice"]
+script = ExtResource("choice")
+text = "Leave"
+
+[sub_resource type="Resource" id="Ask"]
+script = ExtResource("ask")
+text = "The statue watches over those who travel."
+choices = Array[ExtResource("choice")]([SubResource("SaveChoice"), SubResource("ForgetChoice"), SubResource("LeaveChoice")])
+
+[sub_resource type="Resource" id="Commands"]
+script = ExtResource("list")
+commands = Array[ExtResource("command")]([SubResource("Ask")])
+
+[sub_resource type="CylinderShape3D" id="Place"]
+radius = 1.2
+
+[node name="Statue3D" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+prompt = "Pray"
+commands = SubResource("Commands")
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("Place")
+
+[node name="Model" parent="." instance=ExtResource("model")]

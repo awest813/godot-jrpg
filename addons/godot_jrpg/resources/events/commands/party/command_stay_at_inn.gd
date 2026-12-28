@@ -31,14 +31,18 @@ func execute(context: CommandContext) -> void:
 		return
 	GameManager.party.remove_money(price)
 	await say(after_yes, context)
+	await sleep(wakes_at, context)
+	await Fade.fade_in(1.0).finished
+
+## The screen goes dark, and everybody is healed. With the hour -1 the time stays as it was.
+static func sleep(hour: int, context: CommandContext) -> void:
 	await Fade.fade_out(1.0).finished
 	await CommandHealParty.new().execute(context)
-	if wakes_at >= 0:
-		GameManager.clock.go_to(wakes_at)
+	if hour >= 0:
+		GameManager.clock.go_to(hour)
 	# Its end is heard while they wake up.
 	Audio.play_jingle(Audio.sounds.inn)
 	await CommandWait.create(NIGHT_TIME).execute(context)
-	await Fade.fade_in(1.0).finished
 
 func say(text: String, context: CommandContext) -> void:
 	if text:

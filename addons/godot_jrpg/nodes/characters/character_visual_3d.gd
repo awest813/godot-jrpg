@@ -29,6 +29,8 @@ const DODGE := &"dodge"
 const TAUNT := &"taunt"
 ## After [constant KO].
 const GET_UP := &"get_up"
+## On the floor, like around a fire.
+const SIT := &"sit"
 ## An enemy at the start of the battle.
 const ENTRANCE := &"entrance"
 
@@ -61,6 +63,8 @@ const ENTRANCE := &"entrance"
 @export var other_moments: Dictionary[StringName, float] = {}
 
 var animation_player: AnimationPlayer
+## What it goes back to after a gesture on the map.
+var rest: StringName = IDLE
 var own_materials: Array[ShaderMaterial] = []
 var trails: Array[WeaponTrail3D] = []
 var head: HeadLook3D
@@ -68,7 +72,7 @@ var head: HeadLook3D
 func _ready() -> void:
 	animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
 	# A model from elsewhere may not say which ones repeat.
-	for animation: StringName in [IDLE, BATTLE_IDLE, WALK, RUN]:
+	for animation: StringName in [IDLE, BATTLE_IDLE, WALK, RUN, SIT]:
 		if animation_names.has(animation) and has(animation):
 			animation_player.get_animation(animation_names[animation]).loop_mode = Animation.LOOP_LINEAR
 	play(IDLE)

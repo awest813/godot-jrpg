@@ -34,20 +34,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		talk()
 
-## The ones of the map, and then the ones of the game.
-func get_available() -> Array[PartyTalk]:
-	var talks: Array[PartyTalk] = []
-	for list: PartyTalkList in [map.party_talks, GameManager.party_talks]:
-		if list:
-			talks.append_array(list.get_available())
-	return talks
-
 func find_next() -> PartyTalk:
-	var talks := get_available()
-	for talk in talks:
-		if talk.is_new():
-			return talk
-	return talks[(talks.find(last) + 1) % talks.size()] if talks else null
+	return PartyTalkList.find_next(map.get_party_talks(), last)
 
 func talk() -> void:
 	var next := find_next()

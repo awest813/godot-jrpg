@@ -281,8 +281,8 @@ Still open: run the benchmark on integrated graphics, to fix the renderer and bu
 ### M3 - Playable 3D vertical slice (L)
 **Status: done, except the measurement on integrated graphics.** Decisions made while building it:
 
-- The demo is "The Old Road" (`demo/`): village, road with five fights, ruins with two and a boss. The bot in
-  `tests/playthrough/` finishes it in 8 minutes of game time, without reading or looking around.
+- The demo is "The Old Road" (`demo/`): village, road with five fights and a camp, ruins with two and a boss. The bot in
+  `tests/playthrough/` finishes it in 10 minutes of game time, without reading or looking around.
 - Battles have their own camera (`BattleCamera3D`) instead of Phantom Camera: a new shot can start at any moment.
 - The map leaves the tree during a battle, so only one 3D scene is drawn.
 - Switches, chests, dialogue choices, save points, healing, the settings menu and enemies that choose skills

@@ -34,6 +34,8 @@ func fill_menu() -> void:
 	add_entry(popup, {title = "Something to gather", scene = EVENTS + "gather_point_3d.tscn", node_name = "Herb"})
 	add_entry(popup, {title = "Cauldron", scene = EVENTS + "cauldron_3d.tscn"})
 	add_entry(popup, {title = "Save point", scene = EVENTS + "save_point_3d.tscn"})
+	add_entry(popup, {title = "Campfire", scene = EVENTS + "campfire_3d.tscn"})
+	add_entry(popup, {title = "Statue", scene = EVENTS + "statue_3d.tscn"})
 	add_entry(popup, {title = "Street lamp", scene = "res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn", node_name = "Lamp", parent = "Lights"})
 	add_entry(popup, {title = "Invisible event", scene = EVENTS + "character_event_3d.tscn", node_name = "Event"})
 	add_entry(popup, {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true})

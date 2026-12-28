@@ -127,6 +127,13 @@ Select a person, and the panel **Event** has three tabs.
 - *Add event > Cauldron*, or the command *Party > Mix ingredients*, opens the menu. With *Recipes* in the command, only those
   can be made there, like in a forge.
 
+## Camping
+
+- *Add event > Campfire* puts a fire with a tent. The party can rest until morning or evening, talk and mix. *Make camp* has
+  the hours, the texts, and in *Talks* what the party says there (make a list in Database > **Party talks**).
+- The places to sit and the camera are the markers in *Seats* and *View*: turn on *Editable Children* to move them.
+- *Add event > Statue* saves the game and lets a character choose their skill panels again.
+
 ## Sound
 
 - A map has *Music*, *Ambience* (the sound of the place) and *Footstep*. A battle has its *Music*.

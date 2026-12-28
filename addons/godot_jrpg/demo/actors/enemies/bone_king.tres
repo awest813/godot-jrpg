@@ -18,6 +18,16 @@
 [ext_resource type="Resource" uid="uid://dpg6cw7dmte3r" path="res://addons/godot_jrpg/resources/status/poisoned.tres" id="poisoned"]
 [ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="15_2o2w6"]
 [ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+[ext_resource type="Resource" uid="uid://ckingswrathab" path="res://addons/godot_jrpg/demo/skills/kings_wrath.tres" id="wrath"]
+
+[sub_resource type="Resource" id="tactic_wrath"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("wrath")
+is_urgent = true
+own_hp_to = 0.5
+max_uses = 2
+every = 3
 
 [sub_resource type="Resource" id="tactic_0"]
 script = ExtResource("tactic")
@@ -54,7 +64,7 @@ target = 3
 
 [sub_resource type="Resource" id="Resource_2m6su"]
 script = ExtResource("1_6ecl8")
-tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_focus"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_wrath"), SubResource("tactic_focus"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
 
 [sub_resource type="Resource" id="Resource_0wgi8"]
 script = ExtResource("2_02m6q")
@@ -70,7 +80,7 @@ base_value = 10
 script = ExtResource("10_kuf2p")
 display_name = "Attack"
 id = 2
-base_value = 22
+base_value = 24
 
 [sub_resource type="Resource" id="Resource_co4tw"]
 script = ExtResource("10_kuf2p")
@@ -108,7 +118,7 @@ base_value = 3
 [sub_resource type="Resource" id="Resource_xdse0"]
 script = ExtResource("10_kuf2p")
 display_name = "HP"
-base_value = 900
+base_value = 1300
 
 [sub_resource type="Resource" id="Resource_v68yk"]
 script = ExtResource("10_kuf2p")
@@ -180,9 +190,9 @@ script = ExtResource("6_fcwf1")
 money = 300
 stats = SubResource("Resource_01jmo")
 controller = SubResource("Resource_0wgi8")
-current_hp = 900
+current_hp = 1300
 traits = SubResource("Resource_llpnj")
-skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8")])
+skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8"), ExtResource("wrath")])
 name = "The Bone King"
 description = "He woke, and the road woke with him."
 visual = ExtResource("15_2o2w6")

@@ -7,7 +7,7 @@
 ## The exit code is 1 if the game can't be finished.
 extends Node
 
-## In minutes of the game. It needs about 7.
+## In minutes of the game. It needs about 10.
 const LIMIT := 30.0
 const MOVES: Array[String] = ["left", "right", "up", "down"]
 
@@ -78,7 +78,11 @@ func play_road() -> void:
 	await use(16.6, -12.8)
 	await walk([[9, -12], [8, -18], [-2, -26], [-3, -31], [-8, -32.4]])
 	await use(-11.6, -32.9)
-	await walk([[-3.5, -32], [-4, -36], [0, -46], [0, -59.5]])
+	await walk([[-3.5, -32], [-4, -36], [0, -46], [3, -46.4]])
+	get_ready()
+	await use(8.2, -47.8)
+	expect(GameManager.party.players[0].current_hp == GameManager.party.players[0].get_max_hp(), "a night at the camp heals")
+	await walk([[3, -46.4], [0, -48], [0, -59.5]])
 	expect(battle_count >= 3, "there are battles on the road")
 	expect(director.current_scene.name == "Ruins", "the road leads to the ruins")
 
@@ -91,11 +95,19 @@ func play_ruins() -> void:
 	await walk([[2.4, 10.5], [0, 8.5], [0, 0], [0, -6], [-3, -7.5], [5.5, -10.5]])
 	await use(8.1, -12)
 	await use(-5.5, -14)
+	get_ready()
 	await walk([[0, -12], [0, -18]])
 	await wait_until(func(): return not director.current_scene is Map3D)
 	expect(GameManager.get_switch("king_defeated"), "the king is defeated")
 
 # --- What a player does ---
+## Wears the best things and spends the skill points.
+func get_ready() -> void:
+	for member: Player in GameManager.party.get_members():
+		member.wear_best(GameManager.party.inventory)
+		while member.can_learn_something():
+			member.learn_panel(member.skill_board.panels.filter(member.can_learn_panel)[0])
+
 ## Walks through the points, and deals with whatever happens on the way. It ends when the map changes.
 func walk(points: Array, near: float = 0.5) -> void:
 	var map := director.current_scene as Map3D

@@ -4,8 +4,10 @@
 [ext_resource type="PackedScene" uid="uid://cck76prpclmyx" path="res://addons/godot_jrpg/demo/world/meshes/stage_field.glb" id="mesh"]
 [ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="torch"]
 [ext_resource type="Environment" uid="uid://b4co37eu2e0x" path="res://addons/godot_jrpg/demo/world/outdoors.tres" id="environment"]
+[ext_resource type="Resource" uid="uid://bdaylookdemab" path="res://addons/godot_jrpg/demo/world/day.tres" id="day"]
 
 [node name="StageField" instance=ExtResource("stage")]
+day_look = ExtResource("day")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("environment")

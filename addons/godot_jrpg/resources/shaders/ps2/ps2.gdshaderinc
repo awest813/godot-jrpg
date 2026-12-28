@@ -35,6 +35,8 @@ uniform float shine : hint_range(0.0, 2.0, 0.01) = 0.0;
 group_uniforms glow;
 uniform vec3 glow_color : source_color = vec3(0.0);
 uniform float glow_energy : hint_range(0.0, 8.0, 0.01) = 1.0;
+// With 1, only the bright parts of the texture glow, like the glass of a window.
+uniform float glow_by_texture : hint_range(0.0, 1.0, 0.01) = 0.0;
 
 group_uniforms;
 // CharacterVisual3D sets these two on its own copy of the material. The alpha of the tint is how much it covers.
@@ -64,7 +66,7 @@ void fragment() {
 	texel = mix(texel, texture(blend_texture, UV), COLOR.a);
 #endif
 	ALBEDO = texel.rgb * COLOR.rgb;
-	EMISSION = texture(shine_texture, shine_uv).rgb * shine * COLOR.rgb + glow_color * glow_energy;
+	EMISSION = texture(shine_texture, shine_uv).rgb * shine * COLOR.rgb + glow_color * glow_energy * mix(vec3(1.0), texel.rgb * texel.rgb, glow_by_texture);
 	ALBEDO = mix(ALBEDO, vec3(0.0), tint.a);
 	EMISSION = mix(EMISSION, tint.rgb, tint.a);
 	ROUGHNESS = 1.0;

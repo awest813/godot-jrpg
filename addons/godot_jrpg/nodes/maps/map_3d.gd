@@ -8,10 +8,17 @@ class_name Map3D extends Node3D
 @export var music: Music
 ## The sound of the place, like birds or wind.
 @export var ambience: Music
+## Replaces the ambience at night. Empty keeps the same one.
+@export var night_ambience: Music
 ## The steps of the player. Empty is the one of [SystemSounds].
 @export var footstep: SFX
 ## The random battles of the whole map. An [EncounterZone3D] has its own.
 @export var encounters: EncounterTable
+## Changes the light with the time of the day. Empty has always the same one, like a cave.
+@export var day_look: DayLook
+## How many minutes of the game pass in each second while the player can walk. 0 stops the time, and with 2 a day
+## takes 12 minutes.
+@export_range(0.0, 60.0, 0.1) var time_speed: float = 0.0
 ## The rest of the party walks behind the player.
 @export var shows_party: bool = true
 ## Tells what the action button does, over the thing in front of the player.
@@ -35,14 +42,27 @@ func _ready() -> void:
 	scene_camera = SceneCamera3D.new()
 	add_child(scene_camera)
 	add_player()
+	if day_look:
+		add_child(DayLight3D.new(day_look, self))
 	Audio.play_music(music)
 	show_name()
 
 ## Also after a battle, which takes the map out of the tree.
 func _enter_tree() -> void:
-	Audio.play_ambience(ambience)
+	GameManager.clock.hour_changed.connect(update_ambience)
+	GameManager.clock.jumped.connect(update_ambience)
+	update_ambience()
+
+func _process(delta: float) -> void:
+	if time_speed > 0.0 and GameManager.can_act and not SceneFlow.is_changing:
+		GameManager.clock.advance(time_speed * delta)
+
+func update_ambience() -> void:
+	Audio.play_ambience(night_ambience if night_ambience and GameManager.clock.is_night() else ambience)
 
 func _exit_tree() -> void:
+	GameManager.clock.hour_changed.disconnect(update_ambience)
+	GameManager.clock.jumped.disconnect(update_ambience)
 	Audio.play_ambience(null)
 
 func add_player() -> void:

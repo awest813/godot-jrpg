@@ -9,9 +9,14 @@ const TITLE := "godot_jrpg/game/title"
 const CAST := "godot_jrpg/game/cast"
 ## A [SystemSounds].
 const SOUNDS := "godot_jrpg/game/sounds"
+## From 0 to 24. See [GameClock].
+const START_HOUR := "godot_jrpg/game/start_hour"
 
 static func get_text(option: String) -> String:
 	return ProjectSettings.get_setting(option, "")
+
+static func get_number(option: String, default: float) -> float:
+	return ProjectSettings.get_setting(option, default)
 
 ## The resource of an option with a path, or [param default] when it is empty or can't be loaded.
 static func get_resource(option: String, default: Resource) -> Resource:

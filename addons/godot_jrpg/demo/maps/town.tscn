@@ -49,6 +49,11 @@
 [ext_resource type="Script" uid="uid://bowmsgatsghuy" path="res://addons/godot_jrpg/resources/events/conditions/condition_any.gd" id="any"]
 [ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="ifswitch"]
 
+[ext_resource type="Resource" uid="uid://bdaylookdemab" path="res://addons/godot_jrpg/demo/world/day.tres" id="day"]
+[ext_resource type="Resource" uid="uid://bcricketsamb" path="res://addons/godot_jrpg/resources/audio/ambience/crickets.tres" id="crickets"]
+[ext_resource type="PackedScene" uid="uid://blamppostabcd" path="res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn" id="lamp"]
+[ext_resource type="Script" uid="uid://bqnjnie7rnhxn" path="res://addons/godot_jrpg/resources/time/npc_routine.gd" id="routine"]
+
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
 target = "Overview"
@@ -134,6 +139,7 @@ commands = Array[ExtResource("e7")]([SubResource("r10")])
 [sub_resource type="Resource" id="r13"]
 script = ExtResource("e14")
 price = 10
+wakes_at = 7
 question = "Innkeeper: You look like you slept in a ditch. Want a real bed? {price} {money} for all four of you."
 yes = "Yes, please."
 no = "Not now."
@@ -313,10 +319,47 @@ title = "neighbour"
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("nb1")])
 
+[sub_resource type="Resource" id="day_m1"]
+script = ExtResource("routine")
+from_hour = 7
+way = Array[String](["WestCorner", "Stall"])
+
+[sub_resource type="Resource" id="day_m2"]
+script = ExtResource("routine")
+from_hour = 20
+way = Array[String](["WestCorner", "WestDoor"])
+is_inside = true
+
+[sub_resource type="Resource" id="day_c1"]
+script = ExtResource("routine")
+from_hour = 8
+movement = 1
+
+[sub_resource type="Resource" id="day_c2"]
+script = ExtResource("routine")
+from_hour = 19
+way = Array[String](["EastDoor"])
+is_inside = true
+
+[sub_resource type="Resource" id="day_n1"]
+script = ExtResource("routine")
+from_hour = 17
+way = Array[String](["NorthDoor", "Round2"])
+movement = 2
+
+[sub_resource type="Resource" id="day_n2"]
+script = ExtResource("routine")
+from_hour = 6
+way = Array[String](["NorthDoor"])
+is_inside = true
+
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")
+night_ambience = ExtResource("crickets")
+day_look = ExtResource("day")
+time_speed = 2.0
 music = ExtResource("music")
 default_spawn = NodePath("Spawns/Start")
 
@@ -365,6 +408,40 @@ position = Vector3(3.2, 0, -9)
 
 [node name="Round4" type="Marker3D" parent="Places"]
 position = Vector3(3.2, 0, -3)
+
+[node name="Stall" type="Marker3D" parent="Places"]
+position = Vector3(-4.4, 0, 8.7)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="WestCorner" type="Marker3D" parent="Places"]
+position = Vector3(-9, 0, 5.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="WestDoor" type="Marker3D" parent="Places"]
+position = Vector3(-11, 0, 2.5)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="EastDoor" type="Marker3D" parent="Places"]
+position = Vector3(11, 0, 2.3)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="NorthDoor" type="Marker3D" parent="Places"]
+position = Vector3(-9.5, 0, -9.6)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" parent="Lights" instance=ExtResource("lamp")]
+position = Vector3(-2.6, 0, 6.2)
+
+[node name="Lamp2" parent="Lights" instance=ExtResource("lamp")]
+position = Vector3(4.6, 0, 0.4)
+
+[node name="Lamp3" parent="Lights" instance=ExtResource("lamp")]
+position = Vector3(-4.6, 0, -6.2)
+
+[node name="Lamp4" parent="Lights" instance=ExtResource("lamp")]
+position = Vector3(3.4, 0, -14.6)
 
 [node name="Opening" type="Area3D" parent="Events"]
 script = ExtResource("e4")
@@ -447,6 +524,7 @@ pause_max = 2.5
 gestures = Array[StringName]([&"victory"])
 remarks = PackedStringArray("Rattle rattle! I'm a skeleton!", "Can't catch me!")
 news = SubResource("n_child")
+routines = Array[ExtResource("routine")]([SubResource("day_c1"), SubResource("day_c2")])
 
 [node name="Visual" parent="Events/Child" instance=ExtResource("e12")]
 rotation_degrees = Vector3(0, -60, 0)
@@ -456,6 +534,7 @@ position = Vector3(-4.4, 0, 8.7)
 commands = SubResource("r21")
 gestures = Array[StringName]([&"item"])
 remarks = PackedStringArray("Tonics! Fresh tonics!", "Boots, barely haunted!")
+routines = Array[ExtResource("routine")]([SubResource("day_m1"), SubResource("day_m2")])
 
 [node name="Visual" parent="Events/Merchant" instance=ExtResource("e12")]
 rotation_degrees = Vector3(0, 90, 0)
@@ -466,6 +545,7 @@ commands = SubResource("nb2")
 movement = 2
 route = [NodePath("../../Places/Round1"), NodePath("../../Places/Round2"), NodePath("../../Places/Round3"), NodePath("../../Places/Round4")]
 remarks = PackedStringArray("Lock your door tonight.", "Did you hear that?")
+routines = Array[ExtResource("routine")]([SubResource("day_n1"), SubResource("day_n2")])
 
 [node name="Visual" parent="Events/Neighbour" instance=ExtResource("e15")]
 

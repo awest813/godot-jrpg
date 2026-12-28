@@ -294,6 +294,7 @@ func test_items_menu_has_parts() -> void:
 func test_save_and_load_menus() -> void:
 	await open_map()
 	GameManager.party.money = 1234
+	GameManager.clock.set_time(22.5, 3)
 	await press_cancel()
 	var menu := get_top_menu() as Menu
 	if menu == null: return check(false, "the menu opens")
@@ -322,6 +323,7 @@ func test_save_and_load_menus() -> void:
 	check(await wait_until(func(): return director.current_scene is Map3D), "the map opens")
 	await get_tree().create_timer(6.0).timeout
 	check_eq(GameManager.party.money, 1234, "money")
+	check_eq([GameManager.clock.day, GameManager.clock.get_name()], [3, "Night"], "the time")
 	check(MenuManager.stack.is_empty(), "no menu is left open")
 	check(GameManager.can_act and GameManager.can_open_menu, "the player can act")
 

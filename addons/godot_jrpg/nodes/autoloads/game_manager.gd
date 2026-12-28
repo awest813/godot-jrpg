@@ -24,6 +24,8 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var cast: SpeakerCast
 
 var quests := QuestLog.new()
+## Always the same object, so nodes can listen to it.
+var clock := GameClock.new()
 var steps_walked: int = 0
 ## The time played in seconds
 var time_played: int = 0
@@ -97,6 +99,7 @@ func start_new_game() -> void:
 	for switch_name in starting_switches:
 		switches[switch_name] = starting_switches[switch_name].duplicate()
 	quests = QuestLog.new()
+	clock.set_time(ProjectOptions.get_number(ProjectOptions.START_HOUR, 9.0))
 	steps_walked = 0
 	time_played = 0
 
@@ -135,6 +138,8 @@ func save_game(path: String):
 	save.language = language
 	save.difficulty = difficulty
 	save.steps_walked = steps_walked
+	save.time = clock.time
+	save.day = clock.day
 	save.time_played = time_played
 
 	var scene: Node = SceneFlow.get_active_scene()
@@ -169,6 +174,7 @@ func load_game(path: String) -> bool:
 	difficulty = save.difficulty as Difficulties
 
 	steps_walked = save.steps_walked
+	clock.set_time(save.time if save.time >= 0.0 else ProjectOptions.get_number(ProjectOptions.START_HOUR, 9.0), save.day)
 	time_played = save.time_played
 	SceneFlow.open_saved_map(save.current_scene_path, save.player_position, save.player_rotation)
 

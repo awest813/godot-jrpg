@@ -9,6 +9,8 @@ const GATHER_TIME := 0.9
 
 ## Used by a battler without a [member Actor.visual].
 @export var fallback_visual: PackedScene
+## The light of the hour when the battle starts. Empty has always the same one.
+@export var day_look: DayLook
 @export var spacing: float = 1.9
 ## How far back the outer battlers of a side stand.
 @export var curve: float = 0.28
@@ -19,6 +21,10 @@ const GATHER_TIME := 0.9
 
 var views: Dictionary[Battler, BattlerView3D] = {}
 var cursors: Array[TargetCursor3D] = []
+
+func _ready() -> void:
+	if day_look:
+		add_child(DayLight3D.new(day_look, self))
 
 func setup(players: Array[Player], enemies: Array[Enemy], enemy_settings: Array[EnemySettings]) -> void:
 	for i in players.size():

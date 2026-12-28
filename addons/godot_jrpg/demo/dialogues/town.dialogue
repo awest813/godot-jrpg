@@ -31,7 +31,7 @@ Tam: The gate is open. If you come back, knock twice. They never knock.
 => END
 
 ~ merchant
-Merchant: Tonics, boots, things with edges. The dead don't pay, so I'm glad to see you.
+Merchant: I pack up at eight, when it gets dark. Tonics, boots, things with edges. The dead don't pay, so I'm glad to see you.
 => END
 
 ~ hunter
@@ -66,6 +66,9 @@ do GameManager.set_switch("cauldron_seen")
 => END
 
 ~ child
+if GameManager.get_switch("stew_told") and GameManager.clock.time >= 17
+	Child: I have to be home when the lamps are on. Grandma counts them.
+	=> END
 if not GameManager.get_switch("stew_told")
 	Child: Grandma says heroes don't eat enough. Three plants, water, and stir until it stops looking back at you.
 	do GameManager.set_switch("stew_told")

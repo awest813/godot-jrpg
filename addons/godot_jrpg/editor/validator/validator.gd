@@ -338,6 +338,8 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 		map_names[String(node.name)] = true
 	if map.get("encounters"):
 		check_local_encounters(map.get("encounters"))
+	if map.get("time_speed") > 0.0 and map.get("day_look") == null:
+		add(Severity.WARNING, "The time passes, but the light never changes: it needs a \"Day Look\"")
 	if map.get("default_spawn") == null:
 		add(Severity.WARNING, "The map has no \"Default Spawn\"")
 	for node in map.find_children("*", "Area3D", true, false):
@@ -375,8 +377,15 @@ func check_person(node: Node, commands: Resource) -> void:
 		add(Severity.WARNING, "This person has nothing to say")
 	if node.get("news"):
 		check_parts(node.get("news"))
+	var moves: Array = [node.get("movement")]
+	for routine: Resource in node.get("routines"):
+		if routine == null:
+			add(Severity.ERROR, "There is an empty place in \"Routines\"")
+		else:
+			moves.append(routine.get("movement"))
+			check_character_names(routine.get("way"))
 	var route: Array = node.get("route")
-	if node.get("movement") == JRPGLibrary.get_constant(node.get_script(), "Movement", {}).get("ROUTE"):
+	if moves.has(JRPGLibrary.get_constant(node.get_script(), "Movement", {}).get("ROUTE")):
 		if route.size() < 2 or route.has(null):
 			add(Severity.ERROR, "The \"Route\" needs two markers or more, and no empty places")
 	for visual in node.get_children():

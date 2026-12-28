@@ -15,6 +15,7 @@ static func register_settings() -> void:
 		[ProjectOptions.TITLE, "", PROPERTY_HINT_NONE, ""],
 		[ProjectOptions.CAST, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.SOUNDS, "", PROPERTY_HINT_FILE, "*.tres"],
+		[ProjectOptions.START_HOUR, 9.0, PROPERTY_HINT_RANGE, "0,24,0.5"],
 		[JRPGLibrary.IGNORED_FOLDERS_SETTING, JRPGLibrary.DEFAULT_IGNORED_FOLDERS, PROPERTY_HINT_NONE, ""],
 	]:
 		if not ProjectSettings.has_setting(setting[0]):
@@ -61,6 +62,7 @@ static func create_map(folder: String, title: String) -> String:
 	var environment := WorldEnvironment.new()
 	environment.environment = load(DEMO + "world/outdoors.tres")
 	add(map, environment, "WorldEnvironment", map)
+	map.set("day_look", load("res://addons/godot_jrpg/resources/time/default_day.tres"))
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-46, 32, 0)
 	sun.light_color = Color(1, 0.86, 0.66)

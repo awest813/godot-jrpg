@@ -5,6 +5,13 @@
 [ext_resource type="Resource" uid="uid://btl7u17dubjh" path="res://addons/godot_jrpg/demo/battle/grass_1.tres" id="grass_1"]
 [ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="road_1"]
 [ext_resource type="Resource" uid="uid://by541h4qnsm4" path="res://addons/godot_jrpg/demo/battle/road_2.tres" id="road_2"]
+[ext_resource type="Resource" uid="uid://btt80kmbm4sa" path="res://addons/godot_jrpg/demo/battle/road_4.tres" id="road_4"]
+[ext_resource type="Script" uid="uid://bnarse8n5w3gk" path="res://addons/godot_jrpg/resources/events/conditions/condition_time.gd" id="iftime"]
+
+[sub_resource type="Resource" id="night"]
+script = ExtResource("iftime")
+from_hour = 20
+to_hour = 6
 
 [sub_resource type="Resource" id="s_grass_1"]
 script = ExtResource("e")
@@ -21,7 +28,13 @@ script = ExtResource("e")
 battle = ExtResource("road_2")
 weight = 10.0
 
+[sub_resource type="Resource" id="s_night"]
+script = ExtResource("e")
+battle = ExtResource("road_4")
+weight = 25.0
+condition = SubResource("night")
+
 [resource]
 script = ExtResource("t")
-entries = Array[ExtResource("e")]([SubResource("s_grass_1"), SubResource("s_road_1"), SubResource("s_road_2")])
+entries = Array[ExtResource("e")]([SubResource("s_grass_1"), SubResource("s_road_1"), SubResource("s_road_2"), SubResource("s_night")])
 average_distance = 16.0

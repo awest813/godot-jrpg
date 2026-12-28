@@ -12,6 +12,8 @@ const NIGHT_TIME := 3.5
 
 ## 0 is free.
 @export var price: int = 10
+## The hour of the next morning when they wake up. -1 leaves the time as it was.
+@export_range(-1, 23) var wakes_at: int = -1
 @export_group("Texts")
 @export_multiline var question: String = "A night costs {price} {money}. Will you stay?"
 @export var yes: String = "Yes"
@@ -31,6 +33,8 @@ func execute(context: CommandContext) -> void:
 	await say(after_yes, context)
 	await Fade.fade_out(1.0).finished
 	await CommandHealParty.new().execute(context)
+	if wakes_at >= 0:
+		GameManager.clock.go_to(wakes_at)
 	# Its end is heard while they wake up.
 	Audio.play_jingle(Audio.sounds.inn)
 	await CommandWait.create(NIGHT_TIME).execute(context)

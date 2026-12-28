@@ -800,3 +800,13 @@ Three commands act on a character: "Walk", "Turn" and "Play an animation". The c
 - **News:** While this condition is true, a "!" tells that they have something new to say. With `ConditionAny` it can wait for several things, like the hunter of the demo: a quest to give, and one to thank for.
 
 They stand still during events and menus, and start from their place when the player returns to the map. `CharacterVisual3D.look_at_node()` also works for any other character.
+
+#### 14.8. Day and Night
+
+`GameManager.clock` is the `GameClock`: the `time`, from 0 to 24, and the `day`. A new game starts at the hour of the project setting *Godot Jrpg > Game > Start Hour*. Without the properties below, the time stops there and nothing changes.
+
+- **A map:** `time_speed` is how many minutes pass in a second, while the player can walk. With 2, a day takes 12 minutes. `day_look` changes its light, and `night_ambience` its sound. Give the look to the stages of its battles too.
+- **`DayLook`:** Three gradients from midnight to midnight, for the sun, the ambient light and the sky. They multiply the lights of the map, so white is how you made it. `resources/time/default_day.tres` works for most places. The materials in `glowing` shine while the lamps are on, like the windows of the demo (`demo/world/day.tres`).
+- **People:** Each `NPCRoutine` in `NPC3D.routines` has the hour when it starts, the markers to walk through, and what they do there. With `is_inside` they go through a door in the last marker, and nobody can talk to them. A shop closes when its keeper goes home. Someone that the story needs should always be somewhere.
+- **Other things:** `ConditionTime` works in events, battles, quests and in the command "If". `lamp_post_3d.tscn` and `HoursOnly3D` have what is only there at some hours.
+- **Changing it:** The command "Change the time" waits until an hour, and `wakes_at` of the inn is the next morning. In a dialogue: `if GameManager.clock.is_night()`.

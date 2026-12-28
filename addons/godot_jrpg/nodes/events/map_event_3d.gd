@@ -68,6 +68,8 @@ func _ready() -> void:
 	GameManager.switch_changed.connect(_on_switch_changed)
 	if condition:
 		GameManager.game_state_changed.connect(_on_game_state_changed)
+		GameManager.clock.hour_changed.connect(update_presence)
+		GameManager.clock.jumped.connect(update_presence)
 	update_presence()
 
 func _physics_process(_delta: float) -> void:

@@ -122,6 +122,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - A map is an inherited scene of `nodes/maps/map_3d.tscn` (`Map3D`). `SceneFlow` opens it, and the map creates the player at a `Marker3D`; markers look to -Z, character models to +Z.
 - `MapEvent3D` (an `Area3D`) runs a `CommandList` on `ACTION`, `TOUCH` or `AUTO`, and can depend on a switch. `EventRunner.run_event()` owns the flow, because the event may be freed meanwhile. Subclasses: `NPC3D`, `MapExit3D`, `Encounter3D`, `Chest3D`.
 - `NPC3D` (`npc_3d.tscn`) is a person: movement, gestures, `remarks`, and `news` (a condition that shows a "!"). `MapEvent3D.prompt` is the text of `ActionPrompt3D`; turn an event with `turn_visual()` and call `stop_turning()` before turning it in another way.
+- `GameManager.clock` (`GameClock`, always the same object) has the time. `Map3D.time_speed` moves it, `DayLight3D` applies the `DayLook` of a map or a battle stage on copies, `NPC3D.routines` move people, and `ConditionTime` asks. Listen to both `hour_changed` (people walk) and `jumped` (they are already there).
 - `ONCE` and `VANISH` events are remembered in a switch named `<map file>/<node path>`: renaming either changes old saves.
 - A command overrides `execute(context)`, which may use `await`; `context.cancel()` skips the rest of the list. They are in `resources/events/commands/`.
 - `GameManager.get_switch()` / `set_switch()` and `get_variable()` / `set_variable()` are the state of the story. Dialogues (`demo/dialogues/`) can use them too.

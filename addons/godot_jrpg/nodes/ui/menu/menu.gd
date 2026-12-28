@@ -5,6 +5,7 @@ class_name Menu extends Control
 @onready var party_button: Button = %Party
 @onready var class_button: Button = %Class
 @onready var quests_button: Button = %Quests
+@onready var time_label: Label = %Time
 
 @export var menu_items_scene: PackedScene
 @export var menu_skills_scene: PackedScene
@@ -30,6 +31,7 @@ func _ready() -> void:
 	
 	menu_state = MENU_STATES.MENU
 	instantiate_players()
+	show_time()
 	first_button.grab_focus()
 
 func _exit_tree():
@@ -73,6 +75,12 @@ func instantiate_players():
 		var player_button: MenuPlayerButton = player_instance.get_child(0)
 		player_button.player = player
 		players_container.add_child(player_instance)
+
+## Only where the time can be seen.
+func show_time() -> void:
+	var map := SceneFlow.get_active_scene() as Map3D
+	time_label.visible = map != null and map.day_look != null
+	time_label.text = "%s\n%s" % [tr("Day %d") % GameManager.clock.day, tr(GameManager.clock.get_name())]
 
 func go_to_players_menu():
 	players_container.get_child(0).get_child(0).grab_focus()

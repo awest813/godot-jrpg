@@ -34,6 +34,9 @@
 [ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="g_moonleaf"]
 [ext_resource type="Resource" uid="uid://bjq4t6de44oe" path="res://addons/godot_jrpg/demo/items/red_herb.tres" id="g_red_herb"]
 
+[ext_resource type="Resource" uid="uid://bdaylookdemab" path="res://addons/godot_jrpg/demo/world/day.tres" id="day"]
+[ext_resource type="Resource" uid="uid://bcricketsamb" path="res://addons/godot_jrpg/resources/audio/ambience/crickets.tres" id="crickets"]
+
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e5")
 dialogue = ExtResource("e4")
@@ -81,6 +84,9 @@ chance = 0.2
 display_name = "The Old Road"
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")
+night_ambience = ExtResource("crickets")
+day_look = ExtResource("day")
+time_speed = 2.0
 music = ExtResource("music")
 default_spawn = NodePath("Spawns/FromTown")
 

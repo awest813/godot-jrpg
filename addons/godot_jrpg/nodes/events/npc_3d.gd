@@ -40,6 +40,10 @@ const MARK_COLOR := Color(1.0, 0.82, 0.25)
 ## How long they stand in each place, in seconds.
 @export var pause_min: float = 1.5
 @export var pause_max: float = 5.0
+@export_group("Day")
+## Where they are at each hour, and what they do. Without any, they are always here. With one or more, each
+## lasts until the next one, and the last one of the day until the first one of the next day.
+@export var routines: Array[NPCRoutine] = []
 @export_group("Life")
 ## Animations of the model that they play now and then while they stand.
 @export var gestures: Array[StringName] = []
@@ -54,6 +58,13 @@ const MARK_COLOR := Color(1.0, 0.82, 0.25)
 @export var news: Condition
 
 var home: Vector3
+## Where the person stands in the map.
+var own_place: Transform3D
+var routine: NPCRoutine
+## What is left to walk to the place of [member routine].
+var way: Array[Vector3] = []
+## Behind a door.
+var is_inside: bool = false
 var goal: Vector3
 var next_point: int = 0
 var pause: float = 0.0
@@ -88,6 +99,16 @@ func _ready() -> void:
 	add_child(remark)
 	for text: FloatingText3D in [mark, remark]:
 		text.position.y = get_text_height()
+	own_place = visual.global_transform if visual else global_transform
+	if routines:
+		GameManager.clock.hour_changed.connect(update_routine)
+		GameManager.clock.jumped.connect(update_routine.bind(true))
+		update_routine(true)
+
+## A battle takes the map out of the tree, and here it comes back.
+func _enter_tree() -> void:
+	if is_node_ready() and routines:
+		update_routine()
 
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -102,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	if is_running or not GameManager.can_act or SceneFlow.is_changing:
 		stand()
 		return
-	if movement != Movement.STILL:
+	if movement != Movement.STILL or way or is_stepping_aside:
 		move(player, far, delta)
 	if not is_walking:
 		wait_for_gesture(delta)
@@ -121,24 +142,26 @@ func move(player: FieldPlayer3D, far: float, delta: float) -> void:
 		if pause <= 0.0:
 			choose_goal()
 		return
-	var way := goal - global_position
-	way.y = 0.0
-	if way.length() < 0.1:
+	var path := goal - global_position
+	path.y = 0.0
+	if path.length() < 0.1:
 		arrive()
 		return
-	if not can_go(way.normalized()):
+	# Who has somewhere to be goes through what doesn't move away.
+	if not can_go(path.normalized()) and not (way and blocked_time > PATIENCE):
 		stand()
 		blocked_time += delta
-		if movement == Movement.WANDER or is_stepping_aside or blocked_time > PATIENCE:
+		if is_stepping_aside or not way and (movement == Movement.WANDER or blocked_time > PATIENCE):
 			arrive()
 		return
-	blocked_time = 0.0
+	if not way:
+		blocked_time = 0.0
 	is_walking = true
-	var step := way.normalized() * minf(walk_speed * delta, way.length())
+	var step := path.normalized() * minf(walk_speed * delta, path.length())
 	global_position = CharacterMover.get_ground(self, global_position + step)
 	if visual:
 		stop_turning()
-		visual.global_rotation.y = lerp_angle(visual.global_rotation.y, atan2(way.x, way.z), 1.0 - exp(-TURN_SPEED * delta))
+		visual.global_rotation.y = lerp_angle(visual.global_rotation.y, atan2(path.x, path.z), 1.0 - exp(-TURN_SPEED * delta))
 		home_rotation = visual.rotation.y
 		CharacterMover.play_steps(visual, walk_speed)
 
@@ -153,12 +176,20 @@ func arrive() -> void:
 	if is_stepping_aside:
 		is_stepping_aside = false
 		pause = 1.0
+	elif way:
+		way.pop_front()
+		if way:
+			goal = way[0]
+		else:
+			settle()
 	else:
 		pause = maxf(randf_range(pause_min, pause_max), 0.05)
 		next_point += 1
 
 func choose_goal() -> void:
-	if movement == Movement.WANDER:
+	if way:
+		goal = way[0]
+	elif movement == Movement.WANDER:
 		goal = home + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * sqrt(randf()) * distance
 	elif route:
 		var point := route[next_point % route.size()]
@@ -191,6 +222,76 @@ func can_go(direction: Vector3) -> bool:
 	var hit := get_world_3d().direct_space_state.intersect_ray(floor_query)
 	return hit and absf(hit.position.y - global_position.y) < 0.45
 
+# --- The day ---
+## The last one that started. Before the first one of the day, it is still the last one of the day before.
+func get_routine() -> NPCRoutine:
+	var hour := GameManager.clock.get_hour()
+	var found: NPCRoutine = null
+	var last: NPCRoutine = null
+	for candidate in routines:
+		if candidate == null:
+			continue
+		if candidate.from_hour <= hour and (found == null or candidate.from_hour > found.from_hour):
+			found = candidate
+		if last == null or candidate.from_hour > last.from_hour:
+			last = candidate
+	return found if found else last
+
+## Walks to the place of the hour, or is there [param at_once].
+func update_routine(at_once: bool = false) -> void:
+	var next := get_routine()
+	# Nobody leaves in the middle of a conversation: see [method finish].
+	if not is_inside_tree() or is_running or next == null or next == routine and not (at_once and way):
+		return
+	routine = next
+	way = get_way()
+	pause = 0.0
+	blocked_time = 0.0
+	is_stepping_aside = false
+	if at_once:
+		global_position = way[-1]
+		way.clear()
+		settle()
+		return
+	is_inside = false
+	update_presence()
+	goal = way[0]
+
+func get_way() -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for title in routine.way:
+		var marker := find_marker(title)
+		if marker:
+			points.append(marker.global_position)
+	if points.is_empty():
+		points.append(own_place.origin)
+	return points
+
+func find_marker(title: String) -> Node3D:
+	var map := get_parent()
+	while map and not map is Map3D and map.get_parent():
+		map = map.get_parent()
+	return map.find_child(title, true, false) as Node3D
+
+## They are in the place of the routine.
+func settle() -> void:
+	home = global_position
+	next_point = 0
+	movement = routine.movement
+	pause = randf_range(pause_min, pause_max)
+	is_inside = routine.is_inside
+	update_presence()
+	if visual == null:
+		return
+	var marker := find_marker(routine.way[-1]) if routine.way else null
+	var front := -marker.global_basis.z if marker else own_place.basis.z
+	home_rotation = atan2(front.x, front.z) - global_rotation.y
+	if is_present:
+		turn_visual(home_rotation)
+
+func should_be_present() -> bool:
+	return not is_inside and super()
+
 # --- Standing ---
 func wait_for_gesture(delta: float) -> void:
 	if gestures.is_empty() or visual == null:
@@ -217,3 +318,6 @@ func finish(is_canceled: bool) -> void:
 	super(is_canceled)
 	# What they said is more than a remark.
 	remark_wait = REMARK_PAUSE
+	# The hour could change meanwhile.
+	if routines:
+		update_routine()

@@ -94,6 +94,7 @@ func test_inn() -> void:
 		run_event("Innkeeper")
 		await talk(0, func(): return is_done)
 		check_eq([GameManager.party.money, player.current_hp], expected, "yes, with money and without it")
+	check_eq([GameManager.clock.get_hour(), GameManager.clock.day], [7, 2], "they wake up the next morning")
 
 func test_party_menu_changes_the_leader() -> void:
 	var party := GameManager.party

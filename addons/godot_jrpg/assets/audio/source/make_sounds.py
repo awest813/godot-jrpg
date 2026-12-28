@@ -248,6 +248,28 @@ def birds():
     return close(sound, seconds)
 
 
+def crickets():
+    seconds, extra = 24.0, 2.0
+    total = seconds + extra
+    gusts = np.interp(time(total), np.linspace(0, total, 14), rng.uniform(0.35, 1, 14))
+    sound = band(noise(total), 120, 600) * gusts * 0.35
+    # Each one sings alone, always at its own pace and pitch.
+    for pitch, pace, volume, chirps in ((4150, 0.83, 0.075, 3), (4520, 1.13, 0.045, 4), (3780, 1.61, 0.035, 3)):
+        at = rng.uniform(0, 1)
+        while at < total - 0.5:
+            for i in range(chirps):
+                start = round((at + i * 0.042) * RATE)
+                chirp = tone(0.03, pitch, pitch * 0.985) * arch(0.03) * volume * rng.uniform(0.8, 1)
+                sound[start:start + len(chirp)] += chirp
+            at += pace * rng.uniform(0.94, 1.06) + (rng.random() < 0.08) * 2.5
+    for at in rng.uniform(3, seconds - 3, 3):  # an owl, far away
+        for wait, size in ((0, 0.3), (0.55, 0.14), (0.75, 0.42)):
+            hoot = echo(tone(size, 395, 370) * arch(size, 0.3), 0.7, 0.4) * 0.07
+            start = round((at + wait) * RATE)
+            sound[start:start + len(hoot)] += hoot[:len(sound) - start]
+    return close(sound, seconds)
+
+
 def cave():
     seconds, extra = 24.0, 3.0
     total = seconds + extra
@@ -273,7 +295,7 @@ SOUNDS = {
     "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move]),
-    "ambience": (0.5, [birds, cave, torch]),
+    "ambience": (0.5, [birds, cave, torch, crickets]),
 }
 NAMES = {step_grass: "step_grass", step_dirt: "step_dirt", step_stone: "step_stone"}
 

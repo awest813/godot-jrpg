@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 9
+const CURRENT_VERSION := 10
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -24,6 +24,9 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 ## Where the player looks, in radians.
 @export var player_rotation: float
 @export var steps_walked: int = 0
+## The hour of the game, from 0 to 24, or -1 for the one of a new game.
+@export var time: float = -1.0
+@export var day: int = 1
 ## In seconds.
 @export var time_played: int = 0
 ## A value of [enum GameManager.Languages].
@@ -76,6 +79,9 @@ func migrate() -> void:
 	if version == 8:
 		# Version 9 has the steps that a status has left. Without them, it starts again.
 		version = 9
+	if version == 9:
+		# Version 10 has the time of the day.
+		version = 10
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:

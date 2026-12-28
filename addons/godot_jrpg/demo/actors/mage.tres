@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="24_5o02e"]
 [ext_resource type="PackedScene" uid="uid://bb21o1baxjpc" path="res://addons/godot_jrpg/demo/characters/mage.tscn" id="25_r3hy2"]
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="26_oofhl"]
+[ext_resource type="Resource" uid="uid://c1frst6morn4c" path="res://addons/godot_jrpg/demo/skills/first_morning.tres" id="strong"]
 
 [sub_resource type="Resource" id="Resource_5ih5x"]
 script = ExtResource("1_5ih5x")
@@ -186,7 +187,7 @@ controller = SubResource("Resource_5ih5x")
 current_hp = 85
 current_mp = 60
 traits = SubResource("Resource_oofhl")
-skills = Array[ExtResource("13_1lfb5")]([ExtResource("14_gxj4p"), ExtResource("15_lan25"), ExtResource("16_76q5u"), ExtResource("17_arhdm")])
+skills = Array[ExtResource("13_1lfb5")]([ExtResource("14_gxj4p"), ExtResource("15_lan25"), ExtResource("16_76q5u"), ExtResource("17_arhdm"), ExtResource("strong")])
 grimoire = SubResource("Resource_a31vo")
 name = "Lyra"
 description = "Reads the old stones better than people."

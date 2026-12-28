@@ -115,6 +115,8 @@ func check_resource(resource: Resource) -> void:
 		# Something to mix doesn't have to do anything.
 		if JRPGLibrary.has_property(resource, "ingredient_kinds") and resource.get("ingredient_kinds") and resource.get("effects") == null:
 			return
+		if resource.get("is_strong") and resource.get("used_on") != 1:
+			add(Severity.WARNING, "A strong move only charges in battle, so it should only be used there")
 		var effects: Resource = resource.get("effects")
 		if resource.get("targets") == null:
 			add(Severity.ERROR, "It has no targets, so it can't be used")

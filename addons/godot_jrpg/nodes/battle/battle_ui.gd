@@ -22,6 +22,7 @@ const STAGGER := 0.12
 @onready var turn_list: BattleTurnList = %TurnList
 @onready var attack_button: Button = %Attack
 @onready var defend_button: Button = %Defend
+@onready var focus_button: Button = %Focus
 @onready var skills_button: Button = %Skills
 @onready var items_button: Button = %Items
 @onready var swap_button: Button = %Swap
@@ -47,6 +48,7 @@ signal answered(answer: Variant)
 func _ready() -> void:
 	attack_button.pressed.connect(_on_attack_pressed)
 	defend_button.pressed.connect(_on_defend_pressed)
+	focus_button.pressed.connect(_on_focus_pressed)
 	escape_button.pressed.connect(_on_escape_pressed)
 	skills_button.pressed.connect(_on_menu_pressed.bind(Step.SKILLS))
 	items_button.pressed.connect(_on_menu_pressed.bind(Step.ITEMS))
@@ -93,6 +95,8 @@ func play(events: Array[BattleEvent]) -> void:
 			replace_player(event.other, event.battler)
 		if player_uis.has(event.battler):
 			player_uis[event.battler].update_values(event)
+		if stage.get_view(event.battler) and event.hp > 0:
+			stage.get_view(event.battler).aura.show_level(event.focus)
 		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]))
 	if current_action:
 		var action := current_action
@@ -143,6 +147,17 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			if get_vfx(current_action) == null or get_vfx(current_action).sound == null:
 				Audio.play_sfx(Audio.sounds.heal)
 			await wait(STAGGER if has_twin else 0.6)
+		BattleEvent.Type.CHARGE_CHANGED:
+			if event.amount > 0 and event.charge == Battler.MAX_CHARGE:
+				Audio.play_sfx(Audio.sounds.boost)
+				if event.battler is Player:
+					await show_message(tr("%s can do a strong move!") % battler_name, 0.8)
+		BattleEvent.Type.FOCUS_CHANGED:
+			if event.amount > 0:
+				await show_message(tr("%s gathers strength!") % battler_name, 0.9)
+			elif current_action == null or current_action.actor != event.battler:
+				Audio.play_sfx(Audio.sounds.weaken)
+				await show_message(tr("%s lost the strength gathered.") % battler_name, 0.8)
 		BattleEvent.Type.STATUS_ADDED:
 			await show_status_message(event, event.status.message_ally_affected, event.status.message_enemy_affected)
 		BattleEvent.Type.STATUS_REMOVED:
@@ -194,7 +209,7 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 
 func play_action(action: BattleAction) -> void:
 	current_action = action
-	if action is BattleActionAttack or action is BattleActionDefend:
+	if action is BattleActionAttack or action is BattleActionDefend or action is BattleActionFocus:
 		messenger.hide()
 	elif action is BattleActionEscape:
 		await show_message(tr("%s looks for a way out...") % action.actor.name, 0.8)
@@ -203,6 +218,10 @@ func play_action(action: BattleAction) -> void:
 	var vfx := get_vfx(action)
 	if action is BattleActionDefend:
 		Audio.play_sfx(Audio.sounds.defend)
+	elif action is BattleActionFocus:
+		Audio.play_sfx(Audio.sounds.focus)
+	elif action is BattleActionSkill and action.skill.is_strong:
+		Audio.play_sfx(Audio.sounds.strong_move)
 	elif action is BattleActionSkill and not action.skill.is_melee:
 		Audio.play_sfx(vfx.start_sound if vfx and vfx.start_sound else Audio.sounds.cast)
 	elif vfx:
@@ -312,25 +331,33 @@ func open_menu(menu: Step) -> void:
 		action_menu.open(get_menu_actions(menu))
 
 func get_fight_buttons() -> Array[Button]:
-	return [attack_button, defend_button, skills_button, items_button, swap_button, escape_button]
+	return [attack_button, defend_button, focus_button, skills_button, items_button, swap_button, escape_button]
 
 func set_fight_menu_enabled(is_enabled: bool) -> void:
 	for button: Button in get_fight_buttons():
 		button.focus_mode = Control.FOCUS_ALL if is_enabled else Control.FOCUS_NONE
 		button.disabled = not is_enabled
+	focus_button.visible = find_action(BattleActionFocus) != null
 	swap_button.visible = not GameManager.party.reserve.is_empty()
 	if is_enabled:
 		swap_button.disabled = get_menu_actions(Step.PARTY).is_empty()
 		skills_button.disabled = get_menu_actions(Step.SKILLS).is_empty()
 		items_button.disabled = get_menu_actions(Step.ITEMS).is_empty()
+		focus_button.disabled = not focus_button.visible or not find_action(BattleActionFocus).can_use()
+		skills_button.modulate = BattleActionMenu.READY_COLOR if has_strong_move() else Color.WHITE
 		escape_button.disabled = find_action(BattleActionEscape) == null
 
 func get_menu_actions(menu: Step) -> Array[BattleAction]:
 	if menu == Step.PARTY:
 		return request.actions.filter(func(action: BattleAction): return action is BattleActionSwap)
 	if menu == Step.SKILLS:
-		return request.actions.filter(func(action: BattleAction): return action is BattleActionSkill)
+		# The strong ones go first.
+		var skills := request.actions.filter(func(action: BattleAction): return action is BattleActionSkill)
+		return skills.filter(action_menu.is_strong) + skills.filter(func(action: BattleAction): return not action.skill.is_strong)
 	return request.actions.filter(func(action: BattleAction): return action is BattleActionItem)
+
+func has_strong_move() -> bool:
+	return request.actions.any(func(action: BattleAction): return action_menu.is_strong(action) and action.can_use())
 
 func find_action(type: Script) -> BattleAction:
 	for action in request.actions:
@@ -346,7 +373,7 @@ func preview(action: BattleAction, targets: Array[Battler] = []) -> void:
 ## Returns the action with the chosen targets, or null when the player went back.
 func ask_targets(action: BattleAction) -> BattleAction:
 	var groups := request.get_target_groups(action)
-	if action is BattleActionDefend or action is BattleActionEscape or action is BattleActionSwap:
+	if action is BattleActionDefend or action is BattleActionFocus or action is BattleActionEscape or action is BattleActionSwap:
 		return action
 	set_fight_menu_enabled(false)
 	action_menu.hide()
@@ -410,6 +437,9 @@ func _on_attack_pressed() -> void:
 func _on_defend_pressed() -> void:
 	answered.emit(find_action(BattleActionDefend))
 
+func _on_focus_pressed() -> void:
+	answered.emit(find_action(BattleActionFocus))
+
 func _on_escape_pressed() -> void:
 	answered.emit(find_action(BattleActionEscape))
 
@@ -425,7 +455,11 @@ func _on_action_focused(action: BattleAction) -> void:
 
 func _on_fight_button_focused(button: Button) -> void:
 	if request:
+		messenger.hide()
+		if button == focus_button:
+			show_message(tr("The next move will be %s times as strong.") % str(find_action(BattleActionFocus).get_next_multiplier()))
 		match button:
+			focus_button: preview(find_action(BattleActionFocus))
 			defend_button: preview(find_action(BattleActionDefend))
 			escape_button: preview(find_action(BattleActionEscape))
 			_: preview(find_action(BattleActionAttack))

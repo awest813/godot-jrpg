@@ -1,7 +1,7 @@
 ## One thing that a battler with [BrainTactics] may do: what, to whom and when.
 class_name Tactic extends Resource
 
-enum Kind {ATTACK, SKILL, DEFEND}
+enum Kind {ATTACK, SKILL, DEFEND, FOCUS}
 enum Choice {
 	ANYONE,
 	LEAST_HP, ## Who has the smallest part of their HP.
@@ -48,6 +48,7 @@ func find_action(request: BattleRequest) -> BattleAction:
 		match kind:
 			Tactic.Kind.ATTACK when action is BattleActionAttack: return action
 			Tactic.Kind.DEFEND when action is BattleActionDefend: return action
+			Tactic.Kind.FOCUS when action is BattleActionFocus: return action
 			Tactic.Kind.SKILL when action is BattleActionSkill and action.skill == skill: return action
 	return null
 

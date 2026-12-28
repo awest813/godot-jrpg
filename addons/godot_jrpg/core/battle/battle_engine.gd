@@ -44,6 +44,9 @@ var max_turns: int = 0
 var events: Array[BattleEvent] = []
 ## Whether the last roll of a critical hit succeeded. The damage calculation rolls it.
 var is_last_hit_critical: bool = false
+## What focusing multiplies the current action by. See [method use_power].
+var power: float = 1.0
+var is_power_used: bool = false
 
 ## [param rng_seed] makes the battle repeatable. A negative one picks a random seed.
 func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter, rng_seed: int = -1) -> void:
@@ -115,7 +118,7 @@ func take_turn() -> void:
 	if action:
 		rank = action.get_rank(rules)
 		add_event(BattleEvent.Type.ACTION_STARTED, current_battler).action = action
-		action.perform(self)
+		perform(action)
 		history.get_or_add(current_battler, []).append(action)
 	else:
 		add_event(BattleEvent.Type.TURN_SKIPPED, current_battler)
@@ -127,6 +130,17 @@ func take_turn() -> void:
 	scheduler.end_turn(rank)
 	check_result()
 	await present()
+
+func perform(action: BattleAction) -> void:
+	var actor := action.actor
+	power = rules.get_focus_multiplier(actor.focus) if action.uses_focus() else 1.0
+	is_power_used = false
+	action.perform(self)
+	if is_power_used and actor.focus > 0:
+		change_focus(actor, -actor.focus)
+	power = 1.0
+	if actor.is_alive():
+		change_charge(actor, get_charge_gain(actor, action.get_charge(rules)))
 
 ## Returns what the current battler does, or null when it can't act.
 func choose_action() -> BattleAction:
@@ -172,6 +186,8 @@ func make_request(actor: Battler) -> BattleRequest:
 	request.scheduler = scheduler
 
 	request.actions = [BattleActionAttack.new(actor), BattleActionDefend.new(actor)]
+	if not rules.focus_multipliers.is_empty():
+		request.actions.append(BattleActionFocus.new(actor, rules.focus_multipliers))
 	for skill in actor.get_skills():
 		if skill.used_on != Skill.USED_ON.MAP:
 			request.actions.append(BattleActionSkill.new(actor, skill))
@@ -279,7 +295,10 @@ func add_status_by_chance(chances: Dictionary[Status, float], target: Battler) -
 			add_event(BattleEvent.Type.STATUS_ADDED, target).status = target.add_status(status, rng)
 
 func damage(target: Battler, amount: int) -> void:
+	var lost := mini(amount, target.current_hp)
 	target.take_damage(amount)
+	if target.current_hp > 0:
+		target.charge += get_charge_gain(target, float(rules.charge_on_damage) * lost / target.get_max_hp())
 	var event := add_event(BattleEvent.Type.DAMAGED, target)
 	event.amount = amount
 	event.is_critical = is_last_hit_critical
@@ -287,6 +306,28 @@ func damage(target: Battler, amount: int) -> void:
 	if target.current_hp <= 0:
 		target.die()
 		add_event(BattleEvent.Type.DIED, target)
+
+## The multiplier for a blow or a cure of the current action. What was gathered by focusing is spent when the
+## action ends, but only if something used it.
+func use_power() -> float:
+	is_power_used = true
+	return power
+
+## Someone without strong moves charges nothing.
+func get_charge_gain(battler: Battler, amount: float) -> int:
+	return roundi(amount * battler.trait_aggregator.get_charge_rate()) if amount > 0.0 and battler.has_strong_move() else 0
+
+func change_charge(battler: Battler, amount: int) -> void:
+	var before := battler.charge
+	battler.charge += amount
+	if battler.charge != before:
+		add_event(BattleEvent.Type.CHARGE_CHANGED, battler).amount = battler.charge - before
+
+func change_focus(battler: Battler, amount: int) -> void:
+	var before := battler.focus
+	battler.focus = clampi(before + amount, 0, rules.focus_multipliers.size())
+	if battler.focus != before:
+		add_event(BattleEvent.Type.FOCUS_CHANGED, battler).amount = battler.focus - before
 
 ## [param member] takes the place of the current battler. The party on the map stays as it was.
 func swap(member: Player) -> void:

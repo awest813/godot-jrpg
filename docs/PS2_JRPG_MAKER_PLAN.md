@@ -114,10 +114,10 @@ names, characters, art or music.
 |---|---|---|
 | Final Fantasy X | Turns by speed, with a visible order that each choice changes | Done |
 | | Changing members in the middle of a battle | Done |
-| | A strong move that charges during the battle (overdrive) | Next |
+| | A strong move that charges during the battle (overdrive) | Done |
 | | Growing on a board of nodes instead of levels (sphere grid) | Later, as another kind of class |
 | Dragon Quest VIII | The party walks behind the leader | Next |
-| | Spending turns to make the next blow stronger (tension) | Next, with the strong moves |
+| | Spending turns to make the next blow stronger (tension) | Done, with the strong moves |
 | | Exploring a wide land with chests, a day and a night, and enemies that can be seen | Chests and enemies done, the rest later |
 | | Making equipment out of other equipment | Done, with the recipes |
 | Atelier | Gathering on the maps, and ingredients from enemies | Done |

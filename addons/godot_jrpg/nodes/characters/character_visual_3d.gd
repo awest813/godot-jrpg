@@ -25,6 +25,8 @@ const CAST_LONG := &"cast_long"
 ## Hit while it defends.
 const BLOCK := &"block"
 const DODGE := &"dodge"
+## Shows its strength, when it focuses and before a strong move.
+const TAUNT := &"taunt"
 ## After [constant KO].
 const GET_UP := &"get_up"
 ## An enemy at the start of the battle.

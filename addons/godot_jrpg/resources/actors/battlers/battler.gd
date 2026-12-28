@@ -5,6 +5,9 @@ class_name Battler extends Actor
 ## This only exists because Godot has a bug with global names.
 const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 
+## What a strong move needs. See [member Skill.is_strong].
+const MAX_CHARGE := 100
+
 ## The battler stats.
 @export var stats: Stats
 ## The battler current status.
@@ -23,6 +26,10 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 		current_mp = clamp(val, 0, get_max_mp()) if stats else val
 		if mp_changed.get_connections().size() > 0:
 			mp_changed.emit(current_mp)
+## How near its strong moves are, up to [constant MAX_CHARGE]. It stays between battles.
+@export_storage var charge: int = 0:
+	set(val):
+		charge = clampi(val, 0, MAX_CHARGE)
 ## The [TraitList] for the battler.
 @export var traits: TraitList
 ## The battler elements. This can alter damage when used with traits. 
@@ -36,6 +43,8 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 
 ## The class used to collect all traits in player, class, status, equip, etc.
 var trait_aggregator: TraitAggregator
+## How many times it focused for its next move. It ends with the battle.
+var focus: int = 0
 ## The path of the resource this battler was copied from. See [method create_runtime_copy].
 var definition_path: String = ""
 
@@ -144,6 +153,7 @@ func has_temporary_changes() -> bool:
 
 ## Removes everything that only exists in battle.
 func end_battle() -> void:
+	focus = 0
 	status = status.filter(func(s: Status): return not s.is_battle_only)
 	remove_temporary_modifiers()
 
@@ -211,6 +221,9 @@ func get_known_skills() -> Array[Skill]:
 		result.append_array(grimoire.skills)
 	return result
 
+func has_strong_move() -> bool:
+	return get_skills().any(func(skill: Skill): return skill.is_strong)
+
 ## The elements of its normal attacks.
 func get_attack_elements() -> Array[Element]:
 	return elements
@@ -221,6 +234,7 @@ func take_damage(damage: int) -> void:
 
 ## Kills the battler
 func die() -> void:
+	focus = 0
 	status.clear()
 	status.append(dead_status)
 	refresh_traits()

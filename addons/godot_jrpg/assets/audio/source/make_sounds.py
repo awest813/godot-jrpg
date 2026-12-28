@@ -220,6 +220,18 @@ def boost(): return echo(mix(0.6, *[(i * 0.06, 0.6, bell(0.3, 520 * 1.19 ** i, 4
 def weaken(): return echo(mix(0.65, *[(i * 0.07, 0.6, band(tone(0.25, 620 * 0.84 ** i, 560 * 0.84 ** i, "square"), 150, 2500) * fall(0.25, 4)) for i in range(5)]), 0.4, 0.25)
 
 
+def focus():
+    seconds = 0.8
+    hum = sum(tone(seconds, pitch, pitch * 1.6, "saw") for pitch in (98, 147, 196))
+    return echo(mix(0.9, (0, 0.4, band(hum, 80, sweep(seconds, 300, 2600)) * arch(seconds, 0.75)), (0, 0.6, band(noise(seconds), sweep(seconds, 400, 3000), sweep(seconds, 1200, 7000)) * arch(seconds, 0.8)), (0.55, 0.5, bell(0.3, 988, 4))), 0.4, 0.25)
+
+
+def strong_move():
+    seconds = 0.8
+    hum = sum(tone(seconds, pitch, pitch * 2, "saw") for pitch in (73, 110, 147, 220))
+    return echo(mix(1.3, (0, 0.5, band(hum, 60, sweep(seconds, 400, 4500)) * arch(seconds, 0.85)), (0, 0.7, band(noise(seconds), sweep(seconds, 300, 4000), sweep(seconds, 1000, 9000)) * arch(seconds, 0.9)), (0.7, 1.2, blow(0.6, 0.8)), *[(0.7, 0.4, bell(0.6, pitch, 4)) for pitch in (587, 880, 1175)]), 0.8, 0.35)
+
+
 # --- Places. They repeat. ---
 def birds():
     seconds, extra = 24.0, 2.0
@@ -260,7 +272,7 @@ SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
     "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
-                      cast, fire, light, dark, bone, heal, boost, weaken]),
+                      cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move]),
     "ambience": (0.5, [birds, cave, torch]),
 }
 NAMES = {step_grass: "step_grass", step_dirt: "step_dirt", step_stone: "step_stone"}

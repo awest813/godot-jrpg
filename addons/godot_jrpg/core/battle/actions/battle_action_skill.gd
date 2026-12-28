@@ -15,6 +15,12 @@ func get_target() -> Target:
 func get_data() -> Resource:
 	return skill
 
+func get_charge(rules: BattleRules) -> int:
+	return 0 if skill.is_strong else rules.charge_on_action
+
+func uses_focus() -> bool:
+	return true
+
 func can_use() -> bool:
 	return skill.can_pay_cost(actor)
 
@@ -22,6 +28,8 @@ func perform(engine: BattleEngine) -> void:
 	skill.pay_cost(actor)
 	if skill.mp_cost > 0:
 		engine.add_event(BattleEvent.Type.MP_CHANGED, actor).amount = -skill.mp_cost
+	if skill.is_strong:
+		engine.add_event(BattleEvent.Type.CHARGE_CHANGED, actor).amount = -Battler.MAX_CHARGE
 	for target in targets:
 		if can_affect(target):
 			skill.apply_effects(target, actor, engine)

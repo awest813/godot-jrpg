@@ -200,6 +200,13 @@ func get_encounter_rate() -> float:
 			mult *= _trait.multiplier
 	return mult
 
+func get_charge_rate() -> float:
+	var mult: float = 1.0
+	for _trait in all_traits.entries:
+		if _trait is TraitChargeRate:
+			mult *= _trait.multiplier
+	return mult
+
 func has_trait_no_xp() -> bool:
 	for _trait in all_traits.entries:
 		if _trait is TraitNoXp:

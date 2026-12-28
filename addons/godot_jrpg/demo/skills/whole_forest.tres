@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://c1whol5fore3b"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="skill"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="target"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="damage"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="attack"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("attack")
+multiplier = 1.7
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("damage")
+damage_formula = SubResource("f0")
+
+[sub_resource type="Resource" id="effects"]
+script = ExtResource("list")
+entries = Array[ExtResource("effect")]([SubResource("e0")])
+
+[sub_resource type="Resource" id="targets"]
+script = ExtResource("target")
+scope = 1
+
+[resource]
+script = ExtResource("skill")
+display_name = "The Whole Forest"
+description = "Every enemy falls like a tree."
+used_on = 1
+effects = SubResource("effects")
+targets = SubResource("targets")
+message = "The Whole Forest"
+is_strong = true
+animation = &"spin"
+is_melee = true
+rank = 4

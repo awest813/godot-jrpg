@@ -42,6 +42,9 @@ class_name SystemSounds extends Resource
 ## A stat rose, or the next turn is closer.
 @export var boost: SFX
 @export var weaken: SFX
+@export var focus: SFX
+## Someone starts a strong move.
+@export var strong_move: SFX
 @export var player_down: SFX
 @export var enemy_down: SFX
 ## A player has to choose.

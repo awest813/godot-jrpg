@@ -13,6 +13,7 @@
   - [2.2. Turn Order (CTB)](#22-turn-order-ctb)
   - [2.3. What Happens in a Turn](#23-what-happens-in-a-turn)
   - [2.4. Running Away](#24-running-away)
+  - [2.5. Focus and Strong Moves](#25-focus-and-strong-moves)
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
@@ -162,6 +163,13 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 - **Chance:** `BattleRules.escape_chance_formula`. The default one compares the speed of both sides, and each failed attempt helps the next one.
 - **On the map:** The enemies stay there and leave the player alone for a moment (`Encounter3D.rest_after_battle`). As after a defeat, the commands that follow `CommandStartBattle` don't run.
 
+### 2.5. Focus and Strong Moves
+
+- **Focus** (`BattleActionFocus`) spends a turn. The next blow or cure of the battler is multiplied by a value of `BattleRules.focus_multipliers`: the first after focusing once, the second after focusing twice. What doesn't use it, like Haste or an item, doesn't spend it. It ends with the battle, or if the battler falls. With an empty list nobody can focus.
+- **Strong moves** are skills with `is_strong`. They need a full charge (`Battler.charge`, up to 100) and empty it. The charge grows by attacking, by focusing and most of all by receiving damage, as the `charge_on_...` values of the rules say. It stays between battles and in the saves. A battler without strong moves charges nothing and shows no bar.
+- **`EffectCharge`** fills or empties both, for an item or for an enemy that takes them away. **`TraitChargeRate`** changes how fast the charge grows, for a class or a ring.
+- **Enemies** focus with the tactic `Focus`. Together with a great blow one turn later, it warns the player to defend, as the Bone King does.
+
 ---
 
 ## 3. Controllers
@@ -171,7 +179,7 @@ Neither a button nor an AI touches the engine. Whoever plays gets a question and
 ### 3.1. Requests and Actions
 
 - **`BattleRequest`** has the actor, its allies and foes, and every action it knows. `get_legal_actions()` and `get_target_groups(action)` list what can be answered.
-- **`BattleAction`** (`BattleActionAttack`, `BattleActionDefend`, `BattleActionSkill`, `BattleActionItem`) is the answer. Creating one changes nothing: MP and items are spent when the engine performs it.
+- **`BattleAction`** (`BattleActionAttack`, `BattleActionDefend`, `BattleActionFocus`, `BattleActionSkill`, `BattleActionItem`) is the answer. Creating one changes nothing: MP and items are spent when the engine performs it.
 
 ```gdscript
 func get_action(request: BattleRequest) -> BattleAction:

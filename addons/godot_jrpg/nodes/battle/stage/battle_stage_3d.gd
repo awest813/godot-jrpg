@@ -4,6 +4,9 @@
 ## middle of each side, and the battlers line up around them.
 class_name BattleStage3D extends Node3D
 
+## How long the camera shows who does a strong move, in seconds.
+const GATHER_TIME := 0.9
+
 ## Used by a battler without a [member Actor.visual].
 @export var fallback_visual: PackedScene
 @export var spacing: float = 1.9
@@ -89,13 +92,23 @@ func start_action(action: BattleAction) -> void:
 	if action is BattleActionDefend:
 		view.set_defending(true)
 		return
+	if action is BattleActionFocus:
+		camera.show_action(view.global_position, get_points(action.targets))
+		await view.gather_focus()
+		return
 	if action is BattleActionEscape:
 		return
 	var skill: Skill = action.skill if action is BattleActionSkill else null
 	var targets := get_views(action.targets)
 	var points := get_points(action.targets)
+	if skill and skill.is_strong:
+		camera.show_caster(view.global_position, action.actor is Enemy)
+		camera.cut()
+		await view.gather(GATHER_TIME)
 	if action is BattleActionAttack or skill and skill.is_melee:
 		camera.show_melee(points, action.targets[0] is Enemy)
+		if skill and skill.is_strong:
+			camera.cut()
 		await view.start_attack(targets, skill.animation if skill else view.get_attack())
 		return
 	var is_great := skill and skill.animation == CharacterVisual3D.CAST_LONG

@@ -10,6 +10,8 @@ enum USED_ON {MAP, BATTLE, BOTH}
 @export var message: String
 @export var icon: Texture2D
 @export var mp_cost: int
+## It needs a full charge, which grows by fighting and by receiving damage, and empties it. See [BattleRules].
+@export var is_strong: bool = false
 ## Optional VFX played on each target when the skill is used in battle.
 @export var vfx: VFX
 ## What the user does: the name of an animation of its character. Without it, a common one takes its place.
@@ -35,12 +37,14 @@ func apply_effects(target: Battler, attacker: Battler = null, engine: BattleEngi
 func is_useful(target: Battler) -> bool:
 	return effects != null and effects.entries.any(func(effect: Effect): return effect and effect.is_useful(target))
 
-## Checks if the battler has enough MP.
+## Checks if the battler has enough MP, and the charge for a strong move.
 func can_pay_cost(user: Battler) -> bool:
-	return user.current_mp >= mp_cost
+	return user.current_mp >= mp_cost and (not is_strong or user.charge >= Battler.MAX_CHARGE)
 
-## Consumes MP.
+## Consumes MP and charge.
 func pay_cost(user: Battler) -> void:
+	if is_strong:
+		user.charge = 0
 	if mp_cost > 0:
 		user.current_mp -= mp_cost
 		user.current_mp = max(user.current_mp, 0)

@@ -35,6 +35,9 @@
 [ext_resource type="Resource" uid="uid://bwtfy3103fx7" path="res://addons/godot_jrpg/resources/audio/music/victory.tres" id="music_victory"]
 [ext_resource type="Resource" uid="uid://bkr37un8tthw" path="res://addons/godot_jrpg/resources/audio/music/game_over.tres" id="music_game_over"]
 
+[ext_resource type="Resource" uid="uid://c0focu5sndx1a" path="res://addons/godot_jrpg/resources/audio/sfx/battle/focus.tres" id="sfx_battle_focus"]
+[ext_resource type="Resource" uid="uid://c0strn8sndx2b" path="res://addons/godot_jrpg/resources/audio/sfx/battle/strong_move.tres" id="sfx_battle_strong_move"]
+
 [resource]
 script = ExtResource("main")
 cursor = ExtResource("sfx_ui_cursor")
@@ -62,6 +65,8 @@ defend = ExtResource("sfx_battle_defend")
 cast = ExtResource("sfx_battle_cast")
 heal = ExtResource("sfx_battle_heal")
 boost = ExtResource("sfx_battle_boost")
+focus = ExtResource("sfx_battle_focus")
+strong_move = ExtResource("sfx_battle_strong_move")
 weaken = ExtResource("sfx_battle_weaken")
 player_down = ExtResource("sfx_battle_fall_down")
 enemy_down = ExtResource("sfx_battle_enemy_down")

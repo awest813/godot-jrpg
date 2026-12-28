@@ -22,6 +22,15 @@ func with_targets(_targets: Array[Battler]) -> BattleAction:
 
 @abstract func get_label() -> String
 
+## How much of the actor's strong moves it charges.
+@warning_ignore("unused_parameter")
+func get_charge(rules: BattleRules) -> int:
+	return 0
+
+## Whether it is stronger after focusing.
+func uses_focus() -> bool:
+	return false
+
 ## Whether the actor can pay for it.
 func can_use() -> bool:
 	return true

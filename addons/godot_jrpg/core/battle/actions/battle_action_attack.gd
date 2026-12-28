@@ -8,6 +8,12 @@ func get_rank(rules: BattleRules) -> int:
 func get_target() -> Target:
 	return target
 
+func get_charge(rules: BattleRules) -> int:
+	return rules.charge_on_action
+
+func uses_focus() -> bool:
+	return true
+
 func perform(engine: BattleEngine) -> void:
 	for battler in targets:
 		if can_affect(battler):

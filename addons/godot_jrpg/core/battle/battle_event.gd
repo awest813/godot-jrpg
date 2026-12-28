@@ -14,6 +14,8 @@ enum Type {
 	DAMAGED, ## [member amount] is the damage.
 	HEALED, ## [member amount] is the HP restored.
 	MP_CHANGED, ## [member amount] is the difference.
+	CHARGE_CHANGED, ## [member amount] is the difference. The charge that comes with damage has no event.
+	FOCUS_CHANGED, ## [member amount] is the difference.
 	STATUS_ADDED,
 	STATUS_REMOVED,
 	STAT_CHANGED, ## [member stat] changed by [member amount].
@@ -45,9 +47,11 @@ var skills: Array[Skill] = []
 var result: int = 0
 var turn_order: Array[Battler] = []
 
-## The HP, MP and status of the battler right after the event.
+## The HP, MP, charge, focus and status of the battler right after the event.
 var hp: int = 0
 var mp: int = 0
+var charge: int = 0
+var focus: int = 0
 var statuses: Array[Status] = []
 
 func _init(_type: Type, _battler: Battler = null) -> void:
@@ -56,13 +60,15 @@ func _init(_type: Type, _battler: Battler = null) -> void:
 	if battler:
 		hp = battler.current_hp
 		mp = battler.current_mp
+		charge = battler.charge
+		focus = battler.focus
 		statuses = battler.status.duplicate()
 
 ## A line for logs. Two battles are the same when all their lines are.
 func _to_string() -> String:
 	var parts: PackedStringArray = [Type.find_key(type)]
 	if battler:
-		parts.append("%s hp=%d mp=%d %s" % [battler.name, hp, mp, statuses.map(func(s: Status): return s.name)])
+		parts.append("%s hp=%d mp=%d charge=%d focus=%d %s" % [battler.name, hp, mp, charge, focus, statuses.map(func(s: Status): return s.name)])
 	if other:
 		parts.append("for %s" % other.name)
 	if action:

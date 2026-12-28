@@ -17,7 +17,7 @@ func calculate_physical_damage(attacker: Battler, defender: Battler, engine: Bat
 	damage = get_modified_damage(attacker, defender, damage)
 	damage = get_elemental_damage(attacker, defender, damage)
 	damage = get_critical_damage(attacker, defender, damage, engine)
-	return int(max(damage, 0))
+	return int(max(damage * engine.use_power(), 0))
 
 ## Calculate the critical damage.
 func calculate_critical_damage(damage: int, engine: BattleEngine) -> int:
@@ -58,7 +58,7 @@ func calculate_effect_damage(effect: Effect, attacker: Battler, defender: Battle
 	damage = get_effect_elemental_damage(effect, attacker, defender, damage)
 	if effect is EffectDamage:
 		damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
-	return int(max(damage, 0))
+	return int(max(damage * engine.use_power(), 0))
 
 func get_effect_modified_damage(effect: Effect, attacker: Battler, defender: Battler, damage: int) -> int:
 	damage = attacker.trait_aggregator.get_effect_damage_dealt_modified(damage)

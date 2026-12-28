@@ -5,7 +5,7 @@ class_name EffectHeal extends Effect
 func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = null):
 	var before := target.current_hp
 	# The battler keeps the value inside its maximum HP.
-	target.current_hp += amount
+	target.current_hp += int(amount * engine.use_power()) if engine else amount
 	if engine:
 		engine.add_event(BattleEvent.Type.HEALED, target).amount = target.current_hp - before
 

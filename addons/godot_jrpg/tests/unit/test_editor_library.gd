@@ -66,6 +66,7 @@ func test_new_things_can_fight() -> void:
 		controller.brain = BrainRandom.new()
 		party.players[i].controller = controller
 	var settings: BattleSettings = JRPGLibrary.create_filled(&"BattleSettings")
+	settings.can_escape = false
 	settings.enemies.append(EnemySettings.new())
 	settings.enemies[0].enemy = JRPGLibrary.create_filled(&"Enemy", "Slime")
 	var copy := party.create_runtime_copy()

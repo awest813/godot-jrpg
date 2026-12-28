@@ -29,6 +29,13 @@ is_urgent = true
 first_turn = 3
 every = 4
 
+[sub_resource type="Resource" id="tactic_focus"]
+script = ExtResource("tactic")
+kind = 3
+is_urgent = true
+first_turn = 2
+every = 4
+
 [sub_resource type="Resource" id="tactic_2"]
 script = ExtResource("tactic")
 kind = 1
@@ -45,7 +52,7 @@ target = 3
 
 [sub_resource type="Resource" id="Resource_2m6su"]
 script = ExtResource("1_6ecl8")
-tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_focus"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
 
 [sub_resource type="Resource" id="Resource_0wgi8"]
 script = ExtResource("2_02m6q")

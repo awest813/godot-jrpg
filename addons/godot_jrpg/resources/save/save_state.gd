@@ -6,10 +6,10 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 7
+const CURRENT_VERSION := 8
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes"]
-const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire",
+const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
 	"class", "second_class", "classes", "class_points"]
 
 ## The version of the format. Files made before versions existed have 0, and no party data.
@@ -67,6 +67,12 @@ func migrate() -> void:
 		# Version 7 has recipes. The ones of the start are always known.
 		party_data["recipes"] = []
 		version = 7
+	if version == 7:
+		# Version 8 has the charge of the strong moves.
+		for list: String in ["players", "reserve", "away"]:
+			for player: Dictionary in party_data.get(list, []):
+				player["charge"] = 0
+		version = 8
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -159,6 +165,7 @@ func store_player(player: Player) -> Dictionary:
 		"xp": player.xp,
 		"hp": player.current_hp,
 		"mp": player.current_mp,
+		"charge": player.charge,
 		"growth": growth,
 		"modifiers": modifiers,
 		"equip": equip,
@@ -209,6 +216,7 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 	player.refresh_traits()
 	player.current_hp = data.hp
 	player.current_mp = data.mp
+	player.charge = data.charge
 	return player
 
 func restore_classes(data: Dictionary, player: Player) -> void:

@@ -16,6 +16,7 @@ var home_rotation: float
 ## The animation it goes back to.
 var pose: StringName = CharacterVisual3D.BATTLE_IDLE
 var is_down: bool = false
+var aura: FocusAura3D
 var tint_tween: Tween
 var move_tween: Tween
 var recoil_tween: Tween
@@ -32,6 +33,8 @@ func setup(_battler: Battler, scene: PackedScene, model_scale: float = 1.0) -> v
 	shadow = BlobShadow3D.new()
 	shadow.radius = visual.radius * 1.5 * model_scale
 	add_child(shadow)
+	aura = FocusAura3D.new(get_radius(), get_height())
+	add_child(aura)
 	home = global_position
 	home_rotation = global_rotation.y
 	if battler.is_alive():
@@ -96,6 +99,17 @@ func start_item(target: BattlerView3D) -> void:
 func start(animation: StringName) -> void:
 	visual.play_once(animation, get_pose())
 	await wait(visual.get_moment(animation))
+
+## The moment before a strong move. It keeps its aura until the move ends.
+func gather(seconds: float) -> void:
+	aura.show_level(FocusAura3D.COLORS.size())
+	flash(Color(1.0, 0.85, 0.4), seconds)
+	visual.play_once(CharacterVisual3D.TAUNT if visual.has(CharacterVisual3D.TAUNT) else CharacterVisual3D.CAST, get_pose())
+	await wait(seconds)
+
+func gather_focus() -> void:
+	visual.play_once(CharacterVisual3D.TAUNT if visual.has(CharacterVisual3D.TAUNT) else CharacterVisual3D.CAST, get_pose())
+	await wait(0.4)
 
 ## Goes back to its place.
 func finish_action() -> void:
@@ -188,6 +202,7 @@ func set_defending(value: bool) -> void:
 ## Players stay on the ground, because they can be revived. Enemies disappear.
 func die() -> void:
 	is_down = true
+	aura.show_level(0)
 	pose = CharacterVisual3D.BATTLE_IDLE
 	await wait(visual.play_once(CharacterVisual3D.KO, &"") * 0.8)
 	if battler is Enemy:

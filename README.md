@@ -82,6 +82,7 @@ The project is structured in:
 - Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log
 - Classes that teach skills, a second class, and weapons that are seen in the hands
 - Turn-based battles where fast actions bring the next turn closer, with a preview of the turn order
+- Strong moves that charge by fighting, and turns spent to make the next blow stronger
 - Battles that run without a screen, for tests and balance
 - Traits, status, elements, equipment, items and skills
 - Formulas for damage, hit chance, criticals, levels and stats that can be swapped in the inspector

@@ -18,6 +18,17 @@ class_name BattleRules extends Resource
 @export_range(1, 10) var defend_rank: int = 2
 @export_range(1, 10) var escape_rank: int = 3
 
+@export_range(1, 10) var focus_rank: int = 2
+
+@export_group("Focus and strong moves")
+## What the next blow or cure is multiplied by, after focusing once, twice... Nobody can focus without any.
+@export var focus_multipliers: Array[float] = [1.7, 3.0, 4.5]
+## A [member Skill.is_strong] needs 100 of charge. This is what an attack or a skill gives to its user.
+@export_range(0, 100) var charge_on_action: int = 8
+@export_range(0, 100) var charge_on_focus: int = 12
+## For losing all the HP. A blow gives the part of it that it took.
+@export_range(0, 500) var charge_on_damage: int = 80
+
 @export_group("End")
 ## Players who fell get up with 1 HP after a victory, or when the others escaped.
 @export var fallen_recover: bool = true
@@ -27,3 +38,6 @@ class_name BattleRules extends Resource
 @export_group("Status")
 ## The status received when defending.
 @export var defend_status: Status
+
+func get_focus_multiplier(focus: int) -> float:
+	return 1.0 if focus <= 0 or focus_multipliers.is_empty() else focus_multipliers[mini(focus, focus_multipliers.size()) - 1]

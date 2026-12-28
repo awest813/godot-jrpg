@@ -28,6 +28,9 @@ class PlayerBrain extends Brain:
 							if group[0] == ally:
 								return action.with_targets(group)
 		for action in actions:
+			if action is BattleActionSkill and action.skill.is_strong:
+				return action.with_targets(request.get_target_groups(action)[0])
+		for action in actions:
 			if action.get_label() == FAVORITES.get(request.actor.name):
 				return action.with_targets(request.get_target_groups(action)[0])
 		var attack := BattleActionAttack.new(request.actor)

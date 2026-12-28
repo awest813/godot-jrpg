@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://c1kept4prom2a"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="skill"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="target"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="damage"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="attack"]
+[ext_resource type="Script" uid="uid://dcyr43umjftfj" path="res://addons/godot_jrpg/resources/effects/effect_turn_delay.gd" id="delay"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("attack")
+multiplier = 2.6
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("damage")
+damage_formula = SubResource("f0")
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("delay")
+ranks = 2.0
+
+[sub_resource type="Resource" id="effects"]
+script = ExtResource("list")
+entries = Array[ExtResource("effect")]([SubResource("e0"), SubResource("e1")])
+
+[sub_resource type="Resource" id="targets"]
+script = ExtResource("target")
+
+[resource]
+script = ExtResource("skill")
+display_name = "Kept Promise"
+description = "A blow with a whole village behind it. The target waits longer."
+used_on = 1
+effects = SubResource("effects")
+targets = SubResource("targets")
+message = "Kept Promise"
+is_strong = true
+animation = &"bash"
+is_melee = true
+rank = 4

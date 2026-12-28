@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="23_w2tbi"]
 [ext_resource type="PackedScene" uid="uid://b3pyrasv1hjj" path="res://addons/godot_jrpg/demo/characters/knight.tscn" id="24_aggcx"]
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="25_iw25y"]
+[ext_resource type="Resource" uid="uid://c1kept4prom2a" path="res://addons/godot_jrpg/demo/skills/kept_promise.tres" id="strong"]
 
 [sub_resource type="Resource" id="Resource_ssin0"]
 script = ExtResource("1_ssin0")
@@ -185,7 +186,7 @@ controller = SubResource("Resource_ssin0")
 current_hp = 125
 current_mp = 20
 traits = SubResource("Resource_k8v3s")
-skills = Array[ExtResource("15_r4bat")]([ExtResource("16_vug6v")])
+skills = Array[ExtResource("15_r4bat")]([ExtResource("16_vug6v"), ExtResource("strong")])
 grimoire = SubResource("Resource_l5dx4")
 name = "Rowan"
 description = "Warden of Brackenford. Keeps every promise."

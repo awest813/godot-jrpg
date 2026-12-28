@@ -14,6 +14,8 @@ signal members_changed
 @export var inventory: Inventory
 ## The team's money.
 @export var money: int
+## What they can make. See [CommandOpenMixing].
+@export var recipes: Array[Recipe] = []
 
 ## Who left during the game. They keep their level and equipment for when they are back.
 var away: Array[Player] = []
@@ -37,7 +39,15 @@ func create_runtime_copy() -> Party:
 		copy.inventory.items = inventory.items.duplicate()
 		copy.inventory.equippables = inventory.equippables.duplicate()
 	copy.money = money
+	copy.recipes = recipes.duplicate()
 	return copy
+
+## Returns false if it was already known.
+func learn_recipe(recipe: Recipe) -> bool:
+	if recipes.has(recipe):
+		return false
+	recipes.append(recipe)
+	return true
 
 # --- Members ---
 ## The ones who fight and the ones who wait.

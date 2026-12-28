@@ -24,13 +24,15 @@ var visuals: Dictionary[String, bool] = {}
 var map_names: Dictionary[String, bool] = {}
 ## What the events do to each quest: the values of [enum CommandQuest.Action].
 var quests: Dictionary[String, Dictionary] = {}
+## Whether the party starts with each recipe or an event teaches it.
+var recipes: Dictionary[String, bool] = {}
 ## Where the check is now.
 var path: String = ""
 var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable", &"Music", &"SFX"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable", &"Music", &"SFX"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -47,6 +49,11 @@ func check_project() -> Array[Dictionary]:
 			check_map(file, reached)
 	check_reachable(maps, reached)
 	check_quest_flow()
+	for file in recipes:
+		if not recipes[file]:
+			path = file
+			place = ""
+			add(Severity.WARNING, "Nobody teaches this recipe")
 	check_names()
 	problems.sort_custom(func(a: Dictionary, b: Dictionary): return a.severity < b.severity)
 	return problems
@@ -89,6 +96,8 @@ func check_resource(resource: Resource) -> void:
 		check_class(resource)
 	elif JRPGLibrary.is_a(resource, &"Quest"):
 		check_quest(resource)
+	elif JRPGLibrary.is_a(resource, &"Recipe"):
+		check_recipe(resource)
 	elif JRPGLibrary.is_a(resource, &"EncounterTable"):
 		check_encounters(resource)
 	elif JRPGLibrary.is_a(resource, &"Music") or JRPGLibrary.is_a(resource, &"SFX"):
@@ -100,7 +109,12 @@ func check_resource(resource: Resource) -> void:
 		var players: Array = resource.get("players")
 		if players.is_empty() or players.has(null):
 			add(Severity.ERROR, "The party is empty or has an empty place")
+		for recipe: Resource in resource.get("recipes"):
+			learn(recipe)
 	elif JRPGLibrary.is_a(resource, &"Skill") or JRPGLibrary.get_class_of(resource) == &"Item":
+		# Something to mix doesn't have to do anything.
+		if JRPGLibrary.has_property(resource, "ingredient_kinds") and resource.get("ingredient_kinds") and resource.get("effects") == null:
+			return
 		var effects: Resource = resource.get("effects")
 		if resource.get("targets") == null:
 			add(Severity.ERROR, "It has no targets, so it can't be used")
@@ -169,6 +183,28 @@ func check_quest(quest: Resource) -> void:
 			add(Severity.ERROR, "A step of the quest has no text")
 		if step and step.get("condition"):
 			check_parts(step.get("condition"))
+
+func check_recipe(recipe: Resource) -> void:
+	recipes[recipe.resource_path] = false
+	if (recipe.get("parts") as Array).is_empty():
+		add(Severity.ERROR, "The recipe needs nothing")
+	for part: Resource in recipe.get("parts"):
+		if part == null or part.get("stuff") == null and part.get("kind") == null:
+			add(Severity.ERROR, "A part of the recipe is empty")
+	var lowest: int = 1000
+	for result: Resource in recipe.get("results"):
+		if result == null or result.get("stuff") == null:
+			add(Severity.ERROR, "A result of the recipe is empty")
+		else:
+			lowest = mini(lowest, result.get("quality"))
+	if (recipe.get("results") as Array).is_empty():
+		add(Severity.ERROR, "The recipe makes nothing")
+	elif lowest > 0 and lowest < 1000:
+		add(Severity.WARNING, "With poor ingredients it makes nothing: the first result should need no quality")
+
+func learn(recipe: Resource) -> void:
+	if recipe:
+		recipes[recipe.resource_path] = true
 
 func check_encounters(table: Resource) -> void:
 	if table.get("condition"):
@@ -289,6 +325,10 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 			check_way(node.get("target_map"), node.get("spawn_point"), reached)
 		elif JRPGLibrary.get_class_of(node) == &"MapEvent3D" and (commands == null or (commands.get("commands") as Array).is_empty()):
 			add(Severity.WARNING, "The event does nothing")
+		elif JRPGLibrary.is_a(node, &"GatherPoint3D"):
+			var finds: Array = node.get("finds")
+			if finds.is_empty() or finds.any(func(find: Resource): return find == null or find.get("item") == null):
+				add(Severity.ERROR, "There is nothing to gather, or an empty place in \"Finds\"")
 		check_commands(commands, reached)
 		for visual in node.get_children():
 			if JRPGLibrary.is_a(visual, &"CharacterVisual3D"):
@@ -354,6 +394,8 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				var quest: Resource = command.get("quest")
 				if quest and quests.has(quest.resource_path):
 					quests[quest.resource_path][command.get("action")] = true
+			&"CommandLearnRecipe":
+				learn(command.get("recipe"))
 			&"CommandMoveCamera":
 				check_character_names([command.get("target")])
 			&"CommandStartDialogue":
@@ -372,7 +414,7 @@ func check_character_names(names: Array) -> void:
 ## The command and the conditions inside it.
 func check_parts(object: Resource) -> void:
 	check_required(object)
-	for property: String in ["player", "player_class", "quest"]:
+	for property: String in ["player", "player_class", "quest", "recipe"]:
 		var used := object.get(property) as Resource
 		if used and JRPGLibrary.is_local(used):
 			add(Severity.ERROR, "%s needs a file of its own: make it in the Database" % JRPGLibrary.get_title(used))

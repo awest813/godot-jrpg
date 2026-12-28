@@ -6,9 +6,9 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 6
+const CURRENT_VERSION := 7
 
-const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away"]
+const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire",
 	"class", "second_class", "classes", "class_points"]
 
@@ -63,6 +63,10 @@ func migrate() -> void:
 	if version == 5:
 		# Version 6 has quests, and there were none before.
 		version = 6
+	if version == 6:
+		# Version 7 has recipes. The ones of the start are always known.
+		party_data["recipes"] = []
+		version = 7
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -101,6 +105,7 @@ func store_party(party: Party) -> void:
 		"players": party.players.map(store_player),
 		"reserve": party.reserve.map(store_player),
 		"away": party.away.map(store_player),
+		"recipes": party.recipes.map(get_id),
 	}
 
 ## Rebuilds the party, or returns null if none of its players exist anymore. [param starting_party] is used only to find players that are not saved in
@@ -115,6 +120,11 @@ func restore_party(starting_party: Party) -> Party:
 	party.players = restore_players(party_data.players, starting_party)
 	party.reserve = restore_players(party_data.reserve, starting_party)
 	party.away = restore_players(party_data.away, starting_party)
+	party.recipes = starting_party.recipes.duplicate()
+	for id: String in party_data.recipes:
+		var recipe := load_id(id) as Recipe
+		if recipe:
+			party.learn_recipe(recipe)
 	if party.players.is_empty() and party.reserve:
 		party.players.append(party.reserve.pop_front())
 	return party if party.players else null

@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://beaed2ied5h7"]
+
+[ext_resource type="Script" uid="uid://cyuoass0myw4d" path="res://addons/godot_jrpg/nodes/events/gather_point_3d.gd" id="event"]
+[ext_resource type="Shader" uid="uid://p38ir83ul1tc" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2.gdshader" id="ps2"]
+[ext_resource type="Texture2D" uid="uid://bl6qv8l30sna3" path="res://addons/godot_jrpg/assets/sprites/vfx/soft_dot.png" id="dot"]
+
+[sub_resource type="CylinderShape3D" id="Place"]
+radius = 0.8
+
+[sub_resource type="ShaderMaterial" id="Green"]
+shader = ExtResource("ps2")
+shader_parameter/albedo_color = Color(0.36, 0.66, 0.26, 1)
+
+[sub_resource type="ShaderMaterial" id="Red"]
+shader = ExtResource("ps2")
+shader_parameter/albedo_color = Color(0.9, 0.24, 0.2, 1)
+shader_parameter/glow_color = Color(0.25, 0.04, 0.03, 1)
+
+[sub_resource type="CylinderMesh" id="Leaf"]
+material = SubResource("Green")
+top_radius = 0.0
+bottom_radius = 0.075
+height = 0.5
+radial_segments = 4
+rings = 1
+
+[sub_resource type="SphereMesh" id="Berry"]
+material = SubResource("Red")
+radius = 0.055
+height = 0.11
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="Glint"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("dot")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="GlintQuad"]
+material = SubResource("Glint")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Gradient" id="GlintColors"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 0.8, 0, 1, 1, 0.75, 0.9, 1, 0.95, 0.6, 0)
+
+[sub_resource type="GradientTexture1D" id="GlintRamp"]
+gradient = SubResource("GlintColors")
+
+[sub_resource type="ParticleProcessMaterial" id="GlintProcess"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+gravity = Vector3(0, 0, 0)
+color_ramp = SubResource("GlintRamp")
+
+[node name="GatherPoint3D" type="Area3D" node_paths=PackedStringArray("plant", "text")]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+plant = NodePath("Plant")
+text = NodePath("Text")
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Place")
+
+[node name="Plant" type="Node3D" parent="."]
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="Glints" type="GPUParticles3D" parent="Plant"]
+position = Vector3(0, 0.45, 0)
+amount = 5
+lifetime = 1.6
+preprocess = 1.6
+fixed_fps = 30
+visibility_aabb = AABB(-0.8, -0.6, -0.8, 1.6, 2, 1.6)
+process_material = SubResource("GlintProcess")
+draw_pass_1 = SubResource("GlintQuad")
+
+[node name="Leaf1" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(0.9131, 0.4078, -0, -0.4078, 0.9131, 0, 0, 0, 0.35, 0.1019, 0.2283, 0)
+mesh = SubResource("Leaf")
+
+[node name="Berry1" type="MeshInstance3D" parent="Plant"]
+position = Vector3(0.208, 0.466, 0.000)
+mesh = SubResource("Berry")
+
+[node name="Leaf2" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(0.5411, 0.347, -0.2736, -0.4969, 0.972, 0, 0.6785, 0.4351, 0.2182, 0.08674, 0.243, 0.1088)
+mesh = SubResource("Leaf")
+
+[node name="Leaf3" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(-0.2032, -0.1125, -0.3412, -0.4078, 1.132, 0, 0.8902, 0.4929, -0.07788, -0.02813, 0.2831, 0.1232)
+mesh = SubResource("Leaf")
+
+[node name="Berry3" type="MeshInstance3D" parent="Plant"]
+position = Vector3(-0.057, 0.577, 0.251)
+mesh = SubResource("Berry")
+
+[node name="Leaf4" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(-0.7819, -0.4477, -0.1519, -0.4969, 0.8678, 0, 0.3765, 0.2156, -0.3153, -0.1119, 0.217, 0.0539)
+mesh = SubResource("Leaf")
+
+[node name="Leaf5" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(-0.8227, -0.4115, 0.1519, -0.4078, 1.023, 0, -0.3962, -0.1982, -0.3153, -0.1029, 0.2557, -0.04954)
+mesh = SubResource("Leaf")
+
+[node name="Berry5" type="MeshInstance3D" parent="Plant"]
+position = Vector3(-0.210, 0.522, -0.101)
+mesh = SubResource("Berry")
+
+[node name="Leaf6" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(-0.1931, -0.1371, 0.3412, -0.4969, 1.076, 0, -0.8461, -0.6007, -0.07788, -0.03428, 0.269, -0.1502)
+mesh = SubResource("Leaf")
+
+[node name="Leaf7" type="MeshInstance3D" parent="Plant"]
+transform = Transform3D(0.5693, 0.2542, 0.2736, -0.4078, 0.9131, 0, -0.7139, -0.3188, 0.2182, 0.06356, 0.2283, -0.0797)
+mesh = SubResource("Leaf")
+
+[node name="Berry7" type="MeshInstance3D" parent="Plant"]
+position = Vector3(0.130, 0.466, -0.163)
+mesh = SubResource("Berry")
+
+[node name="Text" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 1.2, 0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.008
+font_size = 32
+outline_size = 10

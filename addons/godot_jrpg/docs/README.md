@@ -73,7 +73,8 @@
   - [14.2. Events](#142-events)
   - [14.3. Graphics](#143-graphics)
   - [14.4. Shops, Inns and the Party](#144-shops-inns-and-the-party)
-  - [14.5. Scenes with Characters](#145-scenes-with-characters)
+  - [14.5. Gathering and Recipes](#145-gathering-and-recipes)
+  - [14.6. Scenes with Characters](#146-scenes-with-characters)
 
 ---
 
@@ -610,7 +611,7 @@ The framework already provides fundamental commands that serve as templates for 
     
 - `CommandGive`, `CommandHealParty`: Give an item or money, and heal everybody.
     
-- `CommandMoveCharacter`, `CommandTurnCharacter`, `CommandPlayAnimation`: See 14.5.
+- `CommandMoveCharacter`, `CommandTurnCharacter`, `CommandPlayAnimation`: See 14.6.
     
 - `CommandOpenShop`, `CommandStayAtInn`, `CommandJoinParty`, `CommandLeaveParty`: See 14.4.
     
@@ -745,7 +746,11 @@ the `GraphicsPreset`. The surfaces use the shaders in `resources/shaders/ps2/`.
 - **Joining and leaving:** The commands "Someone joins" and "Someone leaves" use a character of the Database, which must be its own file. Who leaves keeps their level and equipment, and comes back with them. The condition `ConditionHasMember` tells whether someone is here.
 - **Who fights:** `Party.players` fight, up to `max_active`, and `Party.reserve` wait. The player changes them, and the leader seen on the map, in the "Party" screen of the menu, but not during a battle. Those who wait get a part of the XP: `BattleRules.reserve_xp_rate`.
 
-#### 14.5. Scenes with Characters
+#### 14.5. Gathering and Recipes
+
+`GatherPoint3D` gives things without a text box, and grows again after the player walked `regrow_distance` metres. A `Recipe` has parts, which ask for one thing or for an `IngredientKind`, and results, which need a quality. `recipe.pick(inventory)` fills its places, and `recipe.make(chosen, inventory)` uses the ingredients and returns the `RecipeResult`. They don't need a menu, so a game can make its own.
+
+#### 14.6. Scenes with Characters
 
 Three commands act on a character: "Walk", "Turn" and "Play an animation". The character is `player`, `this` (the event that is running) or the name of another event of the map.
 

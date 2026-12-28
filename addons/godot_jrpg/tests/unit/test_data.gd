@@ -30,6 +30,9 @@ func test_every_item_and_skill_can_be_used_in_battle() -> void:
 	var count: int = 0
 	for resource in load_all("tres"):
 		if resource is Item or resource is Skill:
+			# Something to mix does nothing by itself.
+			if resource is Item and resource.effects == null and resource.ingredient_kinds:
+				continue
 			count += 1
 			check(not resource.effects.entries.has(null), "%s has no empty effect" % resource.resource_path)
 			for i in 20:

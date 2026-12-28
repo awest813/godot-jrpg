@@ -34,6 +34,12 @@
 [ext_resource type="Resource" uid="uid://bc0d2vdfenid" path="res://addons/godot_jrpg/resources/audio/ambience/cave.tres" id="ambience"]
 [ext_resource type="Resource" uid="uid://bcpopyhkpen8" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_stone.tres" id="steps"]
 [ext_resource type="Script" uid="uid://dti01311ogtty" path="res://addons/godot_jrpg/resources/events/commands/audio/command_stop_music.gd" id="hush"]
+[ext_resource type="Script" uid="uid://cviawg5mw3b8" path="res://addons/godot_jrpg/resources/stuff/loot/loot.gd" id="loot"]
+[ext_resource type="PackedScene" uid="uid://beaed2ied5h7" path="res://addons/godot_jrpg/nodes/events/gather_point_3d.tscn" id="gather"]
+[ext_resource type="Resource" uid="uid://bwyycrh58aa2" path="res://addons/godot_jrpg/demo/items/bone_chip.tres" id="g_bone_chip"]
+[ext_resource type="Resource" uid="uid://bplyhwwxgxq1" path="res://addons/godot_jrpg/demo/items/ember_shard.tres" id="g_ember_shard"]
+[ext_resource type="Script" uid="uid://1kqm4i21jyap" path="res://addons/godot_jrpg/resources/events/commands/party/command_learn_recipe.gd" id="learn"]
+[ext_resource type="Resource" uid="uid://bgvn0ea4del6" path="res://addons/godot_jrpg/demo/recipes/garrison_shield.tres" id="recipe"]
 
 [sub_resource type="BoxShape3D" id="zonebox"]
 size = Vector3(9, 4, 9)
@@ -99,6 +105,24 @@ script = ExtResource("hush")
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("hush1"), SubResource("cam1"), SubResource("r4"), SubResource("r30"), SubResource("r31"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
 
+[sub_resource type="Resource" id="ember_ember_shard"]
+script = ExtResource("loot")
+item = ExtResource("g_ember_shard")
+chance = 0.8
+
+[sub_resource type="Resource" id="ember_bone_chip"]
+script = ExtResource("loot")
+item = ExtResource("g_bone_chip")
+chance = 0.2
+
+[sub_resource type="Resource" id="teach"]
+script = ExtResource("learn")
+recipe = ExtResource("recipe")
+
+[sub_resource type="Resource" id="chest_list"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("teach")])
+
 [node name="Ruins" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The King's Rest"
 footstep = ExtResource("steps")
@@ -153,6 +177,7 @@ settings = ExtResource("e13")
 
 [node name="Chest1" parent="Events" instance=ExtResource("e16")]
 position = Vector3(4.1, 0, 12.4)
+commands = SubResource("chest_list")
 rotation_degrees = Vector3(0, -90, 0)
 contents = ExtResource("e15")
 
@@ -230,3 +255,15 @@ shape = SubResource("zonebox")
 [node name="View" type="Marker3D" parent="EntranceView"]
 position = Vector3(3.6, 3.3, 5.2)
 rotation_degrees = Vector3(-22, 32, 0)
+
+[node name="Ember1" parent="Events" instance=ExtResource("gather")]
+position = Vector3(3.6, 0, 17)
+color = Color(0.95, 0.42, 0.12, 1)
+amount_max = 1
+finds = Array[ExtResource("loot")]([SubResource("ember_ember_shard"), SubResource("ember_bone_chip")])
+
+[node name="Ember2" parent="Events" instance=ExtResource("gather")]
+position = Vector3(-7.6, 0, -11)
+color = Color(0.95, 0.42, 0.12, 1)
+amount_max = 1
+finds = Array[ExtResource("loot")]([SubResource("ember_ember_shard"), SubResource("ember_bone_chip")])

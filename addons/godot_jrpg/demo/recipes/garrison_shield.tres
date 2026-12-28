@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://bgvn0ea4del6"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="r"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="p"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="o"]
+[ext_resource type="Resource" uid="uid://bg8kmug4suyw" path="res://addons/godot_jrpg/demo/items/wooden_shield.tres" id="wooden_shield"]
+[ext_resource type="Resource" uid="uid://bwyxrrm7ax06" path="res://addons/godot_jrpg/demo/items/kinds/bone.tres" id="kinds_bone"]
+[ext_resource type="Resource" uid="uid://bsbh831k4qu8" path="res://addons/godot_jrpg/demo/items/garrison_shield.tres" id="garrison_shield"]
+[ext_resource type="Texture2D" uid="uid://8wdd6hq1ye4n" path="res://addons/godot_jrpg/demo/items/icons/shield_square.png" id="icon"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("p")
+stuff = ExtResource("wooden_shield")
+amount = 1
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("p")
+kind = ExtResource("kinds_bone")
+amount = 4
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("o")
+stuff = ExtResource("garrison_shield")
+amount = 1
+quality = 0
+
+[resource]
+script = ExtResource("r")
+display_name = "Garrison Shield"
+description = "How the old army made its shields: a plain one, and the bones of those who fell."
+icon = ExtResource("icon")
+parts = Array[ExtResource("p")]([SubResource("p0"), SubResource("p1")])
+results = Array[ExtResource("o")]([SubResource("o0")])

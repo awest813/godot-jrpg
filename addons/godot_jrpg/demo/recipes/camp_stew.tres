@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://bdt6veo8j8a6"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="r"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="p"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="o"]
+[ext_resource type="Resource" uid="uid://bjxiebpm28uv" path="res://addons/godot_jrpg/demo/items/kinds/plant.tres" id="kinds_plant"]
+[ext_resource type="Resource" uid="uid://bncm4ggwark7" path="res://addons/godot_jrpg/demo/items/kinds/water.tres" id="kinds_water"]
+[ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="camp_stew"]
+[ext_resource type="Texture2D" uid="uid://bdv5tlbprtip0" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-magic-teapot.png" id="icon"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("p")
+kind = ExtResource("kinds_plant")
+amount = 3
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("p")
+kind = ExtResource("kinds_water")
+amount = 1
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("o")
+stuff = ExtResource("camp_stew")
+amount = 1
+quality = 0
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("o")
+stuff = ExtResource("camp_stew")
+amount = 2
+quality = 11
+
+[resource]
+script = ExtResource("r")
+display_name = "Grandma's Stew"
+description = "The secret is that there is no secret. Just more leaves."
+icon = ExtResource("icon")
+parts = Array[ExtResource("p")]([SubResource("p0"), SubResource("p1")])
+results = Array[ExtResource("o")]([SubResource("o0"), SubResource("o1")])

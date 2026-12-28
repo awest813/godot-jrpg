@@ -105,6 +105,26 @@ changes will get harder.
 **First complete game a creator can make:** explore a town and a field, talk to NPCs, shop, rest, open
 chests, fight visible or random encounters, level up, equip, save, reload, and beat a boss.
 
+### Influences
+
+Dragon Quest VIII, Final Fantasy X and the Atelier games. What this takes from them are ways to play, never their
+names, characters, art or music.
+
+| From | What it means here | State |
+|---|---|---|
+| Final Fantasy X | Turns by speed, with a visible order that each choice changes | Done |
+| | Changing members in the middle of a battle | Done |
+| | A strong move that charges during the battle (overdrive) | Next |
+| | Growing on a board of nodes instead of levels (sphere grid) | Later, as another kind of class |
+| Dragon Quest VIII | The party walks behind the leader | Next |
+| | Spending turns to make the next blow stronger (tension) | Next, with the strong moves |
+| | Exploring a wide land with chests, a day and a night, and enemies that can be seen | Chests and enemies done, the rest later |
+| | Making equipment out of other equipment | Done, with the recipes |
+| Atelier | Gathering on the maps, and ingredients from enemies | Done |
+| | Recipes where better ingredients give better results | Done |
+| | Requests from people, with a list of what they ask for | The quests can do it; a notice board is later |
+| | Properties that pass from the ingredients to the result | Later: each thing in the inventory would need its own data |
+
 ### Performance target
 
 **Decided:** no web or low-end-device export, but the low preset must run on somewhat modern integrated
@@ -288,7 +308,7 @@ animated characters, escaping from battles. Missing: the rest of the second line
 conditions, party swap in battle, and livelier battles: skill animations, projectiles, elemental effects, weapon
 trails, hit stop, recoil, dodge, block, entrances and close-ups. Classes with levels, a second class and mastery,
 weapons that are seen, with elements, skills and status, new equipment, class and item menus, fixed and scene
-cameras, and dialogues with faces, moods, animations, a log and text settings. Random battles by map and by area, and quests with a log. Music, battle and map sounds, ambience, short tunes, footsteps and voices. **Left:** followers,
+cameras, and dialogues with faces, moods, animations, a log and text settings. Random battles by map and by area, and quests with a log. Gathering and recipes. Music, battle and map sounds, ambience, short tunes, footsteps and voices. **Left:** followers,
 localisation, and the rest of section 2.3.
 
 - Section 2.3 features, enemy skill AI with conditions, escape, revive, random encounters, chests, quest log,

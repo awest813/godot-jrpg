@@ -55,6 +55,20 @@ Hunter: Listen to that. Nothing. Not one rattle.
 Hunter: Here. Wear it, and half of them won't notice you.
 => END
 
+~ cauldron
+if GameManager.get_switch("cauldron_seen")
+	=> END
+Lyra: Oh! My teacher's cauldron. And someone kept the fire going.
+Lyra: Bring me plants from the road and water from the well, and I'll boil them into something useful. The better the leaves, the better the tonic.
+Brandt: And if I bring you bones? [#animation=item]
+Lyra: Then I'll make something that explodes.
+do GameManager.set_switch("cauldron_seen")
+=> END
+
 ~ child
+if not GameManager.get_switch("stew_told")
+	Child: Grandma says heroes don't eat enough. Three plants, water, and stir until it stops looking back at you.
+	do GameManager.set_switch("stew_told")
+	=> END
 Child: The skeletons are scared of fire! Well, they burn. It's almost the same. [#animation=victory]
 => END

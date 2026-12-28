@@ -136,6 +136,8 @@ func show_details(stuff: Stuff) -> void:
 			lines.append(details)
 		for player in party.get_members():
 			lines.append("%s: %s" % [tr(player.name), MenuItems.compare(player, stuff)])
+	elif MenuMixing.describe(stuff):
+		lines.append(MenuMixing.describe(stuff))
 	members.text = "\n".join(lines)
 
 func clear_details() -> void:

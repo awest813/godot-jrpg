@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="IngredientKind" format=3 uid="uid://bncm4ggwark7"]
+
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Water"

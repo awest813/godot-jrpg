@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="13_ro2nm"]
 [ext_resource type="PackedScene" uid="uid://b2uknhru5t25" path="res://addons/godot_jrpg/demo/characters/skeleton_rogue.tscn" id="14_45ix6"]
 [ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+[ext_resource type="Resource" uid="uid://bwyycrh58aa2" path="res://addons/godot_jrpg/demo/items/bone_chip.tres" id="bone_chip"]
+[ext_resource type="Resource" uid="uid://bplyhwwxgxq1" path="res://addons/godot_jrpg/demo/items/ember_shard.tres" id="ember_shard"]
 
 [sub_resource type="Resource" id="tactic_0"]
 script = ExtResource("tactic")
@@ -148,9 +150,19 @@ counter_attack = SubResource("Resource_fv3v8")
 [sub_resource type="Resource" id="Resource_3sjav"]
 script = ExtResource("13_ro2nm")
 
+[sub_resource type="Resource" id="loot_bone_chip"]
+script = ExtResource("5_0hop3")
+item = ExtResource("bone_chip")
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_ember_shard"]
+script = ExtResource("5_0hop3")
+item = ExtResource("ember_shard")
+chance = 0.15
+
 [resource]
 script = ExtResource("7_xussc")
-loot = Array[ExtResource("5_0hop3")]([SubResource("Resource_xfisr")])
+loot = Array[ExtResource("5_0hop3")]([SubResource("Resource_xfisr"), SubResource("loot_bone_chip"), SubResource("loot_ember_shard")])
 money = 9
 xp = 16
 stats = SubResource("Resource_y257e")

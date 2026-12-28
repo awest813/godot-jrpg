@@ -117,7 +117,9 @@ func show_details(stuff: Stuff) -> void:
 		details.text = "\n".join(lines)
 	elif stuff.used_on == Item.USED_ON.BATTLE:
 		details.text = tr("Only in battle.")
-	member_list.visible = stuff is Item
+	elif MenuMixing.describe(stuff):
+		details.text = MenuMixing.describe(stuff)
+	member_list.visible = stuff is Item and can_use(stuff)
 
 ## What changes for a member who wears it.
 static func compare(member: Player, item: ItemEquippable) -> String:

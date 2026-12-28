@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bb62s5fqixgd"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="1"]
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="k"]
+[ext_resource type="Resource" uid="uid://bncm4ggwark7" path="res://addons/godot_jrpg/demo/items/kinds/water.tres" id="kind"]
+[ext_resource type="Texture2D" uid="uid://dyiu7ip0tdt4m" path="res://addons/godot_jrpg/demo/items/icons/well_water.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Well Water"
+description = "Cold and clean, from the well of Brackenford."
+icon = ExtResource("icon")
+price = 2
+ingredient_kinds = Array[ExtResource("k")]([ExtResource("kind")])
+quality = 1

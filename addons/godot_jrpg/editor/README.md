@@ -65,6 +65,18 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - *Change a quest* starts it, and *If* with *Quest* makes people talk about it. The hunter of the demo's town does both.
 - *Take items or money* is for the quests that ask for something.
 
+## Gathering and recipes
+
+- *Add event > Something to gather* puts a plant on the map. *Finds* are the things it can give: a higher *Chance* means more
+  often. *Regrow Distance* is how many metres the player walks before it grows again. Enemies give ingredients with *Loot*.
+- An ingredient is an item without effects. Its *Ingredient Kinds* say what it counts as (make them in Database >
+  **Ingredient kinds**), and its *Quality* makes the results better. Any item or equipment can be one too.
+- Database > **Recipes**: each *Part* asks for one thing or for anything of a kind. Each *Result* has the quality that the
+  ingredients must add up to, and the best one that is reached is made. The first needs 0.
+- The party starts with the *Recipes* of its file. *Party > Teach a recipe* gives others.
+- *Add event > Cauldron*, or the command *Party > Mix ingredients*, opens the menu. With *Recipes* in the command, only those
+  can be made there, like in a forge.
+
 ## Sound
 
 - A map has *Music*, *Ambience* (the sound of the place) and *Footstep*. A battle has its *Music*.

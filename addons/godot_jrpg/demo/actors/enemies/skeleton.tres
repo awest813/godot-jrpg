@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="12_xh2ym"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="13_lfvlx"]
 [ext_resource type="PackedScene" uid="uid://b2v75rqt18lc" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn" id="14_gt8ty"]
+[ext_resource type="Resource" uid="uid://bwyycrh58aa2" path="res://addons/godot_jrpg/demo/items/bone_chip.tres" id="bone_chip"]
 
 [sub_resource type="Resource" id="Resource_m3fl3"]
 script = ExtResource("1_cplrk")
@@ -137,9 +138,14 @@ counter_attack = SubResource("Resource_owxnt")
 [sub_resource type="Resource" id="Resource_yrfw4"]
 script = ExtResource("13_lfvlx")
 
+[sub_resource type="Resource" id="loot_bone_chip"]
+script = ExtResource("5_eh17k")
+item = ExtResource("bone_chip")
+chance = 0.5
+
 [resource]
 script = ExtResource("7_3m5ie")
-loot = Array[ExtResource("5_eh17k")]([SubResource("Resource_hlhpl")])
+loot = Array[ExtResource("5_eh17k")]([SubResource("Resource_hlhpl"), SubResource("loot_bone_chip")])
 money = 6
 xp = 14
 stats = SubResource("Resource_3h8re")

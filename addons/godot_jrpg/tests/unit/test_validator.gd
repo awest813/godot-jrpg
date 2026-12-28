@@ -99,3 +99,11 @@ func test_finds_sounds_without_a_file() -> void:
 	var validator := JRPGValidator.new()
 	validator.check_resource(Music.new())
 	check_eq(find(validator.problems, "no file").size(), 1, "an empty tune")
+
+func test_finds_broken_recipes() -> void:
+	var validator := JRPGValidator.new()
+	var recipe := Recipe.new()
+	recipe.parts = [RecipePart.new()]
+	validator.check_resource(recipe)
+	check_eq(find(validator.problems, "part of the recipe is empty").size(), 1, "an empty part")
+	check_eq(find(validator.problems, "makes nothing").size(), 1, "no result")

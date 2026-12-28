@@ -19,12 +19,16 @@ class_name SystemSounds extends Resource
 ## When the map has none.
 @export var footstep: SFX
 @export var chest: SFX
+## Picking something up.
+@export var gather: SFX
 ## A battle starts.
 @export var encounter: SFX
 @export var quest_news: SFX
 @export var item_found: Music
 @export var quest_done: Music
 @export var inn: Music
+## Something was made out of ingredients.
+@export var mixed: Music
 
 @export_group("Battles")
 ## A blow, when the weapon has no sound.

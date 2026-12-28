@@ -31,6 +31,8 @@ func fill_menu() -> void:
 		if path != EditorInterface.get_edited_scene_root().scene_file_path and not path.ends_with("/nodes/maps/map_3d.tscn"):
 			add_entry(exits, {title = get_file_title(path), scene = EVENTS + "map_exit_3d.tscn", map = path})
 	add_entry(popup, {title = "Chest", scene = EVENTS + "chest_3d.tscn"})
+	add_entry(popup, {title = "Something to gather", scene = EVENTS + "gather_point_3d.tscn", node_name = "Herb"})
+	add_entry(popup, {title = "Cauldron", scene = EVENTS + "cauldron_3d.tscn"})
 	add_entry(popup, {title = "Save point", scene = EVENTS + "save_point_3d.tscn"})
 	add_entry(popup, {title = "Invisible event", scene = EVENTS + "character_event_3d.tscn", node_name = "Event"})
 	add_entry(popup, {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true})

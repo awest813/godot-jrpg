@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="13_p3vlb"]
 [ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="14_18m4c"]
 [ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+[ext_resource type="Resource" uid="uid://b43h8xkbam5u" path="res://addons/godot_jrpg/demo/items/crest_bone.tres" id="crest_bone"]
 
 [sub_resource type="Resource" id="tactic_0"]
 script = ExtResource("tactic")
@@ -149,9 +150,14 @@ counter_attack = SubResource("Resource_s0i5e")
 [sub_resource type="Resource" id="Resource_sed2b"]
 script = ExtResource("13_p3vlb")
 
+[sub_resource type="Resource" id="loot_crest_bone"]
+script = ExtResource("5_xphot")
+item = ExtResource("crest_bone")
+chance = 0.5
+
 [resource]
 script = ExtResource("7_vnttk")
-loot = Array[ExtResource("5_xphot")]([SubResource("Resource_oxk0i")])
+loot = Array[ExtResource("5_xphot")]([SubResource("Resource_oxk0i"), SubResource("loot_crest_bone")])
 money = 20
 xp = 34
 stats = SubResource("Resource_exhea")

@@ -125,6 +125,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `Party.players` fight and `Party.reserve` wait: use `get_members()` for what concerns everybody. `Party.away` left the story and can come back.
 - A command that opens a menu uses `EventRunner.show_menu()`.
 - Random battles: an `EncounterTable` in `Map3D.encounters` or in an `EncounterZone3D` (one without a table is safe). `RandomEncounters` counts the metres of `FieldPlayer3D.walked`; `TraitEncounterRate` changes how many.
+- `Recipe` (`resources/mixing/`): parts ask for one `Stuff` or an `IngredientKind`, and the `quality` of what the player puts in decides the `RecipeResult`. `Party.recipes` are the known ones. `CommandOpenMixing` opens `MenuMixing`. A thing to mix is an `Item` without effects.
+- `GatherPoint3D` draws from its `finds`, and grows again after `regrow_distance` metres. The variable with its `<map file>/<node path>` remembers when.
 - `GameManager.quests` is the `QuestLog`: `Quest` files are data and never change, and the state is in the log. `CommandQuest` starts and advances them, `ConditionQuest` asks. A `QuestStep` with an `enemy` or a `condition` ends alone; a new condition that counts something overrides `get_progress()`.
 - `Map3D.scene_camera` (`nodes/camera/`) is the camera of the scenes: `show_view()`, then `release()`, which `EventRunner` does when an event ends. `CameraZone3D` is a fixed camera while the player is in it. Priorities: player 10, zone 20, scene 30.
 - `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]` and `[#animation=...]`. `CommandStartDialogue.shows_speakers` frames both.

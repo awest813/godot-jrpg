@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bjq4t6de44oe"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="1"]
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="k"]
+[ext_resource type="Resource" uid="uid://bjxiebpm28uv" path="res://addons/godot_jrpg/demo/items/kinds/plant.tres" id="kind"]
+[ext_resource type="Texture2D" uid="uid://dfq7b0jc6yutd" path="res://addons/godot_jrpg/demo/items/icons/red_herb.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Red Herb"
+description = "It grows by the road, and tastes like the road."
+icon = ExtResource("icon")
+price = 4
+ingredient_kinds = Array[ExtResource("k")]([ExtResource("kind")])
+quality = 2

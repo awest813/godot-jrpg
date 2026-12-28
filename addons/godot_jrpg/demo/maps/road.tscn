@@ -29,6 +29,10 @@
 [ext_resource type="Resource" uid="uid://bw8c4utw8i50" path="res://addons/godot_jrpg/resources/audio/ambience/birds.tres" id="ambience"]
 [ext_resource type="Resource" uid="uid://bbofoldokfn2" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_dirt.tres" id="steps"]
 [ext_resource type="Resource" uid="uid://b382hks5wtnb" path="res://addons/godot_jrpg/resources/audio/sfx/map/door.tres" id="door"]
+[ext_resource type="Script" uid="uid://cviawg5mw3b8" path="res://addons/godot_jrpg/resources/stuff/loot/loot.gd" id="loot"]
+[ext_resource type="PackedScene" uid="uid://beaed2ied5h7" path="res://addons/godot_jrpg/nodes/events/gather_point_3d.tscn" id="gather"]
+[ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="g_moonleaf"]
+[ext_resource type="Resource" uid="uid://bjq4t6de44oe" path="res://addons/godot_jrpg/demo/items/red_herb.tres" id="g_red_herb"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e5")
@@ -52,6 +56,26 @@ size = Vector3(5, 3, 9)
 
 [sub_resource type="BoxShape3D" id="grass_box2"]
 size = Vector3(5, 3, 7)
+
+[sub_resource type="Resource" id="herb_red_herb"]
+script = ExtResource("loot")
+item = ExtResource("g_red_herb")
+chance = 0.9
+
+[sub_resource type="Resource" id="herb_moonleaf"]
+script = ExtResource("loot")
+item = ExtResource("g_moonleaf")
+chance = 0.1
+
+[sub_resource type="Resource" id="rare_moonleaf"]
+script = ExtResource("loot")
+item = ExtResource("g_moonleaf")
+chance = 0.8
+
+[sub_resource type="Resource" id="rare_red_herb"]
+script = ExtResource("loot")
+item = ExtResource("g_red_herb")
+chance = 0.2
 
 [node name="Road" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The Old Road"
@@ -180,6 +204,38 @@ encounters = ExtResource("grass")
 
 [node name="Shape" parent="TallGrass4" index="0"]
 shape = SubResource("grass_box2")
+
+[node name="Herb1" parent="Events" instance=ExtResource("gather")]
+position = Vector3(2.6, 0, 37)
+finds = Array[ExtResource("loot")]([SubResource("herb_red_herb"), SubResource("herb_moonleaf")])
+
+[node name="Herb2" parent="Events" instance=ExtResource("gather")]
+position = Vector3(-3.6, 0, 24.5)
+finds = Array[ExtResource("loot")]([SubResource("herb_red_herb"), SubResource("herb_moonleaf")])
+
+[node name="Herb3" parent="Events" instance=ExtResource("gather")]
+position = Vector3(-4.6, 0, 3.4)
+finds = Array[ExtResource("loot")]([SubResource("herb_red_herb"), SubResource("herb_moonleaf")])
+
+[node name="Herb4" parent="Events" instance=ExtResource("gather")]
+position = Vector3(5.4, 0, -5.2)
+finds = Array[ExtResource("loot")]([SubResource("herb_red_herb"), SubResource("herb_moonleaf")])
+
+[node name="Herb5" parent="Events" instance=ExtResource("gather")]
+position = Vector3(4.4, 0, -22)
+finds = Array[ExtResource("loot")]([SubResource("herb_red_herb"), SubResource("herb_moonleaf")])
+
+[node name="Moonleaf1" parent="Events" instance=ExtResource("gather")]
+position = Vector3(-14.4, 0, 13.6)
+color = Color(0.5, 0.72, 0.95, 1)
+amount_max = 1
+finds = Array[ExtResource("loot")]([SubResource("rare_moonleaf"), SubResource("rare_red_herb")])
+
+[node name="Moonleaf2" parent="Events" instance=ExtResource("gather")]
+position = Vector3(14.6, 0, -14.8)
+color = Color(0.5, 0.72, 0.95, 1)
+amount_max = 1
+finds = Array[ExtResource("loot")]([SubResource("rare_moonleaf"), SubResource("rare_red_herb")])
 
 [editable path="TallGrass1"]
 [editable path="TallGrass2"]

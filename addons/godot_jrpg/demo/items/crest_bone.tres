@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://b43h8xkbam5u"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="1"]
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="k"]
+[ext_resource type="Resource" uid="uid://bwyxrrm7ax06" path="res://addons/godot_jrpg/demo/items/kinds/bone.tres" id="kind"]
+[ext_resource type="Texture2D" uid="uid://b7yofikrv4w6y" path="res://addons/godot_jrpg/demo/items/icons/crest_bone.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Crest Bone"
+description = "It has the mark of the old king's guard."
+icon = ExtResource("icon")
+price = 16
+ingredient_kinds = Array[ExtResource("k")]([ExtResource("kind")])
+quality = 4

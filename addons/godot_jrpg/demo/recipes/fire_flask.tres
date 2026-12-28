@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://bpcpgbcfojxr"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="r"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="p"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="o"]
+[ext_resource type="Resource" uid="uid://bhnj4pflt6e3" path="res://addons/godot_jrpg/demo/items/kinds/fire.tres" id="kinds_fire"]
+[ext_resource type="Resource" uid="uid://bwyxrrm7ax06" path="res://addons/godot_jrpg/demo/items/kinds/bone.tres" id="kinds_bone"]
+[ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
+[ext_resource type="Texture2D" uid="uid://dyedqlvkrmck" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-bomb.png" id="icon"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("p")
+kind = ExtResource("kinds_fire")
+amount = 1
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("p")
+kind = ExtResource("kinds_bone")
+amount = 2
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("o")
+stuff = ExtResource("fire_flask")
+amount = 1
+quality = 0
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("o")
+stuff = ExtResource("fire_flask")
+amount = 3
+quality = 8
+
+[resource]
+script = ExtResource("r")
+display_name = "Fire Flask"
+description = "Something hot, and bone dust to keep it quiet until it lands."
+icon = ExtResource("icon")
+parts = Array[ExtResource("p")]([SubResource("p0"), SubResource("p1")])
+results = Array[ExtResource("o")]([SubResource("o0"), SubResource("o1")])

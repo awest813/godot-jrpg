@@ -18,6 +18,7 @@ enum Type {
 	STAT_CHANGED, ## [member stat] changed by [member amount].
 	TURN_DELAYED, ## [member amount] is 1 when the next turn moved away, and -1 when it got closer.
 	DIED,
+	ESCAPE_FAILED, ## The party tried to run away.
 	BATTLE_ENDED, ## See [member result].
 	MONEY_EARNED,
 	XP_EARNED,

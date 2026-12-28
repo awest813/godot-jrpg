@@ -14,7 +14,7 @@ static func create(_settings: BattleSettings, _fade_pattern: Texture2D = null) -
 	cmd.is_wait = true
 	return cmd
 
-## The commands after the battle only run when the party won it.
+## The commands after the battle only run when the party won it, not when it escaped.
 func execute(context: CommandContext) -> void:
 	var result: BattleEngine.Result = await SceneFlow.start_battle(settings, fade_pattern)
 	if result != BattleEngine.Result.VICTORY:

@@ -83,6 +83,8 @@ func start_action(action: BattleAction) -> void:
 	if action is BattleActionDefend:
 		view.set_defending(true)
 		return
+	if action is BattleActionEscape:
+		return
 	var target := get_view(action.targets[0])
 	camera.show_action(target.global_position if action is BattleActionAttack else view.global_position, get_points(action.targets))
 	if action is BattleActionAttack:

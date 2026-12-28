@@ -100,6 +100,15 @@ func face(point: Vector3) -> void:
 	if Vector2(way.x, way.z).length() > 0.05:
 		global_rotation.y = atan2(way.x, way.z)
 
+## Turns around and runs away.
+func flee(distance: float = 6.0) -> void:
+	if is_down:
+		return
+	var goal := home - Vector3.BACK.rotated(Vector3.UP, home_rotation) * distance
+	face(goal)
+	visual.play(CharacterVisual3D.RUN, 1.4)
+	await move_to(goal)
+
 # --- Reactions ---
 func play_hit() -> void:
 	flash(Color(1.0, 0.25, 0.2))

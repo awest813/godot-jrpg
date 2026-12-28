@@ -7,6 +7,8 @@ class_name BattleRules extends Resource
 @export var damage_calculator: DamageCalculator
 ## How long a battler waits between turns, from its speed.
 @export var turn_delay_formula: FormulaTurnDelay
+## Whether the party gets away. Without it, nobody can escape from any battle.
+@export var escape_chance_formula: FormulaEscapeChance
 
 @export_group("Ranks")
 ## The wait after an action is multiplied by its rank. This one is used at the start of the battle and when
@@ -14,9 +16,10 @@ class_name BattleRules extends Resource
 @export_range(1, 10) var default_rank: int = 3
 @export_range(1, 10) var attack_rank: int = 3
 @export_range(1, 10) var defend_rank: int = 2
+@export_range(1, 10) var escape_rank: int = 3
 
 @export_group("End")
-## Players who fell get up with 1 HP after a victory.
+## Players who fell get up with 1 HP after a victory, or when the others escaped.
 @export var fallen_recover: bool = true
 ## The part of the XP that the members who wait get.
 @export_range(0.0, 1.0, 0.05) var reserve_xp_rate: float = 0.5

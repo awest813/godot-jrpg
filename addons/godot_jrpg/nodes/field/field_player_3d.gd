@@ -28,6 +28,8 @@ class_name FieldPlayer3D extends CharacterBody3D
 var animation_player: AnimationPlayer
 ## Who the model is.
 var leader: Player
+## A command moves or poses it. See [CharacterMover].
+var is_acting: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -61,6 +63,11 @@ func _on_members_changed() -> void:
 		show_leader()
 
 func _physics_process(delta: float) -> void:
+	if is_acting:
+		if not GameManager.can_act or CharacterMover.is_walking(self):
+			velocity = Vector3.ZERO
+			return
+		is_acting = false
 	var input := Vector2.ZERO
 	if GameManager.can_act and not SceneFlow.is_changing:
 		input = Input.get_vector("left", "right", "up", "down")

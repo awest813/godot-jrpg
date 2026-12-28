@@ -20,6 +20,11 @@
 [ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="e16"]
 [ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e17"]
 [ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e18"]
+[ext_resource type="Script" uid="uid://csw11378b62g8" path="res://addons/godot_jrpg/resources/events/commands/characters/command_move_character.gd" id="e21"]
+
+[sub_resource type="Resource" id="r22"]
+script = ExtResource("e21")
+offset = Vector3(0, 0, -2.2)
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e6")
@@ -28,7 +33,7 @@ title = "opening"
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r1")])
+commands = Array[ExtResource("e7")]([SubResource("r22"), SubResource("r1")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("e6")

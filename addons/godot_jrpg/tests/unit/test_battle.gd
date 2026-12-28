@@ -194,3 +194,55 @@ func test_a_status_is_not_added_twice() -> void:
 	party.players[0].add_status(HASTE)
 	check_eq(party.players[0].status.size(), 1, "status count")
 	check_eq(party.players[0].status[0].turns_left, HASTE.duration_max, "it starts over")
+
+# --- Escape ---
+func escape(request: BattleRequest) -> BattleAction:
+	return BattleActionEscape.new(request.actor) if request.actor is Player else BattleActionDefend.new(request.actor)
+
+func test_escaping_ends_the_battle_without_rewards() -> void:
+	use_script(escape)
+	var money := party.money
+	party.players[1].current_hp = 0
+	var engine := make_engine(1, 1, func(enemy: Enemy): enemy.stats.speed.base_value = 1)
+	engine.rules = engine.rules.duplicate()
+	engine.rules.escape_chance_formula = FormulaEscapeChanceAlways.new()
+	check_eq(await engine.run(), BattleEngine.Result.ESCAPED, "result")
+	check_eq([party.money, get_events(T.XP_EARNED).size()], [money, 0], "nothing was earned")
+	check_eq(party.players[1].current_hp, 1, "nobody is left on the ground")
+
+func test_a_failed_escape_takes_the_turn_and_helps_the_next() -> void:
+	use_script(escape)
+	var engine := make_engine(1, 1, func(enemy: Enemy): enemy.stats.speed.base_value = 1)
+	engine.rules = engine.rules.duplicate()
+	var formula := FormulaEscapeChanceSpeed.new()
+	formula.base_chance = 0.0
+	formula.chance_per_attempt = 0.5
+	engine.rules.escape_chance_formula = formula
+	check_eq(await engine.run(), BattleEngine.Result.ESCAPED, "result")
+	check(get_events(T.ESCAPE_FAILED).size() in [1, 2], "the first attempt can't work, and the third can't fail")
+
+func test_nobody_escapes_from_a_boss() -> void:
+	var settings := BattleSettings.new()
+	settings.can_escape = false
+	var entry := EnemySettings.new()
+	entry.enemy = make_enemy()
+	settings.enemies.append(entry)
+	var is_escape := func(action: BattleAction): return action is BattleActionEscape
+	var request := BattleEngine.new(settings, party, presenter, 1).make_request(party.players[0])
+	check(not request.actions.any(is_escape), "a boss")
+	check(not request.is_legal(BattleActionEscape.new(party.players[0])), "not even by asking")
+	var engine := make_engine()
+	check(engine.make_request(party.players[0]).actions.any(is_escape), "other battles")
+	check(not engine.make_request(engine.enemies[0]).actions.any(is_escape), "but not for enemies")
+
+func test_faster_parties_escape_more() -> void:
+	var formula := FormulaEscapeChanceSpeed.new()
+	var param := FormulaEscapeChanceParameter.new()
+	param.players.assign(party.players)
+	param.enemies = [make_enemy()]
+	param.enemies[0].stats.speed.base_value = 1
+	var easy := formula.calculate(param)
+	param.enemies[0].stats.speed.base_value = 200
+	param.enemies[0].refresh_traits()
+	var hard := formula.calculate(param)
+	check(hard < easy and easy <= 1.0 and hard >= 0.0, "%f and %f" % [hard, easy])

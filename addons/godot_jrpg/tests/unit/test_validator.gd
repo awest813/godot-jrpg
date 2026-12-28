@@ -35,3 +35,16 @@ func test_finds_empty_battles() -> void:
 	var validator := JRPGValidator.new()
 	validator.check_resource(BattleSettings.new())
 	check_eq(find(validator.problems, "no enemies").size(), 1, "no enemies")
+
+func test_finds_names_that_are_not_on_the_map() -> void:
+	var validator := JRPGValidator.new()
+	validator.map_names = {"Elder": true}
+	var list := CommandList.new()
+	var walk := CommandMoveCharacter.new()
+	walk.points = ["Elder", "Eldre"]
+	var turn := CommandTurnCharacter.new()
+	turn.towards = "Elder"
+	list.commands = [walk, turn, CommandMoveCharacter.new()]
+	validator.check_commands(list)
+	check_eq(find(validator.problems, "nobody").size(), 1, "a wrong name, but not the right ones")
+	check_eq(find(validator.problems, "where to").size(), 1, "a walk to nowhere")

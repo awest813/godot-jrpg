@@ -277,7 +277,8 @@ Still open: run the benchmark on integrated graphics, to fix the renderer and bu
 
 ### M4 - Complete JRPG feature set (M)
 **Status: started.** Done, because the event editor needed them: variables, if/else with conditions, choices, loops, shared
-events, comments, shops, inns, party changes with a reserve. Missing: move route, animation, and the second line below.
+events, comments, shops, inns, party changes with a reserve, walking and
+animated characters, escaping from battles. Missing: the rest of the second line below.
 
 - Commands: switches and variables, if/else, choices, loops, call common event, move route, transfer, camera,
   give item/money, party change, shop, inn, animation, wait.

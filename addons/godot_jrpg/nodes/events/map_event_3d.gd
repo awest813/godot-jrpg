@@ -42,6 +42,8 @@ var visual: CharacterVisual3D
 var home_rotation: float
 var is_running: bool = false
 var is_present: bool = true
+## A command moves or poses it. See [CharacterMover].
+var is_acting: bool = false
 ## True while the player stays in it, so touching it counts once.
 var is_touched: bool = false
 var was_started: bool = false

@@ -8,6 +8,10 @@
 [ext_resource type="Script" uid="uid://coo8scojac4j4" path="res://addons/godot_jrpg/resources/actors/battlers/damage_calculator.gd" id="calc"]
 [ext_resource type="Script" uid="uid://do1ayy3wsci1" path="res://addons/godot_jrpg/resources/formulas/turn_delay/formula_turn_delay_basic.gd" id="delay"]
 [ext_resource type="Resource" uid="uid://cr3yqta634fq3" path="res://addons/godot_jrpg/resources/status/defend.tres" id="defend"]
+[ext_resource type="Script" uid="uid://nxi50yuopiic" path="res://addons/godot_jrpg/resources/formulas/escape_chance/formula_escape_chance_speed.gd" id="escape"]
+
+[sub_resource type="Resource" id="Escape"]
+script = ExtResource("escape")
 
 [sub_resource type="Resource" id="Hit"]
 script = ExtResource("hit")
@@ -35,4 +39,5 @@ hit_chance_formula = SubResource("Hit")
 critical_chance_formula = SubResource("Crit")
 damage_calculator = SubResource("Calculator")
 turn_delay_formula = SubResource("Delay")
+escape_chance_formula = SubResource("Escape")
 defend_status = ExtResource("defend")

@@ -4,5 +4,7 @@ class_name BattleSettings extends Resource
 @export var stage: PackedScene
 @export var music: Music
 @export var enemies: Array[EnemySettings]
+## Whether the party can run away. Turn it off for bosses.
+@export var can_escape: bool = true
 ## The rules of this battle. Leave it empty to use the default ones.
 @export var rules: BattleRules

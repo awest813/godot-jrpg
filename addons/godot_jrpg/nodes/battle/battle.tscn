@@ -32,7 +32,7 @@ damage_label_scene = ExtResource("damage_label")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 24.0
-offset_top = 470.0
+offset_top = 432.0
 offset_right = 224.0
 offset_bottom = 684.0
 
@@ -88,9 +88,21 @@ layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Items")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../.")
+focus_neighbor_bottom = NodePath("../Escape")
 theme_override_font_sizes/font_size = 22
 text = "Skills"
+alignment = 0
+script = ExtResource("ui_button")
+
+[node name="Escape" type="Button" parent="BattleUI/MenuFight/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Skills")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../.")
+theme_override_font_sizes/font_size = 22
+text = "Escape"
 alignment = 0
 script = ExtResource("ui_button")
 

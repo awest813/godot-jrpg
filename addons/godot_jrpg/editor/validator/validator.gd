@@ -20,6 +20,8 @@ var written_names: Dictionary[String, bool] = {}
 ## The places to arrive in each map, and the exits: path of the target and where the exit is.
 var spawns: Dictionary[String, PackedStringArray] = {}
 var visuals: Dictionary[String, bool] = {}
+## The names of the nodes of the map being checked. Empty outside of a map.
+var map_names: Dictionary[String, bool] = {}
 ## Where the check is now.
 var path: String = ""
 var place: String = ""
@@ -165,6 +167,8 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 	path = file
 	var map := load_scene(file).instantiate()
 	place = ""
+	for node in map.find_children("*", "Node3D", true, false):
+		map_names[String(node.name)] = true
 	if map.get("default_spawn") == null:
 		add(Severity.WARNING, "The map has no \"Default Spawn\"")
 	for node in map.find_children("*", "Area3D", true, false):
@@ -183,6 +187,7 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 			if JRPGLibrary.is_a(visual, &"CharacterVisual3D"):
 				check_visual(visual.scene_file_path)
 	map.free()
+	map_names.clear()
 	place = ""
 
 ## An empty target was already found by [method check_required].
@@ -230,12 +235,26 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				if target == "":
 					add(Severity.ERROR, "Go to another map: no map was chosen")
 				check_way(target, command.get("spawn_point"), reached)
+			&"CommandMoveCharacter":
+				if (command.get("points") as Array).is_empty() and command.get("offset") == Vector3.ZERO:
+					add(Severity.ERROR, "Walk: it doesn't say where to")
+				check_character_names([command.get("character")] + command.get("points"))
+			&"CommandTurnCharacter":
+				check_character_names([command.get("character"), command.get("towards")])
+			&"CommandPlayAnimation":
+				check_character_names([command.get("character")])
 			&"CommandStartDialogue":
 				var dialogue: Resource = command.get("dialogue")
 				if dialogue and not (dialogue.get("cues") as Dictionary).has(command.get("title")):
 					add(Severity.ERROR, "%s has no part called \"%s\"" % [dialogue.resource_path.get_file(), command.get("title")])
 		for branch in JRPGLibrary.get_branches(command):
 			check_commands(branch.owner.get(branch.property), reached)
+
+## A shared list can run on any map, so only the lists of a map are checked.
+func check_character_names(names: Array) -> void:
+	for character: String in names:
+		if map_names and character and character not in ["player", "this"] and not map_names.has(character):
+			add(Severity.ERROR, "The map has nobody and no marker called \"%s\"" % character)
 
 ## The command and the conditions inside it.
 func check_parts(object: Resource) -> void:

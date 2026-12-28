@@ -45,7 +45,7 @@ func open_saved_map(path: String, player_position: Vector3, player_rotation: flo
 	replace_scene(load(path))
 
 ## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
-## victory. A defeat opens the game over screen instead.
+## victory or an escape. A defeat opens the game over screen instead.
 func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null) -> BattleEngine.Result:
 	if not begin_transition():
 		return BattleEngine.Result.NONE

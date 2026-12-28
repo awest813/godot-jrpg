@@ -22,5 +22,6 @@ enemy = ExtResource("4_uah55")
 
 [resource]
 script = ExtResource("5_rgb34")
+can_escape = false
 stage = ExtResource("6_udwvo")
 enemies = Array[ExtResource("1_65utl")]([SubResource("Resource_xyrem"), SubResource("Resource_iccm8"), SubResource("Resource_g8xqa")])

@@ -12,6 +12,7 @@
   - [2.1. Engine, Presenter and Events](#21-engine-presenter-and-events)
   - [2.2. Turn Order (CTB)](#22-turn-order-ctb)
   - [2.3. What Happens in a Turn](#23-what-happens-in-a-turn)
+  - [2.4. Running Away](#24-running-away)
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
@@ -72,6 +73,7 @@
   - [14.2. Events](#142-events)
   - [14.3. Graphics](#143-graphics)
   - [14.4. Shops, Inns and the Party](#144-shops-inns-and-the-party)
+  - [14.5. Scenes with Characters](#145-scenes-with-characters)
 
 ---
 
@@ -150,6 +152,14 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 4. The action is performed, and the presenter plays its events.
 5. The durations of the battler's status and buffs go down, and it goes back to the queue.
 6. The battle ends when one side is dead. A victory gives the rewards.
+
+### 2.4. Running Away
+
+`BattleActionEscape` takes the turn of a player and tries to end the battle for everybody, without rewards (`Result.ESCAPED`).
+
+- **When:** `BattleSettings.can_escape` turns it off for a battle, like the ones against bosses.
+- **Chance:** `BattleRules.escape_chance_formula`. The default one compares the speed of both sides, and each failed attempt helps the next one.
+- **On the map:** The enemies stay there and leave the player alone for a moment (`Encounter3D.rest_after_battle`). As after a defeat, the commands that follow `CommandStartBattle` don't run.
 
 ---
 
@@ -600,6 +610,8 @@ The framework already provides fundamental commands that serve as templates for 
     
 - `CommandGive`, `CommandHealParty`: Give an item or money, and heal everybody.
     
+- `CommandMoveCharacter`, `CommandTurnCharacter`, `CommandPlayAnimation`: See 14.5.
+    
 - `CommandOpenShop`, `CommandStayAtInn`, `CommandJoinParty`, `CommandLeaveParty`: See 14.4.
     
 - `CommandOpenSaveMenu`, `CommandWait`, `CommandPlaySFX`, `CommandCameraShake`.
@@ -740,3 +752,14 @@ the `GraphicsPreset`. The surfaces use the shaders in `resources/shaders/ps2/`.
 - **Inns:** The command "Stay at an inn" has the price and all the texts. It takes the money, fades out and heals everybody.
 - **Joining and leaving:** The commands "Someone joins" and "Someone leaves" use a character of the Database, which must be its own file. Who leaves keeps their level and equipment, and comes back with them. The condition `ConditionHasMember` tells whether someone is here.
 - **Who fights:** `Party.players` fight, up to `max_active`, and `Party.reserve` wait. The player changes them, and the leader seen on the map, in the "Party" screen of the menu, but not during a battle. Those who wait get a part of the XP: `BattleRules.reserve_xp_rate`.
+
+#### 14.5. Scenes with Characters
+
+Three commands act on a character: "Walk", "Turn" and "Play an animation". The character is `player`, `this` (the event that is running) or the name of another event of the map.
+
+- **Where to walk:** The names of markers or events, in order, or an offset in metres. Characters go in a straight line and nothing stops them, so put a `Marker3D` on each corner.
+- **At the same time:** Turn off `is_wait`, and the next command starts while they walk.
+- **Poses:** With `stays`, the last pose of an animation stays, like someone who fell. The player gets up when the event ends.
+- **After the scene:** Characters are back in their place when the player returns to the map. For someone who moves for good, use two events that depend on a switch, like Tam in the demo's town.
+
+"Check the project" finds names that are not on the map. The commands use `CharacterMover`, which can also be called from code.

@@ -117,6 +117,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `GameManager.get_switch()` / `set_switch()` and `get_variable()` / `set_variable()` are the state of the story. Dialogues (`demo/dialogues/`) can use them too.
 - `Party.players` fight and `Party.reserve` wait: use `get_members()` for what concerns everybody. `Party.away` left the story and can come back.
 - A command that opens a menu uses `EventRunner.show_menu()`.
+- Commands find characters by name with `context.find_character()` and move them with `CharacterMover`; `is_acting` tells the player and the events not to change their animation meanwhile.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 
 ### 3D look

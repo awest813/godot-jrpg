@@ -34,8 +34,12 @@ func _ready() -> void:
 ## A battle takes the map out of the tree, and here it comes back.
 func _enter_tree() -> void:
 	rest = rest_after_battle
+	# After an escape, standing in front of them starts another one.
+	is_touched = false
 
 func _physics_process(delta: float) -> void:
+	if is_acting:
+		return
 	if not GameManager.can_act or SceneFlow.is_changing:
 		if visual:
 			visual.play(CharacterVisual3D.IDLE)
@@ -68,17 +72,13 @@ func move(delta: float) -> void:
 	if is_blocked(way.normalized()):
 		goal = global_position
 		return
-	global_position = get_ground(global_position + step)
+	global_position = CharacterMover.get_ground(self, global_position + step)
 	visual.rotation.y = lerp_angle(visual.rotation.y, atan2(way.x, way.z) - global_rotation.y, 1.0 - exp(-8.0 * delta))
 	visual.play(CharacterVisual3D.RUN if speed > 2.0 else CharacterVisual3D.WALK, 1.0 if speed > 2.0 else 0.75)
 
 func is_blocked(direction: Vector3) -> bool:
 	var from := global_position + Vector3.UP * 0.5
 	return not cast(from, from + direction * 0.7).is_empty()
-
-func get_ground(point: Vector3) -> Vector3:
-	var hit := cast(point + Vector3.UP, point + Vector3.DOWN * 2.0)
-	return hit.position if hit else point
 
 func cast(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))

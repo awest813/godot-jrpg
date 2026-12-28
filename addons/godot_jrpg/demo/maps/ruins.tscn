@@ -24,6 +24,16 @@
 [ext_resource type="Script" uid="uid://dr1wkg4ueejvx" path="res://addons/godot_jrpg/resources/events/commands/system/command_change_scene.gd" id="e22"]
 [ext_resource type="Script" uid="uid://wv83yk37upg" path="res://addons/godot_jrpg/nodes/field/blob_shadow_3d.gd" id="e23"]
 [ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="e24"]
+[ext_resource type="Script" uid="uid://csw11378b62g8" path="res://addons/godot_jrpg/resources/events/commands/characters/command_move_character.gd" id="e30"]
+[ext_resource type="Script" uid="uid://dmx2se4mb31n5" path="res://addons/godot_jrpg/resources/events/commands/characters/command_play_animation.gd" id="e31"]
+
+[sub_resource type="Resource" id="r30"]
+script = ExtResource("e30")
+character = "this"
+offset = Vector3(0, 0, 3)
+
+[sub_resource type="Resource" id="r31"]
+script = ExtResource("e31")
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e6")
@@ -62,7 +72,7 @@ fade_time = 3.0
 
 [sub_resource type="Resource" id="r9"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r4"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
+commands = Array[ExtResource("e7")]([SubResource("r4"), SubResource("r30"), SubResource("r31"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
 
 [node name="Ruins" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The King's Rest"

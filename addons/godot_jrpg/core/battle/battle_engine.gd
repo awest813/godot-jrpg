@@ -12,6 +12,7 @@ enum Result {
 	VICTORY,
 	DEFEAT,
 	DRAW, ## It reached [member max_turns].
+	ESCAPED, ## The party ran away.
 }
 
 const DEFAULT_RULES := "uid://dysr5rfco1clh"
@@ -29,6 +30,8 @@ var battlers: Array[Battler] = []
 
 var current_battler: Battler
 var turn_number: int = 0
+var can_escape: bool = true
+var failed_escapes: int = 0
 var result: Result = Result.NONE
 ## Ends the battle in a draw after this many turns. 0 means never. Useful for simulations.
 var max_turns: int = 0
@@ -47,6 +50,7 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 	else:
 		rng.seed = rng_seed
 
+	can_escape = settings.can_escape and rules.escape_chance_formula != null
 	players.assign(party.players)
 	for enemy_settings in settings.enemies:
 		var enemy: Enemy = enemy_settings.enemy.create_runtime_copy()
@@ -162,6 +166,8 @@ func make_request(actor: Battler) -> BattleRequest:
 		for item: Item in party.inventory.items:
 			if item.used_on != Item.USED_ON.MAP:
 				request.actions.append(BattleActionItem.new(actor, item, party.inventory))
+		if can_escape:
+			request.actions.append(BattleActionEscape.new(actor))
 	return request
 
 func check_result() -> void:
@@ -169,7 +175,7 @@ func check_result() -> void:
 		result = Result.DEFEAT
 	elif not enemies.any(func(enemy: Enemy): return enemy.is_alive()):
 		result = Result.VICTORY
-	elif max_turns > 0 and turn_number >= max_turns:
+	elif result == Result.NONE and max_turns > 0 and turn_number >= max_turns:
 		result = Result.DRAW
 
 func finish() -> void:
@@ -178,9 +184,9 @@ func finish() -> void:
 		player.end_battle()
 	if result == Result.VICTORY:
 		give_rewards()
-		if rules.fallen_recover:
-			for player in players:
-				player.recover()
+	if rules.fallen_recover and result in [Result.VICTORY, Result.ESCAPED]:
+		for player in players:
+			player.recover()
 
 func give_rewards() -> void:
 	var xp: int = 0
@@ -241,6 +247,17 @@ func damage(target: Battler, amount: int) -> void:
 	if target.current_hp <= 0:
 		target.die()
 		add_event(BattleEvent.Type.DIED, target)
+
+func try_to_escape() -> void:
+	var param := FormulaEscapeChanceParameter.new()
+	param.players.assign(players.filter(func(player: Player): return player.is_alive()))
+	param.enemies.assign(enemies.filter(func(enemy: Enemy): return enemy.is_alive()))
+	param.failed_attempts = failed_escapes
+	if roll(rules.escape_chance_formula.calculate(param)):
+		result = Result.ESCAPED
+	else:
+		failed_escapes += 1
+		add_event(BattleEvent.Type.ESCAPE_FAILED)
 
 ## Moves the battler's next turn by a number of ranks. See [method TurnScheduler.push_back].
 func delay_turn(target: Battler, ranks: float) -> void:

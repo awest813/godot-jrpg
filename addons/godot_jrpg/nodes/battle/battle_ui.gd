@@ -24,6 +24,7 @@ const STAGGER := 0.12
 @onready var defend_button: Button = %Defend
 @onready var skills_button: Button = %Skills
 @onready var items_button: Button = %Items
+@onready var escape_button: Button = %Escape
 
 var stage: BattleStage3D
 var players: Array[Player] = []
@@ -45,9 +46,10 @@ signal answered(answer: Variant)
 func _ready() -> void:
 	attack_button.pressed.connect(_on_attack_pressed)
 	defend_button.pressed.connect(_on_defend_pressed)
+	escape_button.pressed.connect(_on_escape_pressed)
 	skills_button.pressed.connect(_on_menu_pressed.bind(Step.SKILLS))
 	items_button.pressed.connect(_on_menu_pressed.bind(Step.ITEMS))
-	for button: Button in [attack_button, defend_button, skills_button, items_button]:
+	for button: Button in [attack_button, defend_button, skills_button, items_button, escape_button]:
 		button.focus_entered.connect(_on_fight_button_focused.bind(button))
 	action_menu.action_chosen.connect(_on_action_chosen)
 	action_menu.action_focused.connect(_on_action_focused)
@@ -123,6 +125,8 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await show_message(text % battler_name, 0.8)
 		BattleEvent.Type.DIED:
 			await view.die()
+		BattleEvent.Type.ESCAPE_FAILED:
+			await show_message(tr("The way is blocked!"), 1.0)
 		BattleEvent.Type.BATTLE_ENDED:
 			turn_list.hide()
 			if event.result == BattleEngine.Result.VICTORY:
@@ -130,6 +134,10 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 				party.assign(players)
 				stage.celebrate(party)
 				await show_message(tr("Victory!"), 2.0)
+			elif event.result == BattleEngine.Result.ESCAPED:
+				for player in players:
+					stage.get_view(player).flee()
+				await show_message(tr("Got away!"), 1.0)
 			else:
 				await wait(1.5)
 		BattleEvent.Type.MONEY_EARNED:
@@ -145,6 +153,8 @@ func play_action(action: BattleAction) -> void:
 	current_action = action
 	if action is BattleActionAttack or action is BattleActionDefend:
 		messenger.hide()
+	elif action is BattleActionEscape:
+		await show_message(tr("%s looks for a way out...") % action.actor.name, 0.8)
 	else:
 		show_message(tr(action.get_label()))
 	await stage.start_action(action)
@@ -228,12 +238,13 @@ func open_menu(menu: Step) -> void:
 		action_menu.open(get_menu_actions(menu))
 
 func set_fight_menu_enabled(is_enabled: bool) -> void:
-	for button: Button in [attack_button, defend_button, skills_button, items_button]:
+	for button: Button in [attack_button, defend_button, skills_button, items_button, escape_button]:
 		button.focus_mode = Control.FOCUS_ALL if is_enabled else Control.FOCUS_NONE
 		button.disabled = not is_enabled
 	if is_enabled:
 		skills_button.disabled = get_menu_actions(Step.SKILLS).is_empty()
 		items_button.disabled = get_menu_actions(Step.ITEMS).is_empty()
+		escape_button.disabled = find_action(BattleActionEscape) == null
 
 func get_menu_actions(menu: Step) -> Array[BattleAction]:
 	if menu == Step.SKILLS:
@@ -254,7 +265,7 @@ func preview(action: BattleAction, targets: Array[Battler] = []) -> void:
 ## Returns the action with the chosen targets, or null when the player went back.
 func ask_targets(action: BattleAction) -> BattleAction:
 	var groups := request.get_target_groups(action)
-	if action is BattleActionDefend:
+	if action is BattleActionDefend or action is BattleActionEscape:
 		return action
 	set_fight_menu_enabled(false)
 	action_menu.hide()
@@ -318,6 +329,9 @@ func _on_attack_pressed() -> void:
 func _on_defend_pressed() -> void:
 	answered.emit(find_action(BattleActionDefend))
 
+func _on_escape_pressed() -> void:
+	answered.emit(find_action(BattleActionEscape))
+
 func _on_menu_pressed(menu: Step) -> void:
 	answered.emit(menu)
 
@@ -330,7 +344,10 @@ func _on_action_focused(action: BattleAction) -> void:
 
 func _on_fight_button_focused(button: Button) -> void:
 	if request:
-		preview(find_action(BattleActionDefend if button == defend_button else BattleActionAttack))
+		match button:
+			defend_button: preview(find_action(BattleActionDefend))
+			escape_button: preview(find_action(BattleActionEscape))
+			_: preview(find_action(BattleActionAttack))
 
 ## A click on a battler chooses the group of targets it belongs to.
 func _on_battler_pressed(battler: Battler) -> void:

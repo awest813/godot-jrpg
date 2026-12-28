@@ -60,6 +60,8 @@ func play_battle(rng_seed: int, presenter: HeadlessPresenter) -> BattleEngine:
 		player.skills = get_all(SKILLS, "Skill")
 	for item in get_all(ITEMS, "Item"):
 		party.inventory.items[item] = 5
+	# With a way out, a random party nearly always takes it before the end.
+	settings.can_escape = setup.randi_range(0, 3) == 0
 	var engine := BattleEngine.new(settings, party, presenter, rng_seed)
 	engine.max_turns = 5000
 	await engine.run()
@@ -102,6 +104,7 @@ func play_random_battles(part: int) -> void:
 	print("[Simulation] %d battles, %d turns, results: %s" % [BATTLES / 4, turns, results])
 	check_eq(results.get(BattleEngine.Result.DRAW, 0) + results.get(BattleEngine.Result.NONE, 0), 0, "battles without a winner")
 	check(results.get(BattleEngine.Result.VICTORY, 0) > 0 and results.get(BattleEngine.Result.DEFEAT, 0) > 0, "both sides win sometimes")
+	check(results.get(BattleEngine.Result.ESCAPED, 0) > 0, "and sometimes the party escapes")
 
 func test_the_same_seed_repeats_the_battle() -> void:
 	var transcripts := {}

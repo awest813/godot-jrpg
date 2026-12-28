@@ -100,6 +100,30 @@ func test_battle_uses_its_settings_and_returns_to_the_map() -> void:
 		check(GameManager.party.players[0].xp > xp or GameManager.party.players[0].level > level, "XP was earned")
 		check(find_battle() == null, "the battle is gone")
 
+func test_running_away_returns_to_the_map() -> void:
+	if not await start_game(): return
+	var map := director.current_scene
+	var money := GameManager.party.money
+	var settings := make_settings(1)
+	settings.can_escape = false
+	var battle := await start_battle(settings)
+	if battle == null: return
+	var ui := get_ui(battle)
+	var engine := battle.engine
+	check(await wait_until(func(): return ui.request != null, 20.0), "a turn of the party")
+	check(ui.escape_button.disabled, "no way out of this one")
+	# From here on, there is.
+	battle.engine.can_escape = true
+	battle.engine.rules = battle.engine.rules.duplicate()
+	battle.engine.rules.escape_chance_formula = FormulaEscapeChanceAlways.new()
+	ui.defend_button.pressed.emit()
+	check(await wait_until(func(): return ui.request != null and not ui.escape_button.disabled, 20.0), "another turn")
+	ui.escape_button.pressed.emit()
+	check(await wait_until(func(): return map.is_inside_tree(), 20.0), "the map returns")
+	check_eq(engine.result, BattleEngine.Result.ESCAPED, "result")
+	check_eq(GameManager.party.money, money, "money")
+	check(GameManager.can_act, "the player can act")
+
 func test_progress_survives_save_and_load() -> void:
 	if not await start_game(): return
 	var battle := await start_battle(make_settings(1))

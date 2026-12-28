@@ -12,6 +12,8 @@ class_name Map3D extends Node3D
 @export var footstep: SFX
 ## The random battles of the whole map. An [EncounterZone3D] has its own.
 @export var encounters: EncounterTable
+## The rest of the party walks behind the player.
+@export var shows_party: bool = true
 ## Where the player appears when nothing else was asked. The player looks where the marker looks (-Z).
 @export var default_spawn: Marker3D
 
@@ -23,6 +25,8 @@ var player: FieldPlayer3D
 ## Used by the events. See [CommandMoveCamera].
 var scene_camera: SceneCamera3D
 var random_encounters: RandomEncounters
+## Null if the map doesn't show them.
+var followers: PartyFollowers3D
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.MAP)
@@ -54,6 +58,10 @@ func add_player() -> void:
 	player_camera.set_third_person_rotation(Vector3(player_camera.rotation.x, spawn.basis.get_euler().y, 0.0))
 	player_camera.teleport_position()
 	follow_camera.player = player
+	if shows_party:
+		followers = PartyFollowers3D.new()
+		followers.player = player
+		add_child(followers)
 	random_encounters = RandomEncounters.new(self)
 	add_child(random_encounters)
 	player.walked.connect(random_encounters._on_player_walked)

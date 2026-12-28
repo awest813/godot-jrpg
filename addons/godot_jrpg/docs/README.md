@@ -723,6 +723,8 @@ graphics presets and the name of the place. `demo/maps/` has three to look at.
 
 The player is `map_player` in `game_manager.tscn`, and looks like the leader of the party.
 
+The rest of the party walks behind the player (`PartyFollowers3D`). They follow the player's steps, block nobody, keep away from walls, and hide while an event uses the camera of the scenes. `Map3D.shows_party` turns them off for a map. The members of the reserve go last, and the script has their places and how many there can be.
+
 #### 14.2. Events
 
 `MapEvent3D` runs a `CommandList` when something happens. It is an `Area3D`, and its collision shape is the place where

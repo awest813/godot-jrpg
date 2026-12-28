@@ -74,6 +74,7 @@ The project is structured in:
 
 - Tools inside Godot: a database, an event editor, a battle editor, and a check that finds mistakes
 - 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
+- The party walks behind the leader
 - Random battles by map or by area, with weights, conditions and equipment that changes how many there are
 - Gathering on the maps, and recipes where better ingredients give better results
 - Original music and sounds: themes for places and battles that fade and resume, footsteps, weapons, spells and voices

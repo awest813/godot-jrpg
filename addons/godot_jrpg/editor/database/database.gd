@@ -16,9 +16,11 @@ const TABS: Array[Dictionary] = [
 	{title = "Skills", type = &"Skill", folder = "skills"},
 	{title = "Items", type = &"Item", folder = "items"},
 	{title = "Equipment", type = &"ItemEquippable", folder = "items"},
+	{title = "Weapon types", type = &"WeaponType", folder = "items/types"},
 	{title = "Shops", type = &"Shop", folder = "shops"},
 	{title = "Status", type = &"Status", folder = "status"},
 	{title = "Elements", type = &"Element", folder = "elements"},
+	{title = "Speakers", type = &"SpeakerCast", folder = "dialogues"},
 	{title = "Shared events", type = &"CommandList", folder = "events"},
 ]
 ## Where the new files go when there is nothing of that type yet.

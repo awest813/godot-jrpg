@@ -15,6 +15,9 @@ func after_each() -> void:
 
 func reload() -> void:
 	GameSettings.graphics = GameSettings.DEFAULT_GRAPHICS
+	GameSettings.camera_speed = 1.0
+	GameSettings.camera_invert_y = false
+	GameSettings.text_speed = 1
 	for bus in GameSettings.volumes:
 		GameSettings.set_volume(bus, 1.0)
 	GameSettings.is_loaded = false
@@ -24,8 +27,14 @@ func test_settings_are_kept() -> void:
 	reload()
 	GameSettings.graphics = 0
 	GameSettings.set_volume("SFX", 0.5)
+	GameSettings.camera_speed = 1.6
+	GameSettings.camera_invert_y = true
+	GameSettings.text_speed = 3
 	GameSettings.save_file()
 	reload()
+	check_near(GameSettings.camera_speed, 1.6, "camera speed", 0.001)
+	check(GameSettings.camera_invert_y, "inverted camera")
+	check_eq(GameSettings.get_text_speed(), 0.0, "text at once")
 	check_eq(GameSettings.graphics, 0, "graphics")
 	check_eq(GameSettings.get_graphics_preset(), GameSettings.PRESETS[0], "preset")
 	check_near(GameSettings.volumes["SFX"], 0.5, "volume", 0.001)

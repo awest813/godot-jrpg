@@ -188,13 +188,32 @@ func get_attack_restriction() -> Status.ACTION_RESTRICTIONS:
 			return s.action_restriction
 	return Status.ACTION_RESTRICTIONS.NOTHING
 
-## Every skill the battler can use, from its own list and its grimoire.
+## Every skill the battler can use: the ones it knows and the ones that a trait gives, without the ones that
+## a trait forbids.
 func get_skills() -> Array[Skill]:
+	var known := get_known_skills()
+	var forbidden: Array[Skill] = []
+	for _trait in trait_aggregator.all_traits.entries:
+		if _trait is TraitCanUseSkill:
+			known.append(_trait.skill)
+		elif _trait is TraitCanNotUseSkill:
+			forbidden.append(_trait.skill)
 	var result: Array[Skill] = []
-	for skill in skills + (grimoire.skills if grimoire else []):
-		if skill and not result.has(skill):
+	for skill in known:
+		if skill and not result.has(skill) and not forbidden.has(skill):
 			result.append(skill)
 	return result
+
+## The ones of its own list and its grimoire. It can have repeated and empty ones.
+func get_known_skills() -> Array[Skill]:
+	var result: Array[Skill] = skills.duplicate()
+	if grimoire:
+		result.append_array(grimoire.skills)
+	return result
+
+## The elements of its normal attacks.
+func get_attack_elements() -> Array[Element]:
+	return elements
 
 ## Makes the battler take damage
 func take_damage(damage: int) -> void:

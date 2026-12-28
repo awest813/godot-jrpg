@@ -8,9 +8,27 @@ const PRESETS: Array[GraphicsPreset] = [
 	preload("res://addons/godot_jrpg/resources/graphics/high.tres"),
 ]
 const DEFAULT_GRAPHICS := 1
+## The seconds that each letter takes.
+const TEXT_SPEEDS: Array[float] = [0.035, 0.018, 0.008, 0.0]
+const TEXT_SPEED_NAMES: Array[String] = ["Slow", "Normal", "Fast", "At once"]
+## What is kept in the file apart from the graphics and the volumes, by section.
+const OPTIONS: Dictionary[String, Array] = {
+	"camera": ["camera_speed", "camera_invert_x", "camera_invert_y", "camera_auto_center"],
+	"text": ["text_speed", "auto_text"],
+}
 
 static var graphics: int = DEFAULT_GRAPHICS
 static var volumes: Dictionary[String, float] = {"Music": 1.0, "SFX": 1.0}
+## 1 is the normal speed.
+static var camera_speed: float = 1.0
+static var camera_invert_x: bool = false
+static var camera_invert_y: bool = false
+## The camera swings behind the player.
+static var camera_auto_center: bool = true
+## The place in [constant TEXT_SPEEDS].
+static var text_speed: int = 1
+## The dialogues go on alone.
+static var auto_text: bool = false
 static var is_loaded: bool = false
 
 static func get_graphics_preset() -> GraphicsPreset:
@@ -25,17 +43,32 @@ static func load_file() -> void:
 	if file.load(PATH) != OK:
 		return
 	graphics = file.get_value("graphics", "preset", DEFAULT_GRAPHICS)
+	var script: Script = GameSettings
+	for section in OPTIONS:
+		for option: String in OPTIONS[section]:
+			var value: Variant = file.get_value(section, option, script.get(option))
+			if typeof(value) == typeof(script.get(option)):
+				script.set(option, value)
+	camera_speed = clampf(camera_speed, 0.2, 3.0)
 	for bus in volumes:
 		set_volume(bus, file.get_value("audio", bus, 1.0))
 
 static func save_file() -> void:
 	var file := ConfigFile.new()
 	file.set_value("graphics", "preset", graphics)
+	var script: Script = GameSettings
+	for section in OPTIONS:
+		for option: String in OPTIONS[section]:
+			file.set_value(section, option, script.get(option))
 	for bus in volumes:
 		file.set_value("audio", bus, volumes[bus])
 	var error := file.save(PATH)
 	if error != OK:
 		push_error("[GameSettings] Can't write %s: %s" % [PATH, error_string(error)])
+
+static func get_text_speed() -> float:
+	load_file()
+	return TEXT_SPEEDS[clampi(text_speed, 0, TEXT_SPEEDS.size() - 1)]
 
 ## From 0 to 1.
 static func set_volume(bus: String, volume: float) -> void:

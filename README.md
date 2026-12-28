@@ -33,7 +33,8 @@ its files are in `addons/godot_jrpg/demo/`. It has no music yet.
 |---|---|---|
 | Move | WASD or arrows | Left stick or d-pad |
 | Walk slowly | Shift | Left stick, a little |
-| Camera | Q and E | Right stick |
+| Camera | Q and E, or the right mouse button | Right stick |
+| Camera behind the player | R | Right stick, pressed |
 | Talk, open, confirm | Enter, Space or C | A |
 | Menu, cancel | Esc, X or Backspace | B |
 
@@ -74,6 +75,8 @@ The project is structured in:
 - Tools inside Godot: a database, an event editor, a battle editor, and a check that finds mistakes
 - 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
 - Events made of commands, switches, and dialogues with choices
+- Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log
+- Classes that teach skills, a second class, and weapons that are seen in the hands
 - Turn-based battles where fast actions bring the next turn closer, with a preview of the turn order
 - Battles that run without a screen, for tests and balance
 - Traits, status, elements, equipment, items and skills

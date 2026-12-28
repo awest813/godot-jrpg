@@ -20,6 +20,8 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var money_name: String
 ## The scene of the player in the maps. Its root is a [FieldPlayer3D].
 @export var map_player: PackedScene
+## The faces of the dialogues. See [ProjectOptions].
+@export var cast: SpeakerCast
 
 var steps_walked: int = 0
 ## The time played in seconds
@@ -37,6 +39,7 @@ var starting_variables: Dictionary[String, int]
 
 func _ready() -> void:
 	starting_party = ProjectOptions.get_resource(ProjectOptions.STARTING_PARTY, party) as Party
+	cast = ProjectOptions.get_resource(ProjectOptions.CAST, cast) as SpeakerCast
 	starting_switches = switches
 	starting_variables = variables
 	start_new_game()

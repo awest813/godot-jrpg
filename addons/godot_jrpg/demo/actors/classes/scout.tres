@@ -1,9 +1,23 @@
 [gd_resource type="Resource" script_class="PlayerClass" format=3 uid="uid://bsp1h77wbl2g"]
 
 [ext_resource type="Script" uid="uid://dupy4g17iaspi" path="res://addons/godot_jrpg/resources/formulas/stats/formula_stat_growth_linear.gd" id="1_w77oq"]
+[ext_resource type="Script" uid="uid://i2manhvpiqht" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/armor_type.gd" id="2_7crgd"]
 [ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="2_igjmh"]
+[ext_resource type="Resource" uid="uid://dw3id8v8odu8w" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/light.tres" id="3_4a3jc"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_bf3qj"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="4_bsdvm"]
+[ext_resource type="Resource" uid="uid://b0evengjeafx6" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/medium.tres" id="4_m5vx8"]
+[ext_resource type="Script" uid="uid://clt1r3x2kam6v" path="res://addons/godot_jrpg/resources/stuff/equippable/head/types/head_type.gd" id="5_prmck"]
+[ext_resource type="Script" uid="uid://co5ahhfixkgto" path="res://addons/godot_jrpg/resources/actors/battlers/classes/class_level.gd" id="6_jrl73"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="7_5ubcc"]
+[ext_resource type="Resource" uid="uid://bv1gmb24p4m1" path="res://addons/godot_jrpg/demo/skills/quick_stab.tres" id="8_vy7q1"]
+[ext_resource type="Resource" uid="uid://bwk0vwbsj57r" path="res://addons/godot_jrpg/demo/skills/haste.tres" id="9_a1yet"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="11_qgv4h"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="12_wmg6x"]
+[ext_resource type="Script" uid="uid://c6mfgyiptkry3" path="res://addons/godot_jrpg/resources/stuff/equippable/shields/types/shield_type.gd" id="15_u3k04"]
+[ext_resource type="Script" uid="uid://b3e4khmkglbj0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/weapon_type.gd" id="16_dj8wk"]
+[ext_resource type="Resource" uid="uid://b4tqq685lli0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/knife.tres" id="17_ug15w"]
+[ext_resource type="Resource" uid="uid://b35c1muj5re2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/sword.tres" id="18_2ftir"]
 
 [sub_resource type="Resource" id="Resource_w77oq"]
 script = ExtResource("1_w77oq")
@@ -29,9 +43,33 @@ per_level = 10.0
 script = ExtResource("1_w77oq")
 per_level = 0.7
 
+[sub_resource type="Resource" id="Resource_lkmbl"]
+script = ExtResource("6_jrl73")
+points = 6
+skills = Array[ExtResource("7_5ubcc")]([ExtResource("8_vy7q1")])
+
+[sub_resource type="Resource" id="Resource_qv5oo"]
+script = ExtResource("6_jrl73")
+points = 12
+skills = Array[ExtResource("7_5ubcc")]([ExtResource("9_a1yet")])
+
 [sub_resource type="Resource" id="Resource_2a3tw"]
 script = ExtResource("1_w77oq")
 per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_morej"]
+script = ExtResource("12_wmg6x")
+display_name = "Speed"
+id = 5
+
+[sub_resource type="Resource" id="Resource_xg1dx"]
+script = ExtResource("11_qgv4h")
+stat = SubResource("Resource_morej")
+sum = 2
+
+[sub_resource type="Resource" id="Resource_ryav0"]
+script = ExtResource("4_bsdvm")
+entries = Array[ExtResource("3_bf3qj")]([SubResource("Resource_xg1dx")])
 
 [sub_resource type="Resource" id="Resource_yt8y4"]
 script = ExtResource("1_w77oq")
@@ -49,6 +87,11 @@ script = ExtResource("2_igjmh")
 name = "Scout"
 description = "Acts often, and helps others to."
 traits = SubResource("Resource_vqlin")
+levels = Array[ExtResource("6_jrl73")]([SubResource("Resource_lkmbl"), SubResource("Resource_qv5oo")])
+mastery_traits = SubResource("Resource_ryav0")
+weapon_types = Array[ExtResource("16_dj8wk")]([ExtResource("17_ug15w"), ExtResource("18_2ftir")])
+armor_types = Array[ExtResource("2_7crgd")]([ExtResource("3_4a3jc"), ExtResource("4_m5vx8")])
+closed_slots = 8
 hp_growth = SubResource("Resource_jfegf")
 mp_growth = SubResource("Resource_yt8y4")
 attack_growth = SubResource("Resource_igjmh")

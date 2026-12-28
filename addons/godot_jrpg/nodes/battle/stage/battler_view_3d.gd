@@ -27,6 +27,8 @@ func setup(_battler: Battler, scene: PackedScene, model_scale: float = 1.0) -> v
 	visual = scene.instantiate() as CharacterVisual3D
 	visual.scale = Vector3.ONE * model_scale
 	add_child(visual)
+	if battler is Player:
+		visual.show_equipment(battler.equip)
 	shadow = BlobShadow3D.new()
 	shadow.radius = visual.radius * 1.5 * model_scale
 	add_child(shadow)

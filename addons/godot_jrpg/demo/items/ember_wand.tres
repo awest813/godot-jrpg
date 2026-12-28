@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://be6ud43oa62u"]
+
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_rugku"]
+[ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="2_dm7b1"]
+[ext_resource type="Texture2D" uid="uid://btqm0r7h4xagh" path="res://addons/godot_jrpg/demo/items/icons/wand.png" id="3_eh3cd"]
+[ext_resource type="PackedScene" uid="uid://cvts4rdiyyysi" path="res://addons/godot_jrpg/demo/weapons/wand.glb" id="4_q2cge"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="5_yfjpy"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="6_m016w"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="7_jmp6m"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="8_d80qk"]
+[ext_resource type="Script" uid="uid://csihifcwamyos" path="res://addons/godot_jrpg/resources/traits/flag_traits/trait_can_use_skill.gd" id="9_0bqpt"]
+[ext_resource type="Resource" uid="uid://bmd3iyk553lw" path="res://addons/godot_jrpg/demo/skills/fire.tres" id="10_ljy7n"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="11_qfcrw"]
+[ext_resource type="Resource" uid="uid://b0h8fay80l0m" path="res://addons/godot_jrpg/resources/vfx/vfx_fire.tres" id="12_tp8qu"]
+[ext_resource type="Resource" uid="uid://brpk657bs0k2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/staff.tres" id="13_k4swi"]
+
+[sub_resource type="Resource" id="Resource_wbqfs"]
+script = ExtResource("6_m016w")
+display_name = "Attack"
+id = 2
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_3djf3"]
+script = ExtResource("6_m016w")
+display_name = "Intelligence"
+id = 4
+base_value = 4
+
+[sub_resource type="Resource" id="Resource_g1b1c"]
+script = ExtResource("6_m016w")
+display_name = "MP"
+id = 1
+base_value = 10
+
+[sub_resource type="Resource" id="Resource_cowa6"]
+script = ExtResource("7_jmp6m")
+mp = SubResource("Resource_g1b1c")
+attack = SubResource("Resource_wbqfs")
+intelligence = SubResource("Resource_3djf3")
+
+[sub_resource type="Resource" id="Resource_yerms"]
+script = ExtResource("9_0bqpt")
+skill = ExtResource("10_ljy7n")
+
+[sub_resource type="Resource" id="Resource_yb442"]
+script = ExtResource("11_qfcrw")
+entries = Array[ExtResource("8_d80qk")]([SubResource("Resource_yerms")])
+
+[resource]
+script = ExtResource("5_yfjpy")
+weapon_type = ExtResource("13_k4swi")
+elements = Array[ExtResource("1_rugku")]([ExtResource("2_dm7b1")])
+vfx = ExtResource("12_tp8qu")
+stats_modifiers = SubResource("Resource_cowa6")
+traits = SubResource("Resource_yb442")
+model = ExtResource("4_q2cge")
+display_name = "Ember Wand"
+description = "It is always a little warm. Anybody can throw its fire."
+icon = ExtResource("3_eh3cd")
+price = 180

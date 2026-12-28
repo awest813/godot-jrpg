@@ -115,7 +115,7 @@ func test_party_menu_changes_the_leader() -> void:
 	check_eq([party.players.size(), party.reserve.size()], [2, 2], "one more waits")
 	await press("cancel")
 	check_eq(MenuManager.stack.back(), menu, "back in the menu")
-	check_eq(menu.players_container.get_child_count(), 2, "which shows who fights")
+	check_eq(menu.players_container.get_child_count(), 4, "which shows everybody")
 
 func test_join_and_leave_commands() -> void:
 	var definition: Player = load("res://addons/godot_jrpg/demo/actors/mage.tres")

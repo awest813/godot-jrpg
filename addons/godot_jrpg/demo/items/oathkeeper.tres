@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://btf0xdxmv7h8"]
+
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_80ufv"]
+[ext_resource type="Texture2D" uid="uid://ut6ifip1as88" path="res://addons/godot_jrpg/demo/items/icons/sword_2handed_color.png" id="2_be555"]
+[ext_resource type="PackedScene" uid="uid://ca14micx64x2b" path="res://addons/godot_jrpg/demo/weapons/sword_2handed_color.glb" id="3_21rd8"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="4_x604h"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="5_2nm6w"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="6_oepmh"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="7_2um24"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="8_mngqp"]
+[ext_resource type="Resource" uid="uid://b35c1muj5re2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/sword.tres" id="9_pm571"]
+
+[sub_resource type="Resource" id="Resource_n41ch"]
+script = ExtResource("5_2nm6w")
+display_name = "Attack"
+id = 2
+base_value = 10
+
+[sub_resource type="Resource" id="Resource_06t5m"]
+script = ExtResource("5_2nm6w")
+display_name = "Defense"
+id = 3
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_1pp44"]
+script = ExtResource("6_oepmh")
+attack = SubResource("Resource_n41ch")
+defense = SubResource("Resource_06t5m")
+
+[sub_resource type="Resource" id="Resource_dn4n1"]
+script = ExtResource("8_mngqp")
+
+[resource]
+script = ExtResource("4_x604h")
+weapon_type = ExtResource("9_pm571")
+is_two_handed = true
+stats_modifiers = SubResource("Resource_1pp44")
+traits = SubResource("Resource_dn4n1")
+model = ExtResource("3_21rd8")
+display_name = "Oathkeeper"
+description = "Made for the last warden of the ruins. It wants both hands."
+icon = ExtResource("2_be555")
+price = 260

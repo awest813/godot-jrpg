@@ -106,6 +106,19 @@ func test_settings_without_a_scene() -> void:
 	var title := await open_title()
 	check(title.settings_button.disabled == (title.settings_scene == null), "a button that does nothing is disabled")
 
+## The row of a list with this text.
+func find_row(list: Node, text: String) -> Button:
+	for row: Button in list.get_children():
+		if row.text.begins_with(text):
+			return row
+	return null
+
+func open_member_menu(path: String, player: Player) -> MemberMenu:
+	var menu: MemberMenu = load(path).instantiate()
+	menu.player = player
+	get_tree().root.add_child(menu)
+	return menu
+
 func test_equip_and_status_menus_change_the_party_in_play() -> void:
 	await open_map()
 	await press_cancel()
@@ -119,9 +132,10 @@ func test_equip_and_status_menus_change_the_party_in_play() -> void:
 	GameManager.party.inventory.add_item(axe, 1)
 	menu.menu_signals.open_menu_equip_emitted.emit()
 	menu.menu_signals.menu_player_selected.emit(player)
-	check(get_top_menu() is MenuEquip, "the equip menu opens")
-	menu.menu_signals.weapon_equipped_button_up.emit(null)
-	menu.menu_signals.weapon_equip_button_up.emit(axe)
+	var equip := get_top_menu() as MenuEquip
+	check(equip != null, "the equip menu opens")
+	equip.slot_list.get_child(0).pressed.emit()
+	equip.item_list.get_child(0).pressed.emit()
 	check_eq(player.equip.weapon.item, axe, "weapon")
 	check(not GameManager.party.inventory.equippables.has(axe), "the weapon left the inventory")
 	await press_cancel()
@@ -137,27 +151,61 @@ func test_equip_menu_shows_the_real_stats() -> void:
 	await open_map()
 	var player := GameManager.party.players[0]
 	var weapon := Weapon.new()
+	weapon.display_name = "Test Blade"
+	weapon.weapon_type = player.player_class.weapon_types[0]
 	weapon.traits = make_stat_trait(player.stats.attack, 25)
-	var menu: MenuEquip = load("uid://b7rec6sbed7vs").instantiate()
-	menu.player = player
-	get_tree().root.add_child(menu)
-	var row := menu.stats_container.get_node("AttackContainer")
-	check_eq(row.get_node("AttackValue").text, str(player.get_attack()), "attack")
-	check(not row.get_node("NewValue").visible, "no preview while choosing the slot")
-	menu.menu_signals.weapon_equip_button_entered.emit(weapon)
+	GameManager.party.inventory.add_item(weapon)
+	var menu := open_member_menu("uid://b7rec6sbed7vs", player) as MenuEquip
+	check_eq(menu.stats_view.values["attack"].text, str(player.get_attack()), "attack")
+	check_eq(menu.stats_view.new_values["attack"].text, "", "no preview while choosing the slot")
+	menu.slot_list.get_child(0).pressed.emit()
 	var before := player.equip.weapon.item
-	check(row.get_node("NewValue").visible, "the preview is visible")
-	var preview: String = row.get_node("NewValue").text
+	find_row(menu.item_list, "Test Blade").grab_focus()
+	var preview := menu.stats_view.new_values["attack"].text
 	check_eq(player.equip.weapon.item, before, "weapon after a preview")
-	player.change_equipment(WeaponSlot.new(), weapon)
+	find_row(menu.item_list, "Test Blade").pressed.emit()
+	check_eq(player.equip.weapon.item, weapon, "weapon")
 	check_eq(preview, str(player.get_attack()), "previewed attack")
+	menu.clear_button.pressed.emit()
+	check(player.equip.get_slots().all(func(slot: EquipmentSlot): return slot.item == null), "everything is off")
+	check_eq(GameManager.party.inventory.get_amount(weapon), 1, "it went to the inventory")
+	var next := InputEventAction.new()
+	next.action = "next"
+	next.pressed = true
+	get_viewport().push_input(next)
+	check_eq(menu.player, GameManager.party.players[1], "the next member")
+
+func test_class_menu() -> void:
+	await open_map()
+	var player := GameManager.party.players[0]
+	var mage := GameManager.party.players[2].player_class
+	var warden := player.player_class
+	player.unlock_class(mage)
+	await press_cancel()
+	var main := get_top_menu() as Menu
+	if main == null: return check(false, "the menu opens")
+	check(main.class_button.visible, "there is something to choose")
+	main.class_button.button_up.emit()
+	main.menu_signals.menu_player_selected.emit(player)
+	var menu := get_top_menu() as MenuClass
+	if menu == null: return check(false, "the class menu opens")
+	menu.second_button.grab_focus()
+	menu.second_button.pressed.emit()
+	find_row(menu.class_list, mage.name).pressed.emit()
+	check_eq(player.second_class, mage, "second class")
+	menu.main_button.grab_focus()
+	menu.main_button.pressed.emit()
+	find_row(menu.class_list, mage.name).pressed.emit()
+	check_eq([player.player_class, player.second_class], [mage, warden], "they change places")
+	check_eq(player.equip.shield.item, null, "a mage has no shield")
 
 func test_menus_fit_the_screen() -> void:
 	await open_map()
 	GameManager.save_game("")
 	var screen := get_viewport().get_visible_rect()
-	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate()]:
-		if menu is MenuEquip:
+	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate(),
+			load("uid://bf2h4f7idv1x").instantiate(), load("uid://c7cp17ambp815").instantiate(), load("uid://de6e343s07542").instantiate()]:
+		if menu is MemberMenu:
 			menu.player = GameManager.party.players[0]
 		get_tree().root.add_child(menu)
 		await get_tree().create_timer(0.5).timeout
@@ -176,16 +224,41 @@ func test_items_menu_uses_the_item() -> void:
 	if menu == null: return check(false, "the menu opens")
 	var potion: Item = load("uid://xkd2u2br7fvp")
 	var player := GameManager.party.players[1]
-	GameManager.party.inventory.items.clear()
-	GameManager.party.inventory.add_item(potion, 2)
-	player.current_hp = 1
+	var inventory := GameManager.party.inventory
+	inventory.items.clear()
+	inventory.add_item(potion, 2)
+	player.fill_up()
 	menu.menu_signals.open_menu_items_emitted.emit()
+	var items := get_top_menu() as MenuItems
+	items.list.get_child(0).pressed.emit()
+	items.member_list.get_child(1).pressed.emit()
+	check_eq(inventory.get_amount(potion), 2, "nobody wastes a potion")
 	for amount in [1, 0]:
-		menu.menu_signals.item_clicked.emit(potion)
-		menu.menu_signals.menu_items_player_selected.emit(player)
-		check_eq(GameManager.party.inventory.items.get(potion, 0), amount, "potions left")
+		player.current_hp = 1
+		items.member_list.get_child(1).pressed.emit()
+		check_eq(inventory.get_amount(potion), amount, "potions left")
 	check(player.current_hp > 1, "the player was healed")
+	check(items.things.is_empty(), "nothing is left")
 	await get_tree().create_timer(0.5).timeout
+
+func test_items_menu_has_parts() -> void:
+	await open_map()
+	var inventory := GameManager.party.inventory
+	var axe: Weapon = load("uid://3k7jlv4t21k8")
+	var letter := Item.new()
+	letter.display_name = "Letter"
+	letter.is_key = true
+	inventory.add_item(axe)
+	inventory.add_item(letter)
+	var menu: MenuItems = load("uid://c7cp17ambp815").instantiate()
+	get_tree().root.add_child(menu)
+	check(menu.things.size() > 0 and not menu.things.has(letter) and not menu.things.has(axe), "the first part has the items")
+	menu.filter_buttons[MenuItems.Filters.EQUIPMENT].grab_focus()
+	check_eq(menu.things, [axe] as Array[Stuff], "equipment")
+	menu.list.get_child(0).grab_focus()
+	check(menu.details.text.contains(GameManager.party.players[0].name), "it says what changes for each one")
+	menu.filter_buttons[MenuItems.Filters.KEY].grab_focus()
+	check_eq(menu.things, [letter] as Array[Stuff], "key things")
 
 func test_save_and_load_menus() -> void:
 	await open_map()

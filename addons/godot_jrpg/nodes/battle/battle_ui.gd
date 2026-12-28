@@ -172,6 +172,10 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await show_message(tr("Party earned %d XP.") % event.amount, 1.5)
 		BattleEvent.Type.LEVELED_UP:
 			await show_message(tr("%s reached level %d!") % [battler_name, event.amount], 1.5)
+		BattleEvent.Type.CLASS_LEVELED_UP:
+			await show_message(tr("%s: %s level %d!") % [battler_name, tr(event.player_class.name), event.amount], 1.5)
+			for skill in event.skills:
+				await show_message(tr("%s learned %s!") % [battler_name, tr(skill.display_name)], 1.5)
 		BattleEvent.Type.ITEM_FOUND:
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
 
@@ -189,6 +193,8 @@ func play_action(action: BattleAction) -> void:
 		vfx = action.skill.vfx
 	elif action is BattleActionItem:
 		vfx = action.item.vfx
+	elif action is BattleActionAttack and action.actor is Player and action.actor.equip.weapon.item:
+		vfx = action.actor.equip.weapon.item.vfx
 	if vfx:
 		var targets := stage.get_views(action.targets)
 		await stage.throw_projectiles(vfx, stage.get_view(action.actor), targets)

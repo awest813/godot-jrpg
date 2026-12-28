@@ -3,6 +3,12 @@ class_name MenuSettings extends Control
 @onready var graphics_button: Button = %Graphics
 @onready var music_slider: HSlider = %Music
 @onready var sfx_slider: HSlider = %SFX
+@onready var camera_slider: HSlider = %CameraSpeed
+@onready var text_button: Button = %TextSpeed
+## Each switch and its property of [GameSettings].
+@onready var switches: Dictionary[CheckButton, String] = {
+	%InvertX: "camera_invert_x", %InvertY: "camera_invert_y", %AutoCenter: "camera_auto_center", %AutoText: "auto_text",
+}
 
 func _ready() -> void:
 	GameSettings.load_file()
@@ -12,7 +18,14 @@ func _ready() -> void:
 	graphics_button.pressed.connect(_on_graphics_pressed)
 	music_slider.value_changed.connect(_on_volume_changed.bind("Music"))
 	sfx_slider.value_changed.connect(_on_volume_changed.bind("SFX"))
+	camera_slider.value = GameSettings.camera_speed
+	camera_slider.value_changed.connect(_on_camera_speed_changed)
+	text_button.pressed.connect(_on_text_speed_pressed)
+	for button in switches:
+		button.button_pressed = (GameSettings as Script).get(switches[button])
+		button.toggled.connect(_on_switch_toggled.bind(switches[button]))
 	show_graphics()
+	show_text_speed()
 	graphics_button.grab_focus()
 
 func _exit_tree() -> void:
@@ -21,6 +34,19 @@ func _exit_tree() -> void:
 
 func show_graphics() -> void:
 	graphics_button.text = tr(GameSettings.get_graphics_preset().display_name)
+
+func show_text_speed() -> void:
+	text_button.text = tr(GameSettings.TEXT_SPEED_NAMES[GameSettings.text_speed])
+
+func _on_text_speed_pressed() -> void:
+	GameSettings.text_speed = (GameSettings.text_speed + 1) % GameSettings.TEXT_SPEEDS.size()
+	show_text_speed()
+
+func _on_camera_speed_changed(value: float) -> void:
+	GameSettings.camera_speed = value
+
+func _on_switch_toggled(value: bool, option: String) -> void:
+	(GameSettings as Script).set(option, value)
 
 func _on_graphics_pressed() -> void:
 	GameSettings.graphics = (GameSettings.graphics + 1) % GameSettings.PRESETS.size()

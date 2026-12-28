@@ -1,4 +1,4 @@
-class_name MenuStatus extends Control
+class_name MenuStatus extends MemberMenu
 
 @onready var hp_label: BarLabel = %HPCurrent
 @onready var hp_bar: Bar = %HPBar
@@ -15,11 +15,9 @@ class_name MenuStatus extends Control
 @onready var face_player: TextureRect = %FacePlayer
 @onready var name_player: Label = %NamePlayer
 
-@export var player: Player
 @export var status_icon: PackedScene
 
-func _ready() -> void:
-	MenuManager.register_menu(self)
+func refresh() -> void:
 	set_player_name()
 	set_player_face()
 	set_hp()
@@ -33,11 +31,10 @@ func _ready() -> void:
 	set_luck()
 	set_status()
 
-func _exit_tree():
-	MenuManager.unregister_menu(self)
-
 func set_player_name():
-	name_player.text = player.name
+	name_player.text = "%s\n%s %d\n%s" % [tr(player.name), tr("Lv."), player.level, tr("Next level: %d XP") % maxi(player.get_required_xp() - player.xp, 0)]
+	if player.player_class:
+		name_player.text += "\n%s %s" % [tr(player.player_class.name), "+ " + tr(player.second_class.name) if player.second_class else ""]
 
 func set_player_face():
 	face_player.texture = player.face
@@ -78,8 +75,8 @@ func set_luck():
 	luck.text = str(player.get_luck())
 
 func set_status():
+	clear(status_container)
 	for s in player.status:
 		var status_icon_instance: TextureRect = status_icon.instantiate() as TextureRect
 		status_icon_instance.texture = s.icon
 		status_container.add_child(status_icon_instance)
-		

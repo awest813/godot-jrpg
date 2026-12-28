@@ -38,6 +38,13 @@ const ENTRANCE := &"entrance"
 @export var is_ranged: bool = false
 ## For a model whose animations have other names: the standard one, and the one in the model.
 @export var animation_names: Dictionary[StringName, StringName] = {}
+@export_group("Equipment")
+## The bones that hold the weapon and the shield. An [ItemEquippable] with a [member ItemEquippable.model]
+## replaces what the model has there.
+@export var weapon_bone: StringName = &"handslot.r"
+@export var shield_bone: StringName = &"handslot.l"
+## Someone who holds nothing has empty hands. Otherwise they keep what their model has.
+@export var has_empty_hands: bool = true
 @export_group("Moments")
 ## The second of each animation when it does its effect.
 @export var attack_moment: float = 0.45
@@ -106,12 +113,64 @@ func set_frozen(value: bool) -> void:
 func set_trails(value: bool) -> void:
 	if value and trails.is_empty():
 		for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-			var bone := mesh.get_parent() as BoneAttachment3D
-			if bone and mesh.visible and bone.bone_name.to_lower().contains("hand") and WeaponTrail3D.find_tip(mesh.get_aabb()):
+			var bone := find_bone_of(mesh)
+			if bone and mesh.is_visible_in_tree() and bone.bone_name.to_lower().contains("hand") and WeaponTrail3D.find_tip(mesh.get_aabb()):
 				trails.append(WeaponTrail3D.new(mesh))
 				add_child(trails.back())
 	for trail in trails:
 		trail.is_on = value
+
+## The bone that carries a mesh, straight or below other nodes. Null if there is none.
+func find_bone_of(mesh: Node) -> BoneAttachment3D:
+	var parent := mesh.get_parent()
+	while parent != self and not parent is BoneAttachment3D:
+		parent = parent.get_parent()
+	return parent as BoneAttachment3D
+
+# --- Equipment ---
+## Shows the weapon and the shield of a player.
+func show_equipment(equip: EquipmentSlots) -> void:
+	var weapon: Weapon = equip.weapon.item
+	var shield: Shield = equip.shield.item
+	hold(weapon_bone, weapon, weapon.model if weapon else null)
+	if weapon and weapon.other_hand_model:
+		hold(shield_bone, weapon, weapon.other_hand_model)
+	else:
+		hold(shield_bone, shield, shield.model if shield else null)
+	for trail in trails:
+		trail.queue_free()
+	trails.clear()
+	own_materials.clear()
+
+## Puts a model in a hand. Without one, the hand shows what the character's own model has there, or
+## nothing when [param item] is empty.
+func hold(bone: StringName, item: ItemEquippable, scene: PackedScene) -> void:
+	var hand := get_hand(bone)
+	if hand == null:
+		return
+	for child in hand.get_children():
+		if child.has_meta(&"equipment"):
+			hand.remove_child(child)
+			child.queue_free()
+		elif child is Node3D:
+			child.visible = scene == null and (item != null or not has_empty_hands)
+	if scene:
+		var held := scene.instantiate()
+		held.set_meta(&"equipment", true)
+		hand.add_child(held)
+
+## What follows a bone of the hand, or null when the model doesn't have that bone.
+func get_hand(bone: StringName) -> BoneAttachment3D:
+	for attachment: BoneAttachment3D in find_children("*", "BoneAttachment3D", true, false):
+		if attachment.bone_name == bone:
+			return attachment
+	for skeleton: Skeleton3D in find_children("*", "Skeleton3D", true, false):
+		if skeleton.find_bone(bone) >= 0:
+			var attachment := BoneAttachment3D.new()
+			attachment.bone_name = bone
+			skeleton.add_child(attachment)
+			return attachment
+	return null
 
 ## Turns towards a point, on the ground.
 func face(point: Vector3) -> void:

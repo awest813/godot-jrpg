@@ -13,9 +13,13 @@ class_name Map3D extends Node3D
 @onready var name_label: Label = %MapName
 
 var player: FieldPlayer3D
+## Used by the events. See [CommandMoveCamera].
+var scene_camera: SceneCamera3D
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.MAP)
+	scene_camera = SceneCamera3D.new()
+	add_child(scene_camera)
 	add_player()
 	if music:
 		Audio.play_music(music)

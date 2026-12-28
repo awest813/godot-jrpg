@@ -34,10 +34,9 @@ func get_critical_damage(attacker: Battler, defender: Battler, damage: int, engi
 	return damage
 
 func get_elemental_damage(attacker: Battler, defender: Battler, damage: int) -> int:
-	if not attacker.elements.is_empty():
-		for element in attacker.elements:
-			damage = attacker.trait_aggregator.get_elemental_damage_dealt_modified(element, damage)
-			damage = defender.trait_aggregator.get_elemental_damage_received_modified(element, damage)
+	for element in attacker.get_attack_elements():
+		damage = attacker.trait_aggregator.get_elemental_damage_dealt_modified(element, damage)
+		damage = defender.trait_aggregator.get_elemental_damage_received_modified(element, damage)
 	return damage
 
 func get_modified_damage(attacker: Battler, defender: Battler, damage: int) -> int:

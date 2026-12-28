@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://br7fgajwk085"]
+
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_d8g56"]
+[ext_resource type="Texture2D" uid="uid://bnqjwms45qmux" path="res://addons/godot_jrpg/demo/items/icons/dagger.png" id="2_nw4wm"]
+[ext_resource type="PackedScene" uid="uid://dan6j0s6vjsdr" path="res://addons/godot_jrpg/demo/weapons/dagger.glb" id="3_tcpug"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="4_1kq3a"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="5_1lfgn"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="6_vfdw2"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="7_pabus"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="8_5box1"]
+[ext_resource type="Resource" uid="uid://b4tqq685lli0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/knife.tres" id="9_m12g4"]
+
+[sub_resource type="Resource" id="Resource_koal5"]
+script = ExtResource("5_1lfgn")
+display_name = "Accuracy"
+id = 6
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_lsa1y"]
+script = ExtResource("5_1lfgn")
+display_name = "Attack"
+id = 2
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_as2rs"]
+script = ExtResource("6_vfdw2")
+attack = SubResource("Resource_lsa1y")
+accuracy = SubResource("Resource_koal5")
+
+[sub_resource type="Resource" id="Resource_kh4d8"]
+script = ExtResource("8_5box1")
+
+[resource]
+script = ExtResource("4_1kq3a")
+weapon_type = ExtResource("9_m12g4")
+is_two_handed = true
+other_hand_model = ExtResource("3_tcpug")
+stats_modifiers = SubResource("Resource_as2rs")
+traits = SubResource("Resource_kh4d8")
+model = ExtResource("3_tcpug")
+display_name = "Trail Knives"
+description = "A pair. One for the ropes, one for the trouble."
+icon = ExtResource("2_nw4wm")
+price = 40

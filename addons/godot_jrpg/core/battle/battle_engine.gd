@@ -207,10 +207,12 @@ func finish() -> void:
 
 func give_rewards() -> void:
 	var xp: int = 0
+	var class_points: int = 0
 	var money: int = 0
 	var found: Array[Stuff] = []
 	for enemy in enemies:
 		xp += enemy.xp
+		class_points += enemy.class_points
 		money += enemy.money
 		for loot in enemy.loot:
 			if rng.randf() <= loot.chance:
@@ -231,9 +233,22 @@ func give_rewards() -> void:
 	for player in party.get_members():
 		if player not in fought and not player.trait_aggregator.has_trait_no_xp():
 			player.add_xp(roundi(xp * rules.reserve_xp_rate))
+	give_class_points(class_points)
 	for item in found:
 		party.inventory.add_item(item)
 		add_event(BattleEvent.Type.ITEM_FOUND).stuff = item
+
+func give_class_points(amount: int) -> void:
+	for player in party.get_members():
+		if player.trait_aggregator.has_trait_no_xp():
+			continue
+		var known := player.get_skills()
+		var did_fight := player in fought
+		if player.add_class_points(amount if did_fight else roundi(amount * rules.reserve_xp_rate)) and did_fight:
+			var event := add_event(BattleEvent.Type.CLASS_LEVELED_UP, player)
+			event.amount = player.get_class_level(player.player_class)
+			event.player_class = player.player_class
+			event.skills = player.get_skills().filter(func(skill: Skill): return not known.has(skill))
 
 # --- Events ---
 func add_event(type: BattleEvent.Type, battler: Battler = null) -> BattleEvent:
@@ -254,6 +269,14 @@ func attack(attacker: Battler, target: Battler) -> void:
 		return
 	is_last_hit_critical = false
 	damage(target, rules.damage_calculator.calculate_physical_damage(attacker, target, self))
+	add_status_by_chance(attacker.trait_aggregator.get_status_chance_on_attack(), target)
+	add_status_by_chance(target.trait_aggregator.get_status_chance_on_defend(), attacker)
+
+## The chances go from 0 to 100.
+func add_status_by_chance(chances: Dictionary[Status, float], target: Battler) -> void:
+	for status in chances:
+		if target.is_alive() and roll(chances[status] / 100.0):
+			add_event(BattleEvent.Type.STATUS_ADDED, target).status = target.add_status(status, rng)
 
 func damage(target: Battler, amount: int) -> void:
 	target.take_damage(amount)

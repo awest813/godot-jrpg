@@ -44,7 +44,10 @@ func get_sources():
 	if battler is Player:
 		if battler.player_class and battler.player_class.traits:
 			sources.append(battler.player_class.traits)
-		for slot in [battler.equip.weapon, battler.equip.armor, battler.equip.accessory, battler.equip.head, battler.equip.shield]:
+		for mastered: PlayerClass in battler.class_points:
+			if battler.has_mastered(mastered):
+				sources.append(mastered.mastery_traits)
+		for slot in battler.equip.get_slots():
 			if slot.item:
 				sources.append(slot.item.traits)
 				add_equipment_stats(slot.item.stats_modifiers)

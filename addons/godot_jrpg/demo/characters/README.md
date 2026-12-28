@@ -18,3 +18,7 @@ To add your own character, make a scene whose root is a `CharacterVisual3D` with
   `other_moments` has the ones of the other animations.
 
 Then set it as the `visual` of a player or an enemy.
+
+What it holds in battle and on the map is the equipment of the player: the `model` of a weapon goes to the bone
+`handslot.r`, and the one of a shield to `handslot.l` (*Equipment* has other names). Something without a model shows what
+the character's own model has there. `source/make_weapons.py` makes the ones in `demo/weapons/`.

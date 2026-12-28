@@ -1,11 +1,15 @@
 [gd_scene format=3 uid="uid://c7cp17ambp815"]
 
-[ext_resource type="Script" uid="uid://cbfp45h6ea85r" path="res://addons/godot_jrpg/nodes/ui/menu/items/menu_items.gd" id="1_4dqmi"]
-[ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="2_kkkyp"]
-[ext_resource type="PackedScene" uid="uid://cyg643b7arrft" path="res://addons/godot_jrpg/nodes/ui/menu/items/item_button.tscn" id="3_ngwtv"]
-[ext_resource type="PackedScene" uid="uid://bbity22e88l20" path="res://addons/godot_jrpg/nodes/ui/menu/players/menu_items_player_button.tscn" id="4_ngwtv"]
+[ext_resource type="Script" uid="uid://cbfp45h6ea85r" path="res://addons/godot_jrpg/nodes/ui/menu/items/menu_items.gd" id="main"]
+[ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="button"]
+[ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+[ext_resource type="PackedScene" uid="uid://b3din21f4osq" path="res://addons/godot_jrpg/nodes/ui/menu/party/party_row.tscn" id="member"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ngwtv"]
+[sub_resource type="StyleBoxFlat" id="box"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
 bg_color = Color(0.04, 0.06, 0.16, 0.55)
 border_width_left = 1
 border_width_top = 1
@@ -17,100 +21,106 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0jtlb"]
-bg_color = Color(0.04, 0.06, 0.16, 0.55)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.52, 0.8, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oles0"]
-bg_color = Color(0.04, 0.06, 0.16, 0.55)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.52, 0.8, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[node name="MenuItems" type="Control" unique_id=1791622537]
+[node name="MenuItems" type="Control"]
 z_index = 99
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_4dqmi")
-menu_signals = ExtResource("2_kkkyp")
-item_button = ExtResource("3_ngwtv")
-player_button = ExtResource("4_ngwtv")
+script = ExtResource("main")
+row_scene = ExtResource("row")
+member_scene = ExtResource("member")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1904952010]
+[node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 352.0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer" unique_id=1266029439]
+[node name="Rows" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer" unique_id=68723476]
+[node name="Bar" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Items" type="Button" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+text = "Items"
+script = ExtResource("button")
+
+[node name="Equipment" type="Button" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+text = "Equipment"
+script = ExtResource("button")
+
+[node name="Key" type="Button" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+text = "Key"
+script = ExtResource("button")
+
+[node name="Space" type="Control" parent="Panel/Rows/Bar"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ItemDescriptionPanel" type="PanelContainer" parent="PanelContainer/HBoxContainer/VBoxContainer" unique_id=1660991983]
+[node name="Sort" type="Button" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+text = "Sort"
+script = ExtResource("button")
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 0.25
-theme_override_styles/panel = SubResource("StyleBoxFlat_ngwtv")
 
-[node name="ItemDescription" type="Label" parent="PanelContainer/HBoxContainer/VBoxContainer/ItemDescriptionPanel" unique_id=1109994598]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0.1, 0.1)
+[node name="ListPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
-size_flags_vertical = 1
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_styles/panel = SubResource("box")
+size_flags_horizontal = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Columns/ListPanel"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="List" type="VBoxContainer" parent="Panel/Rows/Columns/ListPanel/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("box")
+size_flags_horizontal = 3
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Rows/Columns/DetailPanel"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Panel/Rows/Columns/DetailPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
 autowrap_mode = 2
+custom_minimum_size = Vector2(100, 36)
 
-[node name="Items" type="PanelContainer" parent="PanelContainer/HBoxContainer/VBoxContainer" unique_id=785287251]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_0jtlb")
-
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/HBoxContainer/VBoxContainer/Items" unique_id=801030195]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="ItemsGrid" type="GridContainer" parent="PanelContainer/HBoxContainer/VBoxContainer/Items/MarginContainer" unique_id=1235689332]
+[node name="Details" type="Label" parent="Panel/Rows/Columns/DetailPanel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-focus_neighbor_right = NodePath(".")
-columns = 2
+autowrap_mode = 2
+custom_minimum_size = Vector2(100, 0)
 
-[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=1643858158]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Columns/DetailPanel/Rows"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Members" type="VBoxContainer" parent="Panel/Rows/Columns/DetailPanel/Rows/Scroll"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_oles0")
-
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/HBoxContainer/PanelContainer" unique_id=1367556621]
-layout_mode = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
-
-[node name="Players" type="VBoxContainer" parent="PanelContainer/HBoxContainer/PanelContainer/MarginContainer" unique_id=279989106]
-unique_name_in_owner = true
-layout_mode = 2

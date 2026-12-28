@@ -21,6 +21,39 @@
 [ext_resource type="PackedScene" uid="uid://b7fhj5l57l4t" path="res://addons/godot_jrpg/nodes/events/chest_3d.tscn" id="e17"]
 [ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e18"]
 [ext_resource type="Script" uid="uid://csw11378b62g8" path="res://addons/godot_jrpg/resources/events/commands/characters/command_move_character.gd" id="e21"]
+[ext_resource type="Script" uid="uid://de0bolyt6o7j0" path="res://addons/godot_jrpg/resources/events/commands/camera/command_move_camera.gd" id="cam"]
+[ext_resource type="Script" uid="uid://mbuk1lox1yao" path="res://addons/godot_jrpg/resources/events/commands/party/command_unlock_class.gd" id="teach"]
+[ext_resource type="Script" uid="uid://clmof8x0ukh8o" path="res://addons/godot_jrpg/nodes/camera/camera_zone_3d.gd" id="zone"]
+[ext_resource type="Resource" uid="uid://btj16gydolgi" path="res://addons/godot_jrpg/demo/actors/classes/warden.tres" id="warden"]
+[ext_resource type="Resource" uid="uid://bgyrd3y0xt3n" path="res://addons/godot_jrpg/demo/actors/classes/woodcutter.tres" id="woodcutter"]
+[ext_resource type="Resource" uid="uid://b5373s1a7rwl" path="res://addons/godot_jrpg/demo/actors/classes/mage.tres" id="mage"]
+[ext_resource type="Resource" uid="uid://bsp1h77wbl2g" path="res://addons/godot_jrpg/demo/actors/classes/scout.tres" id="scout"]
+
+[sub_resource type="Resource" id="cam1"]
+script = ExtResource("cam")
+target = "Overview"
+time = 0.0
+
+[sub_resource type="Resource" id="cam2"]
+script = ExtResource("cam")
+target = "Arrival"
+time = 3.5
+
+[sub_resource type="Resource" id="twarden"]
+script = ExtResource("teach")
+player_class = ExtResource("warden")
+
+[sub_resource type="Resource" id="twoodcutter"]
+script = ExtResource("teach")
+player_class = ExtResource("woodcutter")
+
+[sub_resource type="Resource" id="tmage"]
+script = ExtResource("teach")
+player_class = ExtResource("mage")
+
+[sub_resource type="Resource" id="tscout"]
+script = ExtResource("teach")
+player_class = ExtResource("scout")
 
 [sub_resource type="Resource" id="r22"]
 script = ExtResource("e21")
@@ -33,12 +66,13 @@ title = "opening"
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r22"), SubResource("r1")])
+commands = Array[ExtResource("e7")]([SubResource("cam1"), SubResource("cam2"), SubResource("r22"), SubResource("r1")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("e6")
 dialogue = ExtResource("e5")
 title = "elder"
+shows_speakers = true
 
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("e9")
@@ -46,7 +80,7 @@ switch_name = "mission"
 
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r3"), SubResource("r4")])
+commands = Array[ExtResource("e7")]([SubResource("r3"), SubResource("r4"), SubResource("twarden"), SubResource("twoodcutter"), SubResource("tmage"), SubResource("tscout")])
 
 [sub_resource type="Resource" id="r6"]
 script = ExtResource("e6")
@@ -145,6 +179,14 @@ rotation_degrees = Vector3(0, 0, 0)
 [node name="FromRoad" type="Marker3D" parent="Spawns"]
 position = Vector3(0, 0, -20)
 rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Overview" type="Marker3D" parent="Spawns"]
+position = Vector3(9, 8, 17)
+rotation_degrees = Vector3(-26, 28, 0)
+
+[node name="Arrival" type="Marker3D" parent="Spawns"]
+position = Vector3(2.6, 2, 13.4)
+rotation_degrees = Vector3(-10, 32, 0)
 
 [node name="Opening" type="Area3D" parent="Events"]
 script = ExtResource("e4")

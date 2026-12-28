@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://b8iyq7b2stsy"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_4tuvh"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_64p47"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_pvlr2"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="4_ff8n0"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_wwf7r"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_c03e8"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_q6qpb"]
+[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_1u013"]
+
+[sub_resource type="Resource" id="Resource_gv3bm"]
+script = ExtResource("2_64p47")
+multiplier = 1.9
+
+[sub_resource type="Resource" id="Resource_fp51x"]
+script = ExtResource("4_ff8n0")
+damage_formula = SubResource("Resource_gv3bm")
+
+[sub_resource type="Resource" id="Resource_31ank"]
+script = ExtResource("5_wwf7r")
+entries = Array[ExtResource("1_4tuvh")]([SubResource("Resource_fp51x")])
+
+[sub_resource type="Resource" id="Resource_lvwow"]
+script = ExtResource("7_q6qpb")
+
+[resource]
+script = ExtResource("6_c03e8")
+display_name = "Timber"
+description = "A huge blow. The next turn takes long to come."
+used_on = 1
+effects = SubResource("Resource_31ank")
+targets = SubResource("Resource_lvwow")
+message = "Timber"
+mp_cost = 10
+vfx = ExtResource("8_1u013")
+animation = &"attack"
+is_melee = true
+rank = 6

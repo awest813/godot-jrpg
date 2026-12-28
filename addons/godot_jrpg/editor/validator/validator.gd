@@ -28,7 +28,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList"]:
+	for type: StringName in [&"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -82,6 +82,10 @@ func check_resource(resource: Resource) -> void:
 		check_battle(resource)
 	elif JRPGLibrary.is_a(resource, &"Battler"):
 		check_battler(resource)
+	elif JRPGLibrary.is_a(resource, &"PlayerClass"):
+		check_class(resource)
+	elif JRPGLibrary.is_a(resource, &"SpeakerCast"):
+		check_cast(resource)
 	elif JRPGLibrary.is_a(resource, &"Party"):
 		var players: Array = resource.get("players")
 		if players.is_empty() or players.has(null):
@@ -128,11 +132,50 @@ func check_battler(battler: Resource) -> void:
 				add(Severity.ERROR, "A tactic uses a skill that the battler doesn't know: %s" % JRPGLibrary.get_title(tactic.get("skill")))
 	if JRPGLibrary.is_a(battler, &"Player") and battler.get("player_class") == null:
 		add(Severity.WARNING, "Without a class, levels don't make this character stronger")
+	if JRPGLibrary.is_a(battler, &"Player"):
+		check_equipment(battler)
 	var visual: PackedScene = battler.get("visual")
 	if visual == null:
 		add(Severity.WARNING, "It has no \"Visual\", so battles show a stand-in")
 	else:
 		check_visual(visual.resource_path)
+
+func check_class(player_class: Resource) -> void:
+	for level: Resource in player_class.get("levels"):
+		if level == null:
+			add(Severity.ERROR, "There is an empty level")
+		elif level.get("points") <= 0:
+			add(Severity.WARNING, "A level needs no points, so everybody has it from the start")
+		elif (level.get("skills") as Array).has(null):
+			add(Severity.ERROR, "A level teaches an empty skill")
+
+func check_cast(cast: Resource) -> void:
+	var names: Array[String] = []
+	for speaker: Resource in cast.get("speakers"):
+		if speaker == null or speaker.get("name") == "":
+			add(Severity.ERROR, "Someone has no name")
+		elif names.has(speaker.get("name")):
+			add(Severity.WARNING, "%s is twice in the list" % speaker.get("name"))
+		else:
+			names.append(speaker.get("name"))
+			if speaker.get("face") == null:
+				add(Severity.WARNING, "%s has no face" % speaker.get("name"))
+
+## What a character wears at the start must be something that their class can use.
+func check_equipment(player: Resource) -> void:
+	var player_class: Resource = player.get("player_class")
+	var equip: Resource = player.get("equip")
+	if player_class == null or equip == null:
+		return
+	for slot_name: String in EquipmentSlots.SLOT_NAMES:
+		var slot: Resource = equip.get(slot_name)
+		var item: Resource = slot.get("item") if slot else null
+		if item == null:
+			continue
+		var is_closed: bool = player_class.get("closed_slots") & (1 << EquipmentSlots.SLOT_NAMES.find(slot_name)) != 0
+		var types: Variant = player_class.get(slot_name + "_types")
+		if is_closed or types and not (types as Array).has(item.get(slot_name + "_type")):
+			add(Severity.WARNING, "Wears %s, which the class %s can't use" % [JRPGLibrary.get_title(item), JRPGLibrary.get_title(player_class)])
 
 func check_visual(file: String) -> void:
 	if visuals.has(file):
@@ -176,6 +219,9 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 	if map.get("default_spawn") == null:
 		add(Severity.WARNING, "The map has no \"Default Spawn\"")
 	for node in map.find_children("*", "Area3D", true, false):
+		if JRPGLibrary.is_a(node, &"CameraZone3D") and node.get("view") == null:
+			place = String(map.get_path_to(node))
+			add(Severity.ERROR, "The fixed camera has no \"View\"")
 		if not JRPGLibrary.is_a(node, &"MapEvent3D"):
 			continue
 		place = String(map.get_path_to(node))
@@ -247,6 +293,8 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				check_character_names([command.get("character"), command.get("towards")])
 			&"CommandPlayAnimation":
 				check_character_names([command.get("character")])
+			&"CommandMoveCamera":
+				check_character_names([command.get("target")])
 			&"CommandStartDialogue":
 				var dialogue: Resource = command.get("dialogue")
 				if dialogue and not (dialogue.get("cues") as Dictionary).has(command.get("title")):
@@ -263,9 +311,10 @@ func check_character_names(names: Array) -> void:
 ## The command and the conditions inside it.
 func check_parts(object: Resource) -> void:
 	check_required(object)
-	var player := object.get("player") as Resource
-	if player and JRPGLibrary.is_local(player):
-		add(Severity.ERROR, "%s needs a file of their own: make them in the Database" % JRPGLibrary.get_title(player))
+	for property: String in ["player", "player_class"]:
+		var used := object.get(property) as Resource
+		if used and JRPGLibrary.is_local(used):
+			add(Severity.ERROR, "%s needs a file of its own: make it in the Database" % JRPGLibrary.get_title(used))
 	for property: String in ["switch_name", "variable_name"]:
 		if JRPGLibrary.has_property(object, property):
 			if JRPGLibrary.is_a(object, &"Command"):

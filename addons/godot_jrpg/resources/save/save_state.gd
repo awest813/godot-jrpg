@@ -6,10 +6,11 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 4
+const CURRENT_VERSION := 5
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away"]
-const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire"]
+const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire",
+	"class", "second_class", "classes", "class_points"]
 
 ## The version of the format. Files made before versions existed have 0, and no party data.
 @export var version: int = 0
@@ -55,6 +56,8 @@ func migrate() -> void:
 		migrate_2_to_3()
 	if version == 3:
 		migrate_3_to_4()
+	if version == 4:
+		migrate_4_to_5()
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -75,6 +78,13 @@ func migrate_3_to_4() -> void:
 	party_data["reserve"] = []
 	party_data["away"] = []
 	version = 4
+
+## Version 5 has classes that change. An empty one is the one of the character's file.
+func migrate_4_to_5() -> void:
+	for list: String in ["players", "reserve", "away"]:
+		for player: Dictionary in party_data.get(list, []):
+			player.merge({"class": "", "second_class": "", "classes": [], "class_points": {}})
+	version = 5
 
 # --- Party ---
 func store_party(party: Party) -> void:
@@ -140,6 +150,10 @@ func store_player(player: Player) -> Dictionary:
 		"status": player.status.map(func(s: Status): return [get_id(s), s.turns_left]),
 		"skills": player.skills.map(get_id),
 		"grimoire": player.grimoire.skills.map(get_id) if player.grimoire else [],
+		"class": get_id(player.player_class),
+		"second_class": get_id(player.second_class),
+		"classes": player.classes.map(get_id),
+		"class_points": store_amounts(player.class_points),
 	}
 
 func restore_player(data: Dictionary, starting_party: Party) -> Player:
@@ -161,6 +175,7 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 		stat.level_growth_value = data.growth[stat_name]
 		for mod: Array in data.modifiers[stat_name]:
 			stat.add_modifier(StatModifier.new(StringName(mod[0]), mod[1], mod[2], mod[3]))
+	restore_classes(data, player)
 	for slot_name: String in data.equip:
 		player.equip.get(slot_name).item = load_id(data.equip[slot_name])
 
@@ -181,13 +196,27 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 	player.current_mp = data.mp
 	return player
 
+func restore_classes(data: Dictionary, player: Player) -> void:
+	var saved_class := load_id(data["class"]) as PlayerClass
+	if saved_class:
+		player.player_class = saved_class
+	player.second_class = load_id(data.second_class) as PlayerClass
+	for id: String in data.classes:
+		var player_class := load_id(id) as PlayerClass
+		if player_class and not player.classes.has(player_class):
+			player.classes.append(player_class)
+	for id: String in data.class_points:
+		var player_class := load_id(id) as PlayerClass
+		if player_class:
+			player.class_points[player_class] = data.class_points[id]
+
 # --- Inventory ---
 func store_amounts(amounts: Dictionary) -> Dictionary:
 	var data := {}
-	for stuff: Stuff in amounts:
-		var id := get_id(stuff)
+	for resource: Resource in amounts:
+		var id := get_id(resource)
 		if id != "":
-			data[id] = amounts[stuff]
+			data[id] = amounts[resource]
 	return data
 
 func restore_amounts(data: Dictionary, inventory: Inventory) -> void:

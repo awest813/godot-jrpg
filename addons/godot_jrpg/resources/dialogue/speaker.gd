@@ -1,0 +1,13 @@
+## Someone who talks in the dialogues: their face and their colour.
+class_name Speaker extends Resource
+
+## Like the dialogues write it, before the ":".
+@export var name: String
+@export var face: Texture2D
+## Other faces, for [code][#mood=angry][/code] in a line.
+@export var moods: Dictionary[StringName, Texture2D] = {}
+## The colour of the name.
+@export var color: Color = Color(1.0, 0.86, 0.45)
+
+func get_face(mood: StringName) -> Texture2D:
+	return moods.get(mood, face)

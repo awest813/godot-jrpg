@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bdncgobxjlp3"]
+
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_exjqx"]
+[ext_resource type="Texture2D" uid="uid://c47tdpupba13r" path="res://addons/godot_jrpg/demo/items/icons/staff.png" id="2_1s3sl"]
+[ext_resource type="PackedScene" uid="uid://d4imfnbonckl0" path="res://addons/godot_jrpg/demo/weapons/staff.glb" id="3_558vt"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="4_1g5hf"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="5_42hep"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="6_7llgy"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="7_w5ejj"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="8_4qjnk"]
+[ext_resource type="Resource" uid="uid://brpk657bs0k2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/staff.tres" id="9_m20h8"]
+
+[sub_resource type="Resource" id="Resource_cefo5"]
+script = ExtResource("5_42hep")
+display_name = "Attack"
+id = 2
+base_value = 1
+
+[sub_resource type="Resource" id="Resource_8i4w5"]
+script = ExtResource("5_42hep")
+display_name = "Intelligence"
+id = 4
+base_value = 1
+
+[sub_resource type="Resource" id="Resource_ojl6u"]
+script = ExtResource("5_42hep")
+display_name = "MP"
+id = 1
+base_value = 5
+
+[sub_resource type="Resource" id="Resource_26qjq"]
+script = ExtResource("6_7llgy")
+mp = SubResource("Resource_ojl6u")
+attack = SubResource("Resource_cefo5")
+intelligence = SubResource("Resource_8i4w5")
+
+[sub_resource type="Resource" id="Resource_s2vpx"]
+script = ExtResource("8_4qjnk")
+
+[resource]
+script = ExtResource("4_1g5hf")
+weapon_type = ExtResource("9_m20h8")
+stats_modifiers = SubResource("Resource_26qjq")
+traits = SubResource("Resource_s2vpx")
+model = ExtResource("3_558vt")
+display_name = "Old Staff"
+description = "It has read more books than its owner."
+icon = ExtResource("2_1s3sl")
+price = 40

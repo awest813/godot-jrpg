@@ -48,3 +48,27 @@ func test_finds_names_that_are_not_on_the_map() -> void:
 	validator.check_commands(list)
 	check_eq(find(validator.problems, "nobody").size(), 1, "a wrong name, but not the right ones")
 	check_eq(find(validator.problems, "where to").size(), 1, "a walk to nowhere")
+
+func test_finds_mistakes_in_classes_and_casts() -> void:
+	var validator := JRPGValidator.new()
+	var player_class := PlayerClass.new()
+	player_class.levels = [null, ClassLevel.new()]
+	player_class.levels[1].skills = [null]
+	validator.check_resource(player_class)
+	check_eq(find(validator.problems, "empty").size(), 2, "an empty level and an empty skill")
+	var player := Player.new()
+	player.player_class = PlayerClass.new()
+	player.player_class.closed_slots = 1
+	player.equip = EquipmentSlots.new()
+	player.equip.weapon = WeaponSlot.new()
+	player.equip.weapon.item = Weapon.new()
+	validator.check_equipment(player)
+	check_eq(find(validator.problems, "can't use").size(), 1, "a weapon for another class")
+	var cast := SpeakerCast.new()
+	for speaker_name in ["Ann", "Ann", ""]:
+		var speaker := Speaker.new()
+		speaker.name = speaker_name
+		cast.speakers.append(speaker)
+	validator.check_resource(cast)
+	check_eq(find(validator.problems, "twice").size(), 1, "a repeated name")
+	check_eq(find(validator.problems, "no name").size(), 1, "a missing name")

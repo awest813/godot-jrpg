@@ -34,6 +34,7 @@ func fill_menu() -> void:
 	add_entry(popup, {title = "Save point", scene = EVENTS + "save_point_3d.tscn"})
 	add_entry(popup, {title = "Invisible event", scene = EVENTS + "character_event_3d.tscn", node_name = "Event"})
 	popup.add_separator()
+	add_entry(popup, {title = "Fixed camera", scene = "res://addons/godot_jrpg/nodes/camera/camera_zone_3d.tscn", node_name = "CameraZone", is_editable = true})
 	add_entry(popup, {title = "Place to arrive", scene = "", node_name = "Spawn"})
 
 func add_submenu(popup: PopupMenu, title: String) -> PopupMenu:
@@ -124,6 +125,8 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 		visual.name = "Visual"
 		add_undoable(undo_redo, node, visual, root)
 	undo_redo.commit_action()
+	if entry.has("is_editable"):
+		root.set_editable_instance(node, true)
 	node.global_position = point
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(node)

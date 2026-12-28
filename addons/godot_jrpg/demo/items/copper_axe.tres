@@ -1,8 +1,10 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://biofripvyvhb"]
 
-[ext_resource type="Texture2D" uid="uid://u4f3ejloib3m" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/weapon/weapon-copper-axe.png" id="1_sr1mg"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_4vbxw"]
 [ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="2_k1u5l"]
+[ext_resource type="Texture2D" uid="uid://o208mvfdswc" path="res://addons/godot_jrpg/demo/items/icons/axe_1handed.png" id="2_yctf4"]
 [ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="3_4vbxw"]
+[ext_resource type="PackedScene" uid="uid://bgsj80cnaql0a" path="res://addons/godot_jrpg/demo/weapons/axe_1handed.glb" id="3_tcubi"]
 [ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="4_yctf4"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="5_tcubi"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="6_oegvt"]
@@ -115,8 +117,9 @@ script = ExtResource("2_k1u5l")
 weapon_type = ExtResource("7_i5m5o")
 stats_modifiers = SubResource("Resource_j0wee")
 traits = SubResource("Resource_hjffp")
+model = ExtResource("3_tcubi")
 display_name = "Copper Axe"
 description = "Heavy and honest."
-icon = ExtResource("1_sr1mg")
+icon = ExtResource("2_yctf4")
 price = 40
 metadata/_custom_type_script = "uid://dc8xx5obav1ec"

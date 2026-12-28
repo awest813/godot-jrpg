@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="SpeakerCast" format=3 uid="uid://bxisf0doi22p"]
+
+[ext_resource type="Script" uid="uid://ii4g1j2mbc6c" path="res://addons/godot_jrpg/resources/dialogue/speaker.gd" id="s"]
+[ext_resource type="Script" uid="uid://bdtxyvphu0mkk" path="res://addons/godot_jrpg/resources/dialogue/speaker_cast.gd" id="c"]
+[ext_resource type="Texture2D" uid="uid://bgqn3sdm2q87s" path="res://addons/godot_jrpg/demo/characters/faces/scholar.png" id="scholar"]
+[ext_resource type="Texture2D" uid="uid://csg1onw8d8ivp" path="res://addons/godot_jrpg/demo/characters/faces/villager.png" id="villager"]
+[ext_resource type="Texture2D" uid="uid://c1pdbenjv4bi4" path="res://addons/godot_jrpg/demo/characters/faces/traveler.png" id="traveler"]
+[ext_resource type="Texture2D" uid="uid://cg5afbbd4qo6k" path="res://addons/godot_jrpg/demo/characters/faces/skeleton_warrior.png" id="skeleton_warrior"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("s")
+name = "Maro"
+face = ExtResource("scholar")
+color = Color(0.75, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("s")
+name = "Tam"
+face = ExtResource("villager")
+color = Color(0.8, 1, 0.75, 1)
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("s")
+name = "Innkeeper"
+face = ExtResource("traveler")
+color = Color(1, 0.8, 0.65, 1)
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("s")
+name = "Hunter"
+face = ExtResource("traveler")
+color = Color(0.8, 1, 0.75, 1)
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("s")
+name = "Merchant"
+face = ExtResource("villager")
+color = Color(1, 0.8, 0.65, 1)
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("s")
+name = "Child"
+face = ExtResource("villager")
+color = Color(1, 0.8, 0.95, 1)
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("s")
+name = "Bone King"
+face = ExtResource("skeleton_warrior")
+color = Color(1, 0.45, 0.4, 1)
+
+[resource]
+script = ExtResource("c")
+speakers = Array[ExtResource("s")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6")])

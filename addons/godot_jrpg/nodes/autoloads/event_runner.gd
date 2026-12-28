@@ -1,5 +1,11 @@
 extends Node
 
+## How long the camera takes to go back to the player after an event, in seconds.
+const CAMERA_RETURN_TIME := 0.6
+
+## The map event that is running, or null.
+var current_event: MapEvent3D
+
 ## Runs the commands in order. [param source] is the map event that started them, if any.
 func run(command_list: CommandList, source: Node = null) -> CommandContext:
 	var context := CommandContext.new(source, SceneFlow.get_active_scene())
@@ -31,10 +37,20 @@ func show_menu(menu: Control) -> void:
 ## Runs what a map event does. The player can't move until it ends.
 func run_event(event: MapEvent3D) -> void:
 	event.is_running = true
+	current_event = event
 	GameManager.change_game_state(GameManager.GameStates.MAP_ACT)
 	var context := await run(event.get_commands(), event)
+	current_event = null
+	finish_view()
 	# The commands can change the map, which frees the event.
 	if is_instance_valid(event):
 		event.finish(context.is_canceled)
 	if GameManager.game_state == GameManager.GameStates.MAP_ACT:
 		GameManager.change_game_state(GameManager.GameStates.MAP)
+
+## What the event did to the camera and the screen doesn't stay after it.
+func finish_view() -> void:
+	CommandFade.show_screen()
+	var map := SceneFlow.get_active_scene() as Map3D
+	if map:
+		map.scene_camera.release(CAMERA_RETURN_TIME)

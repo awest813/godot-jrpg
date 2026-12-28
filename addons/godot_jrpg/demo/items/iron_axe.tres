@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://biue5te4rtc6"]
 
-[ext_resource type="Texture2D" uid="uid://u4f3ejloib3m" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/weapon/weapon-copper-axe.png" id="1_286we"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_euuuo"]
 [ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="2_brxfv"]
+[ext_resource type="Texture2D" uid="uid://vb1ihg5iupci" path="res://addons/godot_jrpg/demo/items/icons/axe_2handed.png" id="2_yfb5l"]
+[ext_resource type="PackedScene" uid="uid://pnw0wtfakmav" path="res://addons/godot_jrpg/demo/weapons/axe_2handed.glb" id="3_0jftq"]
 [ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="3_euuuo"]
 [ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="4_yfb5l"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="5_0jftq"]
@@ -113,10 +115,12 @@ script = ExtResource("6_ng8us")
 [resource]
 script = ExtResource("2_brxfv")
 weapon_type = ExtResource("7_dn8rm")
+is_two_handed = true
 stats_modifiers = SubResource("Resource_he6lk")
 traits = SubResource("Resource_73hr2")
+model = ExtResource("3_0jftq")
 display_name = "Iron Axe"
-description = "From the old garrison."
-icon = ExtResource("1_286we")
+description = "From the old garrison. It needs both hands."
+icon = ExtResource("2_yfb5l")
 price = 160
 metadata/_custom_type_script = "uid://dc8xx5obav1ec"

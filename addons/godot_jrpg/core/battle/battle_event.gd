@@ -24,6 +24,7 @@ enum Type {
 	MONEY_EARNED,
 	XP_EARNED,
 	LEVELED_UP, ## [member amount] is the new level.
+	CLASS_LEVELED_UP, ## [member amount] is the new level of [member player_class], which taught [member skills].
 	ITEM_FOUND, ## See [member stuff].
 }
 
@@ -38,6 +39,8 @@ var action: BattleAction
 var status: Status
 var stat: Stat
 var stuff: Stuff
+var player_class: PlayerClass
+var skills: Array[Skill] = []
 ## A value of [enum BattleEngine.Result].
 var result: int = 0
 var turn_order: Array[Battler] = []
@@ -68,6 +71,8 @@ func _to_string() -> String:
 		parts.append(status.name)
 	if stat:
 		parts.append(stat.display_name)
+	if player_class:
+		parts.append("%s %s" % [player_class.name, skills.map(func(skill: Skill): return skill.display_name)])
 	if stuff:
 		parts.append(stuff.display_name)
 	if amount != 0:

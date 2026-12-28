@@ -35,6 +35,14 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - **Check the project** finds exits to nowhere, battles without enemies, missing files, animations and dialogue parts,
   maps without a way in, and switches that nothing changes. It looks at the saved files.
 
+- **Classes**: *Levels* say how many class points each one takes and which skills it teaches. *Mastery Traits* stay when all
+  are done. *Equipment* says what the class can wear; empty is everything. The commands *Teach a class* and *Change a
+  class* use them in the story, and the player changes them in the menu.
+- **Equipment**: *Model* is what the character holds. A weapon can have *Elements*, a *Vfx*, need both hands, or give a
+  skill or a status with its *Traits*. New kinds of weapon are in **Weapon types**.
+- **Speakers** has the faces and the colours of who talks. The one of a new game is chosen in the project settings,
+  *Godot Jrpg > Game > Cast*.
+
 ![A battle in the Database](../assets/screenshots/editor_battles.png)
 
 ## Events
@@ -44,6 +52,15 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - The commands of a save point come with its scene. *Change it only here* makes a copy for this map.
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
 - For conversations with many answers, use *Start a dialogue* with a file made in the screen Dialogue.
+
+## Camera and dialogues
+
+- *Show a place or someone* moves the camera to a **Marker3D** (which looks to its -Z) or in front of
+  a character. It comes back when the event ends, or before with *Back to the player*. *Fade* covers the screen.
+- **Add event > Fixed camera** makes an area that is seen from its *View*. Change the size of its *Shape*.
+- *Shows Speakers*, in *Start a dialogue*, puts the camera beside the two who talk.
+- In a dialogue, `Maro: Get out! [#mood=angry]` uses another face of the speaker, and `[#animation=victory]` plays an
+  animation of their character. For others than the party, the event has the name of the speaker or is the one running.
 
 ## Adding to the tools
 

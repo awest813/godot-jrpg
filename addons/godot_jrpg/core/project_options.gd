@@ -6,6 +6,7 @@ class_name ProjectOptions extends RefCounted
 const STARTING_PARTY := "godot_jrpg/game/starting_party"
 const FIRST_MAP := "godot_jrpg/game/first_map"
 const TITLE := "godot_jrpg/game/title"
+const CAST := "godot_jrpg/game/cast"
 
 static func get_text(option: String) -> String:
 	return ProjectSettings.get_setting(option, "")

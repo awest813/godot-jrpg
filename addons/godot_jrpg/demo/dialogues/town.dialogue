@@ -17,7 +17,9 @@ Maro: He is up, and he wants his road back. This village stands on it.
 	Maro: I hoped you would say that. I feared it, too.
 - Can't we just move the village?
 	Maro: Two hundred years ago, that is exactly what the wardens said. Look how well it worked.
-Maro: I'll tell Tam to open the gate. There is a crystal in the ruins. Trust its light.
+Maro: I'll tell Tam to open the gate. There is a crystal in the ruins. Trust its light. [#animation=cast]
+Maro: And take these old books. A warden can learn the axe, and a mage the sword. It only takes work.
+Lyra: Page one is upside down. [#animation=item]
 => END
 
 ~ guard
@@ -38,5 +40,5 @@ Hunter: And if something big is about to act, bash it with a shield. It forgets 
 => END
 
 ~ child
-Child: The skeletons are scared of fire! Well, they burn. It's almost the same.
+Child: The skeletons are scared of fire! Well, they burn. It's almost the same. [#animation=victory]
 => END

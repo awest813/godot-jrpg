@@ -24,7 +24,7 @@ func _ready() -> void:
 	
 	MenuManager.register_menu(self)
 	
-	if caster.skills.is_empty(): return
+	if caster.get_skills().is_empty(): return
 	
 	build_menu()
 	instantiate_players()
@@ -39,12 +39,13 @@ func _exit_tree():
 # BUILD AND UI
 # ==========================================
 func build_menu():
-	for current_skill in caster.skills:
+	for current_skill in caster.get_skills():
 		var skill_button_instance = skill_button.instantiate()
 		skills_grid.add_child(skill_button_instance)
 		
 		skill_button_instance.skill = current_skill
 		skill_button_instance.text = "%s (%d MP)" % [tr(current_skill.display_name), current_skill.mp_cost]
+		skill_button_instance.modulate.a = 0.6 if current_skill.used_on == Skill.USED_ON.BATTLE else 1.0
 
 func instantiate_players():
 	var players = GameManager.party.players

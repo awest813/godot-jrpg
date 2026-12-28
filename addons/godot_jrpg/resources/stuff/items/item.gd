@@ -40,6 +40,10 @@ func apply_effects(target: Battler, attacker: Battler = null, engine: BattleEngi
 				if was_alive and not target.is_alive():
 					return
 
+## Whether it would change something in the target now.
+func is_useful(target: Battler) -> bool:
+	return effects != null and effects.entries.any(func(effect: Effect): return effect and effect.is_useful(target))
+
 ## Consume the item, removing it from inventory.
 func consume(inventory: Inventory) -> void:
 	if is_consumable:

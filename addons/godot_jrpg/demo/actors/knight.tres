@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Player" format=3 uid="uid://byewxc2a420b"]
 
+[ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="1_lcfnf"]
 [ext_resource type="Script" uid="uid://cwt6qegyo50wf" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/player_manual_controller.gd" id="1_ssin0"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="2_lcfnf"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_8rxlh"]
@@ -10,8 +11,8 @@
 [ext_resource type="Script" uid="uid://c00chyv6jtl7b" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/equipment_slots.gd" id="8_l5dx4"]
 [ext_resource type="Resource" uid="uid://bg8kmug4suyw" path="res://addons/godot_jrpg/demo/items/wooden_shield.tres" id="9_6j6sm"]
 [ext_resource type="Script" uid="uid://sty40x7p8w2t" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/shield_slot.gd" id="10_82rc4"]
-[ext_resource type="Resource" uid="uid://biofripvyvhb" path="res://addons/godot_jrpg/demo/items/copper_axe.tres" id="11_mvadd"]
 [ext_resource type="Script" uid="uid://dm5t5sv617qda" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/weapon_slot.gd" id="12_1xkus"]
+[ext_resource type="Resource" uid="uid://bnksm1dnqw6o" path="res://addons/godot_jrpg/demo/items/road_sword.tres" id="12_8rxlh"]
 [ext_resource type="Texture2D" uid="uid://bokhx6vfd5c0f" path="res://addons/godot_jrpg/demo/characters/faces/knight.png" id="13_rwdl5"]
 [ext_resource type="Script" uid="uid://ceb6xqp5odndy" path="res://addons/godot_jrpg/resources/skills/grimoire.gd" id="14_0li6x"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="15_r4bat"]
@@ -45,7 +46,7 @@ item = ExtResource("9_6j6sm")
 
 [sub_resource type="Resource" id="Resource_gvm3j"]
 script = ExtResource("12_1xkus")
-item = ExtResource("11_mvadd")
+item = ExtResource("12_8rxlh")
 
 [sub_resource type="Resource" id="Resource_frj5j"]
 script = ExtResource("8_l5dx4")

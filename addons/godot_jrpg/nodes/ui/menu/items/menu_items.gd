@@ -1,171 +1,201 @@
+## Shows what the party carries, and uses it on the members.
 class_name MenuItems extends Control
 
-@onready var items_grid:= %ItemsGrid
-@onready var item_description:= %ItemDescription
-@onready var players_v_box: = %Players
+enum States {FILTER, LIST, MEMBER}
+enum Filters {ITEMS, EQUIPMENT, KEY}
 
-@export var menu_signals: MenuSignals
-@export var item_button: PackedScene
-@export var player_button: PackedScene
+@export var row_scene: PackedScene
+@export var member_scene: PackedScene
 
-var inventory: Inventory = GameManager.party.inventory
-var item_to_use: Item = null
+@onready var filter_buttons: Array[Button] = [%Items, %Equipment, %Key]
+@onready var sort_button: Button = %Sort
+@onready var list: VBoxContainer = %List
+@onready var description: Label = %Description
+@onready var details: Label = %Details
+@onready var member_list: VBoxContainer = %Members
 
-enum States { 
-	ITEM_SELECTION,
-	PLAYER_SELECTION
-}
-var current_state = States.ITEM_SELECTION
+var party: Party = GameManager.party
+var state: States = States.FILTER
+var filter: Filters = Filters.ITEMS
+## What the rows of the list are.
+var things: Array[Stuff] = []
+## What is being used.
+var chosen: Item
 
 func _ready() -> void:
-	menu_signals.item_clicked.connect(_on_item_clicked)
-	menu_signals.item_changed.connect(_on_item_changed)
-	menu_signals.menu_items_player_selected.connect(_on_player_selected)
-	
 	MenuManager.register_menu(self)
-	
-	if inventory.items.is_empty(): return
-	
-	build_menu()
-	instantiate_players()
-	lock_focus_boundaries()
-	
-	items_grid.get_child(0).grab_focus()
-	
-func _exit_tree():
+	for i in filter_buttons.size():
+		filter_buttons[i].focus_entered.connect(_on_filter_focused.bind(i))
+		filter_buttons[i].pressed.connect(go_to_list)
+	sort_button.pressed.connect(_on_sort_pressed)
+	fill_members()
+	fill_list()
+	if things:
+		go_to_list()
+	else:
+		filter_buttons[filter].grab_focus()
+
+func _exit_tree() -> void:
 	MenuManager.unregister_menu(self)
 
 func handle_back() -> bool:
-	if current_state == States.PLAYER_SELECTION:
-		current_state = States.ITEM_SELECTION
-		if item_to_use != null:
-			var btn = get_button_for_item(item_to_use)
-			if btn:
-				btn.grab_focus()
-			item_to_use = null
-		return true
+	match state:
+		States.MEMBER:
+			go_to_list(chosen)
+			return true
+		States.LIST:
+			go_to_filters()
+			return true
 	return false
 
-# ==========================================
-# BUILD AND UI
-# ==========================================
-func build_menu():
-	var inv_keys = inventory.items.keys()
-	for current_item in inv_keys:
-		var quantity = inventory.items[current_item]
-		
-		var item_button_instance = item_button.instantiate()
-		items_grid.add_child(item_button_instance)
-		
-		item_button_instance.item = current_item
-		item_button_instance.text = tr(current_item.display_name) + " x" + str(quantity)
+func _unhandled_input(event: InputEvent) -> void:
+	if UI.is_locked or state == States.MEMBER:
+		return
+	for action: String in ["previous", "next"]:
+		if event.is_action_pressed(action):
+			get_viewport().set_input_as_handled()
+			filter = posmod(filter + (1 if action == "next" else -1), Filters.size()) as Filters
+			go_to_filters()
 
-func instantiate_players():
-	var players = GameManager.party.players
-	for player in players:
-		var player_instance = player_button.instantiate()
-		
-		var player_face: TextureRect = player_instance.get_node("%Face")
-		player_face.texture = player.face
-		
-		var p_button: MenuItemsPlayerButton = player_instance.get_node("Button")
-		p_button.player = player
-		
-		players_v_box.add_child(player_instance)
+# --- States ---
+func go_to_filters() -> void:
+	state = States.FILTER
+	filter_buttons[filter].grab_focus()
 
-func lock_focus_boundaries():
-	var total_items = items_grid.get_child_count()
-	
-	for i in range(total_items):
-		var btn = items_grid.get_child(i)
-		
-		btn.focus_neighbor_right = ""
-		btn.focus_neighbor_left = ""
-		btn.focus_neighbor_top = ""
-		btn.focus_neighbor_bottom = ""
-		
-		if i % 2 != 0 or i == total_items - 1:
-			btn.focus_neighbor_right = btn.get_path()
-			
-		if i < 2:
-			btn.focus_neighbor_top = btn.get_path()
-			
-		if i + 2 >= total_items:
-			btn.focus_neighbor_bottom = btn.get_path()
-	
-	for panel in players_v_box.get_children():
-		var btn = panel.get_node("Button")
-		btn.focus_neighbor_left = btn.get_path()
+## Focuses the row of [param stuff], or the first one.
+func go_to_list(stuff: Stuff = null) -> void:
+	if things.is_empty():
+		go_to_filters()
+		return
+	state = States.LIST
+	list.get_child(maxi(things.find(stuff), 0)).grab_focus()
 
-func refresh_item_list():
-	for child in items_grid.get_children():
-		child.queue_free()
+func go_to_members(item: Item) -> void:
+	chosen = item
+	state = States.MEMBER
+	member_list.get_child(0).grab_focus()
 
-	await get_tree().process_frame 
-	build_menu()
-	lock_focus_boundaries()
+# --- List ---
+func is_shown(stuff: Stuff) -> bool:
+	match filter:
+		Filters.KEY:
+			return stuff.is_key
+		Filters.EQUIPMENT:
+			return stuff is ItemEquippable and not stuff.is_key
+	return stuff is Item and not stuff.is_key
 
-func get_button_for_item(target_item: Item) -> ItemButton:
-	for child in items_grid.get_children():
-		if child is ItemButton and child.item == target_item:
-			return child
-	return null
+func fill_list() -> void:
+	MemberMenu.clear(list)
+	things.clear()
+	for stuff: Stuff in party.inventory.items.keys() + party.inventory.equippables.keys():
+		if is_shown(stuff):
+			things.append(stuff)
+	for i in filter_buttons.size():
+		filter_buttons[i].modulate = Color(1.0, 0.85, 0.35) if i == filter else Color.WHITE
+	for stuff in things:
+		var row: Button = row_scene.instantiate()
+		row.text = tr(stuff.display_name)
+		row.icon = stuff.icon
+		row.get_node("Price").text = "x%d" % party.inventory.get_amount(stuff)
+		row.modulate.a = 1.0 if not stuff is Item or can_use(stuff) else 0.6
+		row.pressed.connect(_on_row_pressed.bind(stuff))
+		row.focus_entered.connect(_on_row_focused.bind(stuff))
+		list.add_child(row)
+	MemberMenu.close_list(list)
 
-# ==========================================
-# ITEM USE FLOW
-# ==========================================
-func use_items_in_all_players(item: Item):
-	for player in GameManager.party.players:
-		apply_items_effect(item, player)
+## Whether an item can be used here, and not only in a battle.
+func can_use(item: Item) -> bool:
+	return item.used_on != Item.USED_ON.BATTLE and item.effects != null and not item.effects.entries.is_empty()
 
-	consume_item_and_update_ui(item)
+func show_details(stuff: Stuff) -> void:
+	description.text = tr(stuff.description)
+	details.text = ""
+	if stuff is ItemEquippable:
+		var lines: PackedStringArray = [StatsView.describe(stuff)]
+		for member in party.get_members():
+			lines.append("%s: %s" % [tr(member.name), compare(member, stuff)])
+		details.text = "\n".join(lines)
+	elif stuff.used_on == Item.USED_ON.BATTLE:
+		details.text = tr("Only in battle.")
+	member_list.visible = stuff is Item
 
-# ==========================================
-# CONSUME AND EFFECTS
-# ==========================================
-func apply_items_effect(item: Item, target: Player):
-	item.apply_effects(target)
+## What changes for a member who wears it.
+static func compare(member: Player, item: ItemEquippable) -> String:
+	if member.equip.get_slot_for(item).item == item:
+		return TranslationServer.translate("wears it")
+	if not member.can_equip(item):
+		return TranslationServer.translate("can't use it")
+	var changes := StatsView.compare(member, member.preview_equipment(member.equip.get_slot_for(item), item))
+	return changes if changes else String(TranslationServer.translate("no change"))
 
-func consume_item_and_update_ui(item: Item):
-	current_state = States.ITEM_SELECTION
-	item_to_use = null
-	item.consume(inventory)
+# --- Members ---
+func fill_members() -> void:
+	MemberMenu.clear(member_list)
+	for member in party.get_members():
+		var row: Button = member_scene.instantiate()
+		row.custom_minimum_size.y = 40
+		row.icon = member.face
+		row.pressed.connect(_on_member_pressed.bind(member))
+		member_list.add_child(row)
+	MemberMenu.close_list(member_list)
+	update_members()
 
-	if not inventory.items.has(item):
-		await refresh_item_list()
-		if items_grid.get_child_count() > 0:
-			items_grid.get_child(0).grab_focus()
+func update_members() -> void:
+	var members := party.get_members()
+	for i in members.size():
+		var member := members[i]
+		(member_list.get_child(i) as Button).text = "%s  %s\n%s %d/%d  %s %d/%d" % [tr(member.name),
+				", ".join(member.status.map(func(status: Status): return tr(status.name))),
+				tr("HP"), member.current_hp, member.get_max_hp(), tr("MP"), member.current_mp, member.get_max_mp()]
+
+## Returns false, using nothing, if it would do nothing.
+func use(item: Item, targets: Array[Player]) -> bool:
+	var helped := targets.filter(item.is_useful)
+	if helped.is_empty():
+		description.text = tr("It would do nothing now.")
+		return false
+	for target: Player in helped:
+		item.apply_effects(target)
+	item.consume(party.inventory)
+	update_members()
+	return true
+
+# --- Signals ---
+func _on_filter_focused(index: int) -> void:
+	state = States.FILTER
+	filter = index as Filters
+	fill_list()
+	description.text = "" if things else tr("There is nothing here.")
+	details.text = ""
+	member_list.visible = filter != Filters.EQUIPMENT
+
+func _on_sort_pressed() -> void:
+	party.inventory.sort()
+	fill_list()
+
+func _on_row_focused(stuff: Stuff) -> void:
+	state = States.LIST
+	show_details(stuff)
+
+func _on_row_pressed(stuff: Stuff) -> void:
+	if not stuff is Item or not can_use(stuff):
+		return
+	if stuff.targets and stuff.targets.scope == Target.Scope.ALL:
+		if use(stuff, party.get_members()):
+			var index := things.find(stuff)
+			fill_list()
+			go_to_list(stuff if things.has(stuff) else things[mini(index, things.size() - 1)] if things else null)
 	else:
-		var btn = get_button_for_item(item)
-		if btn:
-			if item.is_consumable:
-				btn.text = tr(item.display_name) + " x" + str(inventory.items[item])
-			btn.grab_focus()
+		go_to_members(stuff)
 
-# ==========================================
-# CONNECTED METHODS
-# ==========================================
-func _on_item_changed(item):
-	item_description.text = tr(item.description)
-
-func _on_player_selected(target: Player):
-	if item_to_use == null: return
-
-	apply_items_effect(item_to_use, target)
-	consume_item_and_update_ui(item_to_use)
-
-func _on_item_clicked(item: Item):
-	if inventory.items.is_empty() or not inventory.items.has(item): return
-
-	if item.used_on == Item.USED_ON.BATTLE:
-		print("Can't use this item on menu, only in battle.")
+func _on_member_pressed(member: Player) -> void:
+	if chosen == null or state != States.MEMBER or not use(chosen, [member]):
 		return
-
-	if item.targets != null and item.targets.scope == Target.Scope.ALL:
-		use_items_in_all_players(item)
-		return
-
-	item_to_use = item
-	current_state = States.PLAYER_SELECTION
-	var first_player_panel = players_v_box.get_child(0)
-	first_player_panel.get_node("Button").grab_focus()
+	if party.inventory.get_amount(chosen) > 0:
+		# Someone else may need another one.
+		var index := things.find(chosen)
+		list.get_child(index).get_node("Price").text = "x%d" % party.inventory.get_amount(chosen)
+	else:
+		chosen = null
+		fill_list()
+		go_to_list()

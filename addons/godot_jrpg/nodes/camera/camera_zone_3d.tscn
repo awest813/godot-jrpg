@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bryfmx3ufp6l"]
+
+[ext_resource type="Script" uid="uid://clmof8x0ukh8o" path="res://addons/godot_jrpg/nodes/camera/camera_zone_3d.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="Box"]
+resource_local_to_scene = true
+size = Vector3(6, 3, 6)
+
+[node name="CameraZone3D" type="Area3D" node_paths=PackedStringArray("view")]
+script = ExtResource("1")
+view = NodePath("View")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Box")
+
+[node name="View" type="Marker3D" parent="."]
+position = Vector3(0, 4, 6)
+rotation_degrees = Vector3(-28, 0, 0)

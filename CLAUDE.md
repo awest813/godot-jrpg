@@ -94,6 +94,10 @@ Status durations count the turns of the battler that has them, and are chosen wh
 
 Call `battler.refresh_traits()` after any equipment change, status change, or level-up. In formulas, read stats with the trait-aware getters (`get_attack()`, `get_max_hp()`…), not `stats.attack.get_value()`.
 
+### Classes
+
+`PlayerClass.levels` teach skills for the class points of the battles, and `mastery_traits` stay forever once they are all done. A `Player` has `player_class` and a `second_class`, which gives its skills but not its stats; `classes` are the unlocked ones. Read skills with `battler.get_skills()`, never `skills`: it adds the ones of classes and traits. `Player.can_equip()` asks the class (`weapon_types`, `closed_slots`...), and then the traits.
+
 ### Formula System
 
 All game-math uses pluggable `Formula extends Resource` objects with a `calculate(parameter)` method. Swap formulas in the inspector without touching game logic. Families:
@@ -119,6 +123,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `GameManager.get_switch()` / `set_switch()` and `get_variable()` / `set_variable()` are the state of the story. Dialogues (`demo/dialogues/`) can use them too.
 - `Party.players` fight and `Party.reserve` wait: use `get_members()` for what concerns everybody. `Party.away` left the story and can come back.
 - A command that opens a menu uses `EventRunner.show_menu()`.
+- `Map3D.scene_camera` (`nodes/camera/`) is the camera of the scenes: `show_view()`, then `release()`, which `EventRunner` does when an event ends. `CameraZone3D` is a fixed camera while the player is in it. Priorities: player 10, zone 20, scene 30.
+- `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]` and `[#animation=...]`. `CommandStartDialogue.shows_speakers` frames both.
 - Commands find characters by name with `context.find_character()` and move them with `CharacterMover`; `is_acting` tells the player and the events not to change their animation meanwhile.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 
@@ -134,12 +140,13 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 - `Stuff → Item` — consumable/passive items with `EffectList` and `TraitList`. `used_on` controls MAP/BATTLE/BOTH availability.
 - `Stuff → ItemEquippable → Weapon/Armor/Shield/Head/Accessory`
-- `EquipmentSlots` holds one slot per type; `Player.change_equipment()` swaps items and refreshes the trait aggregator.
+- `EquipmentSlots` holds one slot per type. `Player.wear()` and `take_off()` move things from and to an `Inventory` and follow the rules (class, both hands); `change_equipment()` only puts them.
+- `ItemEquippable.model` is shown in the hand by `CharacterVisual3D.show_equipment()`. A `Weapon` can have `elements`, `vfx`, `is_two_handed` and `other_hand_model`.
 - `Inventory` stores `Dictionary[Item, int]` and `Dictionary[ItemEquippable, int]`.
 
 ### Menu System
 
-`MenuManager` maintains a stack of `Control` menus. Opening a menu: instantiate → add as child of scene root → `MenuManager.register_menu()`. Closing: `queue_free()` → `MenuManager.unregister_menu()` auto-restores the previous menu and focus. Cancel input at the map level opens the main menu.
+`MenuManager` maintains a stack of `Control` menus. Opening a menu: instantiate → add as child of scene root → `MenuManager.register_menu()`. Closing: `queue_free()` → `MenuManager.unregister_menu()` auto-restores the previous menu and focus. Cancel input at the map level opens the main menu. A menu about one character extends `MemberMenu`: `previous` and `next` change who.
 
 ### Editor tools
 
@@ -148,7 +155,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - Game scripts are not `@tool`: in the editor only `get()`/`set()` of exported properties and constants of scripts work on their objects. `in` misses empty properties: use `JRPGLibrary.has_property()`. New ones come from `JRPGLibrary.create()`.
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.
 - Changes go through `EditorUndoRedoManager`; listen to `history_changed` and `version_changed` (undo).
-- `ProjectOptions` has the choices of a game (party, first map, title). `tests/unit/test_validator.gd` fails if the demo has a problem.
+- `ProjectOptions` has the choices of a game (party, first map, title, cast). `tests/unit/test_validator.gd` fails if the demo has a problem.
 
 ### Third-Party plugins
 - Never make changes in third-party plugins directories, only in addons/godot-jrpg.

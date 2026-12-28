@@ -10,4 +10,4 @@ func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = nu
 		engine.add_event(BattleEvent.Type.HEALED, target).amount = target.current_hp - before
 
 func is_useful(target: Battler) -> bool:
-	return target.current_hp < target.get_max_hp()
+	return target.is_alive() and target.current_hp < target.get_max_hp()

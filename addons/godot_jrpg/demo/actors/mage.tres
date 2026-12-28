@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Player" format=3 uid="uid://bcygkbjn2mor"]
 
 [ext_resource type="Script" uid="uid://cwt6qegyo50wf" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/player_manual_controller.gd" id="1_5ih5x"]
+[ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="1_w61rk"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="2_57ne5"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_w61rk"]
 [ext_resource type="Script" uid="uid://lxtk6udhgpkx" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/accessory_slot.gd" id="4_2ypaj"]
@@ -10,6 +11,7 @@
 [ext_resource type="Script" uid="uid://c00chyv6jtl7b" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/equipment_slots.gd" id="8_a31vo"]
 [ext_resource type="Script" uid="uid://sty40x7p8w2t" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/shield_slot.gd" id="9_jye3e"]
 [ext_resource type="Script" uid="uid://dm5t5sv617qda" path="res://addons/godot_jrpg/resources/stuff/equippable/slots/weapon_slot.gd" id="10_culla"]
+[ext_resource type="Resource" uid="uid://bdncgobxjlp3" path="res://addons/godot_jrpg/demo/items/old_staff.tres" id="11_2ypaj"]
 [ext_resource type="Texture2D" uid="uid://ou1afuoxquv" path="res://addons/godot_jrpg/demo/characters/faces/mage.png" id="11_wxvlh"]
 [ext_resource type="Script" uid="uid://ceb6xqp5odndy" path="res://addons/godot_jrpg/resources/skills/grimoire.gd" id="12_s3hv5"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="13_1lfb5"]
@@ -45,6 +47,7 @@ script = ExtResource("9_jye3e")
 
 [sub_resource type="Resource" id="Resource_lnqpd"]
 script = ExtResource("10_culla")
+item = ExtResource("11_2ypaj")
 
 [sub_resource type="Resource" id="Resource_c4mr8"]
 script = ExtResource("8_a31vo")

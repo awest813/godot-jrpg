@@ -60,6 +60,25 @@ func test_equipment_and_empty_slots() -> void:
 	check_eq(GameManager.party.players[1].equip.weapon.item, axe, "weapon")
 	check_eq(GameManager.party.players[1].equip.shield.item, null, "shield")
 
+func test_classes() -> void:
+	var player := GameManager.party.players[0]
+	var warden := player.player_class
+	var mage := GameManager.party.players[2].player_class
+	var scout: PlayerClass = load("res://addons/godot_jrpg/demo/actors/classes/scout.tres")
+	for each: PlayerClass in [mage, scout]:
+		player.unlock_class(each)
+	player.add_class_points(7)
+	player.change_class(mage, GameManager.party.inventory)
+	player.change_second_class(warden)
+	player.add_class_points(3)
+	var skills := player.get_skills()
+	save_and_reload()
+	var loaded := GameManager.party.players[0]
+	check_eq([loaded.player_class, loaded.second_class], [mage, warden], "classes")
+	check_eq(loaded.class_points, {warden: 7, mage: 3} as Dictionary[PlayerClass, int], "class points")
+	check_eq(loaded.get_classes().size(), 3, "classes to choose from")
+	check_eq(loaded.get_skills(), skills, "skills")
+
 func test_status_and_death() -> void:
 	var poisoned: Status = load("res://addons/godot_jrpg/resources/status/poisoned.tres")
 	var player := GameManager.party.players[1]

@@ -19,11 +19,10 @@ func _init() -> void:
 
 ## Where an item goes.
 func get_slot_for(item: ItemEquippable) -> EquipmentSlot:
-	if item is Weapon: return weapon
-	if item is Armor: return armor
-	if item is Head: return head
-	if item is Shield: return shield
-	return accessory
+	return get(item.get_slot_name())
+
+func get_slots() -> Array[EquipmentSlot]:
+	return [weapon, armor, head, shield, accessory]
 
 ## Returns a copy with its own slots. The items inside are shared.
 func create_runtime_copy() -> EquipmentSlots:

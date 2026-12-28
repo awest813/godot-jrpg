@@ -26,9 +26,24 @@ theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 6
 
-[node name="DialogueLabel" parent="Box/Margin" instance=ExtResource("label")]
+[node name="Columns" type="HBoxContainer" parent="Box/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Face" type="TextureRect" parent="Box/Margin/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DialogueLabel" parent="Box/Margin/Columns" instance=ExtResource("label")]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_font_sizes/normal_font_size = 15
 seconds_per_step = 0.018
@@ -78,3 +93,27 @@ grow_vertical = 0
 [node name="Responses" type="VBoxContainer" parent="ResponsesBox"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="LogBox" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 14.0
+offset_right = -60.0
+offset_bottom = -14.0
+
+[node name="LogScroll" type="ScrollContainer" parent="LogBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="LogLabel" type="Label" parent="LogBox/LogScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3

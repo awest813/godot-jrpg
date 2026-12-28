@@ -3,12 +3,6 @@ class_name MenuShop extends Control
 
 enum States {MODE, LIST, AMOUNT}
 
-## The stats that an equipment can change, and how they are called.
-const STATS: Dictionary[String, String] = {
-	"max_hp": "HP", "max_mp": "MP", "attack": "Attack", "defense": "Defense", "intelligence": "Intelligence",
-	"speed": "Speed", "accuracy": "Accuracy", "evasion": "Evasion", "luck": "Luck",
-}
-
 ## How much each direction changes the amount.
 const STEPS: Dictionary[String, int] = {"ui_left": -1, "ui_right": 1, "ui_up": 10, "ui_down": -10}
 
@@ -137,27 +131,17 @@ func show_details(stuff: Stuff) -> void:
 	owned.text = tr("You have: %d") % party.inventory.get_amount(stuff)
 	var lines: PackedStringArray = []
 	if stuff is ItemEquippable:
+		var details := StatsView.describe(stuff)
+		if details:
+			lines.append(details)
 		for player in party.get_members():
-			lines.append("%s: %s" % [tr(player.name), compare(player, stuff)])
+			lines.append("%s: %s" % [tr(player.name), MenuItems.compare(player, stuff)])
 	members.text = "\n".join(lines)
 
 func clear_details() -> void:
 	description.text = tr("There is nothing here.") if things.is_empty() else ""
 	owned.text = ""
 	members.text = ""
-
-## What changes for a player who wears it.
-func compare(player: Player, item: ItemEquippable) -> String:
-	if player.equip.get_slot_for(item).item == item:
-		return tr("wears it")
-	var preview := player.create_runtime_copy() as Player
-	preview.change_equipment(preview.equip.get_slot_for(item), item)
-	var changes: PackedStringArray = []
-	for stat in STATS:
-		var difference: int = preview.call("get_" + stat) - player.call("get_" + stat)
-		if difference:
-			changes.append("%s %+d" % [tr(STATS[stat]), difference])
-	return ", ".join(changes) if changes else tr("no change")
 
 # --- Amount ---
 func change_amount(change: int) -> void:

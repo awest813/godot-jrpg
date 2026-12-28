@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="WeaponType" format=3 uid="uid://b4tqq685lli0"]
+
+[ext_resource type="Script" uid="uid://b3e4khmkglbj0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/weapon_type.gd" id="1_8ai7m"]
+
+[resource]
+script = ExtResource("1_8ai7m")
+name = "Knife"

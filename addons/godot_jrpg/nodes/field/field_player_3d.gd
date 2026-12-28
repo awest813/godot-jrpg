@@ -2,6 +2,9 @@
 ## that is only partly pushed walks.
 class_name FieldPlayer3D extends CharacterBody3D
 
+## In radians. See [method keep_direction].
+const KEPT_ANGLE := 0.45
+
 @export var walk_speed: float = 1.7
 @export var run_speed: float = 4.6
 ## How far the stick must be pushed to run.
@@ -30,6 +33,9 @@ var animation_player: AnimationPlayer
 var leader: Player
 ## A command moves or poses it. See [CharacterMover].
 var is_acting: bool = false
+## After a cut to another camera, the stick means the same as before until it moves.
+var kept_yaw: float
+var kept_input: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	add_to_group("player")
@@ -43,15 +49,23 @@ func _ready() -> void:
 func show_leader() -> void:
 	for player in GameManager.party.players:
 		if player.visual:
+			if leader and leader.equipment_changed.is_connected(show_equipment):
+				leader.equipment_changed.disconnect(show_equipment)
 			leader = player
+			leader.equipment_changed.connect(show_equipment)
 			var new_model: Node3D = player.visual.instantiate()
 			add_child(new_model)
 			if model:
 				new_model.rotation = model.rotation
 				model.queue_free()
 			set_model(new_model)
+			show_equipment()
 			return
 	push_error("[FieldPlayer3D] Nobody in the party has a visual.")
+
+func show_equipment() -> void:
+	if leader and model is CharacterVisual3D:
+		model.show_equipment(leader.equip)
 
 func set_model(new_model: Node3D) -> void:
 	model = new_model
@@ -118,9 +132,22 @@ func get_target_speed(input: Vector2) -> float:
 
 ## Turns the input into a direction on the ground, as seen from the current camera.
 func get_camera_direction(input: Vector2) -> Vector3:
-	var camera := get_viewport().get_camera_3d()
-	var yaw := camera.global_rotation.y if camera else 0.0
+	if kept_input:
+		if input.length() > 0.2 and absf(input.angle_to(kept_input)) < KEPT_ANGLE:
+			return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, kept_yaw).normalized()
+		kept_input = Vector2.ZERO
+	var yaw := get_camera_yaw()
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw).normalized()
+
+func get_camera_yaw() -> float:
+	var camera := get_viewport().get_camera_3d()
+	return camera.global_rotation.y if camera else 0.0
+
+## Called before the camera changes, so the player doesn't turn around.
+func keep_direction() -> void:
+	if not kept_input:
+		kept_yaw = get_camera_yaw()
+	kept_input = Input.get_vector("left", "right", "up", "down")
 
 ## Where the model looks at.
 func get_facing() -> Vector3:

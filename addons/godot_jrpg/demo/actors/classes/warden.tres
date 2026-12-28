@@ -1,9 +1,21 @@
 [gd_resource type="Resource" script_class="PlayerClass" format=3 uid="uid://btj16gydolgi"]
 
 [ext_resource type="Script" uid="uid://dupy4g17iaspi" path="res://addons/godot_jrpg/resources/formulas/stats/formula_stat_growth_linear.gd" id="1_8co4m"]
+[ext_resource type="Script" uid="uid://i2manhvpiqht" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/armor_type.gd" id="2_52ffp"]
 [ext_resource type="Script" uid="uid://dacbahk8dn11p" path="res://addons/godot_jrpg/resources/actors/battlers/classes/player_class.gd" id="2_k4ysh"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_hvxon"]
+[ext_resource type="Script" uid="uid://clt1r3x2kam6v" path="res://addons/godot_jrpg/resources/stuff/equippable/head/types/head_type.gd" id="3_jfbqw"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="4_0glnu"]
+[ext_resource type="Script" uid="uid://co5ahhfixkgto" path="res://addons/godot_jrpg/resources/actors/battlers/classes/class_level.gd" id="4_dkh05"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="5_na857"]
+[ext_resource type="Resource" uid="uid://b004a6fremvi" path="res://addons/godot_jrpg/demo/skills/shield_bash.tres" id="6_6q0ru"]
+[ext_resource type="Resource" uid="uid://btts5brnxbm2" path="res://addons/godot_jrpg/demo/skills/wardens_oath.tres" id="7_lnfrx"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="9_7b185"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="10_w4bsb"]
+[ext_resource type="Script" uid="uid://c6mfgyiptkry3" path="res://addons/godot_jrpg/resources/stuff/equippable/shields/types/shield_type.gd" id="13_f0jqi"]
+[ext_resource type="Script" uid="uid://b3e4khmkglbj0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/weapon_type.gd" id="14_wkaxc"]
+[ext_resource type="Resource" uid="uid://b35c1muj5re2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/sword.tres" id="15_xbchs"]
+[ext_resource type="Resource" uid="uid://baumq2ujtv2p3" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/axe.tres" id="16_53wmp"]
 
 [sub_resource type="Resource" id="Resource_8co4m"]
 script = ExtResource("1_8co4m")
@@ -29,9 +41,33 @@ per_level = 13.0
 script = ExtResource("1_8co4m")
 per_level = 0.5
 
+[sub_resource type="Resource" id="Resource_pvyyy"]
+script = ExtResource("4_dkh05")
+points = 6
+skills = Array[ExtResource("5_na857")]([ExtResource("6_6q0ru")])
+
+[sub_resource type="Resource" id="Resource_ce38p"]
+script = ExtResource("4_dkh05")
+points = 12
+skills = Array[ExtResource("5_na857")]([ExtResource("7_lnfrx")])
+
 [sub_resource type="Resource" id="Resource_goqmg"]
 script = ExtResource("1_8co4m")
 per_level = 0.5
+
+[sub_resource type="Resource" id="Resource_c6730"]
+script = ExtResource("10_w4bsb")
+display_name = "Defense"
+id = 3
+
+[sub_resource type="Resource" id="Resource_xewwk"]
+script = ExtResource("9_7b185")
+stat = SubResource("Resource_c6730")
+multiplier = 1.1
+
+[sub_resource type="Resource" id="Resource_kfhyn"]
+script = ExtResource("4_0glnu")
+entries = Array[ExtResource("3_hvxon")]([SubResource("Resource_xewwk")])
 
 [sub_resource type="Resource" id="Resource_sgldc"]
 script = ExtResource("1_8co4m")
@@ -49,6 +85,9 @@ script = ExtResource("2_k4ysh")
 name = "Warden"
 description = "Strong armor, and hits that push enemies back."
 traits = SubResource("Resource_42my0")
+levels = Array[ExtResource("4_dkh05")]([SubResource("Resource_pvyyy"), SubResource("Resource_ce38p")])
+mastery_traits = SubResource("Resource_kfhyn")
+weapon_types = Array[ExtResource("14_wkaxc")]([ExtResource("15_xbchs"), ExtResource("16_53wmp")])
 hp_growth = SubResource("Resource_sljol")
 mp_growth = SubResource("Resource_sgldc")
 attack_growth = SubResource("Resource_k4ysh")

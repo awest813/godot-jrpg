@@ -2,15 +2,18 @@
 
 [ext_resource type="Script" uid="uid://odj7aodu71pp" path="res://addons/godot_jrpg/resources/shop/shop.gd" id="1"]
 [ext_resource type="Script" uid="uid://b4oeo7auqonvn" path="res://addons/godot_jrpg/resources/stuff/stuff.gd" id="2"]
-[ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="tonic"]
-[ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
+[ext_resource type="Resource" uid="uid://be6ud43oa62u" path="res://addons/godot_jrpg/demo/items/ember_wand.tres" id="10_e6msq"]
+[ext_resource type="Resource" uid="uid://btnxt2gkcvud" path="res://addons/godot_jrpg/demo/items/adder_fangs.tres" id="11_kued7"]
+[ext_resource type="Resource" uid="uid://bsbh831k4qu8" path="res://addons/godot_jrpg/demo/items/garrison_shield.tres" id="12_l4bcw"]
 [ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="camp_stew"]
-[ext_resource type="Resource" uid="uid://blwl7dcdxbu1" path="res://addons/godot_jrpg/demo/items/leather_armor.tres" id="leather_armor"]
-[ext_resource type="Resource" uid="uid://bg8kmug4suyw" path="res://addons/godot_jrpg/demo/items/wooden_shield.tres" id="wooden_shield"]
+[ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
 [ext_resource type="Resource" uid="uid://biue5te4rtc6" path="res://addons/godot_jrpg/demo/items/iron_axe.tres" id="iron_axe"]
+[ext_resource type="Resource" uid="uid://blwl7dcdxbu1" path="res://addons/godot_jrpg/demo/items/leather_armor.tres" id="leather_armor"]
 [ext_resource type="Resource" uid="uid://b7bj7fvgtm6i" path="res://addons/godot_jrpg/demo/items/swift_boots.tres" id="swift_boots"]
+[ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="tonic"]
+[ext_resource type="Resource" uid="uid://bg8kmug4suyw" path="res://addons/godot_jrpg/demo/items/wooden_shield.tres" id="wooden_shield"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Village Goods"
-stock = Array[ExtResource("2")]([ExtResource("tonic"), ExtResource("fire_flask"), ExtResource("camp_stew"), ExtResource("leather_armor"), ExtResource("wooden_shield"), ExtResource("iron_axe"), ExtResource("swift_boots")])
+stock = Array[ExtResource("2")]([ExtResource("tonic"), ExtResource("fire_flask"), ExtResource("camp_stew"), ExtResource("leather_armor"), ExtResource("wooden_shield"), ExtResource("iron_axe"), ExtResource("swift_boots"), ExtResource("10_e6msq"), ExtResource("11_kued7"), ExtResource("12_l4bcw")])

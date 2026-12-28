@@ -25,47 +25,27 @@ func remove_from_dict(dict: Dictionary, item: Stuff, amount: int):
 		if dict[item] <= 0:
 			dict.erase(item)
 
-func get_weapons() -> Dictionary[Weapon, int]:
-	var weapons_dict: Dictionary[Weapon, int] = {}
-	
-	for item in equippables:
-		if item is Weapon:
-			weapons_dict[item as Weapon] = equippables[item]
-			
-	return weapons_dict
+## The equipment that goes in a slot. See [method ItemEquippable.get_slot_name].
+func get_equippables_for(slot_name: String) -> Array[ItemEquippable]:
+	return equippables.keys().filter(func(item: ItemEquippable): return item.get_slot_name() == slot_name)
 
-func get_armors() -> Dictionary[Armor, int]:
-	var armors_dict: Dictionary[Armor, int] = {}
-	
-	for item in equippables:
-		if item is Armor:
-			armors_dict[item as Armor] = equippables[item]
-			
-	return armors_dict
-
-func get_accessories() -> Dictionary[Accessory, int]:
-	var accessories_dict: Dictionary[Accessory, int] = {}
-	
-	for item in equippables:
-		if item is Accessory:
-			accessories_dict[item as Accessory] = equippables[item]
-			
-	return accessories_dict
-
-func get_heads() -> Dictionary[Head, int]:
-	var heads_dict: Dictionary[Head, int] = {}
-	
-	for item in equippables:
-		if item is Head:
-			heads_dict[item as Head] = equippables[item]
-			
-	return heads_dict
-
-func get_shields() -> Dictionary[Shield, int]:
-	var shields_dict: Dictionary[Shield, int] = {}
-	
-	for item in equippables:
-		if item is Shield:
-			shields_dict[item as Shield] = equippables[item]
-			
-	return shields_dict
+## What is used on the map goes first, then what is used in battle, and each part goes by name. The
+## equipment goes by slot and then by price.
+func sort() -> void:
+	var sorted_items := items.keys()
+	sorted_items.sort_custom(func(a: Item, b: Item):
+		var a_is_for_battle := a.used_on == Item.USED_ON.BATTLE
+		if a_is_for_battle != (b.used_on == Item.USED_ON.BATTLE):
+			return not a_is_for_battle
+		return a.display_name < b.display_name)
+	var sorted_equippables := equippables.keys()
+	sorted_equippables.sort_custom(func(a: ItemEquippable, b: ItemEquippable):
+		var a_slot := EquipmentSlots.SLOT_NAMES.find(a.get_slot_name())
+		var b_slot := EquipmentSlots.SLOT_NAMES.find(b.get_slot_name())
+		return a_slot < b_slot if a_slot != b_slot else a.price > b.price)
+	# A dictionary keeps the order in which its keys were added.
+	for pair: Array in [[items, sorted_items], [equippables, sorted_equippables]]:
+		for stuff: Stuff in pair[1]:
+			var amount: int = pair[0][stuff]
+			pair[0].erase(stuff)
+			pair[0][stuff] = amount

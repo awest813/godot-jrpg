@@ -99,7 +99,7 @@ base_value = 3
 [sub_resource type="Resource" id="Resource_xdse0"]
 script = ExtResource("10_kuf2p")
 display_name = "HP"
-base_value = 950
+base_value = 900
 
 [sub_resource type="Resource" id="Resource_v68yk"]
 script = ExtResource("10_kuf2p")
@@ -166,7 +166,7 @@ script = ExtResource("6_fcwf1")
 money = 300
 stats = SubResource("Resource_01jmo")
 controller = SubResource("Resource_0wgi8")
-current_hp = 950
+current_hp = 900
 traits = SubResource("Resource_llpnj")
 skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8")])
 name = "The Bone King"

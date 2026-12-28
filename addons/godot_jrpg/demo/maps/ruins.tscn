@@ -26,6 +26,17 @@
 [ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="e24"]
 [ext_resource type="Script" uid="uid://csw11378b62g8" path="res://addons/godot_jrpg/resources/events/commands/characters/command_move_character.gd" id="e30"]
 [ext_resource type="Script" uid="uid://dmx2se4mb31n5" path="res://addons/godot_jrpg/resources/events/commands/characters/command_play_animation.gd" id="e31"]
+[ext_resource type="Script" uid="uid://de0bolyt6o7j0" path="res://addons/godot_jrpg/resources/events/commands/camera/command_move_camera.gd" id="cam"]
+[ext_resource type="Script" uid="uid://clmof8x0ukh8o" path="res://addons/godot_jrpg/nodes/camera/camera_zone_3d.gd" id="zone"]
+
+[sub_resource type="BoxShape3D" id="zonebox"]
+size = Vector3(9, 4, 9)
+
+[sub_resource type="Resource" id="cam1"]
+script = ExtResource("cam")
+target = "this"
+time = 2.2
+distance = 7.5
 
 [sub_resource type="Resource" id="r30"]
 script = ExtResource("e30")
@@ -72,7 +83,7 @@ fade_time = 3.0
 
 [sub_resource type="Resource" id="r9"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r4"), SubResource("r30"), SubResource("r31"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
+commands = Array[ExtResource("e7")]([SubResource("cam1"), SubResource("r4"), SubResource("r30"), SubResource("r31"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
 
 [node name="Ruins" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The King's Rest"
@@ -188,3 +199,17 @@ position = Vector3(-3.4, 2.4, -24.85)
 
 [node name="Torch10" parent="." instance=ExtResource("e24")]
 position = Vector3(3.4, 2.4, -24.85)
+
+[node name="EntranceView" type="Area3D" parent="." node_paths=PackedStringArray("view")]
+position = Vector3(0, 0, 16)
+script = ExtResource("zone")
+view = NodePath("View")
+looks_at_player = true
+
+[node name="Shape" type="CollisionShape3D" parent="EntranceView"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("zonebox")
+
+[node name="View" type="Marker3D" parent="EntranceView"]
+position = Vector3(3.6, 3.3, 5.2)
+rotation_degrees = Vector3(-22, 32, 0)

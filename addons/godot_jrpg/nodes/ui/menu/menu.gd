@@ -3,18 +3,20 @@ class_name Menu extends Control
 @onready var players_container: VBoxContainer = %Players
 @onready var first_button: Button = %Items
 @onready var party_button: Button = %Party
+@onready var class_button: Button = %Class
 
 @export var menu_items_scene: PackedScene
 @export var menu_skills_scene: PackedScene
 @export var menu_equip_scene: PackedScene
 @export var menu_status_scene: PackedScene
+@export var menu_class_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
 @export var menu_player_scene: PackedScene
 
 @export var menu_signals: MenuSignals
 
-enum MENU_STATES {MENU, EQUIP, STATUS, SKILLS}
+enum MENU_STATES {MENU, EQUIP, STATUS, SKILLS, CLASS}
 var menu_state
 
 var menu: Control
@@ -48,6 +50,9 @@ func connect_signals():
 	# Alone, there is nobody to change places with.
 	party_button.visible = GameManager.party.get_members().size() > 1
 	party_button.button_up.connect(_on_party_button_up)
+	# Until the story gives another class, there is nothing to choose.
+	class_button.visible = GameManager.party.get_members().any(func(player: Player): return player.get_classes().size() > 1)
+	class_button.button_up.connect(_on_class_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
 	visibility_changed.connect(_on_visibility_changed)
 
@@ -55,9 +60,10 @@ func instantiate_players():
 	for child in players_container.get_children():
 		players_container.remove_child(child)
 		child.queue_free()
-	var players = GameManager.party.players
-	for player in players:
+	# The ones who wait can change their equipment too.
+	for player in GameManager.party.get_members():
 		var player_instance = menu_player_scene.instantiate()
+		player_instance.modulate.a = 0.6 if GameManager.party.reserve.has(player) else 1.0
 		var player_face: TextureRect = player_instance.get_node("%Face")
 		player_face.texture = player.face
 		var player_button: MenuPlayerButton = player_instance.get_child(0)
@@ -84,6 +90,11 @@ func open_menu_equip(player: Player):
 
 func open_menu_status(player: Player):
 	menu = menu_status_scene.instantiate()
+	menu.player = player
+	get_tree().root.add_child(menu)
+
+func open_menu_class(player: Player):
+	menu = menu_class_scene.instantiate()
 	menu.player = player
 	get_tree().root.add_child(menu)
 
@@ -120,6 +131,10 @@ func _on_status_button_up():
 	menu_state = MENU_STATES.STATUS
 	go_to_players_menu()
 	
+func _on_class_button_up():
+	menu_state = MENU_STATES.CLASS
+	go_to_players_menu()
+
 func _on_save_button_up():
 	open_menu_save()
 
@@ -130,3 +145,5 @@ func _on_player_selected(player: Player):
 		open_menu_status(player)
 	elif menu_state == MENU_STATES.SKILLS:
 		open_menu_skills(player)
+	elif menu_state == MENU_STATES.CLASS:
+		open_menu_class(player)

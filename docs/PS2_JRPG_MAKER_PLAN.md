@@ -62,6 +62,8 @@ Run button, status-on-hit and status-on-defend chances, skill/equipment restrict
 regeneration, reflection, counter-attack, step-based status expiry, play time and step counters, and
 switches (saved, but no command reads or writes them). Enemies only basic-attack random targets.
 
+Since then: run, switches, enemy skills, status on hit and on defend, and the restriction traits work.
+
 ### 2.4 Architecture problems for 3D
 
 - **Logic depends on UI.** `BattleEngine` emits `Control.FocusMode` values and calls
@@ -284,7 +286,9 @@ animated characters, escaping from battles. Missing: the rest of the second line
   give item/money, party change, shop, inn, animation, wait.
 **Done so far:** escape, chests, shops, inns, party changes, settings and graphics presets, enemy tactics with
 conditions, party swap in battle, and livelier battles: skill animations, projectiles, elemental effects, weapon
-trails, hit stop, recoil, dodge, block, entrances and close-ups. **Left:** random encounters, quest log, followers,
+trails, hit stop, recoil, dodge, block, entrances and close-ups. Classes with levels, a second class and mastery,
+weapons that are seen, with elements, skills and status, new equipment, class and item menus, fixed and scene
+cameras, and dialogues with faces, moods, animations, a log and text settings. **Left:** random encounters, quest log, followers,
 localisation, and the rest of section 2.3.
 
 - Section 2.3 features, enemy skill AI with conditions, escape, revive, random encounters, chests, quest log,

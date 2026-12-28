@@ -8,3 +8,6 @@ func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = nu
 
 func forecast(scheduler: TurnScheduler, target: Battler) -> void:
 	scheduler.get_draft(target).remove_status(status)
+
+func is_useful(target: Battler) -> bool:
+	return target.status.any(func(other: Status): return other.name == status.name)

@@ -21,7 +21,7 @@ class_name BattleRules extends Resource
 @export_group("End")
 ## Players who fell get up with 1 HP after a victory, or when the others escaped.
 @export var fallen_recover: bool = true
-## The part of the XP that the members who wait get.
+## The part of the XP that the members who weren't in the battle get.
 @export_range(0.0, 1.0, 0.05) var reserve_xp_rate: float = 0.5
 
 @export_group("Status")

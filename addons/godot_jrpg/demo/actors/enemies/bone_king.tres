@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://bqv87g4w4nf6"]
 
-[ext_resource type="Script" uid="uid://c3g1ppsw5hy3p" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_skills.gd" id="1_6ecl8"]
+[ext_resource type="Script" uid="uid://chhvgev4sr86g" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_tactics.gd" id="1_6ecl8"]
 [ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_02m6q"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_svx4t"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="4_xvcw6"]
@@ -15,10 +15,37 @@
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="13_5loks"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="14_nd4xr"]
 [ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="15_2o2w6"]
+[ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+
+[sub_resource type="Resource" id="tactic_0"]
+script = ExtResource("tactic")
+weight = 10
+
+[sub_resource type="Resource" id="tactic_1"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("8_qu1n0")
+is_urgent = true
+first_turn = 3
+every = 4
+
+[sub_resource type="Resource" id="tactic_2"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("8_qu1n0")
+weight = 5
+own_hp_to = 0.4
+
+[sub_resource type="Resource" id="tactic_3"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("9_5yij8")
+weight = 5
+target = 3
 
 [sub_resource type="Resource" id="Resource_2m6su"]
 script = ExtResource("1_6ecl8")
-skill_chance = 0.4
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
 
 [sub_resource type="Resource" id="Resource_0wgi8"]
 script = ExtResource("2_02m6q")
@@ -72,7 +99,7 @@ base_value = 3
 [sub_resource type="Resource" id="Resource_xdse0"]
 script = ExtResource("10_kuf2p")
 display_name = "HP"
-base_value = 1400
+base_value = 950
 
 [sub_resource type="Resource" id="Resource_v68yk"]
 script = ExtResource("10_kuf2p")
@@ -139,7 +166,7 @@ script = ExtResource("6_fcwf1")
 money = 300
 stats = SubResource("Resource_01jmo")
 controller = SubResource("Resource_0wgi8")
-current_hp = 1400
+current_hp = 950
 traits = SubResource("Resource_llpnj")
 skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8")])
 name = "The Bone King"

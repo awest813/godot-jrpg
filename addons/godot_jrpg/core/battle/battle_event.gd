@@ -7,6 +7,7 @@ class_name BattleEvent extends RefCounted
 enum Type {
 	BATTLE_STARTED,
 	TURN_STARTED, ## [member turn_order] has the turns that follow, when the presenter shows them.
+	SWAPPED, ## The battler took the place of [member other], and it is its turn now.
 	TURN_SKIPPED, ## The battler can't act.
 	ACTION_STARTED, ## See [member action].
 	MISSED,
@@ -29,6 +30,8 @@ enum Type {
 var type: Type
 ## Who it happened to. Empty when it is about the whole battle.
 var battler: Battler
+## Who left, when someone takes their place.
+var other: Battler
 var amount: int = 0
 var is_critical: bool = false
 var action: BattleAction
@@ -57,6 +60,8 @@ func _to_string() -> String:
 	var parts: PackedStringArray = [Type.find_key(type)]
 	if battler:
 		parts.append("%s hp=%d mp=%d %s" % [battler.name, hp, mp, statuses.map(func(s: Status): return s.name)])
+	if other:
+		parts.append("for %s" % other.name)
 	if action:
 		parts.append("%s -> %s" % [action.get_label(), action.targets.map(func(target: Battler): return target.name)])
 	if status:

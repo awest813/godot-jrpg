@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://bblcx1xuuajb"]
 
-[ext_resource type="Script" uid="uid://c3g1ppsw5hy3p" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_skills.gd" id="1_6vhas"]
+[ext_resource type="Script" uid="uid://chhvgev4sr86g" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_tactics.gd" id="1_6vhas"]
 [ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_8oyrp"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_4y75u"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="4_5xh5o"]
@@ -15,10 +15,31 @@
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="13_hq4xt"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="14_5uaq8"]
 [ext_resource type="PackedScene" uid="uid://bckln232j4eo" path="res://addons/godot_jrpg/demo/characters/skeleton_mage.tscn" id="15_fpjvw"]
+[ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+[ext_resource type="Resource" uid="uid://be4an1ph6ljx" path="res://addons/godot_jrpg/demo/skills/knit_bones.tres" id="new_skill"]
+
+[sub_resource type="Resource" id="tactic_0"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("new_skill")
+is_urgent = true
+target = 1
+target_hp_to = 0.4
+max_uses = 2
+
+[sub_resource type="Resource" id="tactic_1"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("9_25dl4")
+weight = 8
+
+[sub_resource type="Resource" id="tactic_2"]
+script = ExtResource("tactic")
+weight = 2
 
 [sub_resource type="Resource" id="Resource_a4d60"]
 script = ExtResource("1_6vhas")
-skill_chance = 0.75
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1"), SubResource("tactic_2")])
 
 [sub_resource type="Resource" id="Resource_ioquk"]
 script = ExtResource("2_8oyrp")
@@ -150,7 +171,7 @@ controller = SubResource("Resource_ioquk")
 current_hp = 60
 current_mp = 40
 traits = SubResource("Resource_ipks8")
-skills = Array[ExtResource("8_olemj")]([ExtResource("9_25dl4")])
+skills = Array[ExtResource("8_olemj")]([ExtResource("9_25dl4"), ExtResource("new_skill")])
 name = "Hollow Mage"
 description = "It forgot everything except the words."
 visual = ExtResource("15_fpjvw")

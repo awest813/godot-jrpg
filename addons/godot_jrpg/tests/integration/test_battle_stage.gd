@@ -43,7 +43,7 @@ func test_both_sides_face_each_other_in_order() -> void:
 func test_an_attacker_runs_to_the_target_and_back() -> void:
 	var view := stage.get_view(players[0])
 	var target := stage.get_view(enemies[2])
-	await view.start_attack(target)
+	await view.start_attack([target])
 	check(view.global_position.distance_to(target.global_position) < 2.5, "it is next to the target")
 	await view.finish_action()
 	check(view.global_position.distance_to(view.home) < 0.01, "it is back")
@@ -69,3 +69,39 @@ func test_cursors_mark_the_targets() -> void:
 	check_eq(stage.cursors.filter(func(cursor): return cursor.visible).size(), 2, "one for each target")
 	stage.set_targets([])
 	check_eq(stage.cursors.filter(func(cursor): return cursor.visible).size(), 0, "none")
+
+func test_changing_places() -> void:
+	var member := make_player()
+	var old_view := stage.get_view(players[1])
+	var place := old_view.home
+	await stage.swap(players[1], member)
+	check(not stage.views.has(players[1]), "who left has no body")
+	check(stage.get_view(member).global_position.distance_to(place) < 0.01, "the other one stands in the same place")
+	check_near(stage.get_view(member).global_rotation.y, stage.get_view(players[0]).global_rotation.y, "and looks at the enemies", 0.001)
+
+func test_a_model_without_the_animation_uses_a_common_one() -> void:
+	var view := stage.get_view(players[0])
+	await view.start_attack(stage.get_views([enemies[0], enemies[1]]), &"nothing_like_it")
+	check_eq(view.visual.animation_player.current_animation, view.visual.get_own_name(CharacterVisual3D.ATTACK), "it attacks")
+	await view.finish_action()
+	await view.start_cast(stage.get_view(enemies[0]), &"nothing_like_it")
+	check_eq(view.visual.animation_player.current_animation, view.visual.get_own_name(CharacterVisual3D.CAST), "it casts")
+
+func test_a_hit_leaves_everything_as_it_was() -> void:
+	var view := stage.get_view(players[0])
+	view.play_hit(2.5)
+	view.freeze(0.1)
+	check(not view.visual.animation_player.active, "it stops")
+	view.dodge()
+	await view.wait(1.0)
+	check(view.visual.animation_player.active, "it goes on")
+	check_near(view.visual.position.z, 0.0, "the body is back", 0.001)
+
+func test_only_blades_leave_a_light() -> void:
+	check(WeaponTrail3D.find_tip(AABB(Vector3(-0.2, -0.3, 0.0), Vector3(0.4, 1.6, 0.1))) == Vector3(0.0, 1.3, 0.0), "a sword")
+	check(WeaponTrail3D.find_tip(AABB(Vector3(-0.4, -0.5, 0.0), Vector3(0.8, 1.0, 0.2))) == Vector3.ZERO, "a shield")
+	var visual := stage.get_view(players[0]).visual
+	visual.set_trails(true)
+	check(visual.trails.all(func(trail: WeaponTrail3D): return trail.is_on), "on")
+	visual.set_trails(false)
+	check(not visual.trails.any(func(trail: WeaponTrail3D): return trail.is_on), "off")

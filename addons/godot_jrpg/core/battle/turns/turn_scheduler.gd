@@ -9,6 +9,9 @@
 ## battler's next turn.
 @abstract func end_turn(rank: int) -> void
 
+## Someone takes the place of another battler, and their next turn.
+@abstract func replace(old: Battler, new: Battler) -> void
+
 ## Looks again at who is alive and how fast everyone is. Call it after anything that can change them.
 @abstract func refresh() -> void
 

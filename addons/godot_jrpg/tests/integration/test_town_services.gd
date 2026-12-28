@@ -108,14 +108,14 @@ func test_party_menu_changes_the_leader() -> void:
 	check(MenuManager.stack.back() is MenuParty, "the party menu opens")
 	for action in ["ui_accept", "ui_down", "ui_accept"]:
 		await press(action)
-	check_eq(party.players.map(func(player: Player): return player.name), [names[1], names[0], names[2], names[3]], "the first two changed places")
+	check_eq(party.players.map(func(player: Player): return player.name), [names[1], names[0], names[2]], "the first two changed places")
 	check(walker.model != model, "the new leader is on the map")
 	for action in ["ui_accept", "ui_right", "ui_accept"]:
 		await press(action)
-	check_eq([party.players.size(), party.reserve.size()], [3, 1], "someone waits")
+	check_eq([party.players.size(), party.reserve.size()], [2, 2], "one more waits")
 	await press("cancel")
 	check_eq(MenuManager.stack.back(), menu, "back in the menu")
-	check_eq(menu.players_container.get_child_count(), 3, "which shows who fights")
+	check_eq(menu.players_container.get_child_count(), 2, "which shows who fights")
 
 func test_join_and_leave_commands() -> void:
 	var definition: Player = load("res://addons/godot_jrpg/demo/actors/mage.tres")
@@ -131,4 +131,4 @@ func test_join_and_leave_commands() -> void:
 	join.shows_message = false
 	await EventRunner.run(CommandList.new().add_command(join))
 	check(condition.is_met(), "and came back")
-	check_eq(GameManager.party.players.size(), 4, "members")
+	check_eq(GameManager.party.get_members().size(), 4, "members")

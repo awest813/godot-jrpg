@@ -5,7 +5,7 @@
 class_name BattleUI extends Control
 
 ## The menus where the player chooses an action.
-enum Step {FIGHT, SKILLS, ITEMS}
+enum Step {FIGHT, SKILLS, ITEMS, PARTY}
 
 ## Between the targets of the same action, in seconds.
 const STAGGER := 0.12
@@ -24,6 +24,7 @@ const STAGGER := 0.12
 @onready var defend_button: Button = %Defend
 @onready var skills_button: Button = %Skills
 @onready var items_button: Button = %Items
+@onready var swap_button: Button = %Swap
 @onready var escape_button: Button = %Escape
 
 var stage: BattleStage3D
@@ -49,7 +50,8 @@ func _ready() -> void:
 	escape_button.pressed.connect(_on_escape_pressed)
 	skills_button.pressed.connect(_on_menu_pressed.bind(Step.SKILLS))
 	items_button.pressed.connect(_on_menu_pressed.bind(Step.ITEMS))
-	for button: Button in [attack_button, defend_button, skills_button, items_button, escape_button]:
+	swap_button.pressed.connect(_on_menu_pressed.bind(Step.PARTY))
+	for button: Button in get_fight_buttons():
 		button.focus_entered.connect(_on_fight_button_focused.bind(button))
 	action_menu.action_chosen.connect(_on_action_chosen)
 	action_menu.action_focused.connect(_on_action_focused)
@@ -59,18 +61,36 @@ func _ready() -> void:
 
 func setup(_stage: BattleStage3D, _players: Array[Player]) -> void:
 	stage = _stage
-	players = _players
+	# The list of the engine changes before the screen does.
+	players = _players.duplicate()
 	for player in players:
-		var player_ui := player_scene.instantiate() as BattlePlayerUI
-		players_container.add_child(player_ui)
-		player_ui.setup(player)
-		player_ui.pressed.connect(_on_battler_pressed.bind(player))
-		player_uis[player] = player_ui
+		add_player_ui(player)
+
+func add_player_ui(player: Player) -> void:
+	var player_ui := player_scene.instantiate() as BattlePlayerUI
+	players_container.add_child(player_ui)
+	player_ui.setup(player)
+	player_ui.pressed.connect(_on_battler_pressed.bind(player))
+	player_uis[player] = player_ui
+
+func replace_player(old: Player, member: Player) -> void:
+	players[players.find(old)] = member
+	var old_ui := player_uis[old]
+	add_player_ui(member)
+	players_container.move_child(player_uis[member], old_ui.get_index())
+	player_uis.erase(old)
+	old_ui.queue_free()
+
+func set_active(battler: Battler) -> void:
+	for player in player_uis:
+		player_uis[player].set_active(player == battler)
 
 # --- Events ---
 func play(events: Array[BattleEvent]) -> void:
 	for i in events.size():
 		var event := events[i]
+		if event.type == BattleEvent.Type.SWAPPED:
+			replace_player(event.other, event.battler)
 		if player_uis.has(event.battler):
 			player_uis[event.battler].update_values(event)
 		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]))
@@ -89,25 +109,31 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 		view.revive()
 	match event.type:
 		BattleEvent.Type.BATTLE_STARTED:
+			stage.play_entrances()
 			await show_message(tr("Enemies appeared!"), 1.2)
+			stage.camera.show_all()
 		BattleEvent.Type.TURN_STARTED:
 			messenger.hide()
 			turn_list.show_order(event.battler, event.turn_order)
 			view.set_defending(false)
-			for player in player_uis:
-				player_uis[player].set_active(player == event.battler)
+			set_active(event.battler)
+		BattleEvent.Type.SWAPPED:
+			turn_list.show_order(event.battler, event.turn_order)
+			set_active(event.battler)
+			show_message(tr("%s takes the place of %s.") % [battler_name, event.other.name])
+			await stage.swap(event.other, event.battler)
 		BattleEvent.Type.TURN_SKIPPED:
 			await show_message(tr("%s can't act.") % battler_name, 1.0)
 		BattleEvent.Type.ACTION_STARTED:
 			await play_action(event.action)
 		BattleEvent.Type.MISSED:
 			show_text(tr("Miss"), view)
+			view.dodge()
 			await wait(STAGGER if has_twin else 0.6)
 		BattleEvent.Type.DAMAGED:
 			show_value(view, event.amount, false, event.is_critical)
 			stage.play_vfx(VFXManager.vfx_bank_battle.bank["hit"], view)
-			stage.camera.shake(0.12 if event.is_critical else 0.04)
-			view.play_hit()
+			stage.play_impact(stage.get_view(current_action.actor) if current_action else null, view, event.is_critical)
 			await wait(STAGGER if has_twin else 0.6)
 		BattleEvent.Type.HEALED:
 			show_value(view, event.amount, true)
@@ -164,8 +190,10 @@ func play_action(action: BattleAction) -> void:
 	elif action is BattleActionItem:
 		vfx = action.item.vfx
 	if vfx:
-		for target in action.targets:
-			stage.play_vfx(vfx, stage.get_view(target))
+		var targets := stage.get_views(action.targets)
+		await stage.throw_projectiles(vfx, stage.get_view(action.actor), targets)
+		for target in targets:
+			stage.play_vfx(vfx, target)
 
 func get_targets_label(action: BattleAction) -> String:
 	if action.targets.size() == 1:
@@ -193,10 +221,12 @@ func show_value(view: BattlerView3D, value: int, is_heal: bool, is_critical: boo
 func show_text(text: String, view: BattlerView3D) -> void:
 	add_label(view).setup_text(text)
 
+func get_label_position(view: BattlerView3D) -> Vector2:
+	return get_global_transform().affine_inverse() * stage.get_screen_position(view.get_top_position())
+
 func add_label(view: BattlerView3D) -> DamageLabel:
 	var label := damage_label_scene.instantiate() as DamageLabel
-	add_child(label)
-	label.position = get_global_transform().affine_inverse() * stage.get_screen_position(view.get_top_position())
+	label.follow(self, get_label_position.bind(view))
 	return label
 
 ## The tween belongs to this node, so nothing continues after the battle is removed.
@@ -237,16 +267,23 @@ func open_menu(menu: Step) -> void:
 	else:
 		action_menu.open(get_menu_actions(menu))
 
+func get_fight_buttons() -> Array[Button]:
+	return [attack_button, defend_button, skills_button, items_button, swap_button, escape_button]
+
 func set_fight_menu_enabled(is_enabled: bool) -> void:
-	for button: Button in [attack_button, defend_button, skills_button, items_button, escape_button]:
+	for button: Button in get_fight_buttons():
 		button.focus_mode = Control.FOCUS_ALL if is_enabled else Control.FOCUS_NONE
 		button.disabled = not is_enabled
+	swap_button.visible = not GameManager.party.reserve.is_empty()
 	if is_enabled:
+		swap_button.disabled = get_menu_actions(Step.PARTY).is_empty()
 		skills_button.disabled = get_menu_actions(Step.SKILLS).is_empty()
 		items_button.disabled = get_menu_actions(Step.ITEMS).is_empty()
 		escape_button.disabled = find_action(BattleActionEscape) == null
 
 func get_menu_actions(menu: Step) -> Array[BattleAction]:
+	if menu == Step.PARTY:
+		return request.actions.filter(func(action: BattleAction): return action is BattleActionSwap)
 	if menu == Step.SKILLS:
 		return request.actions.filter(func(action: BattleAction): return action is BattleActionSkill)
 	return request.actions.filter(func(action: BattleAction): return action is BattleActionItem)
@@ -265,7 +302,7 @@ func preview(action: BattleAction, targets: Array[Battler] = []) -> void:
 ## Returns the action with the chosen targets, or null when the player went back.
 func ask_targets(action: BattleAction) -> BattleAction:
 	var groups := request.get_target_groups(action)
-	if action is BattleActionDefend or action is BattleActionEscape:
+	if action is BattleActionDefend or action is BattleActionEscape or action is BattleActionSwap:
 		return action
 	set_fight_menu_enabled(false)
 	action_menu.hide()

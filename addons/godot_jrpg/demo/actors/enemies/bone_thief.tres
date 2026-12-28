@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://b2vjjlqqoeku"]
 
-[ext_resource type="Script" uid="uid://c0cnc6567nkft" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_dumb.gd" id="1_ycrtb"]
+[ext_resource type="Script" uid="uid://chhvgev4sr86g" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_tactics.gd" id="1_ycrtb"]
 [ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_xo4gi"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_nks8l"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="4_xnjud"]
@@ -14,9 +14,20 @@
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="12_7vvkq"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="13_ro2nm"]
 [ext_resource type="PackedScene" uid="uid://b2uknhru5t25" path="res://addons/godot_jrpg/demo/characters/skeleton_rogue.tscn" id="14_45ix6"]
+[ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+
+[sub_resource type="Resource" id="tactic_0"]
+script = ExtResource("tactic")
+weight = 7
+target = 1
+
+[sub_resource type="Resource" id="tactic_1"]
+script = ExtResource("tactic")
+weight = 3
 
 [sub_resource type="Resource" id="Resource_dnlie"]
 script = ExtResource("1_ycrtb")
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1")])
 
 [sub_resource type="Resource" id="Resource_x6ra1"]
 script = ExtResource("2_xo4gi")

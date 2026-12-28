@@ -6,6 +6,10 @@
 [node name="Barbarian" type="Node3D"]
 script = ExtResource("1")
 attack_moment = 0.8
+other_moments = Dictionary[StringName, float]({
+&"attack_2": 0.45,
+&"spin": 1.0
+})
 
 [node name="Model" parent="." instance=ExtResource("2")]
 scale = Vector3(0.75, 0.75, 0.75)

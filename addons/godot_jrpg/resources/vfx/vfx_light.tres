@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="VFX" format=3 uid="uid://bsou7k5yv4bs"]
+
+[ext_resource type="Script" uid="uid://diobl2lg54y6d" path="res://addons/godot_jrpg/resources/vfx/vfx.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://b1f46wpyrn6l" path="res://addons/godot_jrpg/nodes/vfx/vfx_light.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+vfx_node = ExtResource("2")

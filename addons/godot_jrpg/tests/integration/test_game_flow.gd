@@ -124,6 +124,26 @@ func test_running_away_returns_to_the_map() -> void:
 	check_eq(GameManager.party.money, money, "money")
 	check(GameManager.can_act, "the player can act")
 
+func test_changing_places_in_battle() -> void:
+	if not await start_game(): return
+	var battle := await start_battle(make_settings(1))
+	if battle == null: return
+	var ui := get_ui(battle)
+	var waiting := GameManager.party.reserve[0]
+	var order := GameManager.party.players.duplicate()
+	check(await wait_until(func(): return ui.request != null, 20.0), "a turn of the party")
+	var old := ui.request.actor
+	ui.swap_button.pressed.emit()
+	check(ui.action_menu.visible, "the ones who wait")
+	press("ui_accept")
+	check(await wait_until(func(): return ui.request != null and ui.request.actor == waiting, 20.0), "the new one chooses in the same turn")
+	check(ui.player_uis.has(waiting) and not ui.player_uis.has(old) and ui.player_uis.size() == order.size(), "the panel shows who fights")
+	check(battle.stage.views.has(waiting) and not battle.stage.views.has(old), "and the stage too")
+	check(ui.swap_button.disabled, "once per turn")
+	play_battle(battle)
+	check(await wait_until(func(): return find_battle() == null, 20.0), "the battle ends")
+	check_eq(GameManager.party.players, order, "the party is as before")
+
 func test_progress_survives_save_and_load() -> void:
 	if not await start_game(): return
 	var battle := await start_battle(make_settings(1))

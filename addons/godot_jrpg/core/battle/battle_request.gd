@@ -14,6 +14,8 @@ var foes: Array[Battler] = []
 ## Everything the actor knows, even what it can't do now. See [method BattleAction.can_use].
 var actions: Array[BattleAction] = []
 var turn_number: int = 0
+## What the actor already did in this battle.
+var history: Array[BattleAction] = []
 ## Use this for every random choice, so a battle can be repeated.
 var rng: RandomNumberGenerator
 var presenter: BattlePresenter
@@ -21,6 +23,10 @@ var scheduler: TurnScheduler
 
 func get_legal_actions() -> Array[BattleAction]:
 	return actions.filter(func(action: BattleAction): return action.can_use() and not get_target_groups(action).is_empty())
+
+## How many times the actor did the same action, to anyone.
+func count_uses(action: BattleAction) -> int:
+	return history.filter(func(done: BattleAction): return done.is_same_as(action)).size()
 
 func get_alive(battlers: Array[Battler]) -> Array[Battler]:
 	return battlers.filter(func(battler: Battler): return battler.is_alive())

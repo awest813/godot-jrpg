@@ -16,6 +16,10 @@ class PlayerBrain extends Brain:
 
 	func get_action(request: BattleRequest) -> BattleAction:
 		var actions := request.get_legal_actions()
+		if request.actor.current_hp < request.actor.get_max_hp() * 0.4:
+			for action in actions:
+				if action is BattleActionSwap and action.member.current_hp > action.member.get_max_hp() * 0.6:
+					return action.with_targets(request.get_target_groups(action)[0])
 		for ally in request.allies:
 			if ally.is_alive() and ally.current_hp < ally.get_max_hp() * 0.4:
 				for action in actions:
@@ -45,7 +49,7 @@ func _ready() -> void:
 	await wait(0.5)
 	await press("ui_accept")
 	await wait_until(func(): return director.current_scene is Map3D)
-	for player in GameManager.party.players:
+	for player in GameManager.party.get_members():
 		var controller := PlayerNPCController.new()
 		controller.brain = PlayerBrain.new()
 		player.controller = controller
@@ -80,8 +84,10 @@ func play_ruins() -> void:
 	await use(4.1, 12.4)
 	await use(0, 13.65)
 	expect(GameManager.party.players[0].current_hp == GameManager.party.players[0].get_max_hp(), "the crystal heals")
-	await walk([[2.4, 10.5], [0, 8.5], [0, 0], [0, -6], [5.5, -10.5]])
+	# It meets the guards on purpose: they would come after the crystal otherwise.
+	await walk([[2.4, 10.5], [0, 8.5], [0, 0], [0, -6], [-3, -7.5], [5.5, -10.5]])
 	await use(8.1, -12)
+	await use(-5.5, -14)
 	await walk([[0, -12], [0, -18]])
 	await wait_until(func(): return not director.current_scene is Map3D)
 	expect(GameManager.get_switch("king_defeated"), "the king is defeated")
@@ -146,7 +152,8 @@ func wait_for_control() -> void:
 		if is_in_battle and not was_in_battle:
 			release_moves()
 			battle_count += 1
-			say("Battle %d" % battle_count)
+			var members := GameManager.party.get_members().map(func(player: Player): return "%s Lv %d %d/%d" % [player.name, player.level, player.current_hp, player.get_max_hp()])
+			say("Battle %d: %s" % [battle_count, ", ".join(members)])
 		was_in_battle = is_in_battle
 		if director.current_scene is GameOver:
 			fail("the party lost")

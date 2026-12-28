@@ -62,9 +62,11 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - **`BattleRequest`** — given to a controller to choose: `get_legal_actions()`, `get_target_groups(action)`, `preview(count, action, targets)`.
 - **`BattleAction`** subclasses — `perform(engine)` does it; `forecast()` tells the preview what it does to the turn order.
 - **`CTBScheduler`** — turns as in FFX: the wait is the delay (from speed, haste and slow) times the action's `rank`. The preview runs the same code on copies (`Battler.create_draft()`), so an effect that changes speed, status or turns needs a `forecast()`.
+- **`BattleActionSwap`** — a member of `Party.reserve` takes the actor's place and acts in the same turn. It changes `engine.players`, never the party. `engine.fought` has everyone who took part.
 - **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
 
 - **`BattleStage3D`** (`nodes/battle/stage/`) — a scene with the scenery and the places of both sides, set in `BattleSettings.stage`. It has a `BattlerView3D` per battler and a `BattleCamera3D`. The map leaves the tree during a battle.
+- A `Skill` has the look of its action: `animation` (any name of the model; a missing one falls back to `attack` or `cast`), `is_melee` and `vfx`, which can have a `projectile`.
 
 The engine calls `add_event()` for each change. The UI must read the values from the event, not from the battler, which may be ahead. Random choices use only `engine.rng` / `request.rng`, so a seed repeats a battle.
 
@@ -106,7 +108,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 `BattlerController.choose(request)` returns the action of a battler:
 - `PlayerManualController` — asks the presenter.
-- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. Brains: `BrainDumb`, `BrainRandom`, `BrainSkills`.
+- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. Brains: `BrainDumb`, `BrainRandom`, `BrainSkills`, and `BrainTactics`, a list of `Tactic`s (what, to whom, when, how often). `Effect.is_useful(target)` keeps a tactic from wasting a turn: override it in a new effect.
 
 ### Maps, events and commands
 

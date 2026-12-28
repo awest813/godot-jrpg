@@ -122,6 +122,10 @@ func check_battler(battler: Resource) -> void:
 	var controller: Resource = battler.get("controller")
 	if JRPGLibrary.has_property(controller, "brain") and controller.get("brain") == null:
 		add(Severity.ERROR, "The controller has no brain, so it can't choose")
+	elif JRPGLibrary.has_property(controller, "brain") and JRPGLibrary.is_a(controller.get("brain"), &"BrainTactics"):
+		for tactic: Resource in controller.get("brain").get("tactics"):
+			if tactic and tactic.get("kind") == 1 and not (battler.get("skills") as Array).has(tactic.get("skill")):
+				add(Severity.ERROR, "A tactic uses a skill that the battler doesn't know: %s" % JRPGLibrary.get_title(tactic.get("skill")))
 	if JRPGLibrary.is_a(battler, &"Player") and battler.get("player_class") == null:
 		add(Severity.WARNING, "Without a class, levels don't make this character stronger")
 	var visual: PackedScene = battler.get("visual")

@@ -17,6 +17,9 @@ const WORDS: Dictionary[StringName, Array] = {
 	&"hit": ["hit", "hurt", "damage"],
 	&"defend": ["defend", "block", "guard"],
 	&"ko": ["ko", "death", "die", "dead", "defeat"],
+	&"block": ["block_hit"],
+	&"dodge": ["dodge", "evade"],
+	&"get_up": ["get_up", "standup", "stand_up"],
 	&"victory": ["victory", "win", "cheer", "celebrate", "dance"],
 }
 

@@ -23,4 +23,5 @@ ExtResource("4_acec8"): 1
 script = ExtResource("11_6dbsc")
 players = Array[ExtResource("6_kopbf")]([ExtResource("7_5bond"), ExtResource("8_4w6n2"), ExtResource("9_0yw5w"), ExtResource("10_e27bt")])
 inventory = SubResource("Resource_0orlc")
+max_active = 3
 money = 50

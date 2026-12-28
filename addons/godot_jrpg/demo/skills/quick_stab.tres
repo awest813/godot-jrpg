@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_6mocu"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_526dd"]
 [ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_u5let"]
-[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_3ypwx"]
 
 [sub_resource type="Resource" id="Resource_coujd"]
 script = ExtResource("2_brqhw")
@@ -33,5 +32,6 @@ effects = SubResource("Resource_jopn0")
 targets = SubResource("Resource_ds3rw")
 message = "Quick Stab"
 mp_cost = 5
-vfx = ExtResource("8_3ypwx")
 rank = 1
+animation = &"stab"
+is_melee = true

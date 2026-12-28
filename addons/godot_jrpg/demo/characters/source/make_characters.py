@@ -22,17 +22,24 @@ ANIMATIONS = {
     "idle": "Idle", "walk": "Walking_A", "run": "Running_A", "attack": "1H_Melee_Attack_Slice_Diagonal",
     "cast": "Spellcast_Shoot", "item": "Use_Item", "hit": "Hit_A", "defend": "Blocking", "ko": "Death_A", "victory": "Cheer",
 }
+# Only for the ones who fight.
+BATTLE = {"attack_2": "1H_Melee_Attack_Slice_Horizontal", "block": "Block_Hit", "dodge": "Dodge_Backward",
+          "get_up": "Lie_StandUp", "cast_long": "Spellcast_Long"}
 LOOPS = {"idle", "battle_idle", "walk", "run", "defend", "victory"}
-SKELETON = {"walk": "Walking_D_Skeletons", "battle_idle": "Idle_Combat", "ko": "Death_C_Skeletons"}
+SKELETON = BATTLE | {"entrance": "Skeletons_Awaken_Standing", "walk": "Walking_D_Skeletons", "battle_idle": "Idle_Combat", "ko": "Death_C_Skeletons"}
 TEXTURE_SIZE = 512
 
 # name: (file, texture, parts to remove, weapons to add, animations to replace)
 HEROES = {
-    "knight": ("Knight", "knight", ["1H_Sword_Offhand", "2H_Sword", "Badge_Shield", "Rectangle_Shield", "Spike_Shield"], {}),
+    "knight": ("Knight", "knight", ["1H_Sword_Offhand", "2H_Sword", "Badge_Shield", "Rectangle_Shield", "Spike_Shield"],
+               BATTLE | {"bash": "Block_Attack"}),
     "barbarian": ("Barbarian", "barbarian", ["1H_Axe", "1H_Axe_Offhand", "Barbarian_Round_Shield", "Mug"],
-                  {"attack": "2H_Melee_Attack_Chop", "battle_idle": "2H_Melee_Idle"}),
-    "mage": ("Mage", "mage", ["1H_Wand", "Spellbook", "Spellbook_open"], {"attack": "1H_Melee_Attack_Chop"}),
-    "rogue": ("Rogue", "rogue", ["1H_Crossbow", "2H_Crossbow", "Throwable"], {"attack": "Dualwield_Melee_Attack_Slice"}),
+                  BATTLE | {"attack": "2H_Melee_Attack_Chop", "attack_2": "2H_Melee_Attack_Slice", "spin": "2H_Melee_Attack_Spin",
+                            "battle_idle": "2H_Melee_Idle"}),
+    "mage": ("Mage", "mage", ["1H_Wand", "Spellbook", "Spellbook_open"], BATTLE | {"attack": "1H_Melee_Attack_Chop"}),
+    "rogue": ("Rogue", "rogue", ["1H_Crossbow", "2H_Crossbow", "Throwable"],
+              BATTLE | {"attack": "Dualwield_Melee_Attack_Slice", "attack_2": "Dualwield_Melee_Attack_Chop",
+                        "stab": "Dualwield_Melee_Attack_Stab"}),
     # Without weapons, for the people of the town.
     "traveler": ("Rogue_Hooded", "rogue", ["1H_Crossbow", "2H_Crossbow", "Throwable", "Knife", "Knife_Offhand"], {}),
     "villager": ("Barbarian", "barbarian", ["1H_Axe", "1H_Axe_Offhand", "2H_Axe", "Barbarian_Round_Shield", "Barbarian_Hat",
@@ -42,10 +49,11 @@ HEROES = {
 SKELETONS = {
     "skeleton_minion": ("Skeleton_Minion", {"handslot.r": "Skeleton_Blade"}, {}),
     "skeleton_rogue": ("Skeleton_Rogue", {"handslot.r": "Skeleton_Blade", "handslot.l": "Skeleton_Blade"},
-                       {"attack": "Dualwield_Melee_Attack_Slice"}),
+                       {"attack": "Dualwield_Melee_Attack_Slice", "attack_2": "Dualwield_Melee_Attack_Chop"}),
     "skeleton_mage": ("Skeleton_Mage", {"handslot.r": "Skeleton_Staff"}, {"attack": "1H_Melee_Attack_Chop"}),
     "skeleton_warrior": ("Skeleton_Warrior", {"handslot.r": "Skeleton_Axe", "handslot.l": "Skeleton_Shield_Large_A"},
-                         {"attack": "1H_Melee_Attack_Chop"}),
+                         {"attack": "1H_Melee_Attack_Chop", "entrance": "Taunt", "taunt": "Taunt",
+                          "slam": "1H_Melee_Attack_Jump_Chop"}),
 }
 SIZES = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 COUNTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}

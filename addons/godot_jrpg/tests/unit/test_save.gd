@@ -77,7 +77,7 @@ func test_status_and_death() -> void:
 	check_eq(GameManager.party.players[2].current_hp, 0, "HP of the dead player")
 
 func test_party_members_and_order() -> void:
-	GameManager.party.players.remove_at(3)
+	GameManager.party.players.remove_at(2)
 	GameManager.party.players.reverse()
 	var expected := GameManager.party.players.map(func(player: Player): return player.name)
 	save_and_reload()

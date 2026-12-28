@@ -7,6 +7,9 @@
 script = ExtResource("1")
 attack_moment = 0.6
 height = 2.0
+other_moments = Dictionary[StringName, float]({
+&"cast_long": 1.6
+})
 
 [node name="Model" parent="." instance=ExtResource("2")]
 scale = Vector3(0.75, 0.75, 0.75)

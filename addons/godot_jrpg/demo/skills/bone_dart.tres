@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_tosrd"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_1018h"]
 [ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_g5rcn"]
-[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="8_68dqq"]
+[ext_resource type="Resource" uid="uid://bx11eo1nt725" path="res://addons/godot_jrpg/resources/vfx/vfx_bone.tres" id="8_68dqq"]
 
 [sub_resource type="Resource" id="Resource_2ha1u"]
 script = ExtResource("2_yy3q3")

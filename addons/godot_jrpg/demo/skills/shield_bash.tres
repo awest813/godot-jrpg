@@ -8,7 +8,6 @@
 [ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="6_sjuhv"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="7_2iw4b"]
 [ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="8_samms"]
-[ext_resource type="Resource" uid="uid://dcl8bbjqdrt6r" path="res://addons/godot_jrpg/resources/vfx/vfx_hit.tres" id="9_rkeu5"]
 
 [sub_resource type="Resource" id="Resource_tgalf"]
 script = ExtResource("2_rkk6h")
@@ -37,4 +36,5 @@ effects = SubResource("Resource_41uh2")
 targets = SubResource("Resource_7ejhc")
 message = "Shield Bash"
 mp_cost = 6
-vfx = ExtResource("9_rkeu5")
+animation = &"bash"
+is_melee = true

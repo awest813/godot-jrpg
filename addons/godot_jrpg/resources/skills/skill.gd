@@ -12,6 +12,11 @@ enum USED_ON {MAP, BATTLE, BOTH}
 @export var mp_cost: int
 ## Optional VFX played on each target when the skill is used in battle.
 @export var vfx: VFX
+## What the user does: the name of an animation of its character. Without it, a common one takes its place.
+@export_custom(PROPERTY_HINT_ENUM_SUGGESTION, "cast,cast_long,attack,attack_2,stab,spin,bash,slam,taunt")
+var animation: StringName = &"cast"
+## Runs to the target, as in an attack.
+@export var is_melee: bool = false
 ## How long the user waits for the next turn: 1 is very quick, 3 is a normal attack, 6 is twice that.
 @export_range(1, 10) var rank: int = 3
 

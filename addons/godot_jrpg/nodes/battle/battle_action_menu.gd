@@ -15,7 +15,7 @@ func open(actions: Array[BattleAction]) -> void:
 	for action in actions:
 		var button := action_button.instantiate() as Button
 		button.text = get_text(action)
-		button.icon = action.get_data().icon
+		button.icon = action.member.face if action is BattleActionSwap else action.get_data().icon
 		button.disabled = not action.can_use()
 		button.pressed.connect(action_chosen.emit.bind(action))
 		button.focus_entered.connect(action_focused.emit.bind(action))
@@ -26,4 +26,6 @@ func open(actions: Array[BattleAction]) -> void:
 func get_text(action: BattleAction) -> String:
 	if action is BattleActionSkill:
 		return "%s (%d MP)" % [tr(action.get_label()), action.skill.mp_cost]
+	if action is BattleActionSwap:
+		return tr("%s   HP %d/%d") % [action.get_label(), action.member.current_hp, action.member.get_max_hp()]
 	return "%s x%d" % [tr(action.get_label()), action.inventory.items[action.item]]

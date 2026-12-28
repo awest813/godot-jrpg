@@ -47,6 +47,15 @@ func end_turn(rank: int) -> void:
 		counters[current] += delays[current] * rank
 	current = null
 
+func replace(old: Battler, new: Battler) -> void:
+	battlers[battlers.find(old)] = new
+	counters[new] = counters[old]
+	delays[new] = get_delay(new)
+	counters.erase(old)
+	delays.erase(old)
+	if current == old:
+		current = new
+
 func refresh() -> void:
 	for battler in battlers:
 		if not read(battler).is_alive():
@@ -78,7 +87,7 @@ func preview(count: int, action: BattleAction = null, targets: Array[Battler] = 
 		return order
 	# The preview runs the same methods as the battle, on copies.
 	var fork := CTBScheduler.new([], rules)
-	fork.battlers = battlers
+	fork.battlers = battlers.duplicate()
 	fork.counters = counters.duplicate()
 	fork.delays = delays.duplicate()
 	fork.current = current

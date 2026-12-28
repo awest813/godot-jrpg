@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://bw0k0vwdrpdi"]
+
+[ext_resource type="Texture2D" uid="uid://ca17no4jdeecw" path="res://addons/godot_jrpg/assets/sprites/vfx/vfx-flare.png" id="flare"]
+[ext_resource type="Texture2D" uid="uid://bl6qv8l30sna3" path="res://addons/godot_jrpg/assets/sprites/vfx/soft_dot.png" id="dot"]
+
+[sub_resource type="Curve" id="fade"]
+_data = [Vector2(0, 1), 0.0, -0.4, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="fade_texture"]
+curve = SubResource("fade")
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.1), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow_texture"]
+curve = SubResource("grow")
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="shrink_texture"]
+curve = SubResource("shrink")
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="StandardMaterial3D" id="material_Core"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("flare")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="ParticleProcessMaterial" id="process_Core"]
+gravity = Vector3(0, 0, 0)
+scale_min = 1.9
+scale_max = 2.3
+scale_curve = SubResource("shrink_texture")
+color = Color(1, 0.7, 0.3, 1)
+alpha_curve = SubResource("fade_texture")
+
+[sub_resource type="StandardMaterial3D" id="material_Trail"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("dot")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="ParticleProcessMaterial" id="process_Trail"]
+emission_shape = 1
+emission_sphere_radius = 0.08
+gravity = Vector3(0, 0, 0)
+scale_min = 0.45
+scale_max = 0.7
+scale_curve = SubResource("shrink_texture")
+color = Color(1, 0.35, 0.05, 0.8)
+alpha_curve = SubResource("fade_texture")
+
+[node name="ProjectileFire" type="Node3D"]
+
+[node name="Core" type="GPUParticles3D" parent="."]
+material_override = SubResource("material_Core")
+amount = 3
+lifetime = 0.12
+process_material = SubResource("process_Core")
+draw_pass_1 = SubResource("quad")
+
+[node name="Trail" type="GPUParticles3D" parent="."]
+material_override = SubResource("material_Trail")
+amount = 28
+lifetime = 0.35
+process_material = SubResource("process_Trail")
+draw_pass_1 = SubResource("quad")

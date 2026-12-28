@@ -27,7 +27,10 @@ class CheckingPresenter extends HeadlessPresenter:
 				expected = []
 
 	func remember(request: BattleRequest, action: BattleAction) -> BattleAction:
-		expected = request.preview(12, action, action.targets)
+		# After a swap, the new one chooses in the same turn.
+		expected.clear()
+		if action is not BattleActionSwap:
+			expected = request.preview(12, action, action.targets)
 		return action
 
 ## Shared by both sides, so every choice of the battle is checked.
@@ -58,6 +61,8 @@ func play_battle(rng_seed: int, presenter: HeadlessPresenter) -> BattleEngine:
 		player.stats.speed.base_value = setup.randi_range(1, 40)
 		player.stats.attack.base_value = setup.randi_range(10, 200)
 		player.skills = get_all(SKILLS, "Skill")
+	if setup.randi_range(0, 1) == 0:
+		party.reserve.append(party.players.pop_back())
 	for item in get_all(ITEMS, "Item"):
 		party.inventory.items[item] = 5
 	# With a way out, a random party nearly always takes it before the end.

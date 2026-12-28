@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://be4an1ph6ljx"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_qa1q8"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_8w6tg"]
+[ext_resource type="Script" uid="uid://bqnn8fctbndnr" path="res://addons/godot_jrpg/resources/effects/effect_heal.gd" id="3_8gcco"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="4_h1ojy"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="5_k6a3f"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="6_jqasg"]
+[ext_resource type="Resource" uid="uid://bv2h6jk4bm5gq" path="res://addons/godot_jrpg/resources/vfx/vfx_heal.tres" id="7_js8p3"]
+
+[sub_resource type="Resource" id="Resource_qa1q8"]
+script = ExtResource("3_8gcco")
+amount = 45
+
+[sub_resource type="Resource" id="Resource_8w6tg"]
+script = ExtResource("4_h1ojy")
+entries = Array[ExtResource("1_qa1q8")]([SubResource("Resource_qa1q8")])
+
+[sub_resource type="Resource" id="Resource_8gcco"]
+script = ExtResource("6_jqasg")
+side = 1
+
+[resource]
+script = ExtResource("5_k6a3f")
+display_name = "Knit Bones"
+description = "Puts a companion together again."
+used_on = 1
+effects = SubResource("Resource_8w6tg")
+targets = SubResource("Resource_8gcco")
+message = "Knit Bones"
+mp_cost = 6
+vfx = ExtResource("7_js8p3")

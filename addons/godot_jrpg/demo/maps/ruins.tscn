@@ -107,6 +107,9 @@ commands = SubResource("r2")
 [node name="SavePoint" parent="Events" instance=ExtResource("e9")]
 position = Vector3(0, 0.45, 13.65)
 
+[node name="SavePoint2" parent="Events" instance=ExtResource("e9")]
+position = Vector3(-5.5, 0, -14)
+
 [node name="Foe1" parent="Events" instance=ExtResource("e11")]
 position = Vector3(0, 0, 1)
 settings = ExtResource("e10")

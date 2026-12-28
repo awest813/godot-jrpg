@@ -4,6 +4,8 @@ class_name BattlerView3D extends Node3D
 const RUN_SPEED := 9.0
 const FLASH_TIME := 0.28
 const DEATH_TIME := 0.9
+## How far a hit pushes the body, in metres.
+const RECOIL := 0.18
 
 var battler: Battler
 var visual: CharacterVisual3D
@@ -16,6 +18,9 @@ var pose: StringName = CharacterVisual3D.BATTLE_IDLE
 var is_down: bool = false
 var tint_tween: Tween
 var move_tween: Tween
+var recoil_tween: Tween
+var freeze_tween: Tween
+var attack_count: int = 0
 
 func setup(_battler: Battler, scene: PackedScene, model_scale: float = 1.0) -> void:
 	battler = _battler
@@ -56,29 +61,43 @@ func rest() -> void:
 		visual.play(get_pose())
 
 # --- Actions. Each one returns when it is time to show its effect. ---
-func start_attack(target: BattlerView3D) -> void:
-	face(target.global_position)
-	if not visual.is_ranged and target != self:
-		var way := target.global_position - global_position
-		var distance := way.length() - get_radius() - target.get_radius() - 0.35
+## The next one of its attacks.
+func get_attack() -> StringName:
+	attack_count += 1
+	return CharacterVisual3D.ATTACK_2 if attack_count % 2 == 0 and visual.has(CharacterVisual3D.ATTACK_2) else CharacterVisual3D.ATTACK
+
+## Runs to the targets and hits.
+func start_attack(targets: Array[BattlerView3D], animation: StringName = get_attack()) -> void:
+	var middle := Vector3.ZERO
+	var target_radius := 0.0
+	for target in targets:
+		middle += target.global_position / targets.size()
+		target_radius = maxf(target_radius, target.get_radius())
+	face(middle)
+	if not visual.is_ranged and not targets.has(self):
+		var way := middle - global_position
+		var distance := way.length() - get_radius() - target_radius - 0.35
 		if distance > 0.1:
 			visual.play(CharacterVisual3D.RUN, 1.4)
 			await move_to(global_position + way.normalized() * distance)
-	visual.play_once(CharacterVisual3D.ATTACK, get_pose())
-	await wait(visual.attack_moment)
+	visual.set_trails(true)
+	await start(animation if visual.has(animation) else CharacterVisual3D.ATTACK)
 
-func start_cast(target: BattlerView3D) -> void:
+func start_cast(target: BattlerView3D, animation: StringName = CharacterVisual3D.CAST) -> void:
 	face(target.global_position)
-	visual.play_once(CharacterVisual3D.CAST, get_pose())
-	await wait(visual.cast_moment)
+	await start(animation if visual.has(animation) else CharacterVisual3D.CAST)
 
 func start_item(target: BattlerView3D) -> void:
 	face(target.global_position)
-	visual.play_once(CharacterVisual3D.ITEM, get_pose())
-	await wait(visual.item_moment)
+	await start(CharacterVisual3D.ITEM)
+
+func start(animation: StringName) -> void:
+	visual.play_once(animation, get_pose())
+	await wait(visual.get_moment(animation))
 
 ## Goes back to its place.
 func finish_action() -> void:
+	visual.set_trails(false)
 	if is_down:
 		return
 	if global_position.distance_to(home) > 0.1:
@@ -109,17 +128,56 @@ func flee(distance: float = 6.0) -> void:
 	visual.play(CharacterVisual3D.RUN, 1.4)
 	await move_to(goal)
 
-# --- Reactions ---
-func play_hit() -> void:
-	flash(Color(1.0, 0.25, 0.2))
+## Someone who takes a place comes from behind.
+func arrive(distance: float = 4.0) -> void:
+	global_position -= Vector3.BACK.rotated(Vector3.UP, home_rotation) * distance
 	if not is_down:
-		visual.play_once(CharacterVisual3D.HIT, get_pose(), 0.05)
+		visual.play(CharacterVisual3D.RUN, 1.4)
+	await move_to(home)
+	rest()
+
+func play_entrance() -> void:
+	if not is_down:
+		visual.play_once(CharacterVisual3D.ENTRANCE, get_pose(), 0.0)
+
+# --- Reactions ---
+func play_hit(strength: float = 1.0) -> void:
+	var is_blocking := pose == CharacterVisual3D.DEFEND
+	flash(Color(0.7, 0.85, 1.0) if is_blocking else Color(1.0, 0.25, 0.2))
+	if is_down:
+		return
+	var animation := CharacterVisual3D.BLOCK if is_blocking and visual.has(CharacterVisual3D.BLOCK) else CharacterVisual3D.HIT
+	visual.play_once(animation, get_pose(), 0.05)
+	recoil(RECOIL * strength * (0.5 if is_blocking else 1.0))
+
+func dodge() -> void:
+	if not is_down:
+		visual.play_once(CharacterVisual3D.DODGE, get_pose(), 0.05)
+		recoil(0.7, 0.2)
+
+## Moves the body back for a moment. The battler keeps its place.
+func recoil(distance: float, hold: float = 0.0) -> void:
+	if recoil_tween:
+		recoil_tween.kill()
+	recoil_tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	recoil_tween.tween_property(visual, "position:z", -distance, 0.08).set_ease(Tween.EASE_OUT)
+	recoil_tween.tween_interval(hold)
+	recoil_tween.tween_property(visual, "position:z", 0.0, 0.25)
+
+## Stops for an instant, so a blow feels heavy.
+func freeze(seconds: float) -> void:
+	if freeze_tween:
+		freeze_tween.kill()
+	visual.set_frozen(true)
+	freeze_tween = create_tween()
+	freeze_tween.tween_interval(seconds)
+	freeze_tween.tween_callback(visual.set_frozen.bind(false))
 
 func flash(color: Color, time: float = FLASH_TIME) -> void:
 	if tint_tween:
 		tint_tween.kill()
 	tint_tween = create_tween()
-	tint_tween.tween_method(func(amount: float): visual.set_tint(Color(color, amount)), 0.75, 0.0, time)
+	tint_tween.tween_method(func(amount: float): visual.set_tint(Color(color, amount)), 0.6, 0.0, time)
 
 func set_defending(value: bool) -> void:
 	pose = CharacterVisual3D.DEFEND if value else CharacterVisual3D.BATTLE_IDLE
@@ -141,7 +199,8 @@ func revive() -> void:
 	is_down = false
 	show()
 	visual.set_fade(1.0)
-	rest()
+	if not visual.play_once(CharacterVisual3D.GET_UP, get_pose(), 0.1, 1.6):
+		rest()
 
 func celebrate() -> void:
 	if not is_down:

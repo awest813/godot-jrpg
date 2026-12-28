@@ -17,6 +17,9 @@ var current_target: Vector3
 var glide_position: Vector3
 var shake_strength: float = 0.0
 var time: float = 0.0
+## Degrees it is closer than usual, which soon go away.
+var punch_strength: float = 0.0
+@onready var normal_fov: float = fov
 
 func setup(party_center: Vector3, enemy_center: Vector3) -> void:
 	center = (party_center + enemy_center) / 2.0
@@ -31,6 +34,8 @@ func _process(delta: float) -> void:
 	glide_position = glide_position.lerp(shot_position, weight)
 	current_target = current_target.lerp(shot_target, weight)
 	shake_strength = move_toward(shake_strength, 0.0, delta * 0.8)
+	punch_strength = lerpf(punch_strength, 0.0, 1.0 - exp(-6.0 * delta))
+	fov = normal_fov - punch_strength
 	apply()
 
 func apply() -> void:
@@ -46,6 +51,10 @@ func cut() -> void:
 
 func shake(strength: float) -> void:
 	shake_strength = maxf(shake_strength, strength)
+
+## Jumps nearer for an instant.
+func punch(degrees: float) -> void:
+	punch_strength = maxf(punch_strength, degrees)
 
 func set_shot(from: Vector3, target: Vector3) -> void:
 	shot_position = from
@@ -81,6 +90,22 @@ func show_action(actor: Vector3, points: Array[Vector3]) -> void:
 		reach = maxf(reach, point.distance_to(middle))
 	var distance := 4.6 + reach * 1.05
 	set_shot(middle + side * distance * 0.6 - forward * distance * 0.8 + Vector3.UP * (2.3 + reach * 0.25), middle + Vector3.UP * 0.35)
+
+## A blow, from the outer side, so the attacker doesn't hide it. [param is_enemy] is about who receives it.
+func show_melee(points: Array[Vector3], is_enemy: bool) -> void:
+	var direction := forward if is_enemy else -forward
+	var middle := get_middle(points) - direction * 0.7
+	var width := 0.0
+	for point in points:
+		width = maxf(width, point.distance_to(middle))
+	var outer := side if (middle - center).dot(side) > -0.1 else -side
+	var distance := 4.0 + width * 0.9
+	set_shot(middle + outer * distance * 0.98 - direction * distance * 0.22 + Vector3.UP * (1.5 + width * 0.3), middle + Vector3.UP * 0.4)
+
+## The face of someone who prepares a great spell.
+func show_caster(point: Vector3, is_enemy: bool) -> void:
+	var direction := -forward if is_enemy else forward
+	set_shot(point + direction * 3.4 + side * 1.3 + Vector3.UP * 0.9, point + Vector3.UP * 1.15)
 
 ## The party after winning, from the front.
 func show_victory(points: Array[Vector3]) -> void:

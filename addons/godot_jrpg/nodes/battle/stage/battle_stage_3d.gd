@@ -38,6 +38,12 @@ func add_view(battler: Battler, center: Marker3D, slot: Vector3, model_scale: fl
 func get_view(battler: Battler) -> BattlerView3D:
 	return views.get(battler)
 
+func get_views(battlers: Array[Battler]) -> Array[BattlerView3D]:
+	var found: Array[BattlerView3D] = []
+	for battler in battlers:
+		found.append(views[battler])
+	return found
+
 func get_points(battlers: Array[Battler]) -> Array[Vector3]:
 	var points: Array[Vector3] = []
 	for battler in battlers:
@@ -85,18 +91,85 @@ func start_action(action: BattleAction) -> void:
 		return
 	if action is BattleActionEscape:
 		return
-	var target := get_view(action.targets[0])
-	camera.show_action(target.global_position if action is BattleActionAttack else view.global_position, get_points(action.targets))
-	if action is BattleActionAttack:
-		await view.start_attack(target)
-	elif action is BattleActionItem:
-		await view.start_item(target)
+	var skill: Skill = action.skill if action is BattleActionSkill else null
+	var targets := get_views(action.targets)
+	var points := get_points(action.targets)
+	if action is BattleActionAttack or skill and skill.is_melee:
+		camera.show_melee(points, action.targets[0] is Enemy)
+		await view.start_attack(targets, skill.animation if skill else view.get_attack())
+		return
+	var is_great := skill and skill.animation == CharacterVisual3D.CAST_LONG
+	if is_great:
+		camera.show_caster(view.global_position, action.actor is Enemy)
+		camera.cut()
 	else:
-		await view.start_cast(target)
+		camera.show_action(view.global_position, points)
+	if action is BattleActionItem:
+		await view.start_item(targets[0])
+	else:
+		await view.start_cast(targets[0], skill.animation)
+	if is_great:
+		camera.show_targets(points, action.targets[0] is Enemy)
+		camera.cut()
 
 func finish_action(action: BattleAction) -> void:
 	await get_view(action.actor).finish_action()
 	camera.show_all()
+
+## Sends the projectile of an effect from the actor to each target. Returns when they arrive.
+func throw_projectiles(vfx: VFX, from: BattlerView3D, targets: Array[BattlerView3D]) -> void:
+	targets = targets.filter(func(target: BattlerView3D): return target != from)
+	if vfx.projectile == null or targets.is_empty():
+		return
+	var points: Array[Vector3] = []
+	points.assign(targets.map(func(target: BattlerView3D): return target.global_position))
+	camera.show_targets(points, targets[0].battler is Enemy)
+	var tween := create_tween().set_parallel()
+	for target in targets:
+		var projectile := vfx.projectile.instantiate() as Node3D
+		add_child(projectile)
+		var start := from.get_hit_position() + from.global_basis.z * (from.get_radius() + 0.3)
+		var goal := target.get_hit_position()
+		projectile.look_at_from_position(start, goal)
+		var time := start.distance_to(goal) / vfx.projectile_speed
+		tween.tween_property(projectile, "global_position", goal, time)
+		tween.tween_callback(projectile.queue_free).set_delay(time)
+	await tween.finished
+
+## [param member] runs in while [param old] runs out.
+func swap(old: Battler, member: Battler) -> void:
+	var old_view := views[old]
+	views.erase(old)
+	var view := BattlerView3D.new()
+	add_child(view)
+	view.global_transform = Transform3D(Basis(Vector3.UP, old_view.home_rotation), old_view.home)
+	view.setup(member, member.visual if member.visual else fallback_visual)
+	views[member] = view
+	camera.show_all()
+	leave(old_view)
+	await view.arrive()
+
+func leave(view: BattlerView3D) -> void:
+	await view.flee()
+	view.queue_free()
+
+func play_entrances() -> void:
+	var enemies: Array[Battler] = []
+	enemies.assign(views.keys().filter(func(battler: Battler): return battler is Enemy))
+	for enemy in enemies:
+		views[enemy].play_entrance()
+	camera.show_targets(get_points(enemies), true)
+	camera.cut()
+
+## A blow: both stop for an instant.
+func play_impact(actor: BattlerView3D, target: BattlerView3D, is_critical: bool) -> void:
+	target.play_hit(2.5 if is_critical else 1.0)
+	target.freeze(0.14 if is_critical else 0.06)
+	if actor and actor != target:
+		actor.freeze(0.14 if is_critical else 0.06)
+	camera.shake(0.12 if is_critical else 0.04)
+	if is_critical:
+		camera.punch(9.0)
 
 func play_vfx(vfx: VFX, view: BattlerView3D) -> void:
 	if vfx.target_flash:
@@ -107,7 +180,9 @@ func play_vfx(vfx: VFX, view: BattlerView3D) -> void:
 		return
 	var effect := vfx.vfx_node.instantiate()
 	add_child(effect)
-	effect.global_position = view.get_hit_position()
+	# In front of the body, not inside it.
+	var point := view.get_hit_position()
+	effect.global_position = point + point.direction_to(camera.global_position) * view.get_radius()
 	var lifetime := 0.1
 	for particles: GPUParticles3D in effect.find_children("*", "GPUParticles3D", true, false):
 		particles.emitting = true

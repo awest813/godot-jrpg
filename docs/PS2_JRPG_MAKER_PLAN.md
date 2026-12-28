@@ -176,7 +176,7 @@ Presentation    BattleStage3D, BattlerView3D, camera, HUD   |  HeadlessPresenter
   updates while the player is still hovering over a choice.
 - Statuses and buffs count down on the **affected battler's own turns**, replacing the round upkeep. Defend
   lasts until that battler's next turn.
-- Swapping party members mid-battle fits this model and is planned for M4.
+- Swapping party members mid-battle works as in FFX: the new one acts in the same turn.
 - The delay calculation is a `Formula`, like the existing damage formulas, so creators can tune it.
 - Ties break by a fixed rule (speed, then party before enemies, then slot) to keep seeded battles repeatable.
 
@@ -282,6 +282,11 @@ animated characters, escaping from battles. Missing: the rest of the second line
 
 - Commands: switches and variables, if/else, choices, loops, call common event, move route, transfer, camera,
   give item/money, party change, shop, inn, animation, wait.
+**Done so far:** escape, chests, shops, inns, party changes, settings and graphics presets, enemy tactics with
+conditions, party swap in battle, and livelier battles: skill animations, projectiles, elemental effects, weapon
+trails, hit stop, recoil, dodge, block, entrances and close-ups. **Left:** random encounters, quest log, followers,
+localisation, and the rest of section 2.3.
+
 - Section 2.3 features, enemy skill AI with conditions, escape, revive, random encounters, chests, quest log,
   party followers, mid-battle party swap, graphics presets, settings menu, localisation of all text.
 - **Done when:** the slice can be rebuilt with commands and data only, with no custom script.
@@ -339,7 +344,9 @@ check that separately.
 | [Resources as Sheets](https://github.com/don-tnowe/godot-resources-as-sheets-plugin) (Godot 4.4) | **M4-M5: optional editor addon** | Bulk edit `.tres` files as a table, with undo. Covers balancing work, so our database screens can focus on guided editing |
 | [FuncGodot](https://github.com/func-godot/func_godot_plugin) | **M1/M5: optional level building** | Builds Godot scenes from TrenchBroom maps, with collision and entities. Suits low-poly towns and dungeons, but creators need a second program |
 | [Cyclops Level Builder](https://github.com/blackears/cyclopsLevelBuilder) | **M1/M5: optional level building** | Blocks out levels inside the Godot editor. The current version targets Godot 4.8, so pin an older one |
-| [3D Turn-Based Combat](https://github.com/Cute-Fame-Studio/3D-TurnBasedCombat) (Godot 4.6) | Reference only | 3D battlers with animation states. Fixed turn rotation in one 1,200-line manager, so not a base |
+| [3D Turn-Based Combat](https://github.com/Cute-Fame-Studio/3D-TurnBasedCombat) (Godot 4.6) | Reference only | Looked at again for enemy AI: aggressive and defensive types became the conditions of `Tactic`. 3D battlers with animation states. Fixed turn rotation in one 1,200-line manager, so not a base |
+| [Utility AI](https://github.com/Pennycook/godot-utility-ai) (Godot 4) | M4: idea used, no code copied | Scores what the situation allows. `BrainTactics` does it with weights that a creator can read |
+| [GPUTrail](https://github.com/celyk/GPUTrail) (Godot 4) | M4: idea used, no code copied | Smooth ribbons behind a weapon. It uses one particle per frame; ours is a small mesh that also works at 30 fps |
 
 Looked at and rejected:
 

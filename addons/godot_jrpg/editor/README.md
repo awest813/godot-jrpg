@@ -26,6 +26,10 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - `(*)` marks what is not saved. **Save**, or Ctrl+S, saves everything. Ctrl+Z works.
 - New things go next to the others of their type, or to `res://game/`. Don't put yours in `addons/`: an update would
   replace them.
+- **How an enemy thinks** is its *Controller > Brain*. `BrainTactics` is a list: attack, defend or use a skill, on whom
+  (the weakest, the next to act...), when (its HP, the target's HP, from turn 3, every 4 turns) and how often. *Is Urgent*
+  goes before the rest. A tactic that would do nothing, like healing who is well, is skipped.
+- **How a skill looks**: *Animation*, *Is Melee* (runs to the target) and *Vfx*, which can have a *Projectile*.
 - **Import character** makes a character from a 3D model (`.glb`, `.gltf`, `.fbx`), which must already be in the project.
   It guesses the animations by their names, sets the height, and changes the materials for the PS2 ones.
 - **Check the project** finds exits to nowhere, battles without enemies, missing files, animations and dialogue parts,

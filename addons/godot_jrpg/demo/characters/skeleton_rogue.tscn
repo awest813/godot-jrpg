@@ -6,6 +6,9 @@
 [node name="SkeletonRogue" type="Node3D"]
 script = ExtResource("1")
 attack_moment = 0.6
+other_moments = Dictionary[StringName, float]({
+&"attack_2": 0.6
+})
 
 [node name="Model" parent="." instance=ExtResource("2")]
 scale = Vector3(0.75, 0.75, 0.75)

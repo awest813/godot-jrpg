@@ -32,6 +32,11 @@ var current_battler: Battler
 var turn_number: int = 0
 var can_escape: bool = true
 var failed_escapes: int = 0
+## Everyone who was in the battle, also the ones who left their place. They get all the XP.
+var fought: Array[Player] = []
+var has_swapped: bool = false
+## What each battler did.
+var history: Dictionary[Battler, Array] = {}
 var result: Result = Result.NONE
 ## Ends the battle in a draw after this many turns. 0 means never. Useful for simulations.
 var max_turns: int = 0
@@ -52,6 +57,7 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 
 	can_escape = settings.can_escape and rules.escape_chance_formula != null
 	players.assign(party.players)
+	fought.assign(party.players)
 	for enemy_settings in settings.enemies:
 		var enemy: Enemy = enemy_settings.enemy.create_runtime_copy()
 		enemy.fill_up()
@@ -92,6 +98,7 @@ func run() -> Result:
 func take_turn() -> void:
 	current_battler = scheduler.advance()
 	turn_number += 1
+	has_swapped = false
 	for status in current_battler.begin_turn():
 		add_event(BattleEvent.Type.STATUS_REMOVED, current_battler).status = status
 	scheduler.refresh()
@@ -101,10 +108,15 @@ func take_turn() -> void:
 
 	var rank := rules.default_rank
 	var action := await choose_action()
+	while action is BattleActionSwap:
+		action.perform(self)
+		await present()
+		action = await choose_action()
 	if action:
 		rank = action.get_rank(rules)
 		add_event(BattleEvent.Type.ACTION_STARTED, current_battler).action = action
 		action.perform(self)
+		history.get_or_add(current_battler, []).append(action)
 	else:
 		add_event(BattleEvent.Type.TURN_SKIPPED, current_battler)
 
@@ -156,6 +168,7 @@ func make_request(actor: Battler) -> BattleRequest:
 	request.turn_number = turn_number
 	request.rng = rng
 	request.presenter = presenter
+	request.history.assign(history.get(actor, []))
 	request.scheduler = scheduler
 
 	request.actions = [BattleActionAttack.new(actor), BattleActionDefend.new(actor)]
@@ -168,6 +181,10 @@ func make_request(actor: Battler) -> BattleRequest:
 				request.actions.append(BattleActionItem.new(actor, item, party.inventory))
 		if can_escape:
 			request.actions.append(BattleActionEscape.new(actor))
+		if not has_swapped:
+			for member in party.get_members():
+				if member not in players and member.is_alive():
+					request.actions.append(BattleActionSwap.new(actor, member))
 	return request
 
 func check_result() -> void:
@@ -180,12 +197,12 @@ func check_result() -> void:
 
 func finish() -> void:
 	add_event(BattleEvent.Type.BATTLE_ENDED).result = result
-	for player in players:
+	for player in fought:
 		player.end_battle()
 	if result == Result.VICTORY:
 		give_rewards()
 	if rules.fallen_recover and result in [Result.VICTORY, Result.ESCAPED]:
-		for player in players:
+		for player in fought:
 			player.recover()
 
 func give_rewards() -> void:
@@ -204,15 +221,15 @@ func give_rewards() -> void:
 		add_event(BattleEvent.Type.MONEY_EARNED).amount = money
 	if xp > 0:
 		add_event(BattleEvent.Type.XP_EARNED).amount = xp
-		for player in players:
+		for player in fought:
 			if player.trait_aggregator.has_trait_no_xp():
 				continue
 			var old_level := player.level
 			player.add_xp(xp)
 			if player.level > old_level:
 				add_event(BattleEvent.Type.LEVELED_UP, player).amount = player.level
-	for player in party.reserve:
-		if not player.trait_aggregator.has_trait_no_xp():
+	for player in party.get_members():
+		if player not in fought and not player.trait_aggregator.has_trait_no_xp():
 			player.add_xp(roundi(xp * rules.reserve_xp_rate))
 	for item in found:
 		party.inventory.add_item(item)
@@ -247,6 +264,22 @@ func damage(target: Battler, amount: int) -> void:
 	if target.current_hp <= 0:
 		target.die()
 		add_event(BattleEvent.Type.DIED, target)
+
+## [param member] takes the place of the current battler. The party on the map stays as it was.
+func swap(member: Player) -> void:
+	var old := current_battler as Player
+	has_swapped = true
+	players[players.find(old)] = member
+	if member not in fought:
+		fought.append(member)
+	scheduler.replace(old, member)
+	current_battler = member
+	var event := add_event(BattleEvent.Type.SWAPPED, member)
+	event.other = old
+	for status in member.begin_turn():
+		add_event(BattleEvent.Type.STATUS_REMOVED, member).status = status
+	scheduler.refresh()
+	event.turn_order = scheduler.preview(presenter.get_turn_order_size())
 
 func try_to_escape() -> void:
 	var param := FormulaEscapeChanceParameter.new()

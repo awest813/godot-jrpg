@@ -199,12 +199,43 @@ func test_class_menu() -> void:
 	check_eq([player.player_class, player.second_class], [mage, warden], "they change places")
 	check_eq(player.equip.shield.item, null, "a mage has no shield")
 
+func test_quest_log() -> void:
+	await open_map()
+	await press_cancel()
+	var main := get_top_menu() as Menu
+	check(not main.quests_button.visible, "there are no quests yet")
+	main.queue_free()
+	await main.tree_exited
+	var hunt: Quest = load("res://addons/godot_jrpg/demo/quests/quiet_nights.tres")
+	var story: Quest = load("res://addons/godot_jrpg/demo/quests/kings_rest.tres")
+	GameManager.quests.start(hunt)
+	GameManager.quests.start(story)
+	await press_cancel()
+	main = get_top_menu() as Menu
+	check(main.quests_button.visible, "now there are")
+	main.quests_button.button_up.emit()
+	var menu := get_top_menu() as MenuQuests
+	if menu == null: return check(false, "the log opens")
+	check_eq(menu.quests, [story, hunt] as Array[Quest], "the story goes first")
+	check(menu.list.get_child(0).has_focus(), "the first one has the focus")
+	menu.list.get_child(1).grab_focus()
+	var text := menu.details.get_parsed_text()
+	check(text.contains("0/5") and text.contains("Quiet Charm"), "the count and the reward")
+	check(not text.contains(hunt.steps[1].text), "what comes later isn't told")
+	await press_cancel()
+	menu.filter_buttons[1].grab_focus()
+	check(menu.quests.is_empty(), "nothing has ended")
+	await press_cancel()
+	check_eq(get_top_menu(), main, "back in the main menu")
+
 func test_menus_fit_the_screen() -> void:
 	await open_map()
+	for quest: String in ["kings_rest", "quiet_nights"]:
+		GameManager.quests.start(load("res://addons/godot_jrpg/demo/quests/%s.tres" % quest))
 	GameManager.save_game("")
 	var screen := get_viewport().get_visible_rect()
 	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate(),
-			load("uid://bf2h4f7idv1x").instantiate(), load("uid://c7cp17ambp815").instantiate(), load("uid://de6e343s07542").instantiate()]:
+			load("res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn").instantiate(), load("uid://bf2h4f7idv1x").instantiate(), load("uid://c7cp17ambp815").instantiate(), load("uid://de6e343s07542").instantiate()]:
 		if menu is MemberMenu:
 			menu.player = GameManager.party.players[0]
 		get_tree().root.add_child(menu)

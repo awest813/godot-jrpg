@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://buqe8o1g5b7v"]
+
+[ext_resource type="Resource" uid="uid://bm2mnyfo2sqo" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/charm.tres" id="n"]
+[ext_resource type="Texture2D" uid="uid://7lfhxi72qylf" path="res://addons/godot_jrpg/demo/items/icons/quiet_charm.png" id="i"]
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="a"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="t"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="l"]
+[ext_resource type="Script" uid="uid://tahpn441g4do" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_encounter_rate.gd" id="r"]
+
+[sub_resource type="Resource" id="rate"]
+script = ExtResource("r")
+multiplier = 0.5
+
+[sub_resource type="Resource" id="traits"]
+script = ExtResource("l")
+entries = Array[ExtResource("t")]([SubResource("rate")])
+
+[resource]
+script = ExtResource("a")
+accessory_type = ExtResource("n")
+traits = SubResource("traits")
+display_name = "Quiet Charm"
+description = "A hunter's charm. Half as many things notice the party in the tall grass."
+icon = ExtResource("i")
+price = 120

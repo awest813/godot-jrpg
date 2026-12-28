@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 5
+const CURRENT_VERSION := 6
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -17,6 +17,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "growth", "modifi
 @export var party_data: Dictionary
 @export var switch_data: Dictionary[String, bool]
 @export var variable_data: Dictionary[String, int]
+## The state, the step and the count of each quest, by identifier.
+@export var quest_data: Dictionary
 @export var current_scene_path: String
 @export var player_position: Vector3
 ## Where the player looks, in radians.
@@ -58,6 +60,9 @@ func migrate() -> void:
 		migrate_3_to_4()
 	if version == 4:
 		migrate_4_to_5()
+	if version == 5:
+		# Version 6 has quests, and there were none before.
+		version = 6
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -240,6 +245,28 @@ func restore_switches(starting_switches: Dictionary[String, Switch]) -> Dictiona
 			switches[switch_name] = Switch.new()
 		switches[switch_name].value = switch_data[switch_name]
 	return switches
+
+# --- Quests ---
+func store_quests(quests: QuestLog) -> void:
+	quest_data = {}
+	for quest in quests.entries:
+		var id := get_id(quest)
+		if id:
+			var entry := quests.entries[quest]
+			quest_data[id] = [entry.state, entry.step, entry.defeated]
+
+func restore_quests() -> QuestLog:
+	var quests := QuestLog.new()
+	for id: String in quest_data:
+		var quest := load_id(id) as Quest
+		if quest:
+			var entry := QuestLog.Entry.new()
+			entry.state = quest_data[id][0]
+			# The game may have fewer steps now.
+			entry.step = clampi(quest_data[id][1], 0, maxi(quest.steps.size() - 1, 0))
+			entry.defeated = quest_data[id][2]
+			quests.entries[quest] = entry
+	return quests
 
 # --- Identifiers ---
 ## Returns the identifier written in the file for one of the project's resources, or an empty text when

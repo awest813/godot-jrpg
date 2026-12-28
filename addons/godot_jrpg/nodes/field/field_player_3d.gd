@@ -2,6 +2,11 @@
 ## that is only partly pushed walks.
 class_name FieldPlayer3D extends CharacterBody3D
 
+## The player moved it, this many metres.
+signal walked(distance: float)
+
+## In metres.
+const STEP_LENGTH := 0.75
 ## In radians. See [method keep_direction].
 const KEPT_ANGLE := 0.45
 
@@ -33,6 +38,8 @@ var animation_player: AnimationPlayer
 var leader: Player
 ## A command moves or poses it. See [CharacterMover].
 var is_acting: bool = false
+## The part of the current step that is done.
+var step: float = 0.0
 ## After a cut to another camera, the stick means the same as before until it moves.
 var kept_yaw: float
 var kept_input: Vector2 = Vector2.ZERO
@@ -88,11 +95,20 @@ func _physics_process(delta: float) -> void:
 	var target := get_camera_direction(input) * get_target_speed(input)
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - gravity * delta, flat.z)
+	var before := global_position
 	move_and_slide()
+	if target:
+		count_steps(Vector2(global_position.x - before.x, global_position.z - before.z).length())
 
 	if target:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(target.x, target.z), 1.0 - exp(-turn_speed * delta))
 	update_animation()
+
+func count_steps(distance: float) -> void:
+	step += distance / STEP_LENGTH
+	GameManager.steps_walked += int(step)
+	step = fposmod(step, 1.0)
+	walked.emit(distance)
 
 ## Uses an event instead of polling, so the press that closes a dialogue doesn't open it again.
 func _unhandled_input(event: InputEvent) -> void:

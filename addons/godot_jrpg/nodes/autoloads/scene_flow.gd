@@ -46,12 +46,12 @@ func open_saved_map(path: String, player_position: Vector3, player_rotation: flo
 
 ## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
 ## victory or an escape. A defeat opens the game over screen instead.
-func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null) -> BattleEngine.Result:
+func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null, fade_time: float = BATTLE_FADE_TIME) -> BattleEngine.Result:
 	if not begin_transition():
 		return BattleEngine.Result.NONE
 	var previous_state: GameManager.GameStates = GameManager.game_state
 	GameManager.change_game_state(GameManager.GameStates.BATTLE)
-	await Fade.fade_out(BATTLE_FADE_TIME, Color.BLACK, fade_pattern, false, true).finished
+	await Fade.fade_out(fade_time, Color.BLACK, fade_pattern, false, true).finished
 
 	var battle := (load(BATTLE_SCENE) as PackedScene).instantiate() as Battle
 	var parent: Node = Director.instance if Director.instance else get_tree().root
@@ -61,7 +61,7 @@ func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null) -> B
 	if not Director.instance:
 		get_tree().current_scene = battle
 	battle.setup(settings)
-	await Fade.fade_in(BATTLE_FADE_TIME, Color.BLACK, fade_pattern, false, true).finished
+	await Fade.fade_in(fade_time, Color.BLACK, fade_pattern, false, true).finished
 	end_transition()
 
 	var result: BattleEngine.Result = await battle.run()
@@ -71,6 +71,11 @@ func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null) -> B
 			map.queue_free()
 		return result
 
+	if result == BattleEngine.Result.VICTORY:
+		var defeated: Array[Enemy] = []
+		for entry in settings.enemies:
+			defeated.append(entry.enemy)
+		GameManager.quests.count_defeated(defeated)
 	battle.queue_free()
 	parent.add_child(map)
 	if not Director.instance:

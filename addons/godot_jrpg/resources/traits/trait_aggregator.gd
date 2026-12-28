@@ -193,6 +193,13 @@ func get_turn_delay_modified(base_delay: int) -> int:
 			mult *= _trait.multiplier
 	return roundi(base_delay * mult)
 
+func get_encounter_rate() -> float:
+	var mult: float = 1.0
+	for _trait in all_traits.entries:
+		if _trait is TraitEncounterRate:
+			mult *= _trait.multiplier
+	return mult
+
 func has_trait_no_xp() -> bool:
 	for _trait in all_traits.entries:
 		if _trait is TraitNoXp:

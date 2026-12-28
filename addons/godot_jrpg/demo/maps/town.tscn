@@ -23,6 +23,11 @@
 [ext_resource type="Script" uid="uid://csw11378b62g8" path="res://addons/godot_jrpg/resources/events/commands/characters/command_move_character.gd" id="e21"]
 [ext_resource type="Script" uid="uid://de0bolyt6o7j0" path="res://addons/godot_jrpg/resources/events/commands/camera/command_move_camera.gd" id="cam"]
 [ext_resource type="Script" uid="uid://mbuk1lox1yao" path="res://addons/godot_jrpg/resources/events/commands/party/command_unlock_class.gd" id="teach"]
+[ext_resource type="Script" uid="uid://c6puhul80h8vg" path="res://addons/godot_jrpg/resources/events/commands/system/command_quest.gd" id="quest"]
+[ext_resource type="Script" uid="uid://bw4slpilay4c8" path="res://addons/godot_jrpg/resources/events/conditions/condition_quest.gd" id="ifquest"]
+[ext_resource type="Script" uid="uid://dvammybfuloen" path="res://addons/godot_jrpg/resources/events/commands/flow/command_if.gd" id="if"]
+[ext_resource type="Resource" uid="uid://bw607uektdbj" path="res://addons/godot_jrpg/demo/quests/kings_rest.tres" id="main"]
+[ext_resource type="Resource" uid="uid://br7quarc5yqm" path="res://addons/godot_jrpg/demo/quests/quiet_nights.tres" id="quiet"]
 [ext_resource type="Script" uid="uid://clmof8x0ukh8o" path="res://addons/godot_jrpg/nodes/camera/camera_zone_3d.gd" id="zone"]
 [ext_resource type="Resource" uid="uid://btj16gydolgi" path="res://addons/godot_jrpg/demo/actors/classes/warden.tres" id="warden"]
 [ext_resource type="Resource" uid="uid://bgyrd3y0xt3n" path="res://addons/godot_jrpg/demo/actors/classes/woodcutter.tres" id="woodcutter"]
@@ -78,9 +83,13 @@ shows_speakers = true
 script = ExtResource("e9")
 switch_name = "mission"
 
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("quest")
+quest = ExtResource("main")
+
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r3"), SubResource("r4"), SubResource("twarden"), SubResource("twoodcutter"), SubResource("tmage"), SubResource("tscout")])
+commands = Array[ExtResource("e7")]([SubResource("r3"), SubResource("r4"), SubResource("q1"), SubResource("twarden"), SubResource("twoodcutter"), SubResource("tmage"), SubResource("tscout")])
 
 [sub_resource type="Resource" id="r6"]
 script = ExtResource("e6")
@@ -126,9 +135,91 @@ script = ExtResource("e6")
 dialogue = ExtResource("e5")
 title = "hunter"
 
-[sub_resource type="Resource" id="r16"]
+[sub_resource type="Resource" id="h_ask"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "hunter_asks"
+
+[sub_resource type="Resource" id="h_wait"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "hunter_waits"
+
+[sub_resource type="Resource" id="h_thanks"]
+script = ExtResource("e6")
+dialogue = ExtResource("e5")
+title = "hunter_thanks"
+
+[sub_resource type="Resource" id="h_start"]
+script = ExtResource("quest")
+quest = ExtResource("quiet")
+
+[sub_resource type="Resource" id="h_next"]
+script = ExtResource("quest")
+quest = ExtResource("quiet")
+action = 1
+
+[sub_resource type="Resource" id="c_unknown"]
+script = ExtResource("ifquest")
+quest = ExtResource("quiet")
+state = 0
+
+[sub_resource type="Resource" id="c_told"]
+script = ExtResource("ifquest")
+quest = ExtResource("quiet")
+state = 1
+from_step = 2
+
+[sub_resource type="Resource" id="c_active"]
+script = ExtResource("ifquest")
+quest = ExtResource("quiet")
+state = 1
+
+[sub_resource type="Resource" id="l_ask"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("r15"), SubResource("h_ask"), SubResource("h_start")])
+
+[sub_resource type="Resource" id="l_thanks"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("h_thanks"), SubResource("h_next")])
+
+[sub_resource type="Resource" id="l_wait"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("h_wait")])
+
+[sub_resource type="Resource" id="l_idle"]
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("r15")])
+
+[sub_resource type="Resource" id="i3"]
+script = ExtResource("if")
+condition = SubResource("c_active")
+then = SubResource("l_wait")
+otherwise = SubResource("l_idle")
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("i3")])
+
+[sub_resource type="Resource" id="i2"]
+script = ExtResource("if")
+condition = SubResource("c_told")
+then = SubResource("l_thanks")
+otherwise = SubResource("l3")
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("i2")])
+
+[sub_resource type="Resource" id="i1"]
+script = ExtResource("if")
+condition = SubResource("c_unknown")
+then = SubResource("l_ask")
+otherwise = SubResource("l2")
+
+[sub_resource type="Resource" id="r16"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("i1")])
 
 [sub_resource type="Resource" id="r17"]
 script = ExtResource("e6")

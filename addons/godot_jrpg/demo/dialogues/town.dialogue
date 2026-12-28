@@ -39,6 +39,22 @@ Hunter: Fighting out there? Watch the list of turns, in the corner. A quick move
 Hunter: And if something big is about to act, bash it with a shield. It forgets what it was doing.
 => END
 
+~ hunter_asks
+Hunter: You're going out there? Then do me a favour. The skeletons rattle all night in the tall grass by the road.
+Hunter: Break five of them, and I'll give you the charm that kept me alive.
+Lyra: You could sleep at the inn. [#animation=item]
+Hunter: I AM at the inn.
+=> END
+
+~ hunter_waits
+Hunter: Still rattling. Try the tall grass, they like it there. Or stay on the road, if you want peace.
+=> END
+
+~ hunter_thanks
+Hunter: Listen to that. Nothing. Not one rattle.
+Hunter: Here. Wear it, and half of them won't notice you.
+=> END
+
 ~ child
 Child: The skeletons are scared of fire! Well, they burn. It's almost the same. [#animation=victory]
 => END

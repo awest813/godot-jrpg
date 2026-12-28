@@ -123,6 +123,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `GameManager.get_switch()` / `set_switch()` and `get_variable()` / `set_variable()` are the state of the story. Dialogues (`demo/dialogues/`) can use them too.
 - `Party.players` fight and `Party.reserve` wait: use `get_members()` for what concerns everybody. `Party.away` left the story and can come back.
 - A command that opens a menu uses `EventRunner.show_menu()`.
+- Random battles: an `EncounterTable` in `Map3D.encounters` or in an `EncounterZone3D` (one without a table is safe). `RandomEncounters` counts the metres of `FieldPlayer3D.walked`; `TraitEncounterRate` changes how many.
+- `GameManager.quests` is the `QuestLog`: `Quest` files are data and never change, and the state is in the log. `CommandQuest` starts and advances them, `ConditionQuest` asks. A `QuestStep` with an `enemy` or a `condition` ends alone; a new condition that counts something overrides `get_progress()`.
 - `Map3D.scene_camera` (`nodes/camera/`) is the camera of the scenes: `show_view()`, then `release()`, which `EventRunner` does when an event ends. `CameraZone3D` is a fixed camera while the player is in it. Priorities: player 10, zone 20, scene 30.
 - `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]` and `[#animation=...]`. `CommandStartDialogue.shows_speakers` frames both.
 - Commands find characters by name with `context.find_character()` and move them with `CharacterMover`; `is_acting` tells the player and the events not to change their animation meanwhile.

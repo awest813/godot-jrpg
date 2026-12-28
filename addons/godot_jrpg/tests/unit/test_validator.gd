@@ -72,3 +72,25 @@ func test_finds_mistakes_in_classes_and_casts() -> void:
 	validator.check_resource(cast)
 	check_eq(find(validator.problems, "twice").size(), 1, "a repeated name")
 	check_eq(find(validator.problems, "no name").size(), 1, "a missing name")
+
+func test_finds_mistakes_in_quests_and_random_battles() -> void:
+	var validator := JRPGValidator.new()
+	validator.check_resource(EncounterTable.new())
+	var table := EncounterTable.new()
+	table.entries = [EncounterEntry.new()]
+	validator.check_resource(table)
+	check_eq(find(validator.problems, "random battle").size(), 2, "an empty list and an empty battle")
+	validator.check_resource(Quest.new())
+	check_eq(find(validator.problems, "no steps").size(), 1, "no steps")
+
+func test_finds_quests_that_never_start_or_end() -> void:
+	var validator := JRPGValidator.new()
+	var quest: Quest = load("res://addons/godot_jrpg/demo/quests/quiet_nights.tres")
+	validator.check_resource(quest)
+	validator.check_quest_flow()
+	check_eq(find(validator.problems, "No event starts").size(), 1, "it never starts")
+	check_eq(find(validator.problems, "Nothing ends the step").size(), 1, "its last step never ends")
+	validator.problems.clear()
+	validator.check_commands(CommandList.new().add_command(CommandQuest.create(quest)).add_command(CommandQuest.create(quest, CommandQuest.Action.NEXT_STEP)))
+	validator.check_quest_flow()
+	check_eq(validator.problems, [] as Array[Dictionary], "events that do both")

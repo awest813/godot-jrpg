@@ -16,3 +16,6 @@ func is_met() -> bool:
 		Comparison.NOT_EQUAL: return current != value
 		Comparison.AT_LEAST: return current >= value
 	return current <= value
+
+func get_progress() -> Vector2i:
+	return Vector2i(GameManager.get_variable(variable_name), value) if comparison == Comparison.AT_LEAST else Vector2i.ZERO

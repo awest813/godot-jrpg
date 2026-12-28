@@ -23,6 +23,7 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 ## The faces of the dialogues. See [ProjectOptions].
 @export var cast: SpeakerCast
 
+var quests := QuestLog.new()
 var steps_walked: int = 0
 ## The time played in seconds
 var time_played: int = 0
@@ -65,6 +66,8 @@ func match_game_state():
 		GameStates.MAP:
 			can_open_menu = true
 			can_act = true
+			# After an event, a battle or a menu, which can change anything.
+			quests.check()
 		GameStates.MAP_ACT:
 			can_open_menu = false
 			can_act = false
@@ -91,6 +94,7 @@ func start_new_game() -> void:
 	switches = {}
 	for switch_name in starting_switches:
 		switches[switch_name] = starting_switches[switch_name].duplicate()
+	quests = QuestLog.new()
 	steps_walked = 0
 	time_played = 0
 
@@ -106,6 +110,7 @@ func set_switch(switch_name: String, value: bool = true) -> void:
 		switches[switch_name] = Switch.new()
 	switches[switch_name].value = value
 	switch_changed.emit(switch_name)
+	quests.check()
 
 # --- Variables ---
 func get_variable(variable_name: String) -> int:
@@ -115,6 +120,7 @@ func set_variable(variable_name: String, value: int) -> void:
 	if get_variable(variable_name) != value:
 		variables[variable_name] = value
 		variable_changed.emit(variable_name)
+		quests.check()
 
 # --- Saves ---
 func save_game(path: String):
@@ -123,6 +129,7 @@ func save_game(path: String):
 	save.store_party(party)
 	save.store_switches(switches)
 	save.variable_data = variables.duplicate()
+	save.store_quests(quests)
 	save.language = language
 	save.difficulty = difficulty
 	save.steps_walked = steps_walked
@@ -155,6 +162,7 @@ func load_game(path: String) -> bool:
 	party = saved_party
 	switches = save.restore_switches(starting_switches)
 	variables = starting_variables.merged(save.variable_data, true)
+	quests = save.restore_quests()
 	language = save.language as Languages
 	difficulty = save.difficulty as Difficulties
 

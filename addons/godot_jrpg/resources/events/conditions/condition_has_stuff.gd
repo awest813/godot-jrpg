@@ -9,3 +9,6 @@ const EDITOR_TEXT := "the party has[ {stuff} x{amount}][ {money} money]"
 
 func is_met() -> bool:
 	return GameManager.party.money >= money and (stuff == null or GameManager.party.inventory.get_amount(stuff) >= amount)
+
+func get_progress() -> Vector2i:
+	return Vector2i(GameManager.party.inventory.get_amount(stuff), amount) if stuff else Vector2i(GameManager.party.money, money)

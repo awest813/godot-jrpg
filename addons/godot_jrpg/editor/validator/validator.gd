@@ -22,13 +22,15 @@ var spawns: Dictionary[String, PackedStringArray] = {}
 var visuals: Dictionary[String, bool] = {}
 ## The names of the nodes of the map being checked. Empty outside of a map.
 var map_names: Dictionary[String, bool] = {}
+## What the events do to each quest: the values of [enum CommandQuest.Action].
+var quests: Dictionary[String, Dictionary] = {}
 ## Where the check is now.
 var path: String = ""
 var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast"]:
+	for type: StringName in [&"Quest", &"BattleSettings", &"Battler", &"Skill", &"Stuff", &"PlayerClass", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"EncounterTable"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -44,6 +46,7 @@ func check_project() -> Array[Dictionary]:
 		if not is_template(file):
 			check_map(file, reached)
 	check_reachable(maps, reached)
+	check_quest_flow()
 	check_names()
 	problems.sort_custom(func(a: Dictionary, b: Dictionary): return a.severity < b.severity)
 	return problems
@@ -84,6 +87,10 @@ func check_resource(resource: Resource) -> void:
 		check_battler(resource)
 	elif JRPGLibrary.is_a(resource, &"PlayerClass"):
 		check_class(resource)
+	elif JRPGLibrary.is_a(resource, &"Quest"):
+		check_quest(resource)
+	elif JRPGLibrary.is_a(resource, &"EncounterTable"):
+		check_encounters(resource)
 	elif JRPGLibrary.is_a(resource, &"SpeakerCast"):
 		check_cast(resource)
 	elif JRPGLibrary.is_a(resource, &"Party"):
@@ -148,6 +155,47 @@ func check_class(player_class: Resource) -> void:
 			add(Severity.WARNING, "A level needs no points, so everybody has it from the start")
 		elif (level.get("skills") as Array).has(null):
 			add(Severity.ERROR, "A level teaches an empty skill")
+
+## Who starts it and who ends its steps is known after everything else: see [method check_quest_flow].
+func check_quest(quest: Resource) -> void:
+	quests[quest.resource_path] = {}
+	if (quest.get("steps") as Array).is_empty():
+		add(Severity.ERROR, "The quest has no steps")
+	for step: Resource in quest.get("steps"):
+		if step == null or step.get("text") == "":
+			add(Severity.ERROR, "A step of the quest has no text")
+		if step and step.get("condition"):
+			check_parts(step.get("condition"))
+
+func check_encounters(table: Resource) -> void:
+	if table.get("condition"):
+		check_parts(table.get("condition"))
+	if (table.get("entries") as Array).is_empty():
+		add(Severity.ERROR, "The list of random battles is empty")
+	for entry: Resource in table.get("entries"):
+		if entry == null or entry.get("battle") == null:
+			add(Severity.ERROR, "There is an empty random battle")
+		elif entry.get("condition"):
+			check_parts(entry.get("condition"))
+
+## The ones in a file of their own are checked with the files.
+func check_local_encounters(table: Resource) -> void:
+	if JRPGLibrary.is_local(table):
+		check_encounters(table)
+
+## A quest that nothing starts, or with a step that never ends.
+func check_quest_flow() -> void:
+	for file in quests:
+		path = file
+		place = ""
+		var actions := quests[file]
+		if not actions.has(0):
+			add(Severity.WARNING, "No event starts this quest")
+		if actions.has(1) or actions.has(2):
+			continue
+		for step: Resource in load(file).get("steps"):
+			if step and step.get("enemy") == null and step.get("condition") == null:
+				add(Severity.ERROR, "Nothing ends the step \"%s\": it has no condition, and no event goes to the next one" % step.get("text"))
 
 func check_cast(cast: Resource) -> void:
 	var names: Array[String] = []
@@ -216,9 +264,14 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 	place = ""
 	for node in map.find_children("*", "Node3D", true, false):
 		map_names[String(node.name)] = true
+	if map.get("encounters"):
+		check_local_encounters(map.get("encounters"))
 	if map.get("default_spawn") == null:
 		add(Severity.WARNING, "The map has no \"Default Spawn\"")
 	for node in map.find_children("*", "Area3D", true, false):
+		if JRPGLibrary.is_a(node, &"EncounterZone3D") and node.get("encounters"):
+			place = String(map.get_path_to(node))
+			check_local_encounters(node.get("encounters"))
 		if JRPGLibrary.is_a(node, &"CameraZone3D") and node.get("view") == null:
 			place = String(map.get_path_to(node))
 			add(Severity.ERROR, "The fixed camera has no \"View\"")
@@ -293,6 +346,10 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				check_character_names([command.get("character"), command.get("towards")])
 			&"CommandPlayAnimation":
 				check_character_names([command.get("character")])
+			&"CommandQuest":
+				var quest: Resource = command.get("quest")
+				if quest and quests.has(quest.resource_path):
+					quests[quest.resource_path][command.get("action")] = true
 			&"CommandMoveCamera":
 				check_character_names([command.get("target")])
 			&"CommandStartDialogue":
@@ -311,7 +368,7 @@ func check_character_names(names: Array) -> void:
 ## The command and the conditions inside it.
 func check_parts(object: Resource) -> void:
 	check_required(object)
-	for property: String in ["player", "player_class"]:
+	for property: String in ["player", "player_class", "quest"]:
 		var used := object.get(property) as Resource
 		if used and JRPGLibrary.is_local(used):
 			add(Severity.ERROR, "%s needs a file of its own: make it in the Database" % JRPGLibrary.get_title(used))

@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://b4hcvb6i2v3h" path="res://addons/godot_jrpg/nodes/ui/menu/party/menu_party.tscn" id="party"]
 [ext_resource type="PackedScene" uid="uid://bf2h4f7idv1x" path="res://addons/godot_jrpg/nodes/ui/menu/class/menu_class.tscn" id="class"]
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="button"]
+[ext_resource type="PackedScene" uid="uid://b2jdgbptpe0f" path="res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn" id="quests"]
 
 [node name="Menu" type="Control" unique_id=652208107]
 z_index = 99
@@ -32,6 +33,7 @@ menu_skills_scene = ExtResource("3_wjwok")
 menu_equip_scene = ExtResource("3_wa1vw")
 menu_status_scene = ExtResource("2_f3mx3")
 menu_class_scene = ExtResource("class")
+menu_quests_scene = ExtResource("quests")
 menu_save_scene = ExtResource("6_ksgt8")
 menu_party_scene = ExtResource("party")
 menu_player_scene = ExtResource("7_ab2m6")
@@ -123,14 +125,24 @@ layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Status")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Save")
+focus_neighbor_bottom = NodePath("../Quests")
 text = "Party"
+
+[node name="Quests" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Party")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Save")
+text = "Quests"
+script = ExtResource("button")
 
 [node name="Save" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=1669263171]
 unique_name_in_owner = true
 layout_mode = 2
 focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Party")
+focus_neighbor_top = NodePath("../Quests")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Exit")
 text = "Save"

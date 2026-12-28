@@ -4,12 +4,14 @@ class_name Menu extends Control
 @onready var first_button: Button = %Items
 @onready var party_button: Button = %Party
 @onready var class_button: Button = %Class
+@onready var quests_button: Button = %Quests
 
 @export var menu_items_scene: PackedScene
 @export var menu_skills_scene: PackedScene
 @export var menu_equip_scene: PackedScene
 @export var menu_status_scene: PackedScene
 @export var menu_class_scene: PackedScene
+@export var menu_quests_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
 @export var menu_player_scene: PackedScene
@@ -53,6 +55,8 @@ func connect_signals():
 	# Until the story gives another class, there is nothing to choose.
 	class_button.visible = GameManager.party.get_members().any(func(player: Player): return player.get_classes().size() > 1)
 	class_button.button_up.connect(_on_class_button_up)
+	quests_button.visible = not GameManager.quests.entries.is_empty()
+	quests_button.button_up.connect(_on_quests_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
 	visibility_changed.connect(_on_visibility_changed)
 
@@ -98,6 +102,10 @@ func open_menu_class(player: Player):
 	menu.player = player
 	get_tree().root.add_child(menu)
 
+func open_menu_quests():
+	menu = menu_quests_scene.instantiate()
+	get_tree().root.add_child(menu)
+
 func open_menu_save():
 	menu = menu_save_scene.instantiate()
 	get_tree().root.add_child(menu)
@@ -134,6 +142,9 @@ func _on_status_button_up():
 func _on_class_button_up():
 	menu_state = MENU_STATES.CLASS
 	go_to_players_menu()
+
+func _on_quests_button_up():
+	open_menu_quests()
 
 func _on_save_button_up():
 	open_menu_save()

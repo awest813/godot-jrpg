@@ -23,6 +23,8 @@
 [ext_resource type="Resource" uid="uid://b7bj7fvgtm6i" path="res://addons/godot_jrpg/demo/items/swift_boots.tres" id="e21"]
 [ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="e22"]
 [ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="e23"]
+[ext_resource type="PackedScene" uid="uid://be7iylodvqn8" path="res://addons/godot_jrpg/nodes/events/encounter_zone_3d.tscn" id="zone"]
+[ext_resource type="Resource" uid="uid://biqvp5yvi5sq" path="res://addons/godot_jrpg/demo/battle/tall_grass.tres" id="grass"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("e5")
@@ -40,6 +42,12 @@ size = Vector3(0.14, 1.5, 0.14)
 [sub_resource type="BoxMesh" id="r4"]
 material = ExtResource("e9")
 size = Vector3(1.2, 0.5, 0.1)
+
+[sub_resource type="BoxShape3D" id="grass_box1"]
+size = Vector3(5, 3, 9)
+
+[sub_resource type="BoxShape3D" id="grass_box2"]
+size = Vector3(5, 3, 7)
 
 [node name="Road" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "The Old Road"
@@ -136,3 +144,36 @@ spawn_point = &"FromRoad"
 position = Vector3(0, 0, -58.6)
 target_map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
 spawn_point = &"FromRoad"
+
+[node name="TallGrass1" parent="." instance=ExtResource("zone")]
+position = Vector3(5, 0, 30)
+encounters = ExtResource("grass")
+
+[node name="Shape" parent="TallGrass1" index="0"]
+shape = SubResource("grass_box1")
+
+[node name="TallGrass2" parent="." instance=ExtResource("zone")]
+position = Vector3(-2, 0, 13)
+encounters = ExtResource("grass")
+
+[node name="Shape" parent="TallGrass2" index="0"]
+shape = SubResource("grass_box2")
+
+[node name="TallGrass3" parent="." instance=ExtResource("zone")]
+position = Vector3(3, 0, -12)
+encounters = ExtResource("grass")
+
+[node name="Shape" parent="TallGrass3" index="0"]
+shape = SubResource("grass_box2")
+
+[node name="TallGrass4" parent="." instance=ExtResource("zone")]
+position = Vector3(2, 0, -34)
+encounters = ExtResource("grass")
+
+[node name="Shape" parent="TallGrass4" index="0"]
+shape = SubResource("grass_box2")
+
+[editable path="TallGrass1"]
+[editable path="TallGrass2"]
+[editable path="TallGrass3"]
+[editable path="TallGrass4"]

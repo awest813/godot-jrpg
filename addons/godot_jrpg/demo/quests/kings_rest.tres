@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bw607uektdbj"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="c"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Follow the old road north, to the ruins."
+
+[sub_resource type="Resource" id="c"]
+script = ExtResource("c")
+switch_name = "king_defeated"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+text = "Find the king below the ruins, and put him back to rest."
+condition = SubResource("c")
+
+[resource]
+script = ExtResource("q")
+display_name = "The King's Rest"
+description = "The dead of the northern ruins walk again, and their king wants his road back. Brackenford stands on it."
+giver = "Maro"
+is_main = true
+steps = Array[ExtResource("s")]([SubResource("s1"), SubResource("s2")])

@@ -53,6 +53,18 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
 - For conversations with many answers, use *Start a dialogue* with a file made in the screen Dialogue.
 
+## Random battles and quests
+
+- Database > **Random battles** is a list of battles, with a weight for each: 20 comes out twice as often as 10.
+  *Average distance* is how far the player walks between two of them.
+- Put it in *Encounters* of the map, or use **Add event > Area of random battles** for a part of it. An area without
+  a list is a safe place.
+- Database > **Quests** has the steps and the rewards of a quest. A step with an *Enemy* is a hunt, and one with a
+  *Condition* ends when it is true. A step without them ends with *Change a quest > Next step*, like when the player
+  has to go back to someone.
+- *Change a quest* starts it, and *If* with *Quest* makes people talk about it. The hunter of the demo's town does both.
+- *Take items or money* is for the quests that ask for something.
+
 ## Camera and dialogues
 
 - *Show a place or someone* moves the camera to a **Marker3D** (which looks to its -Z) or in front of

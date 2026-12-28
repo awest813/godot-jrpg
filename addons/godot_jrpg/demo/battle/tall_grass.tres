@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EncounterTable" format=3 uid="uid://biqvp5yvi5sq"]
+
+[ext_resource type="Script" uid="uid://bfs5mfmdamdcv" path="res://addons/godot_jrpg/resources/battle/encounters/encounter_entry.gd" id="e"]
+[ext_resource type="Script" uid="uid://b1mk0gc827urc" path="res://addons/godot_jrpg/resources/battle/encounters/encounter_table.gd" id="t"]
+[ext_resource type="Resource" uid="uid://btl7u17dubjh" path="res://addons/godot_jrpg/demo/battle/grass_1.tres" id="grass_1"]
+[ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="road_1"]
+[ext_resource type="Resource" uid="uid://by541h4qnsm4" path="res://addons/godot_jrpg/demo/battle/road_2.tres" id="road_2"]
+
+[sub_resource type="Resource" id="s_grass_1"]
+script = ExtResource("e")
+battle = ExtResource("grass_1")
+weight = 10.0
+
+[sub_resource type="Resource" id="s_road_1"]
+script = ExtResource("e")
+battle = ExtResource("road_1")
+weight = 20.0
+
+[sub_resource type="Resource" id="s_road_2"]
+script = ExtResource("e")
+battle = ExtResource("road_2")
+weight = 10.0
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("s_grass_1"), SubResource("s_road_1"), SubResource("s_road_2")])
+average_distance = 16.0

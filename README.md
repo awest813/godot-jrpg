@@ -74,6 +74,8 @@ The project is structured in:
 
 - Tools inside Godot: a database, an event editor, a battle editor, and a check that finds mistakes
 - 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
+- Random battles by map or by area, with weights, conditions and equipment that changes how many there are
+- Quests with steps, hunts, rewards, a log, and news on the screen
 - Events made of commands, switches, and dialogues with choices
 - Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log
 - Classes that teach skills, a second class, and weapons that are seen in the hands

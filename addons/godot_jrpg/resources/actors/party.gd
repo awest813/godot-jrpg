@@ -117,3 +117,13 @@ func get_average_level() -> int:
 	for player in get_members():
 		total += player.level
 	return total / maxi(get_members().size(), 1)
+
+## How often random battles start. Two who wear the same thing don't add up.
+func get_encounter_rate() -> float:
+	var lowest: float = 1.0
+	var highest: float = 1.0
+	for player in players:
+		var rate := player.trait_aggregator.get_encounter_rate()
+		lowest = minf(lowest, rate)
+		highest = maxf(highest, rate)
+	return lowest * highest

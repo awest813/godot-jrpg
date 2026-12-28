@@ -27,6 +27,8 @@
 [ext_resource type="Script" uid="uid://csw11378b62g8" path="res://addons/godot_jrpg/resources/events/commands/characters/command_move_character.gd" id="e30"]
 [ext_resource type="Script" uid="uid://dmx2se4mb31n5" path="res://addons/godot_jrpg/resources/events/commands/characters/command_play_animation.gd" id="e31"]
 [ext_resource type="Script" uid="uid://de0bolyt6o7j0" path="res://addons/godot_jrpg/resources/events/commands/camera/command_move_camera.gd" id="cam"]
+[ext_resource type="Script" uid="uid://c6puhul80h8vg" path="res://addons/godot_jrpg/resources/events/commands/system/command_quest.gd" id="quest"]
+[ext_resource type="Resource" uid="uid://bw607uektdbj" path="res://addons/godot_jrpg/demo/quests/kings_rest.tres" id="main"]
 [ext_resource type="Script" uid="uid://clmof8x0ukh8o" path="res://addons/godot_jrpg/nodes/camera/camera_zone_3d.gd" id="zone"]
 
 [sub_resource type="BoxShape3D" id="zonebox"]
@@ -51,9 +53,14 @@ script = ExtResource("e6")
 dialogue = ExtResource("e5")
 title = "ruins_entrance"
 
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("quest")
+quest = ExtResource("main")
+action = 1
+
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("r1")])
+commands = Array[ExtResource("e7")]([SubResource("r1"), SubResource("q1")])
 
 [sub_resource type="BoxShape3D" id="r3"]
 size = Vector3(18, 3, 1.5)

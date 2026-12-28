@@ -159,6 +159,18 @@ class Ground:
                 made += 1
 
 
+def tall_grass(ground, x, z, width, depth):
+    """A patch where there are random battles: its EncounterZone3D has the same size."""
+    for cx in np.arange(x - width / 2 + 0.3, x + width / 2, 0.62):
+        for cz in np.arange(z - depth / 2 + 0.3, z + depth / 2, 0.62):
+            p = np.array([cx, cz]) + rng.uniform(-0.25, 0.25, 2)
+            if not is_blocked(p):
+                before = len(kit.parts.get("Grass", []))
+                kit.grass(p[0], p[1], rng.uniform(1.0, 1.35))
+                for piece in kit.parts["Grass"][before:]:
+                    piece[0][:, 1] += ground.height(p)[0] - 0.03
+
+
 def is_blocked(p, margin=0.3):
     return any(l[0] - margin < p[0] < h[0] + margin and l[2] - margin < p[1] < h[2] + margin for l, h in kit.occluders)
 
@@ -395,6 +407,7 @@ def make_town():
 
 
 ROAD = [(0, 40), (0, 28), (-7, 18), (-8, 8), (2, 0), (9, -8), (8, -18), (-2, -26), (-4, -36), (0, -46), (0, -58)]
+TALL_GRASS = [(5, 30, 5, 9), (-2, 13, 5, 7), (3, -12, 5, 7), (2, -34, 5, 7)]
 CLEARINGS = [[(-8, 12), (-17, 11)], [(9, -12), (18, -13)], [(-3, -31), (-13, -33)]]
 
 
@@ -422,6 +435,8 @@ def make_road():
         walls.append((np.array([[a[0], -1, a[1]], [b[0], -1, b[1]], [b[0], 9, b[1]], [a[0], 9, a[1]]]), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]))
     border((-33, -61), (33, 45))
     ground.scatter_grass(420, 8)
+    for patch in TALL_GRASS:
+        tall_grass(ground, *patch)
     save("road", ground.surface, *walls)
 
 

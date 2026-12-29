@@ -5,19 +5,25 @@ class_name JRPGProjectSetup extends RefCounted
 const MAP_SCENE := "res://addons/godot_jrpg/nodes/maps/map_3d.tscn"
 const DEMO := "res://addons/godot_jrpg/demo/"
 ## A flat map of this many metres, with walls that nobody sees around it.
-const MAP_SIZE := 30.0
+const MAP_SIZE := 32.0
+const BIG_MAP_SIZE := 64.0
 ## What a new map can look like. One with a map has its scenery, its light and its sounds, without what happens in it.
 const LOOKS: Array[Dictionary] = [
 	{title = "Village", map = DEMO + "maps/town.tscn"},
 	{title = "Country road", map = DEMO + "maps/road.tscn"},
 	{title = "Ruins", map = DEMO + "maps/ruins.tscn"},
 	{title = "Empty meadow", map = ""},
+	{title = "Big empty meadow", map = "", size = BIG_MAP_SIZE},
+	{title = "Empty ruins", map = DEMO + "maps/ruins.tscn", size = BIG_MAP_SIZE, is_empty = true},
 ]
 const MEADOW := 3
 ## What a map takes from the one that it looks like.
 const LOOK_PROPERTIES: PackedStringArray = ["music", "ambience", "night_ambience", "footstep", "day_look", "time_speed"]
 ## The nodes that are the story of a map, and not its look.
 const STORY_NODES: PackedStringArray = ["Spawns", "Events", "Places"]
+## The first room of the empty ruins, in metres. Its walls and floors are pieces of 4.
+const ROOM_SIZE := 12
+const PIECES := DEMO + "world/pieces/"
 const FACES := DEMO + "characters/faces/%s.png"
 
 ## Settings with their default values, so they appear in the project settings.
@@ -91,9 +97,11 @@ static func create_map(folder: String, title: String, look: int = MEADOW) -> Str
 	map.set("display_name", title)
 	var start := Marker3D.new()
 	if LOOKS[look].map:
-		copy_look(LOOKS[look].map, map, start)
+		copy_look(LOOKS[look].map, map, start, LOOKS[look].has("is_empty"))
+		if LOOKS[look].has("is_empty"):
+			add_room(map, start, LOOKS[look].size)
 	else:
-		add_meadow(map, start)
+		add_meadow(map, start, LOOKS[look].get("size", MAP_SIZE))
 	var markers := Node3D.new()
 	add(map, markers, "Spawns", map)
 	add(markers, start, "Start", map)
@@ -109,14 +117,15 @@ static func create_map(folder: String, title: String, look: int = MEADOW) -> Str
 	return path
 
 ## Everything of the map in [param path] that is only to be seen and heard. Its cameras stay there too, because they
-## are for its own story.
-static func copy_look(path: String, map: Node, start: Marker3D) -> void:
+## are for its own story. [param only_light] leaves out what it is built of.
+static func copy_look(path: String, map: Node, start: Marker3D, only_light: bool = false) -> void:
 	var model := (load(path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
 	for property in LOOK_PROPERTIES:
 		map.set(property, model.get(property))
 	start.transform = (model.get("default_spawn") as Marker3D).transform
 	for node in model.get_children():
-		if not map.has_node(NodePath(node.name)) and not STORY_NODES.has(node.name) and not node is Area3D:
+		if not map.has_node(NodePath(node.name)) and not STORY_NODES.has(node.name) and not node is Area3D \
+				and (not only_light or node is WorldEnvironment or node is DirectionalLight3D):
 			var title := node.name
 			model.remove_child(node)
 			set_owner_of_all(node, null)
@@ -132,7 +141,7 @@ static func set_owner_of_all(node: Node, owner: Node) -> void:
 		for child in node.get_children():
 			set_owner_of_all(child, owner)
 
-static func add_meadow(map: Node, start: Marker3D) -> void:
+static func add_meadow(map: Node, start: Marker3D, size: float) -> void:
 	map.set("ambience", load("res://addons/godot_jrpg/resources/audio/ambience/birds.tres"))
 	var environment := WorldEnvironment.new()
 	environment.environment = load(DEMO + "world/outdoors.tres")
@@ -146,30 +155,62 @@ static func add_meadow(map: Node, start: Marker3D) -> void:
 	add(map, sun, "Sun", map)
 	var scenery := Node3D.new()
 	add(map, scenery, "Scenery", map)
-	add_floor(scenery, map)
+	add_ground(scenery, map, size)
+	add_limits(scenery, map, size)
 	start.position.z = 6.0
 
-static func add_floor(scenery: Node3D, map: Node) -> void:
+## A room of stone with a way out, to go on from there. The floor that nobody sees goes on outside of it.
+static func add_room(map: Node, start: Marker3D, size: float) -> void:
+	var scenery := Node3D.new()
+	add(map, scenery, "Scenery", map)
+	add_limits(scenery, map, size)
+	var container := Node3D.new()
+	add(map, container, JRPGPieces.CONTAINER, map)
+	var half := ROOM_SIZE / 2.0
+	for i in 3:
+		var along := (i - 1) * 4.0
+		for j in 3:
+			add_piece(map, container, "paths_and_floors/stone_floor.glb", Vector3(along, 0, (j - 1) * 4.0))
+		add_piece(map, container, "walls_and_fences/stone_doorway.glb" if i == 1 else "walls_and_fences/stone_wall.glb", Vector3(along, 0, -half))
+		add_piece(map, container, "walls_and_fences/stone_wall.glb", Vector3(along, 0, half))
+		add_piece(map, container, "walls_and_fences/stone_wall.glb", Vector3(-half, 0, along), 90.0)
+		add_piece(map, container, "walls_and_fences/stone_wall.glb", Vector3(half, 0, along), 90.0)
+	for side in [-1, 1]:
+		add_piece(map, container, "ruins/brazier.tscn", Vector3(side * 4.0, 0, -4.5))
+	start.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, 3))
+
+static func add_piece(map: Node, container: Node, path: String, position: Vector3, degrees: float = 0.0) -> void:
+	var piece := (load(PIECES + path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	piece.position = position
+	piece.rotation_degrees.y = degrees
+	container.add_child(piece, true)
+	piece.name = path.get_file().get_basename().to_pascal_case()
+	piece.owner = map
+
+static func add_ground(scenery: Node3D, map: Node, size: float) -> void:
 	var ground := MeshInstance3D.new()
 	var mesh := PlaneMesh.new()
-	mesh.size = Vector2.ONE * MAP_SIZE
+	mesh.size = Vector2.ONE * size
 	# The light is calculated in the vertices.
-	mesh.subdivide_width = int(MAP_SIZE) - 1
-	mesh.subdivide_depth = int(MAP_SIZE) - 1
+	mesh.subdivide_width = int(size) - 1
+	mesh.subdivide_depth = int(size) - 1
 	mesh.material = load("res://addons/godot_jrpg/resources/materials/ground.tres")
 	ground.mesh = mesh
 	add(scenery, ground, "Ground", map)
+
+## A floor to walk on and walls around it, which nobody sees.
+static func add_limits(scenery: Node3D, map: Node, size: float) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add(scenery, body, "Collision", map)
-	var half := MAP_SIZE / 2.0
+	var half := size / 2.0
 	for wall: Array in [
-		["Floor", Vector3(MAP_SIZE, 1, MAP_SIZE), Vector3(0, -0.5, 0)],
-		["North", Vector3(MAP_SIZE, 6, 1), Vector3(0, 3, -half - 0.5)],
-		["South", Vector3(MAP_SIZE, 6, 1), Vector3(0, 3, half + 0.5)],
-		["West", Vector3(1, 6, MAP_SIZE), Vector3(-half - 0.5, 3, 0)],
-		["East", Vector3(1, 6, MAP_SIZE), Vector3(half + 0.5, 3, 0)],
+		["Floor", Vector3(size, 1, size), Vector3(0, -0.5, 0)],
+		["North", Vector3(size, 6, 1), Vector3(0, 3, -half - 0.5)],
+		["South", Vector3(size, 6, 1), Vector3(0, 3, half + 0.5)],
+		["West", Vector3(1, 6, size), Vector3(-half - 0.5, 3, 0)],
+		["East", Vector3(1, 6, size), Vector3(half + 0.5, 3, 0)],
 	]:
 		var shape := CollisionShape3D.new()
 		shape.shape = BoxShape3D.new()

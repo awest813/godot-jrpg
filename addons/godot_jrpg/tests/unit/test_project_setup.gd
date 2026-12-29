@@ -27,7 +27,7 @@ func test_a_new_map_can_look_like_the_ones_of_the_demo() -> void:
 		add_child(map)
 		check_eq(map.display_name, "Test look", "%s has its own name" % look.title)
 		check_eq(map.get_node("Events").get_child_count(), 0, "%s has no story" % look.title)
-		check(map.has_node("Scenery") and map.has_node("Sun") and map.day_look != null or look.title == "Ruins", "%s has light" % look.title)
+		check(map.has_node("Scenery") and map.has_node("Sun") and map.day_look != null or look.title.containsn("ruins"), "%s has light" % look.title)
 		check(look.map == "" or map.music != null, "%s has music" % look.title)
 		for j in 40:
 			await get_tree().physics_frame

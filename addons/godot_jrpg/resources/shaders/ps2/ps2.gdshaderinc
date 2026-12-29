@@ -17,6 +17,9 @@ uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_en
 uniform vec4 albedo_color : source_color = vec4(1.0);
 // Repeats the textures. For the simple meshes of Godot, whose UV always goes from 0 to 1.
 uniform vec2 uv_scale = vec2(1.0);
+// In metres. More than 0 places the texture on the world and not on the mesh, seen from above, so the
+// pieces of a ground continue each other.
+uniform float world_size : hint_range(0.0, 32.0, 0.1) = 0.0;
 
 #if defined(PS2_CUTOUT)
 uniform float alpha_cutoff : hint_range(0.0, 1.0, 0.01) = 0.5;
@@ -49,7 +52,7 @@ varying vec2 shine_uv;
 const float PATTERN[16] = float[](0.5, 8.5, 2.5, 10.5, 12.5, 4.5, 14.5, 6.5, 3.5, 11.5, 1.5, 9.5, 15.5, 7.5, 13.5, 5.5);
 
 void vertex() {
-	UV *= uv_scale;
+	UV = world_size > 0.0 ? (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz / world_size : UV * uv_scale;
 	vec3 view_normal = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 	shine_uv = vec2(view_normal.x, -view_normal.y) * 0.49 + 0.5;
 }

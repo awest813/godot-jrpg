@@ -153,6 +153,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `nodes/field/`: `FieldPlayer3D` (camera-relative movement), `FollowCamera3D` (turns a third-person `PhantomCamera3D`), `BlobShadow3D`, and `GraphicsQuality`, which applies a `GraphicsPreset` (`resources/graphics/low|medium|high.tres`). Without a preset it uses the one in `GameSettings`, chosen in the settings menu.
 - 3D surfaces use `resources/shaders/ps2/`: lighting per vertex, and baked shading in the vertex colours.
 - `PhantomCamera3D` moves itself below a spring arm at runtime: keep a reference to it, don't look it up by path.
+- `world_size` of the PS2 shader places a ground texture on the world, so pieces of ground continue each other.
 - The meshes of the demo are made by the scripts in the `source/` folders: change the script, not the `.glb`.
 - Music and sounds are made by the scripts in `assets/audio/source/`: change the script, not the `.ogg` or `.wav`.
 - `demo/look_test/` is a test room and benchmark.
@@ -178,6 +179,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `ui/picker.gd` is the window to choose anything by writing; `ui/tools.gd` has the buttons and the lists for it. Use them instead of long menus.
 - `events/event_panel.gd` is the dock "Event": the commands, and for an `NPC3D` the tabs of `people/`. `JRPGPeople` has their logic without the editor, so it can be tested. Routines are changed on copies, because duplicated nodes share them. `map_view.gd` draws in the edited scene without an owner, so it is never saved.
 - `editor/scenes/`: the commands in time, with a preview. `JRPGScenePlan` has when each command happens and where the camera and everybody are at a second; what the game does too is in `SceneMath`. A new command that takes time or moves something needs its part in `JRPGScenePlan.read()`. The preview shows copies on their own render layer, so the map never changes.
+- `editor/pieces/`: the dock "Pieces". `JRPGPieces` has the logic without the editor: every scene inside of a folder `pieces/<group>/` is one, and `GRIDS` and `NATURAL_GROUPS` say how a group is placed. They go to the node `Pieces` of the map. The ones of the demo are made by `demo/world/source/make_pieces.py`; what goes on the grid has its ends on whole metres.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
 - `Battler.create_runtime_copy()` keeps levels, HP and MP: previews and simulations depend on it.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.

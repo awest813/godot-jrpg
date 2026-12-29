@@ -29,7 +29,7 @@ Godot game engine, inspired by RPG Maker.
 ## Play the demo
 
 Install it as below, then run the project. "The Old Road" goes from a village to a boss in about 10 to 15 minutes, and
-its files are in `addons/godot_jrpg/demo/`. It has no music yet.
+its files are in `addons/godot_jrpg/demo/`.
 
 | | Keyboard | Controller |
 |---|---|---|

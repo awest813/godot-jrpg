@@ -2,7 +2,11 @@
 @tool
 extends Button
 
+## Something was chosen, and waits for a click.
+signal chosen
+
 const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
+const GroundFinder := preload("res://addons/godot_jrpg/editor/ui/ground_finder.gd")
 const EVENTS := "res://addons/godot_jrpg/nodes/events/"
 ## In metres, from an exit to where the player appears when coming back. Out of its area.
 const ARRIVAL_DISTANCE := 3.0
@@ -63,6 +67,7 @@ func get_file_title(path: String) -> String:
 	return path.get_file().get_basename().capitalize()
 
 func choose(id: int) -> void:
+	chosen.emit()
 	pending = entries[id]
 	text = "Click where the %s goes (Esc cancels)" % String(pending.title).to_lower()
 
@@ -86,21 +91,8 @@ func handle_input(camera: Camera3D, event: InputEvent) -> bool:
 		return true
 	return false
 
-## Where the mouse touches the scenery, or the height 0 if there is none. Null if it points to the sky.
 func find_ground(camera: Camera3D, at: Vector2) -> Variant:
-	var from := camera.project_ray_origin(at)
-	var direction := camera.project_ray_normal(at)
-	var space := (EditorInterface.get_edited_scene_root() as Node3D).get_world_3d().direct_space_state
-	var start := from
-	# Goes through the walls, which can be invisible, until it finds a floor.
-	for i in 16:
-		var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(start, from + direction * 500.0, 1))
-		if hit.is_empty():
-			break
-		if hit.normal.y > 0.5:
-			return hit.position
-		start = hit.position + direction * 0.05
-	return Plane(Vector3.UP).intersects_ray(from, direction)
+	return GroundFinder.find(camera, at)
 
 func place(entry: Dictionary, point: Vector3) -> Node3D:
 	var root := EditorInterface.get_edited_scene_root()

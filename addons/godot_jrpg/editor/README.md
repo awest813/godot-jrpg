@@ -1,7 +1,7 @@
 # Editor tools
 
 Enable the plugin "Godot JRPG" in the project settings. It adds the screen **Database** next to 2D, 3D and Script, the
-panel **Event** at the bottom, and the button **Add event** above the 3D view of a map.
+panels **Event** and **Pieces** at the bottom, and the buttons **Add event** and **Build** above the 3D view of a map.
 
 ![The event editor below a map](../assets/screenshots/editor_events.png)
 
@@ -11,7 +11,8 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
    character, a party and the map, and the project starts with them. The demo stays there, and everything of it can be
    used: it is at the end of the lists, in grey.
 2. **Add event > Person**, and click on the ground. Select the person: the panel *Event* has what they say.
-3. **New map**, for the second one, with the look of a village, a road, some ruins or an empty meadow. Save both.
+3. **New map**, for the second one, with the look of a village, a road or some ruins, or an empty one to
+   [build yourself](#building-a-map). Save both.
 4. On the first map, **Add event > Exit to > your second map**, and on the second one an exit to the first. Each exit also
    makes the place to come back to, next to it: *FromCave* is where the player appears after leaving *Cave*. Move it if it
    is in a bad spot. *Spawn Point*, in the inspector, chooses another place.
@@ -79,6 +80,24 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - To use the same commands in many places, make a **Shared event** in the Database, and run it with *Run a shared event*.
 - In the list: Ctrl+C, Ctrl+V and Ctrl+D copy, paste and duplicate, Alt+Up and Alt+Down move, and Delete deletes. Copied
   commands can be pasted in another event or map.
+
+## Building a map
+
+![A village made of pieces](../assets/screenshots/editor_pieces.png)
+
+- **Build** opens the panel *Pieces*: houses, walls, fences, trees, paths, floors, furniture. Choose one and click on the map.
+  Drag to make a row of walls, a floor or a wood. *New map* has empty meadows and ruins to start from.
+- **R** turns the piece, **Esc** lets it go, and *Erase* takes out what you click or drag over. Ctrl+Z works: a drag is one step.
+- Pieces go on a **grid**, so walls and paths meet. Trees and rocks are free, and *Different each time* turns and sizes each
+  one a bit differently. Both can be changed after choosing a piece.
+- Things can go on top of others: a crate on a table, a house on a *Platform*. *Stairs* go up to a platform behind them.
+- All of them are in the node *Pieces* of the map. With nothing in the hand, click one to move it, turn it or delete it
+  with the tools of Godot.
+- If the fog hides the map from far away, turn off *View Environment* in the menu of the 3D view.
+- **Your own pieces**: put a scene or a model (`.glb`) in a folder called `pieces` of your game, like
+  `res://game/pieces/castle/gate.glb`. The folder is its group. A model stands on its origin and needs something to collide with:
+  in Blender, a simple mesh whose name ends in `-colonly`.
+- The more pieces are seen at once, the more the game has to draw. Some hundreds are fine; for thousands, use one model.
 
 ## Skill boards
 

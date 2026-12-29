@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bmeadowpiec4"]
+
+[ext_resource type="Shader" uid="uid://dfhdalh7wj1wq" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2_blend.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://b0phrjee4cy7q" path="res://addons/godot_jrpg/demo/world/textures/meadow.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://crmhqt4npc20v" path="res://addons/godot_jrpg/demo/world/textures/path.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/blend_texture = ExtResource("3")
+shader_parameter/world_size = 4.0

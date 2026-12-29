@@ -139,6 +139,29 @@ func test_maps_of_the_demo_lead_to_each_other() -> void:
 			target.free()
 		scene.free()
 
+func add_piece(path: String, position: Vector3) -> void:
+	var piece := (load("res://addons/godot_jrpg/demo/world/pieces/" + path) as PackedScene).instantiate() as Node3D
+	piece.position = position
+	map.add_child(piece)
+
+func test_pieces_can_be_walked_on_and_through() -> void:
+	add_piece("walls_and_fences/stone_doorway.glb", Vector3(0, 0, 3))
+	add_piece("walls_and_fences/stone_wall.glb", Vector3(4, 0, 3))
+	add_piece("paths_and_floors/stairs.glb", Vector3(0, 0, -1))
+	add_piece("paths_and_floors/platform.glb", Vector3(0, 0, -5))
+	player.global_position = Vector3(0, 0, 5)
+	await wait_physics(4)
+	Input.action_press("up")
+	await wait_until(func(): return player.global_position.z < -5.0, 8.0)
+	Input.action_release("up")
+	check(player.global_position.z < -5.0, "through the doorway and up the stairs: %s" % player.global_position)
+	check_near(player.global_position.y, 1.0, "on the platform", 0.05)
+	player.global_position = Vector3(4, 0, 5)
+	Input.action_press("up")
+	await wait_physics(120)
+	Input.action_release("up")
+	check(player.global_position.z > 3.3, "a wall stops the player: %s" % player.global_position)
+
 func make_foe(position: Vector3) -> Encounter3D:
 	var foe := (load("res://addons/godot_jrpg/nodes/events/encounter_3d.tscn") as PackedScene).instantiate() as Encounter3D
 	foe.add_child((load("res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn") as PackedScene).instantiate())

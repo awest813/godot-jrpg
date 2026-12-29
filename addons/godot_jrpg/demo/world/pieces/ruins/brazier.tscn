@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bbrazierpiec1"]
+
+[ext_resource type="PackedScene" uid="uid://cdry6fgelfdp3" path="res://addons/godot_jrpg/demo/world/meshes/brazier.glb" id="stand"]
+[ext_resource type="PackedScene" uid="uid://dks1djmou1yqa" path="res://addons/godot_jrpg/nodes/vfx/torch/torch.tscn" id="fire"]
+
+[node name="Brazier" type="Node3D"]
+
+[node name="Stand" parent="." instance=ExtResource("stand")]
+
+[node name="Fire" parent="." instance=ExtResource("fire")]
+position = Vector3(0, 1.1, 0)

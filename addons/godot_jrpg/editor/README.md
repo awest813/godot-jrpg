@@ -1,7 +1,8 @@
 # Editor tools
 
 Enable the plugin "Godot JRPG" in the project settings. It adds the screen **Database** next to 2D, 3D and Script, the
-panels **Event** and **Pieces** at the bottom, and the buttons **Add event** and **Build** above the 3D view of a map.
+panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add event**, **Build** and **Ground** above the
+3D view of a map.
 
 ![The event editor below a map](../assets/screenshots/editor_events.png)
 
@@ -86,8 +87,9 @@ panels **Event** and **Pieces** at the bottom, and the buttons **Add event** and
 ![A village made of pieces](../assets/screenshots/editor_pieces.png)
 
 - **Build** opens the panel *Pieces*: houses, walls, fences, trees, paths, floors, furniture. Choose one and click on the map.
-  Drag to make a row of walls, a floor or a wood. *New map* has empty meadows and ruins to start from.
+  Drag to make a row of walls, a floor or a wood. *New map* has empty meadows, a valley and ruins to start from.
 - **R** turns the piece, **Esc** lets it go, and *Erase* takes out what you click or drag over. Ctrl+Z works: a drag is one step.
+- A row that starts on the ground goes up and down with its hills. To see a house well on a slope, *Flatten* its place.
 - Pieces go on a **grid**, so walls and paths meet. Trees and rocks are free, and *Different each time* turns and sizes each
   one a bit differently. Both can be changed after choosing a piece.
 - Things can go on top of others: a crate on a table, a house on a *Platform*. *Stairs* go up to a platform behind them.
@@ -98,6 +100,22 @@ panels **Event** and **Pieces** at the bottom, and the buttons **Add event** and
   `res://game/pieces/castle/gate.glb`. The folder is its group. A model stands on its origin and needs something to collide with:
   in Blender, a simple mesh whose name ends in `-colonly`.
 - The more pieces are seen at once, the more the game has to draw. Some hundreds are fine; for thousands, use one model.
+
+### Hills and paths
+
+![The panel Ground](../assets/screenshots/editor_ground.png)
+
+- **Ground** opens the panel. *Raise* and *Lower* work while the button of the mouse is held, *Smooth* makes slopes softer,
+  and *Flatten* brings the ground to the height where you press. **Shift** turns raising into lowering.
+- Choose a texture and drag to **paint** it: a path, cobbles, sand. The first texture cleans the paint.
+- **[** and **]** change the size of the brush, and **Esc** ends. Each drag is one step for Ctrl+Z.
+- Houses, trees, people and exits go up and down with the ground that they stand on.
+- Steep places become **rock** alone, and nobody can climb where it is all rock. That is the way to close a map.
+- *Look* changes the textures: a meadow, a desert, snow, dry land. For your own, copy a file of `demo/world/grounds/` to a
+  folder called `grounds` of your game, and change its textures in the inspector.
+- The valley of *New map* has hills, a wood and a path already.
+- The maps that look like the village, the road or the ruins of the demo have a model as their ground, which can't be shaped.
+  *Add ground* puts another one just below it, to go on from there.
 
 ## Skill boards
 

@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bgrounddemo2"]
+
+[ext_resource type="Shader" uid="uid://doamaluo8piaa" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2_ground.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://cfhcw683h2sa5" path="res://addons/godot_jrpg/demo/world/textures/sand.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://crmhqt4npc20v" path="res://addons/godot_jrpg/demo/world/textures/path.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://cftta6wl8lewa" path="res://addons/godot_jrpg/demo/world/textures/cobbles.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bs71dfsxkf62s" path="res://addons/godot_jrpg/demo/world/textures/dry_grass.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://prw8tcdxvf4" path="res://addons/godot_jrpg/demo/world/textures/cliff.png" id="6"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/layer_1 = ExtResource("3")
+shader_parameter/layer_2 = ExtResource("4")
+shader_parameter/layer_3 = ExtResource("5")
+shader_parameter/cliff_texture = ExtResource("6")
+shader_parameter/world_size = 4.0
+shader_parameter/cliff_start = 0.2
+shader_parameter/cliff_end = 0.3

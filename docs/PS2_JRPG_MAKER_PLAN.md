@@ -333,7 +333,7 @@ localisation, and the rest of section 2.3.
 - **Done when:** someone who did not build it makes a two-map game with one boss without writing code.
 
 ### M6 - Release (M)
-- Original or CC0 starter kit: modular town/field/dungeon pieces (done: 66, with a panel to build with them), 4 heroes, 6 enemies, UI skin, VFX, audio.
+- Original or CC0 starter kit: modular town/field/dungeon pieces (done: 66, with a panel to build with them, and a ground to shape and paint), 4 heroes, 6 enemies, UI skin, VFX, audio.
 - Export presets, performance pass, tutorial, API docs, sample game, save-migration test.
 
 **Order:** M0 and M1 -> M2 -> M3 -> M4 -> M5 -> M6. Prototype one database screen during M4 to

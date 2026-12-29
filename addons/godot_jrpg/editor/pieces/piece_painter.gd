@@ -9,6 +9,9 @@ signal cancelled
 
 const GroundFinder := preload("res://addons/godot_jrpg/editor/ui/ground_finder.gd")
 
+## The corner of the grid can be a bit higher than where the mouse is, in metres.
+const ON_GROUND := 0.6
+
 ## The one in the hand. Empty is none.
 var path: String = ""
 var is_erasing: bool = false
@@ -29,6 +32,8 @@ var is_painting: bool = false
 var start: Vector3
 var last: Vector3
 var new_container: Node3D
+## The ground of the map, when the row began on it: then the rest of the row goes up and down with it.
+var ground: Ground3D
 
 func hold(_path: String) -> void:
 	finish()
@@ -153,6 +158,11 @@ func press(camera: Camera3D, at: Vector2) -> void:
 		return
 	start = JRPGPieces.snap(point, grid)
 	last = start
+	ground = JRPGGround.find(EditorInterface.get_edited_scene_root())
+	if ground:
+		var place := ground.to_local(start)
+		if not ground.is_inside(place) or absf(place.y - ground.get_height(place)) > ON_GROUND:
+			ground = null
 	put(start)
 	show_ghost(start)
 
@@ -200,6 +210,8 @@ func get_container() -> Node3D:
 	return EditorInterface.get_edited_scene_root().get_node_or_null(JRPGPieces.CONTAINER) as Node3D
 
 func put(point: Vector3) -> void:
+	if ground:
+		point.y = ground.to_global(Vector3.UP * ground.get_height(ground.to_local(point))).y
 	var root := EditorInterface.get_edited_scene_root()
 	var container := get_container()
 	if container == null:

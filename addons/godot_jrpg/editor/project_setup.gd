@@ -14,6 +14,7 @@ const LOOKS: Array[Dictionary] = [
 	{title = "Ruins", map = DEMO + "maps/ruins.tscn"},
 	{title = "Empty meadow", map = ""},
 	{title = "Big empty meadow", map = "", size = BIG_MAP_SIZE},
+	{title = "Valley with a path", map = "", size = BIG_MAP_SIZE, is_valley = true},
 	{title = "Empty ruins", map = DEMO + "maps/ruins.tscn", size = BIG_MAP_SIZE, is_empty = true},
 ]
 const MEADOW := 3
@@ -23,6 +24,9 @@ const LOOK_PROPERTIES: PackedStringArray = ["music", "ambience", "night_ambience
 const STORY_NODES: PackedStringArray = ["Spawns", "Events", "Places"]
 ## The first room of the empty ruins, in metres. Its walls and floors are pieces of 4.
 const ROOM_SIZE := 12
+## In the valley.
+const TREES := 70
+const WALL_HEIGHT := 60.0
 const PIECES := DEMO + "world/pieces/"
 const FACES := DEMO + "characters/faces/%s.png"
 
@@ -101,7 +105,7 @@ static func create_map(folder: String, title: String, look: int = MEADOW) -> Str
 		if LOOKS[look].has("is_empty"):
 			add_room(map, start, LOOKS[look].size)
 	else:
-		add_meadow(map, start, LOOKS[look].get("size", MAP_SIZE))
+		add_meadow(map, start, LOOKS[look].get("size", MAP_SIZE), LOOKS[look].has("is_valley"))
 	var markers := Node3D.new()
 	add(map, markers, "Spawns", map)
 	add(markers, start, "Start", map)
@@ -141,7 +145,7 @@ static func set_owner_of_all(node: Node, owner: Node) -> void:
 		for child in node.get_children():
 			set_owner_of_all(child, owner)
 
-static func add_meadow(map: Node, start: Marker3D, size: float) -> void:
+static func add_meadow(map: Node, start: Marker3D, size: float, is_valley: bool = false) -> void:
 	map.set("ambience", load("res://addons/godot_jrpg/resources/audio/ambience/birds.tres"))
 	var environment := WorldEnvironment.new()
 	environment.environment = load(DEMO + "world/outdoors.tres")
@@ -155,9 +159,14 @@ static func add_meadow(map: Node, start: Marker3D, size: float) -> void:
 	add(map, sun, "Sun", map)
 	var scenery := Node3D.new()
 	add(map, scenery, "Scenery", map)
-	add_ground(scenery, map, size)
-	add_limits(scenery, map, size)
+	var ground := JRPGGround.create(Vector2i.ONE * int(size))
+	add(scenery, ground, "Ground", map)
+	add_limits(scenery, map, size, false)
 	start.position.z = 6.0
+	if is_valley:
+		start.position.z = size / 2.0 - 6.0
+		JRPGGround.make_valley(ground, start.position)
+		add_trees(map, ground, start.position)
 
 ## A room of stone with a way out, to go on from there. The floor that nobody sees goes on outside of it.
 static func add_room(map: Node, start: Marker3D, size: float) -> void:
@@ -187,19 +196,23 @@ static func add_piece(map: Node, container: Node, path: String, position: Vector
 	piece.name = path.get_file().get_basename().to_pascal_case()
 	piece.owner = map
 
-static func add_ground(scenery: Node3D, map: Node, size: float) -> void:
-	var ground := MeshInstance3D.new()
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2.ONE * size
-	# The light is calculated in the vertices.
-	mesh.subdivide_width = int(size) - 1
-	mesh.subdivide_depth = int(size) - 1
-	mesh.material = load("res://addons/godot_jrpg/resources/materials/ground.tres")
-	ground.mesh = mesh
-	add(scenery, ground, "Ground", map)
+## A wood on the sides of a valley, always the same.
+static func add_trees(map: Node, ground: Ground3D, start: Vector3) -> void:
+	var container := Node3D.new()
+	add(map, container, JRPGPieces.CONTAINER, map)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var places: Array[Vector3] = []
+	var half := ground.size / 2.0 - Vector2.ONE * 2.0
+	for i in TREES * 6:
+		var place := Vector3(rng.randf_range(-half.x, half.x), 0, rng.randf_range(-half.y, half.y))
+		if places.size() < TREES and absf(place.x - JRPGGround.get_path_x(place.z, start)) > 6.0 \
+				and places.all(func(other: Vector3): return other.distance_to(place) > 3.0):
+			places.append(place)
+			add_piece(map, container, "nature/tree.glb", place + Vector3.UP * ground.get_height(place), rng.randf() * 360.0)
 
-## A floor to walk on and walls around it, which nobody sees.
-static func add_limits(scenery: Node3D, map: Node, size: float) -> void:
+## Walls around the map and, if it has no ground, a floor to walk on. Nobody sees them.
+static func add_limits(scenery: Node3D, map: Node, size: float, has_floor: bool = true) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -207,11 +220,13 @@ static func add_limits(scenery: Node3D, map: Node, size: float) -> void:
 	var half := size / 2.0
 	for wall: Array in [
 		["Floor", Vector3(size, 1, size), Vector3(0, -0.5, 0)],
-		["North", Vector3(size, 6, 1), Vector3(0, 3, -half - 0.5)],
-		["South", Vector3(size, 6, 1), Vector3(0, 3, half + 0.5)],
-		["West", Vector3(1, 6, size), Vector3(-half - 0.5, 3, 0)],
-		["East", Vector3(1, 6, size), Vector3(half + 0.5, 3, 0)],
+		["North", Vector3(size, WALL_HEIGHT, 1), Vector3(0, 0, -half - 0.5)],
+		["South", Vector3(size, WALL_HEIGHT, 1), Vector3(0, 0, half + 0.5)],
+		["West", Vector3(1, WALL_HEIGHT, size), Vector3(-half - 0.5, 0, 0)],
+		["East", Vector3(1, WALL_HEIGHT, size), Vector3(half + 0.5, 0, 0)],
 	]:
+		if wall[0] == "Floor" and not has_floor:
+			continue
 		var shape := CollisionShape3D.new()
 		shape.shape = BoxShape3D.new()
 		shape.shape.size = wall[1]

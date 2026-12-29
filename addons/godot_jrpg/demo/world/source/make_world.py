@@ -85,6 +85,39 @@ def make_textures():
     Image.fromarray(np.dstack([colour, alpha * 255]).astype(np.uint8)).save(OUT / "textures/leaves.png", optimize=True)
 
 
+def make_ground_textures():
+    """What a Ground3D is painted with, besides the meadow and the path."""
+    s = 256
+    kit.textures_path = OUT / "textures"
+    y, x = np.mgrid[0:s, 0:s].astype(float)
+
+    def cells(rows, columns, seed, stretch=1.0, y=y, x=x):
+        """Stones that go on at the other side of the picture: how far the joint is, and which stone it is."""
+        stones = np.random.default_rng(seed)
+        places = np.stack(np.meshgrid(np.arange(rows), np.arange(columns), indexing="ij"), -1) + stones.uniform(0.18, 0.82, (rows, columns, 2))
+        middle = (places * (s / rows, s / columns)).reshape(-1, 2)
+        way = np.abs(np.stack([y[..., None] - middle[:, 0], x[..., None] - middle[:, 1]]))
+        way = np.minimum(way, s - way)
+        far = np.hypot(way[0] * stretch, way[1])
+        order = np.argsort(far, axis=-1)
+        near = np.take_along_axis(far, order[..., :2], -1)
+        return near[..., 1] - near[..., 0], order[..., 0], stones.uniform(-1, 1, rows * columns)
+
+    joint, stone, shades = cells(9, 9, 21)
+    joint = np.clip(joint / 9, 0, 1)
+    shades = shades[stone] * 0.16
+    kit.paint("cobbles.png", joint * (0.62 + shades + 0.3 * (kit.noise(s, 32, 141) - 0.5)) + 0.08, (58, 54, 52), (178, 170, 156))
+    ripples = np.sin((y + 22 * kit.noise(s, 4, 151)) * 2 * np.pi / 21.333) * 0.5 + 0.5
+    kit.paint("sand.png", 0.35 + 0.25 * ripples + 0.4 * (kit.clouds(s, 152) - 0.2), (164, 128, 84), (236, 208, 152))
+    kit.paint("snow.png", 0.35 + 0.8 * (kit.clouds(s, 161) - 0.2), (124, 142, 176), (196, 206, 220))
+    kit.paint("dry_grass.png", 0.2 + 0.45 * kit.clouds(s, 171) + 0.35 * kit.noise(s, 64, 172), (92, 78, 40), (188, 166, 92))
+    wobble = kit.noise(s, 32, 182)
+    # Broken layers with ragged borders, and not the stones of a wall.
+    joint, stone, shades = cells(13, 3, 23, 3.0, (y + 26 * kit.clouds(s, 184) + 8 * wobble) % s, (x + 34 * kit.clouds(s, 185)) % s)
+    kit.paint("cliff.png", (0.5 + 0.17 * shades[stone] + 0.5 * (kit.clouds(s, 183) - 0.4) + 0.25 * (wobble - 0.5)) * (0.72 + 0.28 * np.clip(joint / 9, 0, 1)),
+              (62, 54, 50), (178, 160, 138))
+
+
 # --- Pieces ---------------------------------------------------------------------------------------
 
 
@@ -657,6 +690,7 @@ def limb(start, end, r0, r1, sides=7):
 
 if __name__ == "__main__":
     make_textures()
+    make_ground_textures()
     chosen = sys.argv[1:]
     for name in ("town", "road", "ruins", "stage_field", "stage_ruins", "camp", "statue"):
         if not chosen or name in chosen:

@@ -6,6 +6,7 @@
 //
 // Define PS2_CUTOUT for grass, hair and fences: pixels below alpha_cutoff are not drawn.
 // Define PS2_BLEND for ground: the alpha of the vertex colour mixes in blend_texture.
+// Define PS2_GROUND for Ground3D: paint_texture mixes in three textures, and steep places have their own.
 
 render_mode
 #if defined(PS2_CUTOUT)
@@ -27,6 +28,25 @@ uniform float alpha_cutoff : hint_range(0.0, 1.0, 0.01) = 0.5;
 
 #if defined(PS2_BLEND)
 uniform sampler2D blend_texture : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+#endif
+
+#if defined(PS2_GROUND)
+uniform sampler2D layer_1 : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D layer_2 : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D layer_3 : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D cliff_texture : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+// Where the ground becomes a cliff, from 0 (flat) to 1 (a wall).
+uniform float cliff_start : hint_range(0.0, 1.0, 0.01) = 0.2;
+uniform float cliff_end : hint_range(0.0, 1.0, 0.01) = 0.3;
+// Ground3D sets it: red, green and blue are how much there is of each layer.
+uniform sampler2D paint_texture : filter_linear, repeat_disable, hint_default_black;
+varying vec3 ground_place;
+varying vec3 ground_normal;
+
+// The light parts of a texture come out first, so the border of a path is ragged and not a blur.
+float get_cover(float amount, vec3 texel) {
+	return smoothstep(0.35, 0.65, amount + (dot(texel, vec3(0.333)) - 0.35) * 0.5 * step(0.01, amount));
+}
 #endif
 
 group_uniforms shine;
@@ -53,6 +73,10 @@ const float PATTERN[16] = float[](0.5, 8.5, 2.5, 10.5, 12.5, 4.5, 14.5, 6.5, 3.5
 
 void vertex() {
 	UV = world_size > 0.0 ? (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz / world_size : UV * uv_scale;
+#if defined(PS2_GROUND)
+	ground_place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ground_normal = NORMAL;
+#endif
 	vec3 view_normal = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 	shine_uv = vec2(view_normal.x, -view_normal.y) * 0.49 + 0.5;
 }
@@ -67,6 +91,21 @@ void fragment() {
 	vec4 texel = texture(albedo_texture, UV) * albedo_color;
 #if defined(PS2_BLEND)
 	texel = mix(texel, texture(blend_texture, UV), COLOR.a);
+#endif
+#if defined(PS2_GROUND)
+	vec3 amounts = texture(paint_texture, UV2).rgb;
+	vec3 layer = texture(layer_1, UV).rgb;
+	texel.rgb = mix(texel.rgb, layer, get_cover(amounts.r, layer));
+	layer = texture(layer_2, UV).rgb;
+	texel.rgb = mix(texel.rgb, layer, get_cover(amounts.g, layer));
+	layer = texture(layer_3, UV).rgb;
+	texel.rgb = mix(texel.rgb, layer, get_cover(amounts.b, layer));
+	vec3 way = normalize(ground_normal);
+	// Seen from the front and from the side, because from above it would be stretched.
+	vec3 cliff_place = ground_place * vec3(1.0, -1.0, 1.0) / max(world_size, 0.1);
+	float side = smoothstep(0.35, 0.65, abs(way.x) / max(abs(way.x) + abs(way.z), 0.001));
+	vec3 cliff = mix(texture(cliff_texture, cliff_place.xy).rgb, texture(cliff_texture, cliff_place.zy).rgb, side);
+	texel.rgb = mix(texel.rgb, cliff, smoothstep(cliff_start, cliff_end, 1.0 - way.y));
 #endif
 	ALBEDO = texel.rgb * COLOR.rgb;
 	EMISSION = texture(shine_texture, shine_uv).rgb * shine * COLOR.rgb + glow_color * glow_energy * mix(vec3(1.0), texel.rgb * texel.rgb, glow_by_texture);

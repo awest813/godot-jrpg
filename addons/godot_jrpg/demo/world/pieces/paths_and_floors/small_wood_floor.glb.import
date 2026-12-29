@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://7tlba4aelokt"
+path="res://.godot/imported/small_wood_floor.glb-43ddea98378315d598f96677cc85e030.scn"
 
 [deps]
 
 source_file="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/small_wood_floor.glb"
+dest_files=["res://.godot/imported/small_wood_floor.glb-43ddea98378315d598f96677cc85e030.scn"]
 
 [params]
 

@@ -29,6 +29,9 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - **How an enemy thinks** is its *Controller > Brain*. `BrainTactics` is a list: attack, defend or use a skill, on whom
   (the weakest, the next to act...), when (its HP, the target's HP, from turn 3, every 4 turns) and how often. *Is Urgent*
   goes before the rest. A tactic that would do nothing, like healing who is well, is skipped.
+- **Party orders** are what the player can tell the members to do alone, like *Heal first*. In their *Brain*, higher numbers of
+  *Damage*, *Care* and *Support* make them prefer that. **Orders of the game** is the list to choose from, and the project
+  setting *Godot Jrpg > Game > Orders* says which list the game uses.
 - **How a skill looks**: *Animation*, *Is Melee* (runs to the target) and *Vfx*, which can have a *Projectile*.
 - **Import character** makes a character from a 3D model (`.glb`, `.gltf`, `.fbx`), which must already be in the project.
   It guesses the animations by their names, sets the height, and changes the materials for the PS2 ones.

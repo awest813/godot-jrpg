@@ -17,6 +17,8 @@ const TABS: Array[Dictionary] = [
 	{title = "Enemies", type = &"Enemy", folder = "actors/enemies"},
 	{title = "Battles", type = &"BattleSettings", folder = "battle"},
 	{title = "Random battles", type = &"EncounterTable", folder = "battle"},
+	{title = "Party orders", type = &"PartyOrder", folder = "battle/orders"},
+	{title = "Orders of the game", type = &"PartyOrderList", folder = "battle/orders"},
 	{title = "Quests", type = &"Quest", folder = "quests"},
 	{title = "Skills", type = &"Skill", folder = "skills"},
 	{title = "Items", type = &"Item", folder = "items"},

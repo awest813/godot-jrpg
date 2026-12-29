@@ -285,6 +285,8 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		for slot: String in ["weapon", "armor", "accessory", "head", "shield"]:
 			equip.set(slot, create(StringName(slot.capitalize() + "Slot")))
 		resource.set("equip", equip)
+	elif type == &"PartyOrder":
+		resource.set("brain", create(&"BrainPlanner"))
 	elif type == &"PlayerClass":
 		resource.set("traits", create(&"TraitList"))
 		for stat: String in ["hp", "mp", "attack", "defense", "intelligence", "speed", "accuracy", "evasion", "luck"]:

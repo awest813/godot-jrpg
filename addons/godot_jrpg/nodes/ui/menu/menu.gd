@@ -6,6 +6,7 @@ class_name Menu extends Control
 @onready var class_button: Button = %Class
 @onready var panels_button: Button = %Panels
 @onready var quests_button: Button = %Quests
+@onready var orders_button: Button = %Orders
 @onready var time_label: Label = %Time
 
 @export var menu_items_scene: PackedScene
@@ -17,6 +18,7 @@ class_name Menu extends Control
 @export var menu_quests_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
+@export var menu_orders_scene: PackedScene
 @export var menu_player_scene: PackedScene
 
 @export var menu_signals: MenuSignals
@@ -57,6 +59,8 @@ func connect_signals():
 	# Alone, there is nobody to change places with.
 	party_button.visible = GameManager.party.get_members().size() > 1
 	party_button.button_up.connect(_on_party_button_up)
+	orders_button.visible = not PartyOrderList.get_for_game().orders.is_empty()
+	orders_button.button_up.connect(_on_orders_button_up)
 	# Until the story gives another class, there is nothing to choose.
 	class_button.visible = GameManager.party.get_members().any(func(player: Player): return player.get_classes().size() > 1)
 	class_button.button_up.connect(_on_class_button_up)
@@ -137,6 +141,10 @@ func open_menu_party():
 	menu = menu_party_scene.instantiate()
 	get_tree().root.add_child(menu)
 
+func open_menu_orders():
+	menu = menu_orders_scene.instantiate()
+	get_tree().root.add_child(menu)
+
 # --- Connected functions ---
 ## Another menu closed, and it could have healed someone.
 func _on_visibility_changed():
@@ -147,6 +155,9 @@ func _on_visibility_changed():
 
 func _on_party_button_up():
 	open_menu_party()
+
+func _on_orders_button_up():
+	open_menu_orders()
 
 func _on_items_button_up():
 	open_menu_items()

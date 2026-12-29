@@ -5,7 +5,7 @@
 class_name BattleUI extends Control
 
 ## The menus where the player chooses an action.
-enum Step {FIGHT, SKILLS, ITEMS, PARTY}
+enum Step {FIGHT, SKILLS, ITEMS, PARTY, ORDERS}
 
 ## Between the targets of the same action, in seconds.
 const STAGGER := 0.12
@@ -27,6 +27,10 @@ const STAGGER := 0.12
 @onready var skills_button: Button = %Skills
 @onready var items_button: Button = %Items
 @onready var swap_button: Button = %Swap
+@onready var orders_button: Button = %Orders
+@onready var order_menu: Control = %OrderMenu
+@onready var order_list: OrderList = %OrderList
+@onready var take_over_label: Label = %TakeOver
 @onready var escape_button: Button = %Escape
 
 var stage: BattleStage3D
@@ -42,6 +46,10 @@ var target_action: BattleAction
 ## The menu that is open, and the button that opened the last one.
 var step: Step = Step.FIGHT
 var last_button: Button
+## Whether the player wants to choose the next turn of someone who follows an order.
+var is_taking_over: bool = false
+## Whether someone who can still act follows one.
+var has_orders: bool = false
 ## The action being played. When someone strikes back, theirs.
 var current_action: BattleAction
 ## Everything that was played since the last pause. Its actors aren't in their places.
@@ -59,6 +67,9 @@ func _ready() -> void:
 	skills_button.pressed.connect(_on_menu_pressed.bind(Step.SKILLS))
 	items_button.pressed.connect(_on_menu_pressed.bind(Step.ITEMS))
 	swap_button.pressed.connect(_on_menu_pressed.bind(Step.PARTY))
+	orders_button.pressed.connect(_on_menu_pressed.bind(Step.ORDERS))
+	order_list.described.connect(show_message)
+	order_list.order_changed.connect(_on_order_changed)
 	for button: Button in get_fight_buttons():
 		button.focus_entered.connect(_on_fight_button_focused.bind(button))
 	action_menu.action_chosen.connect(_on_action_chosen)
@@ -72,6 +83,7 @@ func setup(_stage: BattleStage3D, _players: Array[Player]) -> void:
 	stage = _stage
 	# The list of the engine changes before the screen does.
 	players = _players.duplicate()
+	show_take_over()
 	for player in players:
 		add_player_ui(player)
 
@@ -89,6 +101,7 @@ func replace_player(old: Player, member: Player) -> void:
 	players_container.move_child(player_uis[member], old_ui.get_index())
 	player_uis.erase(old)
 	old_ui.queue_free()
+	show_take_over()
 
 func set_active(battler: Battler) -> void:
 	for player in player_uis:
@@ -365,6 +378,8 @@ func wait(seconds: float) -> void:
 func ask(_request: BattleRequest) -> BattleAction:
 	request = _request
 	actor_name.text = request.actor.name
+	show_take_over()
+	var order: PartyOrder = request.actor.order
 	Audio.play_sfx(Audio.sounds.turn)
 	var menu := Step.FIGHT
 	var choice: BattleAction = null
@@ -377,8 +392,13 @@ func ask(_request: BattleRequest) -> BattleAction:
 			last = answer
 			choice = await ask_targets(answer)
 		else:
+			# Someone who has just been given an order follows it now.
+			if menu == Step.ORDERS and request.actor.order != order and request.actor.order:
+				choice = request.actor.order.brain.get_action(request)
 			menu = answer if answer is int else Step.FIGHT
 	request = null
+	show_take_over()
+	order_menu.hide()
 	menu_fight.hide()
 	action_menu.hide()
 	messenger.hide()
@@ -392,20 +412,24 @@ func open_menu(menu: Step, last: BattleAction = null) -> void:
 	stage.camera.show_actor(stage.get_view(request.actor).global_position)
 	menu_fight.show()
 	set_fight_menu_enabled(menu == Step.FIGHT)
-	action_menu.visible = menu != Step.FIGHT
+	action_menu.visible = menu not in [Step.FIGHT, Step.ORDERS]
+	order_menu.visible = menu == Step.ORDERS
 	if menu == Step.FIGHT:
 		last_button.grab_focus()
+	elif menu == Step.ORDERS:
+		order_list.open(GameManager.party.get_members(), request.actor)
 	else:
 		action_menu.open(get_menu_actions(menu), last)
 
 func get_fight_buttons() -> Array[Button]:
-	return [attack_button, defend_button, focus_button, skills_button, items_button, swap_button, escape_button]
+	return [attack_button, defend_button, focus_button, skills_button, items_button, swap_button, orders_button, escape_button]
 
 func set_fight_menu_enabled(is_enabled: bool) -> void:
 	for button: Button in get_fight_buttons():
 		button.focus_mode = Control.FOCUS_ALL if is_enabled else Control.FOCUS_NONE
 		button.disabled = not is_enabled
 	focus_button.visible = find_action(BattleActionFocus) != null
+	orders_button.visible = not PartyOrderList.get_for_game().orders.is_empty()
 	swap_button.visible = not GameManager.party.reserve.is_empty()
 	if is_enabled:
 		swap_button.disabled = get_menu_actions(Step.PARTY).is_empty()
@@ -438,6 +462,20 @@ func find_action(type: Script) -> BattleAction:
 ## Shows the turn order after an action, while it is only being considered.
 func preview(action: BattleAction, targets: Array[Battler] = []) -> void:
 	turn_list.show_order(request.actor, request.preview(BattleTurnList.SIZE, action, targets))
+
+# --- Orders ---
+## Returns whether the player wanted the turn that starts, and forgets it.
+func take_over() -> bool:
+	var result := is_taking_over
+	is_taking_over = false
+	show_take_over()
+	return result
+
+## Tells how to stop someone who chooses alone.
+func show_take_over() -> void:
+	has_orders = players.any(func(player: Player): return player.order != null)
+	take_over_label.visible = has_orders and request == null
+	take_over_label.text = tr("You choose the next turn.") if is_taking_over else tr("Cancel: choose the next turn")
 
 # --- Targets ---
 ## Returns the action with the chosen targets, or null when the player went back.
@@ -472,7 +510,14 @@ func focus_target() -> void:
 	preview(target_action, targets)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if request == null or UI.is_locked:
+	if UI.is_locked:
+		return
+	if request == null:
+		if has_orders and not is_taking_over and event.is_action_pressed("cancel"):
+			Audio.play_sfx(Audio.sounds.select)
+			get_viewport().set_input_as_handled()
+			is_taking_over = true
+			show_take_over()
 		return
 	if event.is_action_pressed("cancel"):
 		if step == Step.FIGHT and target_groups.is_empty():
@@ -516,6 +561,10 @@ func _on_escape_pressed() -> void:
 
 func _on_menu_pressed(menu: Step) -> void:
 	answered.emit(menu)
+
+func _on_order_changed(member: Player) -> void:
+	if player_uis.has(member):
+		player_uis[member].show_order(member.order)
 
 func _on_action_chosen(action: BattleAction) -> void:
 	answered.emit(action)

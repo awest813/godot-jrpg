@@ -13,6 +13,8 @@ const PARTY_TALKS := "godot_jrpg/game/party_talks"
 const SOUNDS := "godot_jrpg/game/sounds"
 ## A [BattleTransition].
 const BATTLE_TRANSITION := "godot_jrpg/game/battle_transition"
+## A [PartyOrderList].
+const ORDERS := "godot_jrpg/game/orders"
 ## From 0 to 24. See [GameClock].
 const START_HOUR := "godot_jrpg/game/start_hour"
 

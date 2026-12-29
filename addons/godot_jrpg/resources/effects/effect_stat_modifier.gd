@@ -25,5 +25,9 @@ func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = nu
 			event.stat = stat_obj
 			event.amount = stat_obj.get_value() - before
 
+func is_useful(target: Battler) -> bool:
+	var stat := target.stats.get_stat_by_name(stat_name)
+	return stat != null and (effect_id == &"" or not stat.modifiers.any(func(modifier: StatModifier): return modifier.id == effect_id))
+
 func forecast(scheduler: TurnScheduler, target: Battler) -> void:
 	apply(scheduler.get_draft(target))

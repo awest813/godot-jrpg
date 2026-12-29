@@ -10,14 +10,17 @@ class_name DamageCalculator extends Resource
 # ==========================
 ## Calculate the physical damage.
 func calculate_physical_damage(attacker: Battler, defender: Battler, engine: BattleEngine) -> int:
+	var damage: float = get_critical_damage(attacker, defender, estimate_physical_damage(attacker, defender), engine)
+	return int(max(damage * engine.use_power(), 0))
+
+## The damage without a critical hit. It uses no chance, so it can be asked before attacking.
+func estimate_physical_damage(attacker: Battler, defender: Battler) -> int:
 	var param = FormulaDamageParameter.new()
 	param.attacker = attacker
 	param.defender = defender
 	var damage: float = float(physical_damage_formula.calculate(param))
 	damage = get_modified_damage(attacker, defender, damage)
-	damage = get_elemental_damage(attacker, defender, damage)
-	damage = get_critical_damage(attacker, defender, damage, engine)
-	return int(max(damage * engine.use_power(), 0))
+	return get_elemental_damage(attacker, defender, damage)
 
 ## Calculate the critical damage.
 func calculate_critical_damage(damage: int, engine: BattleEngine) -> int:
@@ -49,16 +52,20 @@ func get_modified_damage(attacker: Battler, defender: Battler, damage: int) -> i
 # ==========================
 ## Calculate the damage for an effect.
 func calculate_effect_damage(effect: Effect, attacker: Battler, defender: Battler, engine: BattleEngine) -> int:
+	var damage: float = estimate_effect_damage(effect, attacker, defender)
+	if effect is EffectDamage:
+		damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
+	return int(max(damage * engine.use_power(), 0))
+
+## Like [method estimate_physical_damage], for an effect.
+func estimate_effect_damage(effect: Effect, attacker: Battler, defender: Battler) -> int:
 	var param = FormulaEffectDamageParameter.new()
 	param.attacker = attacker
 	param.defender = defender
 	param.effect = effect
 	var damage: float = float(effect.damage_formula.calculate(param))
 	damage = get_effect_modified_damage(effect, attacker, defender, damage)
-	damage = get_effect_elemental_damage(effect, attacker, defender, damage)
-	if effect is EffectDamage:
-		damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
-	return int(max(damage * engine.use_power(), 0))
+	return get_effect_elemental_damage(effect, attacker, defender, damage)
 
 func get_effect_modified_damage(effect: Effect, attacker: Battler, defender: Battler, damage: int) -> int:
 	damage = attacker.trait_aggregator.get_effect_damage_dealt_modified(damage)

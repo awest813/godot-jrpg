@@ -120,8 +120,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 ### Controller System
 
 `BattlerController.choose(request)` returns the action of a battler:
-- `PlayerManualController` — asks the presenter.
-- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. Brains: `BrainDumb`, `BrainRandom`, `BrainSkills`, and `BrainTactics`, a list of `Tactic`s (what, to whom, when, how often). `Effect.is_useful(target)` keeps a tactic from wasting a turn: override it in a new effect.
+- `PlayerManualController` — asks the presenter, or follows `Player.order` (a `PartyOrder`, `resources/battle/orders/`) unless `presenter.is_taking_over()`.
+- `PlayerNPCController`, `EnemyAIController` — call `brain.get_action(request)`. `BrainPlanner` scores every action and is what the orders use: a new effect needs its part in `get_hits()`, `get_care()` or `get_support()`. Other brains: `BrainDumb`, `BrainRandom`, `BrainSkills`, and `BrainTactics`, a list of `Tactic`s (what, to whom, when, how often). `Effect.is_useful(target)` keeps a tactic from wasting a turn: override it in a new effect.
 
 ### Maps, events and commands
 

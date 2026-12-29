@@ -20,6 +20,8 @@ var history: Array[BattleAction] = []
 var rng: RandomNumberGenerator
 var presenter: BattlePresenter
 var scheduler: TurnScheduler
+## To work out what an action would do.
+var rules: BattleRules
 
 func get_legal_actions() -> Array[BattleAction]:
 	return actions.filter(func(action: BattleAction): return action.can_use() and not get_target_groups(action).is_empty())

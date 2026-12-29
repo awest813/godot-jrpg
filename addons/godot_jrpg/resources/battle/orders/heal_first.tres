@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartyOrder" format=3 uid="uid://bordrhealstab"]
+
+[ext_resource type="Script" uid="uid://cjy3qsvq4b4ra" path="res://addons/godot_jrpg/resources/battle/orders/party_order.gd" id="order"]
+[ext_resource type="Script" uid="uid://bifxcmxjchg31" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_planner.gd" id="brain"]
+
+[sub_resource type="Resource" id="planner"]
+script = ExtResource("brain")
+damage = 0.4
+care = 2.0
+heals_below = 0.75
+mp_care = 1.0
+uses_items = true
+
+[resource]
+script = ExtResource("order")
+display_name = "Heal first"
+description = "Keeps everybody well, also with items."
+brain = SubResource("planner")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartyOrder" format=3 uid="uid://bordrwiselyab"]
+
+[ext_resource type="Script" uid="uid://cjy3qsvq4b4ra" path="res://addons/godot_jrpg/resources/battle/orders/party_order.gd" id="order"]
+[ext_resource type="Script" uid="uid://bifxcmxjchg31" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_planner.gd" id="brain"]
+
+[sub_resource type="Resource" id="planner"]
+script = ExtResource("brain")
+
+[resource]
+script = ExtResource("order")
+display_name = "Fight wisely"
+description = "Uses the best move for the moment, and thinks of the MP."
+brain = SubResource("planner")

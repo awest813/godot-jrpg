@@ -13,6 +13,7 @@ const DOWN_COLOR := Color(0.75, 0.4, 0.4)
 @onready var current_mp_label: BarLabel = %CurrentMP
 @onready var charge_bar: Bar = %ChargeBar
 @onready var focus_label: Label = %Focus
+@onready var order_label: Label = %Order
 @onready var name_label: Label = %Name
 @onready var status_container: HBoxContainer = %StatusContainer
 @onready var highlight: Panel = %Highlight
@@ -33,6 +34,7 @@ func setup(player: Player) -> void:
 	show_charge(player.charge)
 	show_focus(player.focus)
 	show_status(player.status)
+	show_order(player.order)
 	set_highlighted(false)
 	set_active(false)
 
@@ -51,6 +53,10 @@ func show_charge(charge: int) -> void:
 
 func show_focus(focus: int) -> void:
 	focus_label.text = "+%d" % focus if focus > 0 else ""
+
+## Only of the ones who choose alone.
+func show_order(order: PartyOrder) -> void:
+	order_label.text = tr(order.display_name) if order else ""
 
 func show_status(statuses: Array[Status]) -> void:
 	for icon in status_container.get_children():

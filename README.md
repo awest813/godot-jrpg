@@ -91,6 +91,7 @@ The project is structured in:
 - Camps on the way, where the party rests until morning, talks around the fire and mixes recipes
 - Skill boards: hexagons to learn with the skill points of the levels, and an editor that draws them
 - Turn-based battles where fast actions bring the next turn closer, with a preview of the turn order
+- Orders for the party, like healing first or saving MP: each member can fight alone, and you can take a turn back
 - Strong moves that charge by fighting, and turns spent to make the next blow stronger
 - Battles that run without a screen, for tests and balance
 - Traits, status, elements, equipment, items and skills

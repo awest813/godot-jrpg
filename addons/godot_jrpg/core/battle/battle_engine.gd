@@ -249,6 +249,7 @@ func make_request(actor: Battler) -> BattleRequest:
 	request.presenter = presenter
 	request.history.assign(history.get(actor, []))
 	request.scheduler = scheduler
+	request.rules = rules
 
 	request.actions = [BattleActionAttack.new(actor), BattleActionDefend.new(actor)]
 	if not rules.focus_multipliers.is_empty():

@@ -8,6 +8,10 @@
 ## Lets the player choose one of the [method BattleRequest.get_legal_actions], with its targets.
 @abstract func ask(request: BattleRequest) -> BattleAction
 
+## Whether the player wants to choose this turn of someone who follows a [PartyOrder].
+func is_taking_over() -> bool:
+	return false
+
 ## How many of the next turns it shows. The engine only works them out when this is above 0.
 func get_turn_order_size() -> int:
 	return 0

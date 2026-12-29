@@ -19,7 +19,8 @@
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
-  - [3.3. Practical Advantages and Headless Execution](#33-practical-advantages-and-headless-execution)
+  - [3.3. Orders for the Party](#33-orders-for-the-party)
+  - [3.4. Practical Advantages and Headless Execution](#34-practical-advantages-and-headless-execution)
 - [4. Attribute System and Modifiers](#4-attribute-system-and-modifiers)
   - [4.1. The Stateless Recalculation Principle](#41-the-stateless-recalculation-principle)
   - [4.2. Dynamic Source Collection](#42-dynamic-source-collection)
@@ -226,13 +227,22 @@ func get_action(request: BattleRequest) -> BattleAction:
 
 Each `Battler` has a `BattlerController`, whose `choose(request)` returns the action:
 
-- **`PlayerManualController`:** asks the person who plays, through the presenter.
+- **`PlayerManualController`:** asks the person who plays, through the presenter. A member with an order chooses alone: see 3.3.
 - **`PlayerNPCController`:** an ally that plays alone, using a `Brain`.
 - **`EnemyAIController`:** an enemy, also with a `Brain`.
 
 A `Brain` is a resource with the method shown above. `BrainDumb` always attacks, and `BrainRandom` does anything legal. For random choices, use `request.rng`.
 
-### 3.3. Practical Advantages and Headless Execution
+### 3.3. Orders for the Party
+
+The player can tell each member how to fight, in *Orders* of the menu or during a battle: fight wisely, all out, save MP, heal first, or choose everything, as at the start. `Player.order` is a `PartyOrder`, and `BattlePresenter.is_taking_over()` is how a person takes one turn back: with the cancel button, while the others act.
+
+- **`BrainPlanner`** is how they think. It weighs every action on every target: the damage, who would fall, who needs a cure, the MP and how long the battle will still be. Its numbers say what matters to it. It never runs away, changes places or focuses, and it only uses items to heal, and only if `uses_items` is on.
+- **Your own orders:** make a *Party order* in the Database, put it in a list of *Orders of the game*, and choose the list in the project settings: *Godot Jrpg > Game > Orders*. An empty list hides the button.
+- **For others:** a guest or an enemy can think with a `BrainPlanner` too. "Simulate" of the battle editor uses the first order.
+- **New effects:** `BrainPlanner` knows the ones of the addon. A new `Effect` is worth nothing to it until `get_hits()`, `get_care()` or `get_support()` read it.
+
+### 3.4. Practical Advantages and Headless Execution
 
 - **Auto-battle:** give a player character a `PlayerNPCController`, even during the game.
 - **Simulations:** with a `HeadlessPresenter`, thousands of battles run without a screen, to balance the game or to train an agent. `max_turns` ends the ones that never would. `tests/integration/test_simulation.gd` plays 1,000 random battles.

@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://bjnjvh0w3lho" path="res://addons/godot_jrpg/nodes/battle/battle_action_button.tscn" id="action_button"]
 [ext_resource type="Script" uid="uid://bdp0sgitja6c" path="res://addons/godot_jrpg/nodes/battle/battle_turn_list.gd" id="turn_list"]
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="ui_button"]
+[ext_resource type="Script" uid="uid://ob0yl7bjbaqr" path="res://addons/godot_jrpg/nodes/ui/menu/orders/order_list.gd" id="order_list"]
+[ext_resource type="PackedScene" uid="uid://borderrowscab" path="res://addons/godot_jrpg/nodes/ui/menu/orders/order_row.tscn" id="order_row"]
 
 [node name="Battle" type="Node"]
 script = ExtResource("battle")
@@ -32,7 +34,7 @@ damage_label_scene = ExtResource("damage_label")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 24.0
-offset_top = 352.0
+offset_top = 309.0
 offset_right = 224.0
 offset_bottom = 684.0
 
@@ -112,9 +114,21 @@ layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Skills")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Escape")
+focus_neighbor_bottom = NodePath("../Orders")
 theme_override_font_sizes/font_size = 22
 text = "Swap"
+alignment = 0
+script = ExtResource("ui_button")
+
+[node name="Orders" type="Button" parent="BattleUI/MenuFight/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Swap")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Escape")
+theme_override_font_sizes/font_size = 22
+text = "Orders"
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -122,7 +136,7 @@ script = ExtResource("ui_button")
 unique_name_in_owner = true
 layout_mode = 2
 focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Swap")
+focus_neighbor_top = NodePath("../Orders")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../.")
 theme_override_font_sizes/font_size = 22
@@ -150,6 +164,40 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 columns = 2
+
+[node name="OrderMenu" type="PanelContainer" parent="BattleUI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 236.0
+offset_top = 430.0
+offset_right = 776.0
+offset_bottom = 684.0
+
+[node name="Scroll" type="ScrollContainer" parent="BattleUI/OrderMenu"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="OrderList" type="VBoxContainer" parent="BattleUI/OrderMenu/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("order_list")
+row_scene = ExtResource("order_row")
+font_size = 22
+
+[node name="TakeOver" type="Label" parent="BattleUI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 28.0
+offset_top = 648.0
+offset_right = 500.0
+offset_bottom = 684.0
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.1, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
 
 [node name="PartyPanel" type="PanelContainer" parent="BattleUI"]
 layout_mode = 0

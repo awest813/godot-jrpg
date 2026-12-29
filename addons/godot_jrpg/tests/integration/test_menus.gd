@@ -199,6 +199,21 @@ func test_class_menu() -> void:
 	check_eq([player.player_class, player.second_class], [mage, warden], "they change places")
 	check_eq(player.equip.shield.item, null, "a mage has no shield")
 
+func test_orders_menu() -> void:
+	var menu := (load("res://addons/godot_jrpg/nodes/ui/menu/orders/menu_orders.tscn") as PackedScene).instantiate() as MenuOrders
+	get_tree().root.add_child(menu)
+	var members := GameManager.party.get_members()
+	var orders := PartyOrderList.get_for_game().orders
+	check_eq(menu.list.get_child_count(), members.size() + 1, "everybody and each one")
+	await press_ui("ui_right")
+	check(members.all(func(member: Player): return member.order == orders[0]), "all of them")
+	check_eq(menu.help.text, orders[0].description, "what it means")
+	await press_ui("ui_down")
+	await press_ui("ui_left")
+	check_eq(members[0].order, null, "one back to choosing")
+	check_eq(members[1].order, orders[0], "and the others not")
+	check_eq((menu.list.get_child(0).get_node("%Order") as Label).text, "---", "they are different")
+
 func test_quest_log() -> void:
 	await open_map()
 	await press_cancel()
@@ -233,8 +248,10 @@ func test_menus_fit_the_screen() -> void:
 	for quest: String in ["kings_rest", "quiet_nights"]:
 		GameManager.quests.start(load("res://addons/godot_jrpg/demo/quests/%s.tres" % quest))
 	GameManager.save_game("")
+	# With every button of the main menu.
+	GameManager.party.players[0].unlock_class(load("res://addons/godot_jrpg/demo/actors/classes/mage.tres"))
 	var screen := get_viewport().get_visible_rect()
-	for menu: Control in [load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate(),
+	for menu: Control in [load("uid://bnxih5di4foi1").instantiate(), load("uid://bmenuordersab").instantiate(), load("uid://qjstunvul8a5").instantiate(), load("res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn").instantiate(), load("uid://b7rec6sbed7vs").instantiate(),
 			load("res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn").instantiate(), load("uid://bf2h4f7idv1x").instantiate(), load("res://addons/godot_jrpg/nodes/ui/menu/panels/menu_panels.tscn").instantiate(), load("uid://c7cp17ambp815").instantiate(), load("uid://de6e343s07542").instantiate()]:
 		if menu is MemberMenu:
 			menu.player = GameManager.party.players[0]

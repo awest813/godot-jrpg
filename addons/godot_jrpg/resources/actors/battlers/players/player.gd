@@ -15,6 +15,8 @@ class_name Player extends Battler
 @export var second_class: PlayerClass
 ## What the player can learn with the skill points of the levels. Empty is nothing.
 @export var skill_board: SkillBoard
+## What it does in the battles without asking. Empty lets the player choose every action.
+@export var order: PartyOrder
 ## The formula used to calculate the necessary xp required to achieve a certain level.
 @export var xp_formula: FormulaXP
 ## The character equipment
@@ -43,6 +45,7 @@ func create_runtime_copy() -> Battler:
 	copy.classes = classes.duplicate()
 	copy.class_points = class_points.duplicate()
 	copy.skill_board = skill_board
+	copy.order = order
 	copy.learned_panels = learned_panels.duplicate()
 	copy.refresh_traits()
 	copy.copy_condition(self)

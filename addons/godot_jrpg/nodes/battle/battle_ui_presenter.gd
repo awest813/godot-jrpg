@@ -12,5 +12,9 @@ func play(events: Array[BattleEvent]) -> void:
 func ask(request: BattleRequest) -> BattleAction:
 	return await ui.ask(request)
 
+## It is only for one turn.
+func is_taking_over() -> bool:
+	return ui.take_over()
+
 func get_turn_order_size() -> int:
 	return BattleTurnList.SIZE

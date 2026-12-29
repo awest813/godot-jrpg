@@ -144,6 +144,42 @@ func test_changing_places_in_battle() -> void:
 	check(await wait_until(func(): return find_battle() == null, 20.0), "the battle ends")
 	check_eq(GameManager.party.players, order, "the party is as before")
 
+func test_orders_in_a_battle() -> void:
+	if not await start_game():
+		return
+	var party := GameManager.party
+	var order := PartyOrderList.get_for_game().orders[0]
+	party.players[0].order = order
+	var settings := make_settings(1)
+	# The files are shared, so this one is its own.
+	var enemy := settings.enemies[0].enemy.create_runtime_copy() as Enemy
+	enemy.stats.hp.base_value = 5000
+	settings.enemies[0] = EnemySettings.new()
+	settings.enemies[0].enemy = enemy
+	var battle := await start_battle(settings)
+	var ui := get_ui(battle)
+	check(await wait_until(func(): return ui.request != null, 20.0), "a turn of the party")
+	check(ui.request.actor != party.players[0], "who has an order doesn't ask")
+	# Someone gets one in the middle of their turn, and follows it at once.
+	var actor := ui.request.actor as Player
+	ui.orders_button.pressed.emit()
+	check(ui.order_menu.visible, "the list of orders")
+	press("ui_right")
+	check_eq(actor.order, order, "the first order")
+	check_eq(ui.player_uis[actor].order_label.text, order.display_name, "next to the name")
+	press("cancel")
+	check(await wait_until(func(): return ui.request == null or ui.request.actor != actor), "they act alone now")
+	for member in party.get_members():
+		member.order = order
+	if ui.request:
+		ui.answered.emit(order.brain.get_action(ui.request))
+	check(await wait_until(func(): return ui.request == null), "nobody asks")
+	ui.show_take_over()
+	check(ui.take_over_label.visible, "it says how to stop them")
+	press("cancel")
+	check(await wait_until(func(): return ui.request != null, 20.0), "the player takes over a turn")
+	check(not ui.is_taking_over, "only one")
+
 func test_progress_survives_save_and_load() -> void:
 	if not await start_game(): return
 	var battle := await start_battle(make_settings(1))

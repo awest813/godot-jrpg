@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PartyOrderList" format=3 uid="uid://bordrslistjab"]
+
+[ext_resource type="Script" uid="uid://bc8kxfvso7gyt" path="res://addons/godot_jrpg/resources/battle/orders/party_order_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://cjy3qsvq4b4ra" path="res://addons/godot_jrpg/resources/battle/orders/party_order.gd" id="order"]
+[ext_resource type="Resource" uid="uid://bordrwiselyab" path="res://addons/godot_jrpg/resources/battle/orders/fight_wisely.tres" id="fight_wisely"]
+[ext_resource type="Resource" uid="uid://bordralloutab" path="res://addons/godot_jrpg/resources/battle/orders/all_out.tres" id="all_out"]
+[ext_resource type="Resource" uid="uid://bordrsavempab" path="res://addons/godot_jrpg/resources/battle/orders/save_mp.tres" id="save_mp"]
+[ext_resource type="Resource" uid="uid://bordrhealstab" path="res://addons/godot_jrpg/resources/battle/orders/heal_first.tres" id="heal_first"]
+
+[resource]
+script = ExtResource("list")
+orders = Array[ExtResource("order")]([ExtResource("fight_wisely"), ExtResource("all_out"), ExtResource("save_mp"), ExtResource("heal_first")])

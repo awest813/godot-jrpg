@@ -298,6 +298,16 @@ static func name_parts_in(value: Variant, path: String, seen: Array[Resource]) -
 			if property.usage & PROPERTY_USAGE_STORAGE and property.type in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY]:
 				name_parts_in(value.get(property.name), path, seen)
 
+## Whether a file came with the addon, the demo included, instead of being of this game.
+static func is_from_addon(path: String) -> bool:
+	return path.begins_with("res://addons/")
+
+## The files of this game go first, and then the ones that came with the addon.
+static func is_before(path: String, title: String, other_path: String, other_title: String) -> bool:
+	if is_from_addon(path) != is_from_addon(other_path):
+		return is_from_addon(other_path)
+	return title.naturalnocasecmp_to(other_title) < 0
+
 ## Makes a resource that already works in the game, with what the class needs to not be empty.
 static func create_filled(type: StringName, title: String = "") -> Resource:
 	var resource := create(type)
@@ -310,6 +320,8 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		resource.set("stats", create_stats([60, 10, 10, 5, 5, 8, 10, 5, 5]))
 		resource.set("traits", create(&"TraitList"))
 	if is_subclass(type, &"Enemy"):
+		# Two of them are an easy fight for a new character of level 1.
+		resource.set("stats", create_stats([35, 10, 8, 4, 5, 8, 10, 5, 5]))
 		var controller := create(&"EnemyAIController")
 		controller.set("brain", create(&"BrainSkills"))
 		resource.set("controller", controller)
@@ -324,6 +336,8 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		for slot: String in ["weapon", "armor", "accessory", "head", "shield"]:
 			equip.set(slot, create(StringName(slot.capitalize() + "Slot")))
 		resource.set("equip", equip)
+	elif type == &"BattleSettings":
+		resource.set("stage", load("res://addons/godot_jrpg/demo/battle/stage_field.tscn"))
 	elif type == &"PartyOrder":
 		resource.set("brain", create(&"BrainPlanner"))
 	elif type == &"PlayerClass":

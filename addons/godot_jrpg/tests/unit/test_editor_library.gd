@@ -67,13 +67,14 @@ func test_new_things_can_fight() -> void:
 		party.players[i].controller = controller
 	var settings: BattleSettings = JRPGLibrary.create_filled(&"BattleSettings")
 	settings.can_escape = false
-	settings.enemies.append(EnemySettings.new())
-	settings.enemies[0].enemy = JRPGLibrary.create_filled(&"Enemy", "Slime")
+	for i in 3:
+		settings.enemies.append(EnemySettings.new())
+		settings.enemies[i].enemy = JRPGLibrary.create_filled(&"Enemy", "Slime")
 	var copy := party.create_runtime_copy()
 	for player in copy.players:
 		player.fill_up()
 	var engine := BattleEngine.new(settings, copy, HeadlessPresenter.new(), 1)
-	check_eq(await engine.run(), BattleEngine.Result.VICTORY, "three against one")
+	check_eq(await engine.run(), BattleEngine.Result.VICTORY, "three against three")
 	check(engine.turn_number > 1, "it is a fight")
 	copy.players[0].add_xp(1000)
 	check(copy.players[0].get_attack() > party.players[0].get_attack(), "levels make them stronger")

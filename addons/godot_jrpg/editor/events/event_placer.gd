@@ -4,6 +4,8 @@ extends Button
 
 const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const EVENTS := "res://addons/godot_jrpg/nodes/events/"
+## In metres, from an exit to where the player appears when coming back. Out of its area.
+const ARRIVAL_DISTANCE := 3.0
 
 ## What the next click places: scene, name, and what to do with the new node.
 var pending: Dictionary = {}
@@ -30,14 +32,14 @@ func get_entries() -> Array[Dictionary]:
 		{title = "Street lamp", scene = "res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn", node_name = "Lamp", parent = "Lights", icon = "home", tooltip = "It lights up in the evening."},
 	]:
 		add_entry("Things", thing)
-	for path in JRPGLibrary.find_scenes(&"CharacterVisual3D"):
+	for path in sort_files(JRPGLibrary.find_scenes(&"CharacterVisual3D")):
 		add_entry("Person", {title = get_file_title(path), scene = EVENTS + "npc_3d.tscn", visual = path, message = true, icon = "player"})
-	for path in JRPGLibrary.find_resources(&"BattleSettings"):
+	for path in sort_files(JRPGLibrary.find_resources(&"BattleSettings")):
 		add_entry("Enemy", {title = get_file_title(path), scene = EVENTS + "encounter_3d.tscn", battle = path, icon = "enemy",
 				note = JRPGCatalog.get_note(load(path))})
 	add_entry("Enemy", {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true, icon = "encounter_table",
 			tooltip = "It has its own list of battles. Without a list it is a safe place."})
-	for path in JRPGLibrary.find_scenes(&"Map3D"):
+	for path in sort_files(JRPGLibrary.find_scenes(&"Map3D")):
 		if path != EditorInterface.get_edited_scene_root().scene_file_path and not path.ends_with("/nodes/maps/map_3d.tscn"):
 			add_entry("Exit to", {title = get_file_title(path), scene = EVENTS + "map_exit_3d.tscn", map = path, icon = "map"})
 	add_entry("Places and cameras", {title = "Place to arrive", scene = "", node_name = "Spawn", parent = "Spawns", icon = "map", tooltip = "Where the player appears when coming from another map."})
@@ -45,6 +47,11 @@ func get_entries() -> Array[Dictionary]:
 	add_entry("Places and cameras", {title = "Fixed camera", scene = "res://addons/godot_jrpg/nodes/camera/camera_zone_3d.tscn", node_name = "CameraZone", is_editable = true, icon = "camera",
 			tooltip = "The camera of the player while they are inside of this area."})
 	return entries
+
+func sort_files(files: Array) -> Array:
+	var sorted := files.duplicate()
+	sorted.sort_custom(func(a: String, b: String): return JRPGLibrary.is_before(a, get_file_title(a), b, get_file_title(b)))
+	return sorted
 
 func add_entry(group: String, entry: Dictionary) -> void:
 	entry.group = group
@@ -110,8 +117,6 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 		visual_path = get_battle_visual(settings)
 	if entry.has("map"):
 		node.set("target_map", entry.map)
-		var places := JRPGValidator.new().find_spawns(entry.map)
-		node.set("spawn_point", places[0] if places else "")
 		node.name = "To" + String(entry.title).to_pascal_case()
 	if entry.has("message"):
 		node.set("commands", JRPGPeople.make_list([JRPGPeople.make_message("Hello!")]))
@@ -129,6 +134,8 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 		var visual := (load(visual_path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		visual.name = "Visual"
 		add_undoable(undo_redo, node, visual, root)
+	if entry.has("map"):
+		add_arrival(undo_redo, root, MapExit3D.get_arrival_name(entry.map), point)
 	undo_redo.commit_action()
 	if entry.has("is_editable"):
 		root.set_editable_instance(node, true)
@@ -136,6 +143,21 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(node)
 	return node
+
+## Next to a new exit, a place to come back from there, looking away from it.
+func add_arrival(undo_redo: EditorUndoRedoManager, root: Node, title: String, exit: Vector3) -> void:
+	var spawns := root.get_node_or_null("Spawns") as Node3D
+	var start := root.get("default_spawn") as Marker3D
+	if spawns == null or spawns.has_node(title):
+		return
+	var way := (start.global_position if start else Vector3.ZERO) - exit
+	way.y = 0.0
+	way = way.normalized() if way.length() > 0.5 else Vector3.BACK
+	var marker := Marker3D.new()
+	marker.name = title
+	marker.position = exit + way * ARRIVAL_DISTANCE
+	marker.rotation.y = atan2(-way.x, -way.z)
+	add_undoable(undo_redo, spawns, marker, root)
 
 func add_undoable(undo_redo: EditorUndoRedoManager, parent: Node, child: Node, root: Node) -> void:
 	undo_redo.add_do_method(parent, "add_child", child, true)

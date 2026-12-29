@@ -78,6 +78,9 @@ func edit(_settings: Resource) -> void:
 
 # --- Preview ---
 func refresh() -> void:
+	# The editor saves once more while it closes.
+	if not is_inside_tree():
+		return
 	if settings == null:
 		clear()
 		return

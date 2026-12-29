@@ -127,6 +127,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 ### Maps, events and commands
 
 - A map is an inherited scene of `nodes/maps/map_3d.tscn` (`Map3D`). `SceneFlow` opens it, and the map creates the player at a `Marker3D`; markers look to -Z, character models to +Z.
+- A `MapExit3D` without a `spawn_point` arrives at the marker `From<name of the map it leaves>` (`MapExit3D.get_arrival_name()`), or else at `default_spawn`. `EventPlacer` makes that marker with each exit.
 - `MapEvent3D` (an `Area3D`) runs a `CommandList` on `ACTION`, `TOUCH` or `AUTO`, and can depend on a switch. `EventRunner.run_event()` owns the flow, because the event may be freed meanwhile. Subclasses: `NPC3D`, `MapExit3D`, `Encounter3D`, `Chest3D`.
 - `NPC3D` (`npc_3d.tscn`) is a person: movement, gestures, `remarks`, and `news` (a condition that shows a "!"). `MapEvent3D.prompt` is the text of `ActionPrompt3D`; turn an event with `turn_visual()` and call `stop_turning()` before turning it in another way.
 - `GameManager.clock` (`GameClock`, always the same object) has the time. `Map3D.time_speed` moves it, `DayLight3D` applies the `DayLook` of a map or a battle stage on copies, `NPC3D.routines` move people, and `ConditionTime` asks. Listen to both `hour_changed` (people walk) and `jumped` (they are already there).
@@ -184,6 +185,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.
 - The editor thinks that a new part without a path is of the open scene: `JRPGLibrary.name_parts()` gives it the one of its file. The Database does it after each change.
 - Changes go through `EditorUndoRedoManager`; listen to `history_changed` and `version_changed` (undo).
+- `JRPGProjectSetup` makes new games and maps; `LOOKS` are the maps of the demo that a new one can look like, copied without their story. Lists show the files of the game before the ones of the addon: sort with `JRPGLibrary.is_before()`.
 - `ProjectOptions` has the choices of a game (party, first map, title, cast). `tests/unit/test_validator.gd` fails if the demo has a problem.
 
 ### Third-Party plugins

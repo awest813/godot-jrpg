@@ -8,7 +8,8 @@ const EDITOR_TEXT := "Go to[ {target_path}][ {target_scene}][, at {spawn_point}]
 ## Used when there is no [member target_scene]. Two maps that lead to each other need it, because they
 ## can't load each other.
 @export_file("*.tscn") var target_path: String
-## The name of the [Marker3D] where the player appears. Empty means the default place of the map.
+## The name of the [Marker3D] where the player appears. Empty means the one for whoever comes
+## from this map, like "FromCave", or else the default one.
 @export var spawn_point: StringName
 ## How long each fade takes. 0 changes the scene at once.
 @export var fade_time: float = 0.0

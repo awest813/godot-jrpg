@@ -11,6 +11,8 @@ var forms: FormPlugin
 var event_panel: EventPanel
 var event_dock: EditorDock
 var event_placer: EventPlacer
+## The dock was open before going to the Database.
+var hides_dock: bool = false
 
 func _enter_tree() -> void:
 	JRPGProjectSetup.register_settings()
@@ -49,8 +51,16 @@ func _has_main_screen() -> bool:
 	return true
 
 func _make_visible(is_visible: bool) -> void:
-	if database:
-		database.visible = is_visible
+	if database == null:
+		return
+	database.visible = is_visible
+	# The dock is about the map, and the Database needs its room.
+	if is_visible and event_panel and event_panel.is_visible_in_tree():
+		hides_dock = true
+		hide_bottom_panel()
+	elif not is_visible and hides_dock:
+		hides_dock = false
+		event_dock.make_visible()
 
 func _get_plugin_name() -> String:
 	return "Database"

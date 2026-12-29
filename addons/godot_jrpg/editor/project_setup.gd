@@ -6,6 +6,19 @@ const MAP_SCENE := "res://addons/godot_jrpg/nodes/maps/map_3d.tscn"
 const DEMO := "res://addons/godot_jrpg/demo/"
 ## A flat map of this many metres, with walls that nobody sees around it.
 const MAP_SIZE := 30.0
+## What a new map can look like. One with a map has its scenery, its light and its sounds, without what happens in it.
+const LOOKS: Array[Dictionary] = [
+	{title = "Village", map = DEMO + "maps/town.tscn"},
+	{title = "Country road", map = DEMO + "maps/road.tscn"},
+	{title = "Ruins", map = DEMO + "maps/ruins.tscn"},
+	{title = "Empty meadow", map = ""},
+]
+const MEADOW := 3
+## What a map takes from the one that it looks like.
+const LOOK_PROPERTIES: PackedStringArray = ["music", "ambience", "night_ambience", "footstep", "day_look", "time_speed"]
+## The nodes that are the story of a map, and not its look.
+const STORY_NODES: PackedStringArray = ["Spawns", "Events", "Places"]
+const FACES := DEMO + "characters/faces/%s.png"
 
 ## Settings with their default values, so they appear in the project settings.
 static func register_settings() -> void:
@@ -28,7 +41,7 @@ static func register_settings() -> void:
 		ProjectSettings.add_property_info({name = setting[0], type = typeof(setting[1]), hint = setting[2], hint_string = setting[3]})
 
 ## A party with one character and a first map, which become the ones of the project. Returns the map.
-static func create_game(folder: String, title: String, hero: String) -> String:
+static func create_game(folder: String, title: String, hero: String, visual: String = DEMO + "characters/knight.tscn", look: int = MEADOW) -> String:
 	var player_class := JRPGLibrary.create_filled(&"PlayerClass", "Adventurer")
 	save(player_class, folder.path_join("actors/classes"), "Adventurer")
 	var board := JRPGLibrary.create_filled(&"SkillBoard", hero)
@@ -36,15 +49,17 @@ static func create_game(folder: String, title: String, hero: String) -> String:
 	var player := JRPGLibrary.create_filled(&"Player", hero)
 	player.set("player_class", player_class)
 	player.set("skill_board", board)
-	player.set("visual", load(DEMO + "characters/knight.tscn"))
-	player.set("face", load(DEMO + "characters/faces/knight.png"))
+	set_visual(player, visual)
 	save(player, folder.path_join("actors"), hero)
 	var party := JRPGLibrary.create_filled(&"Party")
 	party.set("players", Array([player], TYPE_OBJECT, &"Resource", JRPGLibrary.get_script_of(&"Player")))
+	var items: Dictionary = party.get("inventory").get("items").duplicate()
+	items[load(DEMO + "items/tonic.tres")] = 3
+	party.get("inventory").set("items", items)
 	var party_path := save(party, folder.path_join("actors"), "party")
 	var cast_path := save(JRPGLibrary.create_filled(&"SpeakerCast"), folder.path_join("dialogues"), "cast")
 	var talks_path := save(JRPGLibrary.create_filled(&"PartyTalkList"), folder.path_join("dialogues"), "party talks")
-	var map_path := create_map(folder.path_join("maps"), "First map")
+	var map_path := create_map(folder.path_join("maps"), "First map", look)
 	ProjectSettings.set_setting(ProjectOptions.STARTING_PARTY, party_path)
 	ProjectSettings.set_setting(ProjectOptions.FIRST_MAP, map_path)
 	ProjectSettings.set_setting(ProjectOptions.TITLE, title)
@@ -54,6 +69,13 @@ static func create_game(folder: String, title: String, hero: String) -> String:
 	ProjectSettings.save()
 	return map_path
 
+## The scene of a character, with its face when there is one.
+static func set_visual(actor: Resource, visual: String) -> void:
+	actor.set("visual", load(visual))
+	var face := FACES % visual.get_file().get_basename()
+	if JRPGLibrary.has_property(actor, "face") and ResourceLoader.exists(face):
+		actor.set("face", load(face))
+
 static func save(resource: Resource, folder: String, title: String) -> String:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var path := JRPGLibrary.get_free_path(folder, title)
@@ -61,11 +83,56 @@ static func save(resource: Resource, folder: String, title: String) -> String:
 	resource.take_over_path(path)
 	return path
 
-## A map with a floor, light, a place to arrive and nothing else. It inherits [constant MAP_SCENE].
-static func create_map(folder: String, title: String) -> String:
+## A map with a floor, light, a place to arrive and nothing else. It inherits [constant MAP_SCENE], and
+## [param look] is one of [constant LOOKS].
+static func create_map(folder: String, title: String, look: int = MEADOW) -> String:
 	var map := (load(MAP_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN_INHERITED)
 	map.name = title.to_pascal_case().validate_node_name()
 	map.set("display_name", title)
+	var start := Marker3D.new()
+	if LOOKS[look].map:
+		copy_look(LOOKS[look].map, map, start)
+	else:
+		add_meadow(map, start)
+	var markers := Node3D.new()
+	add(map, markers, "Spawns", map)
+	add(markers, start, "Start", map)
+	map.set("default_spawn", start)
+	add(map, Node3D.new(), "Events", map)
+
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := JRPGLibrary.get_free_path(folder, title, "tscn")
+	var scene := PackedScene.new()
+	scene.pack(map)
+	ResourceSaver.save(scene, path)
+	map.free()
+	return path
+
+## Everything of the map in [param path] that is only to be seen and heard. Its cameras stay there too, because they
+## are for its own story.
+static func copy_look(path: String, map: Node, start: Marker3D) -> void:
+	var model := (load(path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	for property in LOOK_PROPERTIES:
+		map.set(property, model.get(property))
+	start.transform = (model.get("default_spawn") as Marker3D).transform
+	for node in model.get_children():
+		if not map.has_node(NodePath(node.name)) and not STORY_NODES.has(node.name) and not node is Area3D:
+			var title := node.name
+			model.remove_child(node)
+			set_owner_of_all(node, null)
+			map.add_child(node)
+			node.name = title
+			set_owner_of_all(node, map)
+	model.free()
+
+## What is inside of an instanced scene belongs to that scene.
+static func set_owner_of_all(node: Node, owner: Node) -> void:
+	node.owner = owner
+	if node.scene_file_path == "":
+		for child in node.get_children():
+			set_owner_of_all(child, owner)
+
+static func add_meadow(map: Node, start: Marker3D) -> void:
 	map.set("ambience", load("res://addons/godot_jrpg/resources/audio/ambience/birds.tres"))
 	var environment := WorldEnvironment.new()
 	environment.environment = load(DEMO + "world/outdoors.tres")
@@ -80,21 +147,7 @@ static func create_map(folder: String, title: String) -> String:
 	var scenery := Node3D.new()
 	add(map, scenery, "Scenery", map)
 	add_floor(scenery, map)
-	var markers := Node3D.new()
-	add(map, markers, "Spawns", map)
-	var start := Marker3D.new()
 	start.position.z = 6.0
-	add(markers, start, "Start", map)
-	map.set("default_spawn", start)
-	add(map, Node3D.new(), "Events", map)
-
-	DirAccess.make_dir_recursive_absolute(folder)
-	var path := JRPGLibrary.get_free_path(folder, title, "tscn")
-	var scene := PackedScene.new()
-	scene.pack(map)
-	ResourceSaver.save(scene, path)
-	map.free()
-	return path
 
 static func add_floor(scenery: Node3D, map: Node) -> void:
 	var ground := MeshInstance3D.new()

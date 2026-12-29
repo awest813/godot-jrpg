@@ -293,6 +293,19 @@ func test_scene_changes_place_the_player_at_a_spawn_point() -> void:
 	check_eq(SceneFlow.take_arrival(map, map.default_spawn).origin, usual, "a missing one falls back")
 	expect_errors("no spawn point named Missing")
 
+func test_an_exit_without_a_place_arrives_where_the_other_map_begins() -> void:
+	if not await start_game(): return
+	check_eq(MapExit3D.get_arrival_name("res://game/maps/old_cave_2.tscn"), &"FromOldCave2", "the name of the place")
+	var town := director.current_scene as Map3D
+	var road := "res://addons/godot_jrpg/demo/maps/road.tscn"
+	SceneFlow.change_scene(load(road))
+	check(await wait_until(func(): return director.current_scene != town and not SceneFlow.is_changing), "the road")
+	SceneFlow.change_scene(load("res://addons/godot_jrpg/demo/maps/town.tscn"))
+	check(await wait_until(func(): return director.current_scene.scene_file_path.ends_with("town.tscn") and not SceneFlow.is_changing), "the town")
+	var map := director.current_scene as Map3D
+	check(map.player.global_position.distance_to((map.find_child("FromRoad") as Marker3D).global_position) < 1.0, "next to the road")
+	check_eq(SceneFlow.take_arrival(map, map.default_spawn).origin, map.default_spawn.global_position, "it is used only once")
+
 func test_only_one_scene_change_at_a_time() -> void:
 	if not await start_game(): return
 	SceneFlow.change_scene(load("uid://daeh6hcpb60r1"), 4.0)

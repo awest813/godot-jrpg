@@ -76,5 +76,17 @@ static func get_class_entries(base: StringName) -> Array[Dictionary]:
 	entries.sort_custom(func(a: Dictionary, b: Dictionary): return a.group + "/" + a.title < b.group + "/" + b.title)
 	return entries
 
+## A list to choose one of the entries in a small window. The metadata of each one is its value.
+static func make_choice(entries: Array[Dictionary], chosen: String = "") -> OptionButton:
+	var choice := OptionButton.new()
+	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for entry in entries:
+		choice.add_item(entry.title)
+		choice.set_item_metadata(-1, entry.value)
+		if entry.value == chosen:
+			choice.select(choice.item_count - 1)
+	return choice
+
+## The files of the game first.
 static func sort(entries: Array[Dictionary]) -> void:
-	entries.sort_custom(func(a: Dictionary, b: Dictionary): return a.title.naturalnocasecmp_to(b.title) < 0)
+	entries.sort_custom(func(a: Dictionary, b: Dictionary): return JRPGLibrary.is_before(a.value, a.title, b.value, b.title))

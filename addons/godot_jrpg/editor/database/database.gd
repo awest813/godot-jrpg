@@ -399,7 +399,8 @@ func fill_list() -> void:
 	for entry in entries:
 		if titles.count(entry.title) > 1:
 			entry.note = " - " + entry.path.get_base_dir().get_base_dir().get_file()
-	entries.sort_custom(func(a: Dictionary, b: Dictionary): return a.title.naturalnocasecmp_to(b.title) < 0)
+	entries.sort_custom(func(a: Dictionary, b: Dictionary): return JRPGLibrary.is_before(a.path, a.title, b.path, b.title))
+	var has_own := entries.any(func(entry: Dictionary): return not is_framework(entry.path))
 	paths.clear()
 	notes.clear()
 	is_filling = true
@@ -414,6 +415,8 @@ func fill_list() -> void:
 		item.set_icon(0, icon if icon else JRPGCatalog.load_icon(tab.icon))
 		item.set_icon_max_width(0, int(20 * EditorInterface.get_editor_scale()))
 		item.set_tooltip_text(0, entry.path)
+		if has_own and is_framework(entry.path):
+			item.set_custom_color(0, Color(get_theme_color("font_color", "Tree"), 0.6))
 		item.set_custom_color(1, get_theme_color("disabled_font_color", "Editor"))
 		item.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
 	select_row(chosen)
@@ -592,6 +595,7 @@ func add(resource: Resource, path: String) -> void:
 	read_files()
 	fill_list()
 	select(path)
+	add_recent(path)
 
 ## Next to the others of its type that don't belong to the addon, or in the folder of the game.
 func get_new_folder() -> String:
@@ -604,10 +608,13 @@ func get_new_folder() -> String:
 
 ## What an update of the addon would replace, the demo included.
 func is_framework(path: String) -> bool:
-	return path.begins_with("res://addons/")
+	return JRPGLibrary.is_from_addon(path)
 
-func create_new(type: StringName, title: String, folder: String) -> void:
-	add(JRPGLibrary.create_filled(type, title), JRPGLibrary.get_free_path(folder, title))
+func create_new(type: StringName, title: String, folder: String, visual: String = "") -> void:
+	var resource := JRPGLibrary.create_filled(type, title)
+	if visual:
+		JRPGProjectSetup.set_visual(resource, visual)
+	add(resource, JRPGLibrary.get_free_path(folder, title))
 
 func duplicate_current() -> void:
 	var copy := JRPGLibrary.duplicate_resource(current)
@@ -774,16 +781,35 @@ func _on_new_pressed() -> void:
 		for type in types:
 			choice.add_item(JRPGLibrary.humanize(type))
 		fields["Type"] = choice
+	var look: OptionButton = null
+	if JRPGLibrary.is_subclass(tab.type, &"Battler"):
+		look = make_look_choice("skeleton_minion" if tab.type == &"Enemy" else "knight")
+		fields["Looks like"] = look
 	ask("New %s" % tab.one, fields, func(title: String, folder: String):
-		create_new(types[choice.selected] if choice else types[0], title if title else "New", folder))
+		create_new(types[choice.selected] if choice else types[0], title if title else "New", folder,
+				look.get_selected_metadata() if look else ""))
+
+func make_look_choice(model: String) -> OptionButton:
+	return Tools.make_choice(Tools.get_scene_entries(&"CharacterVisual3D"), JRPGProjectSetup.DEMO + "characters/%s.tscn" % model)
+
+func make_map_choice(look: int) -> OptionButton:
+	var choice := OptionButton.new()
+	for entry in JRPGProjectSetup.LOOKS:
+		choice.add_item(entry.title)
+	choice.select(look)
+	return choice
 
 func _on_new_map_pressed() -> void:
-	ask("New map", {"Name": "New map", "Folder": GAME_FOLDER.path_join("maps")}, func(title: String, folder: String):
-		open_scene(JRPGProjectSetup.create_map(folder, title)))
+	var look := make_map_choice(JRPGProjectSetup.MEADOW)
+	ask("New map", {"Name": "New map", "Folder": GAME_FOLDER.path_join("maps"), "Looks like": look}, func(title: String, folder: String):
+		open_scene(JRPGProjectSetup.create_map(folder, title, look.selected)))
 
 func _on_new_game_pressed() -> void:
-	ask("New game", {"Title": "My game", "First character": "Hero", "Folder": GAME_FOLDER},
-			func(title: String, hero: String, folder: String): open_scene(JRPGProjectSetup.create_game(folder, title, hero)))
+	var visual := make_look_choice("knight")
+	var look := make_map_choice(0)
+	ask("New game", {"Title": "My game", "First character": "Hero", "Looks like": visual, "First map": look, "Folder": GAME_FOLDER},
+			func(title: String, hero: String, folder: String):
+				open_scene(JRPGProjectSetup.create_game(folder, title, hero, visual.get_selected_metadata(), look.selected)))
 
 func _on_import_pressed() -> void:
 	var dialog := EditorFileDialog.new()
@@ -833,6 +859,8 @@ func open_scene(path: String) -> void:
 	files.scan()
 	while files.is_scanning():
 		await files.filesystem_changed
+	if JRPGLibrary.get_class_of_scene(path) == &"Map3D":
+		add_recent(path)
 	EditorInterface.open_scene_from_path(path)
 	EditorInterface.set_main_screen_editor("3D")
 

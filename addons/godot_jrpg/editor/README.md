@@ -7,13 +7,15 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 
 ## Your first game, without code
 
-1. **New game** (Database > Home): choose the title, the first character and a folder. It makes the character, a
-   party and an empty map, and the project starts with them. The demo stays there, and its models and enemies can be used.
+1. **New game** (Database > Home): choose the title, the first character and how the first map looks. It makes the
+   character, a party and the map, and the project starts with them. The demo stays there, and everything of it can be
+   used: it is at the end of the lists, in grey.
 2. **Add event > Person**, and click on the ground. Select the person: the panel *Event* has what they say.
-3. **New map**, for the second one. Save both.
-4. On the first map, **Add event > Exit to > your second map**. Make another exit to come back.
-   *Spawn Point*, in the inspector, is the name of the place where the player appears. **Add event > Place to arrive** makes one.
-5. Database > **Enemies** > **New enemy**, then choose its *Visual* and its *Stats*.
+3. **New map**, for the second one, with the look of a village, a road, some ruins or an empty meadow. Save both.
+4. On the first map, **Add event > Exit to > your second map**, and on the second one an exit to the first. Each exit also
+   makes the place to come back to, next to it: *FromCave* is where the player appears after leaving *Cave*. Move it if it
+   is in a bad spot. *Spawn Point*, in the inspector, chooses another place.
+5. Database > **Enemies** > **New enemy**, choose how it looks, and then change its *Stats*.
 6. Database > **Battles** > **New battle**, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate 200**
    says how often a party that follows its orders wins.
 7. On the second map, **Add event > Enemy > your battle**. Turn off *Comes Back* for a boss.

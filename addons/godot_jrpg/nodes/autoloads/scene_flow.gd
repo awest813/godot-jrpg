@@ -21,18 +21,22 @@ var is_changing: bool = false
 var has_arrival: bool = false
 var arrival_transform: Transform3D
 var arrival_spawn_point: StringName = &""
+## The place for whoever comes from the last map, when the change didn't ask for one.
+var way_back: StringName = &""
 
 func get_active_scene() -> Node:
 	return Director.instance.current_scene if Director.instance else get_tree().current_scene
 
 ## Replaces the current scene. [param spawn_point] is the name of the [Marker3D] of the new map where
-## the player appears.
+## the player appears. Without it, it is the one called "From" and the name of the map that ends, if the
+## new one has it, or else its default place.
 func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: StringName = &"") -> void:
 	if not begin_transition():
 		return
 	if fade_time > 0.0:
 		await Fade.fade_out(fade_time).finished
 	set_arrival(spawn_point)
+	way_back = MapExit3D.get_arrival_name(get_active_scene().scene_file_path) if get_active_scene() is Map3D else &""
 	await replace_scene(scene)
 	if fade_time > 0.0:
 		await Fade.fade_in(fade_time).finished
@@ -41,6 +45,7 @@ func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: Strin
 ## Opens the map of a saved game at once, with the player in the saved position.
 func open_saved_map(path: String, player_position: Vector3, player_rotation: float = 0.0) -> void:
 	has_arrival = true
+	way_back = &""
 	# Models look to +Z, but the marker of a spawn point to -Z.
 	arrival_transform = Transform3D(Basis(Vector3.UP, player_rotation + PI), player_position)
 	arrival_spawn_point = &""
@@ -131,7 +136,9 @@ func set_arrival(spawn_point: StringName) -> void:
 func take_arrival(map: Node3D, default_spawn: Marker3D = null) -> Transform3D:
 	var default_transform := map.global_transform.affine_inverse() * default_spawn.global_transform if default_spawn else Transform3D.IDENTITY
 	if not has_arrival:
-		return default_transform
+		var place := map.find_child(way_back, true, false) as Marker3D if way_back else null
+		way_back = &""
+		return map.global_transform.affine_inverse() * place.global_transform if place else default_transform
 	has_arrival = false
 	if arrival_spawn_point == &"":
 		return arrival_transform

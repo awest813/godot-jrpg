@@ -461,8 +461,6 @@ func check_way(target: String, spawn: String, reached: Dictionary[String, bool])
 		add(Severity.ERROR, "Leads to %s, which doesn't exist" % target)
 	elif spawns.has(target) and spawn and not spawns[target].has(spawn):
 		add(Severity.ERROR, "%s has no place to arrive called \"%s\"" % [target.get_file(), spawn])
-	elif spawn == "" and spawns.has(target):
-		add(Severity.WARNING, "Doesn't say where in %s the player arrives" % target.get_file())
 
 func check_reachable(maps: PackedStringArray, reached: Dictionary[String, bool]) -> void:
 	reached[ResourceUID.ensure_path(get_first_map())] = true

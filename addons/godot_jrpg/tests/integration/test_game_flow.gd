@@ -94,7 +94,7 @@ func test_battle_uses_its_settings_and_returns_to_the_map() -> void:
 		check_eq(battle.engine.enemies.size(), i + 1, "enemies in battle %d" % (i + 1))
 		check(not GameManager.can_act, "the map player can not act during a battle")
 		play_battle(battle)
-		check(await wait_until(func(): return map.is_inside_tree(), 20.0), "the map returns after battle %d" % (i + 1))
+		check(await wait_until(func(): return map.is_inside_tree() and not SceneFlow.is_changing, 20.0), "the map returns after battle %d" % (i + 1))
 		check(GameManager.can_open_menu and GameManager.can_act, "the player can act and open the menu")
 		check(GameManager.party.money >= money, "money was kept")
 		check(GameManager.party.players[0].xp > xp or GameManager.party.players[0].level > level, "XP was earned")
@@ -236,3 +236,28 @@ func test_only_one_scene_change_at_a_time() -> void:
 	check(await SceneFlow.start_battle(make_settings(1)) == BattleEngine.Result.NONE, "a battle can't start during a change")
 	check(await wait_until(func(): return director.current_scene is TitleMenu and not SceneFlow.is_changing), "the first change ends")
 	check(find_battle() == null, "no battle")
+
+func test_a_fast_battle_with_a_surprise() -> void:
+	if not await start_game(): return
+	GameSettings.battle_speed = 1
+	var settings := make_settings(2)
+	SceneFlow.start_battle(settings, BattleEngine.Opening.ENEMIES_FIRST)
+	await wait_until(func(): return find_battle() != null and get_ui(find_battle()).request != null, 20.0)
+	var battle := find_battle()
+	if battle == null:
+		check(false, "the battle starts")
+		return
+	check_near(Engine.time_scale, 20.0 * GameSettings.BATTLE_SPEEDS[1], "it runs faster")
+	check(battle.engine.history.keys().any(func(battler: Battler): return battler is Enemy), "the enemies acted first")
+	play_battle(battle)
+	var map := director.current_scene
+	check(await wait_until(func(): return map.is_inside_tree() and not SceneFlow.is_changing, 20.0), "the map returns")
+	check_near(Engine.time_scale, 20.0, "at its normal speed")
+	GameSettings.battle_speed = 0
+	battle = null
+	settings.allows_surprise = false
+	SceneFlow.start_battle(settings, BattleEngine.Opening.ENEMIES_FIRST)
+	await wait_until(func(): return find_battle() != null)
+	check_eq(find_battle().engine.opening, BattleEngine.Opening.NORMAL, "a boss can't be surprised")
+	play_battle(find_battle())
+	await wait_until(func(): return map.is_inside_tree() and not SceneFlow.is_changing, 20.0)

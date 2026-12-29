@@ -11,7 +11,9 @@ signal transition_finished
 # Loaded when needed: these scenes use this autoload.
 const BATTLE_SCENE := "uid://bgyg5l0h0l00g"
 const GAME_OVER_SCENE := "uid://dt4asa3fn4vxc"
-const BATTLE_FADE_TIME := 2.0
+const BATTLE_TRANSITION := "uid://btrswirljrpg"
+## To the map, and from there, in seconds.
+const BATTLE_END_TIME := 0.4
 const DEFEAT_FADE_TIME := 4.0
 
 ## True during a change of scene. The player can't press anything, and another change is refused.
@@ -45,16 +47,18 @@ func open_saved_map(path: String, player_position: Vector3, player_rotation: flo
 	replace_scene(load(path))
 
 ## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
-## victory or an escape. A defeat opens the game over screen instead.
-func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null, fade_time: float = BATTLE_FADE_TIME) -> BattleEngine.Result:
+## victory or an escape. A defeat opens the game over screen instead. [param opening] tells who acts first.
+func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> BattleEngine.Result:
 	if not begin_transition():
 		return BattleEngine.Result.NONE
 	var previous_state: GameManager.GameStates = GameManager.game_state
 	GameManager.change_game_state(GameManager.GameStates.BATTLE)
 	var music := Audio.get_music_state()
 	Audio.stop_music(0.4)
-	Audio.play_sfx(Audio.sounds.encounter)
-	await Fade.fade_out(fade_time, Color.BLACK, fade_pattern, false, true).finished
+	var transition := get_battle_transition(settings)
+	Audio.play_sfx(transition.sound if transition.sound else Audio.sounds.encounter)
+	var screen := ScreenTransition.open(transition)
+	await screen.cover()
 
 	var battle := (load(BATTLE_SCENE) as PackedScene).instantiate() as Battle
 	var parent: Node = Director.instance if Director.instance else get_tree().root
@@ -63,8 +67,9 @@ func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null, fade
 	parent.add_child(battle)
 	if not Director.instance:
 		get_tree().current_scene = battle
-	battle.setup(settings)
-	await Fade.fade_in(fade_time, Color.BLACK, fade_pattern, false, true).finished
+	battle.setup(settings, opening)
+	Audio.play_sfx(transition.reveal_sound)
+	await screen.reveal()
 	end_transition()
 
 	var result: BattleEngine.Result = await battle.run()
@@ -79,13 +84,23 @@ func start_battle(settings: BattleSettings, fade_pattern: Texture2D = null, fade
 		for entry in settings.enemies:
 			defeated.append(entry.enemy)
 		GameManager.quests.count_defeated(defeated)
+	begin_transition()
+	await Fade.fade_out(BATTLE_END_TIME).finished
 	Audio.restore_music(music)
 	battle.queue_free()
 	parent.add_child(map)
 	if not Director.instance:
 		get_tree().current_scene = map
 	GameManager.change_game_state(previous_state)
+	await Fade.fade_in(BATTLE_END_TIME).finished
+	end_transition()
 	return result
+
+## The one of the battle, or else the one of the game. See [ProjectOptions].
+func get_battle_transition(settings: BattleSettings) -> BattleTransition:
+	if settings.transition:
+		return settings.transition
+	return ProjectOptions.get_resource(ProjectOptions.BATTLE_TRANSITION, load(BATTLE_TRANSITION)) as BattleTransition
 
 func begin_transition() -> bool:
 	if is_changing:

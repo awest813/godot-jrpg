@@ -11,10 +11,14 @@ const DEFAULT_GRAPHICS := 1
 ## The seconds that each letter takes.
 const TEXT_SPEEDS: Array[float] = [0.035, 0.018, 0.008, 0.0]
 const TEXT_SPEED_NAMES: Array[String] = ["Slow", "Normal", "Fast", "At once"]
+## How many times faster the battles are.
+const BATTLE_SPEEDS: Array[float] = [1.0, 1.5, 2.2]
+const BATTLE_SPEED_NAMES: Array[String] = ["Normal", "Fast", "Very fast"]
 ## What is kept in the file apart from the graphics and the volumes, by section.
 const OPTIONS: Dictionary[String, Array] = {
 	"camera": ["camera_speed", "camera_invert_x", "camera_invert_y", "camera_auto_center"],
 	"text": ["text_speed", "auto_text"],
+	"battle": ["battle_speed"],
 }
 
 static var graphics: int = DEFAULT_GRAPHICS
@@ -29,6 +33,8 @@ static var camera_auto_center: bool = true
 static var text_speed: int = 1
 ## The dialogues go on alone.
 static var auto_text: bool = false
+## The place in [constant BATTLE_SPEEDS].
+static var battle_speed: int = 0
 static var is_loaded: bool = false
 
 static func get_graphics_preset() -> GraphicsPreset:
@@ -69,6 +75,10 @@ static func save_file() -> void:
 static func get_text_speed() -> float:
 	load_file()
 	return TEXT_SPEEDS[clampi(text_speed, 0, TEXT_SPEEDS.size() - 1)]
+
+static func get_battle_speed() -> float:
+	load_file()
+	return BATTLE_SPEEDS[clampi(battle_speed, 0, BATTLE_SPEEDS.size() - 1)]
 
 ## From 0 to 1.
 static func set_volume(bus: String, volume: float) -> void:

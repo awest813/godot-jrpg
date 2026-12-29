@@ -5,6 +5,8 @@ const RUN_SPEED := 9.0
 const FLASH_TIME := 0.28
 const DEATH_TIME := 0.9
 const SHADOW := 0.7
+## To its place, from [method arrive] or [method turn_home], in seconds.
+const ARRIVE_TIME := 0.5
 ## How far a hit pushes the body, in metres.
 const RECOIL := 0.18
 
@@ -170,6 +172,11 @@ func arrive(distance: float = 4.0) -> void:
 		visual.play(CharacterVisual3D.RUN, 1.4)
 	await move_to(home)
 	rest()
+
+## Someone who was looking the other way.
+func turn_home() -> void:
+	var from := global_rotation.y
+	create_tween().tween_method(func(weight: float): global_rotation.y = lerp_angle(from, home_rotation, weight), 0.0, 1.0, ARRIVE_TIME * 0.6)
 
 func play_entrance() -> void:
 	if not is_down:

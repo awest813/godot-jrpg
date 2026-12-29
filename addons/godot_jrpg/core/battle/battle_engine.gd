@@ -15,6 +15,13 @@ enum Result {
 	ESCAPED, ## The party ran away.
 }
 
+## Who acts first.
+enum Opening {
+	NORMAL,
+	PARTY_FIRST, ## The enemies didn't see the party.
+	ENEMIES_FIRST, ## The party was surprised.
+}
+
 const DEFAULT_RULES := "uid://dysr5rfco1clh"
 
 var rules: BattleRules
@@ -31,6 +38,8 @@ var battlers: Array[Battler] = []
 var current_battler: Battler
 var turn_number: int = 0
 var can_escape: bool = true
+## Set it before [method run].
+var opening: Opening = Opening.NORMAL
 var failed_escapes: int = 0
 ## Everyone who was in the battle, also the ones who left their place. They get all the XP.
 var fought: Array[Player] = []
@@ -89,7 +98,11 @@ func run() -> Result:
 		if battler.current_hp <= 0 and battler.is_alive():
 			battler.die()
 	scheduler.refresh()
-	add_event(BattleEvent.Type.BATTLE_STARTED)
+	if opening == Opening.PARTY_FIRST:
+		scheduler.give_first_turns(battlers.filter(func(battler: Battler): return battler is Player))
+	elif opening == Opening.ENEMIES_FIRST:
+		scheduler.give_first_turns(battlers.filter(func(battler: Battler): return battler is Enemy))
+	add_event(BattleEvent.Type.BATTLE_STARTED).opening = opening
 	check_result()
 	await present()
 	while result == Result.NONE:

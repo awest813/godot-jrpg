@@ -138,3 +138,55 @@ func test_maps_of_the_demo_lead_to_each_other() -> void:
 			check(target.find_child(exit.spawn_point) is Marker3D, "%s has %s" % [exit.target_map, exit.spawn_point])
 			target.free()
 		scene.free()
+
+func make_foe(position: Vector3) -> Encounter3D:
+	var foe := (load("res://addons/godot_jrpg/nodes/events/encounter_3d.tscn") as PackedScene).instantiate() as Encounter3D
+	foe.add_child((load("res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn") as PackedScene).instantiate())
+	foe.position = position
+	map.add_child(foe)
+	return foe
+
+func test_who_surprises_whom() -> void:
+	var foe := make_foe(Vector3(0, 0, -2))
+	foe.visual.rotation.y = 0.0
+	check_eq(foe.get_opening(player), BattleEngine.Opening.NORMAL, "face to face")
+	foe.visual.rotation.y = PI
+	check_eq(foe.get_opening(player), BattleEngine.Opening.PARTY_FIRST, "it doesn't see the player behind it")
+	foe.is_alert = true
+	foe.visual.rotation.y = 0.0
+	check_eq(foe.get_opening(player), BattleEngine.Opening.NORMAL, "it comes from the front")
+	player.look_towards(Vector3.BACK)
+	check_eq(foe.get_opening(player), BattleEngine.Opening.ENEMIES_FIRST, "it comes from behind")
+
+func test_striking_an_enemy() -> void:
+	check(not player.can_strike(), "nothing to hit here")
+	var foe := make_foe(Vector3(0, 0, -1.5))
+	foe.sight = 0.0
+	foe.visual.rotation.y = PI
+	await wait_physics()
+	check(player.can_strike(), "there is an enemy")
+	check_eq(player.find_foe(), foe, "within reach")
+	player.look_towards(Vector3.BACK)
+	check(player.find_foe() == null, "not behind")
+	player.look_towards(Vector3.FORWARD)
+	foe.settings = load("res://addons/godot_jrpg/demo/battle/road_1.tres")
+	player.strike()
+	check(player.is_striking, "the player swings")
+	check(await wait_until(func(): return foe.is_struck), "it was hit")
+	# The battle would take the tests out of the tree. This way it is refused.
+	SceneFlow.is_changing = true
+	check_eq(foe.opening, BattleEngine.Opening.PARTY_FIRST, "and surprised")
+	var command := foe.get_commands().commands[1] as CommandStartBattle
+	check_eq(command.opening, BattleEngine.Opening.PARTY_FIRST, "the battle knows it")
+	check(await wait_until(func(): return not foe.is_running), "the event ends")
+	SceneFlow.is_changing = false
+	check(foe.is_present, "it wasn't beaten")
+
+func test_a_strong_party_scares_them() -> void:
+	var foe := make_foe(Vector3(0, 0, -3))
+	foe.rest = 0.0
+	foe.flees_from_level = 1
+	var before := foe.global_position.distance_to(player.global_position)
+	await wait_physics(30)
+	check(foe.global_position.distance_to(player.global_position) > before + 0.5, "it runs away")
+	check(foe.is_alert, "it saw the player")

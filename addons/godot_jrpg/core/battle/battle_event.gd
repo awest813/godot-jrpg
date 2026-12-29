@@ -50,6 +50,8 @@ var player_class: PlayerClass
 var skills: Array[Skill] = []
 ## A value of [enum BattleEngine.Result].
 var result: int = 0
+## A value of [enum BattleEngine.Opening], when the battle starts.
+var opening: int = 0
 var turn_order: Array[Battler] = []
 
 ## The HP, MP, charge, focus and status of the battler right after the event.

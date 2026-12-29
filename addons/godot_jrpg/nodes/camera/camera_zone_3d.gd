@@ -45,7 +45,7 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _on_body_exited(body: Node3D) -> void:
 	# During a battle the map leaves the tree, and the player is still here when it comes back.
-	if body is FieldPlayer3D and is_active and is_inside_tree() and body.is_inside_tree():
+	if body is FieldPlayer3D and is_active and is_inside_tree() and body.model.is_inside_tree():
 		is_active = false
 		body.keep_direction()
 		var map := find_map()

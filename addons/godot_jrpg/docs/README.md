@@ -13,7 +13,9 @@
   - [2.2. Turn Order (CTB)](#22-turn-order-ctb)
   - [2.3. What Happens in a Turn](#23-what-happens-in-a-turn)
   - [2.4. Running Away](#24-running-away)
-  - [2.5. Focus and Strong Moves](#25-focus-and-strong-moves)
+  - [2.5. Surprises](#25-surprises)
+  - [2.6. From the Map to the Battle](#26-from-the-map-to-the-battle)
+  - [2.7. Focus and Strong Moves](#27-focus-and-strong-moves)
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
@@ -163,14 +165,37 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 - **Chance:** `BattleRules.escape_chance_formula`. The default one compares the speed of both sides, and each failed attempt helps the next one.
 - **On the map:** The enemies stay there and leave the player alone for a moment (`Encounter3D.rest_after_battle`). As after a defeat, the commands that follow `CommandStartBattle` don't run.
 
-### 2.5. Focus and Strong Moves
+### 2.5. Surprises
+
+`BattleEngine.opening` tells who acts first: with `PARTY_FIRST` or `ENEMIES_FIRST` everyone on that side has one turn before the others. It comes from the map:
+
+- **Striking:** On a map with enemies, the action button swings the weapon when there is nothing to use (`FieldPlayer3D.strike()`). An `Encounter3D` that gets the blow starts the battle surprised, unless it was already coming from the front.
+- **From behind:** Reaching an enemy from behind before it notices also surprises it. If it catches the player from behind, the party is surprised. A "!" shows when it notices.
+- **Random battles:** `EncounterTable.party_first_chance` and `enemies_first_chance`.
+- **In a story:** `CommandStartBattle.opening`.
+
+`BattleSettings.allows_surprise` turns it off, like for a boss. `Encounter3D.flees_from_level` makes weak enemies run away from a leader of that level.
+
+### 2.6. From the Map to the Battle
+
+`BattleSettings.transition` is a `BattleTransition`. Without one, the battle uses the one of the project settings, *Godot Jrpg > Game > Battle Transition*, which is `swirl.tres` if it is empty. There are five in `resources/battle/transitions/`:
+
+- `swirl`: the map turns like water, and the battle opens from the middle.
+- `rush`: the view jumps forward into a light.
+- `shatter`: the screen breaks like glass and the battle is behind it. The boss of the demo has it.
+- `slices`: blades cut the screen and the pieces slide away. The ruins of the demo have it.
+- `fade`: only a colour. The style `PATTERN` follows a picture instead, from white to black.
+
+Each one has its times, its colour, its flashes and its sounds. `ScreenTransition` plays them over the scenes. Then the camera goes over the enemies (`BattleStage3D.play_opening()`) and the party runs to its place (`finish_opening()`). `GameSettings.battle_speed` makes everything in a battle faster, and the player chooses it in the settings.
+
+### 2.7. Focus and Strong Moves
 
 - **Focus** (`BattleActionFocus`) spends a turn. The next blow or cure of the battler is multiplied by a value of `BattleRules.focus_multipliers`: the first after focusing once, the second after focusing twice. What doesn't use it, like Haste or an item, doesn't spend it. It ends with the battle, or if the battler falls. With an empty list nobody can focus.
 - **Strong moves** are skills with `is_strong`. They need a full charge (`Battler.charge`, up to 100) and empty it. The charge grows by attacking, by focusing and most of all by receiving damage, as the `charge_on_...` values of the rules say. It stays between battles and in the saves. A battler without strong moves charges nothing and shows no bar.
 - **`EffectCharge`** fills or empties both, for an item or for an enemy that takes them away. **`TraitChargeRate`** changes how fast the charge grows, for a class or a ring.
 - **Enemies** focus with the tactic `Focus`. Together with a great blow one turn later, it warns the player to defend, as the Bone King does.
 
-### 2.6. Regeneration, Counter-Attacks and Reflection
+### 2.8. Regeneration, Counter-Attacks and Reflection
 
 These stats are percentages, usually 0. Give them with the stats of an enemy, or with the *Sum* of a `TraitStat` in a class, an equipment or a status. A *Multiplier* does nothing to a 0.
 

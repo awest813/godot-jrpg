@@ -20,6 +20,7 @@ const GATHER_TIME := 0.9
 @onready var camera: BattleCamera3D = %BattleCamera
 
 var views: Dictionary[Battler, BattlerView3D] = {}
+var is_surprised: bool = false
 var cursors: Array[TargetCursor3D] = []
 
 func _ready() -> void:
@@ -172,13 +173,34 @@ func leave(view: BattlerView3D) -> void:
 	await view.flee()
 	view.queue_free()
 
-func play_entrances() -> void:
+## What is seen while the screen opens: the camera goes over the enemies, and the party isn't there yet. If the
+## party was surprised, it is, and it looks the other way.
+func play_opening(opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> void:
+	is_surprised = opening == BattleEngine.Opening.ENEMIES_FIRST
 	var enemies: Array[Battler] = []
-	enemies.assign(views.keys().filter(func(battler: Battler): return battler is Enemy))
-	for enemy in enemies:
-		views[enemy].play_entrance()
-	camera.show_targets(get_points(enemies), true)
-	camera.cut()
+	for battler in views:
+		if battler is Enemy:
+			enemies.append(battler)
+			views[battler].play_entrance()
+		elif is_surprised:
+			views[battler].global_rotation.y += PI
+		else:
+			views[battler].hide()
+	camera.play_opening(get_points(enemies))
+
+## The party takes its place.
+func finish_opening() -> void:
+	camera.show_all()
+	var party: Array[BattlerView3D] = []
+	party.assign(views.values().filter(func(view: BattlerView3D): return view.battler is Player))
+	for view in party:
+		if is_surprised:
+			view.turn_home()
+		else:
+			view.show()
+			view.arrive()
+	if party:
+		await party[0].wait(BattlerView3D.ARRIVE_TIME)
 
 ## A blow: both stop for an instant.
 func play_impact(actor: BattlerView3D, target: BattlerView3D, is_critical: bool) -> void:

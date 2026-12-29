@@ -150,3 +150,30 @@ func test_the_screen_shows_everything_that_can_happen() -> void:
 	check(ui.played_actions.is_empty(), "the skill ended")
 	battle.queue_free()
 	await battle.tree_exited
+
+func test_the_opening_and_a_surprise() -> void:
+	var view := stage.get_view(players[0])
+	stage.play_opening()
+	check(not view.visible and stage.get_view(enemies[0]).visible, "first only the enemies are seen")
+	await stage.finish_opening()
+	check(view.visible and view.global_position.distance_to(view.home) < 0.1, "then the party runs to its place")
+	stage.play_opening(BattleEngine.Opening.ENEMIES_FIRST)
+	check(view.visible and absf(angle_difference(view.global_rotation.y, view.home_rotation)) > 3.0, "a surprised party looks the other way")
+	await stage.finish_opening()
+	check_near(angle_difference(view.global_rotation.y, view.home_rotation), 0.0, "and turns around", 0.05)
+
+func test_the_pieces_of_a_transition_fill_the_screen() -> void:
+	var size := Vector2(640, 352)
+	for pieces: Array[PackedVector2Array] in [ScreenTransition.make_shards(size), ScreenTransition.make_slices(size, 7)]:
+		var area := pieces.reduce(func(sum: float, piece: PackedVector2Array): return sum + ScreenTransition.get_area(piece), 0.0) as float
+		check_near(area, size.x * size.y, "without holes or overlaps", size.x * size.y * 0.003)
+	for style: int in BattleTransition.Style.values():
+		var transition := BattleTransition.new()
+		transition.style = style as BattleTransition.Style
+		transition.cover_time = 0.1
+		transition.reveal_time = 0.1
+		var screen := ScreenTransition.open(transition)
+		await screen.cover()
+		check_near(screen.progress, 1.0, "covered with style %d" % style)
+		await screen.reveal()
+		check(screen.is_queued_for_deletion(), "it leaves when it ends")

@@ -18,6 +18,9 @@
 ## Moves the battler's next turn away by a number of ranks, or closer when it is negative.
 @abstract func push_back(battler: Battler, ranks: float) -> void
 
+## Each of these acts once before anyone else does. For the start of a battle.
+@abstract func give_first_turns(first: Array[Battler]) -> void
+
 ## Returns who takes the next [param count] turns, without changing anything. During a turn it starts
 ## with the turn after it, as if the current battler did [param action] to [param targets]. It assumes
 ## that actions hit and nobody sends them back, that nobody dies, and that later turns are normal ones.

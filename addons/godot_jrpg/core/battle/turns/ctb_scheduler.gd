@@ -74,6 +74,20 @@ func push_back(battler: Battler, ranks: float) -> void:
 	if counters.has(battler):
 		counters[battler] = maxi(counters[battler] + roundi(delays[battler] * ranks), 0)
 
+func give_first_turns(first: Array[Battler]) -> void:
+	var order := battlers.filter(func(battler: Battler): return counters.has(battler) and battler in first)
+	order.sort_custom(acts_before)
+	var earliest: int = -1
+	for battler in counters:
+		if battler not in first and (earliest < 0 or counters[battler] < earliest):
+			earliest = counters[battler]
+	# One turn each at once, and the others go on right after it, as far from each other as they were.
+	for battler in counters:
+		if battler not in first:
+			counters[battler] += order.size() - earliest
+	for i in order.size():
+		counters[order[i]] = i
+
 ## The time a battler waits for each point of rank.
 func get_delay(battler: Battler) -> int:
 	delay_param.battler = read(battler)

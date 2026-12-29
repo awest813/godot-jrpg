@@ -9,9 +9,10 @@ const SHORTEST := 0.5
 @export_range(5.0, 300.0) var average_distance: float = 60.0
 ## There are no battles while this is false. Empty is always true.
 @export var condition: Condition
-## Shorter than for a battle that the player sees coming, in seconds.
-@export var fade_time: float = 0.7
-@export var fade_pattern: Texture2D
+## How often the enemies don't see the party, which acts first.
+@export_range(0.0, 1.0, 0.01) var party_first_chance: float = 0.1
+## How often the party is surprised.
+@export_range(0.0, 1.0, 0.01) var enemies_first_chance: float = 0.06
 
 ## The battles that can happen now.
 func get_possible() -> Array[EncounterEntry]:
@@ -19,6 +20,12 @@ func get_possible() -> Array[EncounterEntry]:
 		return []
 	return entries.filter(func(entry: EncounterEntry):
 		return entry and entry.battle and entry.weight > 0.0 and (entry.condition == null or entry.condition.is_met()))
+
+func pick_opening(rng: RandomNumberGenerator) -> BattleEngine.Opening:
+	var chance := rng.randf()
+	if chance < party_first_chance:
+		return BattleEngine.Opening.PARTY_FIRST
+	return BattleEngine.Opening.ENEMIES_FIRST if chance < party_first_chance + enemies_first_chance else BattleEngine.Opening.NORMAL
 
 ## Null if none can happen.
 func pick(rng: RandomNumberGenerator) -> BattleSettings:

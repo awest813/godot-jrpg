@@ -141,3 +141,15 @@ func test_news_are_shown_on_the_map() -> void:
 	MenuManager.unregister_menu(menu)
 	menu.queue_free()
 	check(await wait_until(func(): return notice.visible, 2.0), "and it goes on afterwards")
+
+func test_surprises_in_random_battles() -> void:
+	var table := make_table()
+	table.party_first_chance = 0.5
+	table.enemies_first_chance = 0.25
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var counts := {BattleEngine.Opening.NORMAL: 0, BattleEngine.Opening.PARTY_FIRST: 0, BattleEngine.Opening.ENEMIES_FIRST: 0}
+	for i in 400:
+		counts[table.pick_opening(rng)] += 1
+	check_near(counts[BattleEngine.Opening.PARTY_FIRST], 200, "half", 30)
+	check_near(counts[BattleEngine.Opening.ENEMIES_FIRST], 100, "a quarter", 30)

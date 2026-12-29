@@ -11,6 +11,8 @@ const CAST := "godot_jrpg/game/cast"
 const PARTY_TALKS := "godot_jrpg/game/party_talks"
 ## A [SystemSounds].
 const SOUNDS := "godot_jrpg/game/sounds"
+## A [BattleTransition].
+const BATTLE_TRANSITION := "godot_jrpg/game/battle_transition"
 ## From 0 to 24. See [GameClock].
 const START_HOUR := "godot_jrpg/game/start_hour"
 

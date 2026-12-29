@@ -5,19 +5,18 @@ const EDITOR_TEXT := "Battle: {settings}"
 const EDITOR_REQUIRED: PackedStringArray = ["settings"]
 
 @export var settings: BattleSettings
-@export var fade_pattern: Texture2D
-## In seconds, before the battle and at its start.
-@export var fade_time: float = SceneFlow.BATTLE_FADE_TIME
+## Who acts first, unless the battle doesn't allow it.
+@export var opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL
 
-static func create(_settings: BattleSettings, _fade_pattern: Texture2D = null) -> CommandStartBattle:
+static func create(_settings: BattleSettings, _opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> CommandStartBattle:
 	var cmd = CommandStartBattle.new()
 	cmd.settings = _settings
-	cmd.fade_pattern = _fade_pattern
+	cmd.opening = _opening
 	cmd.is_wait = true
 	return cmd
 
 ## The commands after the battle only run when the party won it, not when it escaped.
 func execute(context: CommandContext) -> void:
-	var result: BattleEngine.Result = await SceneFlow.start_battle(settings, fade_pattern, fade_time)
+	var result: BattleEngine.Result = await SceneFlow.start_battle(settings, opening)
 	if result != BattleEngine.Result.VICTORY:
 		context.cancel()

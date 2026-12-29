@@ -7,6 +7,9 @@ signal walked(distance: float)
 
 ## In metres.
 const STEP_LENGTH := 0.75
+## How far the weapon gets from the player, in metres, and how much faster than in a battle.
+const STRIKE_REACH := 2.1
+const STRIKE_SPEED := 1.5
 ## In radians. See [method keep_direction].
 const KEPT_ANGLE := 0.45
 
@@ -43,6 +46,8 @@ var wanted_velocity: Vector3
 var leader: Player
 ## A command moves or poses it. See [CharacterMover].
 var is_acting: bool = false
+## See [method strike].
+var is_striking: bool = false
 ## The part of the current step that is done.
 var step: float = 0.0
 var footstep: SFX
@@ -99,7 +104,7 @@ func _physics_process(delta: float) -> void:
 			return
 		is_acting = false
 	var input := Vector2.ZERO
-	if GameManager.can_act and not SceneFlow.is_changing:
+	if GameManager.can_act and not is_striking and not SceneFlow.is_changing:
 		input = Input.get_vector("left", "right", "up", "down")
 	var target := get_camera_direction(input) * get_target_speed(input)
 	wanted_velocity = target
@@ -130,6 +135,52 @@ func _unhandled_input(event: InputEvent) -> void:
 		if map_event:
 			get_viewport().set_input_as_handled()
 			map_event.start(self)
+		elif can_strike():
+			get_viewport().set_input_as_handled()
+			strike()
+
+## Only where there are enemies to hit.
+func can_strike() -> bool:
+	return not is_striking and not is_acting and model is CharacterVisual3D and model.has(CharacterVisual3D.ATTACK) \
+			and get_tree().get_nodes_in_group("foe").any(func(foe: Encounter3D): return foe.is_present)
+
+## Swings the weapon. An [Encounter3D] that gets it starts the battle surprised.
+func strike() -> void:
+	is_striking = true
+	var visual := model as CharacterVisual3D
+	visual.set_trails(true)
+	var length := visual.play_once(CharacterVisual3D.ATTACK, idle_animation, 0.05, STRIKE_SPEED)
+	var moment := visual.get_moment(CharacterVisual3D.ATTACK) / STRIKE_SPEED
+	await wait(moment * 0.7)
+	Audio.play_sfx(Audio.sounds.miss)
+	await wait(moment * 0.3)
+	var foe := find_foe()
+	if foe:
+		foe.be_struck(self)
+	await wait(maxf(length - moment, 0.0) * 0.6)
+	# The leader could change meanwhile.
+	if is_instance_valid(visual):
+		visual.set_trails(false)
+	is_striking = false
+
+func wait(seconds: float) -> void:
+	var tween := create_tween()
+	tween.tween_interval(seconds)
+	await tween.finished
+
+## The closest enemy that the weapon reaches.
+func find_foe() -> Encounter3D:
+	var closest: Encounter3D = null
+	for foe: Encounter3D in get_tree().get_nodes_in_group("foe"):
+		var way := foe.global_position - global_position
+		if absf(way.y) > 1.5 or not foe.can_start():
+			continue
+		way.y = 0.0
+		var far := way.length()
+		if far < STRIKE_REACH and (far < 0.6 or way.normalized().dot(get_facing()) > 0.35) \
+				and (closest == null or far < global_position.distance_to(closest.global_position)):
+			closest = foe
+	return closest
 
 ## The closest event in front of the player that waits for the action button.
 func find_event() -> MapEvent3D:
@@ -183,7 +234,7 @@ func get_facing() -> Vector3:
 	return model.global_basis.z.normalized()
 
 func update_animation() -> void:
-	if animation_player == null:
+	if animation_player == null or is_striking:
 		return
 	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	if speed < 0.2:

@@ -163,6 +163,18 @@ def encounter():
 
 
 # --- Battles ---
+def glass_crack():
+    """The screen gets a blow, and the cracks run."""
+    ticks = [(0.05 + 0.5 * i / 14 + 0.02 * rng.uniform(), 0.5 * (1 - i / 20), metal(0.05, rng.uniform(2600, 5200), 9)) for i in range(14)]
+    return echo(mix(0.9, (0, 1.2, tone(0.3, 150, 40) * fall(0.3, 4)), (0, 0.9, band(noise(0.12), 1500, 9000) * fall(0.12, 6)), *ticks), 0.4, 0.2)
+
+
+def glass_break():
+    """Everything falls."""
+    bits = [(0.9 * rng.uniform() ** 1.6, rng.uniform(0.15, 0.5), metal(rng.uniform(0.12, 0.35), rng.uniform(1800, 6500), 6)) for _ in range(46)]
+    return echo(mix(1.3, (0, 1, band(noise(0.5), 2500, 12000) * fall(0.5, 5)), (0, 0.8, tone(0.25, 120, 45) * fall(0.25, 4)), *bits), 0.6, 0.25)
+
+
 def blow(weight, crack):
     return mix(0.35, (0, 1, tone(0.2, 190 * weight, 45 * weight) * fall(0.2, 4)), (0, crack, band(noise(0.09), 500, 5200) * fall(0.09, 5)), (0.012, 0.4, band(noise(0.2), 150, 900) * fall(0.2, 5)))
 
@@ -294,7 +306,7 @@ SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
     "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
-                      cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move]),
+                      cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break]),
     "ambience": (0.5, [birds, cave, torch, crickets]),
 }
 NAMES = {step_grass: "step_grass", step_dirt: "step_dirt", step_stone: "step_stone"}

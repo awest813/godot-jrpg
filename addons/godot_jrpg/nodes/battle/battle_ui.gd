@@ -14,6 +14,7 @@ const STAGGER := 0.12
 @export var damage_label_scene: PackedScene
 
 @onready var players_container: VBoxContainer = %Players
+@onready var party_panel: Control = $PartyPanel
 @onready var action_menu: BattleActionMenu = %ActionMenu
 @onready var menu_fight: PanelContainer = %MenuFight
 @onready var actor_name: Label = %ActorName
@@ -65,6 +66,7 @@ func _ready() -> void:
 	menu_fight.hide()
 	action_menu.hide()
 	messenger.hide()
+	party_panel.hide()
 
 func setup(_stage: BattleStage3D, _players: Array[Player]) -> void:
 	stage = _stage
@@ -119,9 +121,10 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 		view.revive()
 	match event.type:
 		BattleEvent.Type.BATTLE_STARTED:
-			stage.play_entrances()
-			await show_message(tr("Enemies appeared!"), 1.2)
-			stage.camera.show_all()
+			await show_message(get_opening_text(event.opening), 1.3)
+			messenger.hide()
+			party_panel.show()
+			await stage.finish_opening()
 		BattleEvent.Type.TURN_STARTED:
 			messenger.hide()
 			turn_list.show_order(event.battler, event.turn_order)
@@ -228,6 +231,19 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 				await show_message(tr("%s learned %s!") % [battler_name, tr(skill.display_name)], 1.5)
 		BattleEvent.Type.ITEM_FOUND:
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
+
+## Names the enemies, if they aren't many.
+func get_opening_text(opening: int) -> String:
+	var names := stage.views.keys().filter(func(battler: Battler): return battler is Enemy).map(func(enemy: Battler): return enemy.name)
+	var text := tr("Enemies appeared!")
+	if names.size() == 1:
+		text = tr("%s appeared!") % names[0]
+	elif names.size() <= 3:
+		text = tr("%s and %s appeared!") % [", ".join(names.slice(0, -1)), names[-1]]
+	match opening:
+		BattleEngine.Opening.PARTY_FIRST: return text + "\n" + tr("They haven't seen you!")
+		BattleEngine.Opening.ENEMIES_FIRST: return text + "\n" + tr("You were surprised!")
+	return text
 
 ## The skill goes back to its user.
 func play_reflection(from: BattlerView3D, to: BattlerView3D) -> void:

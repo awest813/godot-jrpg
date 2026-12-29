@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BattleTransition" format=3 uid="uid://btrfadejrpg"]
+
+[ext_resource type="Script" uid="uid://4cx1fo6iljr8" path="res://addons/godot_jrpg/resources/battle/transitions/battle_transition.gd" id="main"]
+
+[resource]
+script = ExtResource("main")
+style = 0
+cover_time = 0.5
+reveal_time = 0.5
+flashes = 0

@@ -9,6 +9,7 @@ Godot game engine, inspired by RPG Maker.
 
 ![](docs/screenshots/town.jpg)
 ![](docs/screenshots/battle.jpg)
+![](docs/screenshots/transition.jpg)
 ![](docs/screenshots/road.jpg)
 ![](docs/screenshots/boss.jpg)
 ![](docs/screenshots/camp.jpg)
@@ -77,6 +78,8 @@ The project is structured in:
 - Tools inside Godot: a database, an event editor, a battle editor, and a check that finds mistakes
 - 3D maps with a follow camera, people, chests, exits, save points and enemies that chase the player
 - The party walks behind the leader
+- Surprise attacks: strike an enemy on the map before it sees you, and don't let it come from behind
+- Battle transitions: the map swirls, breaks like glass or is cut in slices, for each battle
 - Random battles by map or by area, with weights, conditions and equipment that changes how many there are
 - Gathering on the maps, and recipes where better ingredients give better results
 - Original music and sounds: themes for places and battles that fade and resume, footsteps, weapons, spells and voices

@@ -43,8 +43,7 @@ func _on_player_walked(distance: float) -> void:
 		start(table)
 
 func start(table: EncounterTable) -> void:
-	var command := CommandStartBattle.create(table.pick(rng), table.fade_pattern)
-	command.fade_time = table.fade_time
+	var command := CommandStartBattle.create(table.pick(rng), table.pick_opening(rng))
 	if is_instance_valid(event):
 		event.free()
 	event = MapEvent3D.new()

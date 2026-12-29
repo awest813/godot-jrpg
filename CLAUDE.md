@@ -66,6 +66,8 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - **`BattleActionSwap`** — a member of `Party.reserve` takes the actor's place and acts in the same turn. It changes `engine.players`, never the party. `engine.fought` has everyone who took part.
 - **Focus and strong moves** — `Battler.focus` multiplies the next action that calls `engine.use_power()`: any new effect whose amount should grow must call it. A `Skill.is_strong` needs `Battler.charge` at 100. Change them with `engine.change_focus()` and `change_charge()`.
 - **Status and counters** — effects give a status with `engine.add_status()`, which checks `TraitStatusCancel`, and kill with `engine.kill()`. `engine.perform()` lets the targets of an action that `is_close()` strike back; `take_turn()` applies `regenerate()` (poison is a negative HP Regen).
+- **Surprises** — `BattleEngine.opening` gives one side the first turns. `Encounter3D.get_opening()` and `be_struck()` (from `FieldPlayer3D.strike()`), `EncounterTable` and `CommandStartBattle` decide it; `BattleSettings.allows_surprise` can refuse it.
+- **`BattleTransition`** (`resources/battle/transitions/`) — how the screen goes to a battle, played by `ScreenTransition`. The one of `BattleSettings`, or else of `ProjectOptions`. `Battle.set_speed()` applies the battle speed of the settings to `Engine.time_scale`, so nothing in a battle may set it.
 - **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
 
 - **`BattleStage3D`** (`nodes/battle/stage/`) — a scene with the scenery and the places of both sides, set in `BattleSettings.stage`. It has a `BattlerView3D` per battler and a `BattleCamera3D`. The map leaves the tree during a battle.

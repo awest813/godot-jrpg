@@ -164,3 +164,8 @@ func test_preview_shows_what_an_action_would_do() -> void:
 	check_eq(names(scheduler.preview(3, action, action.targets)), [1, 2, 1], "after a heavy action")
 	action = make_skill_action(HASTE, battlers[2])
 	check_eq(names(scheduler.preview(3, action, action.targets)), [1, 2, 2], "after haste on the last")
+
+func test_the_first_turns_of_a_surprise() -> void:
+	start([40, 5, 30, 20])
+	scheduler.give_first_turns([battlers[1], battlers[3]])
+	check_eq(names(play_turns(4)), [3, 1, 0, 2], "both act once before anyone else, in their own order")

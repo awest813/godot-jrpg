@@ -15,6 +15,8 @@ var shot_position: Vector3
 var shot_target: Vector3
 var current_target: Vector3
 var glide_position: Vector3
+## How much slower than usual it glides. The next shot is normal again.
+var pace: float = 1.0
 var shake_strength: float = 0.0
 var time: float = 0.0
 ## Degrees it is closer than usual, which soon go away.
@@ -30,7 +32,7 @@ func setup(party_center: Vector3, enemy_center: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	time += delta
-	var weight := 1.0 - exp(-glide_speed * delta)
+	var weight := 1.0 - exp(-glide_speed * pace * delta)
 	glide_position = glide_position.lerp(shot_position, weight)
 	current_target = current_target.lerp(shot_target, weight)
 	shake_strength = move_toward(shake_strength, 0.0, delta * 0.8)
@@ -59,11 +61,23 @@ func punch(degrees: float) -> void:
 func set_shot(from: Vector3, target: Vector3) -> void:
 	shot_position = from
 	shot_target = target
+	pace = 1.0
 
 # --- Shots ---
 ## Everyone, from behind the party.
 func show_all() -> void:
 	set_shot(center - forward * 7.6 + side * 7.0 + Vector3.UP * 3.8, center + forward * 0.4 + side * 1.2 - Vector3.UP * 0.1)
+
+## From near the ground beside the enemies, slowly to their front.
+func play_opening(points: Array[Vector3]) -> void:
+	var middle := get_middle(points)
+	var width := 0.0
+	for point in points:
+		width = maxf(width, point.distance_to(middle))
+	set_shot(middle - forward * (2.2 + width * 0.5) - side * (3.2 + width) + Vector3.UP * 0.5, middle + Vector3.UP * 1.1)
+	cut()
+	show_targets(points, true)
+	pace = 0.35
 
 ## Over the shoulder of someone who is choosing what to do.
 func show_actor(point: Vector3) -> void:

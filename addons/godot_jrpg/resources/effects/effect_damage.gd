@@ -1,5 +1,6 @@
 class_name EffectDamage extends Effect
 
+const EDITOR_TEXT := "Damage: {damage_formula}[, {elements}]"
 const EDITOR_REQUIRED: PackedStringArray = ["damage_formula"]
 
 @export var damage_formula: FormulaEffectDamage

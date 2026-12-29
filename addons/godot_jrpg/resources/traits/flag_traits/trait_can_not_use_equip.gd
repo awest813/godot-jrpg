@@ -4,6 +4,8 @@
 ## More info [url=https://rpgm.fandom.com/wiki/Traits]here[/url]
 class_name TraitCanNotUseEquip extends TraitObject
 
+const EDITOR_TEXT := "Can't wear {equip}"
+
 @export var equip: ItemEquippable
 
 func _to_string() -> String:

@@ -1,6 +1,8 @@
 ## Fills or empties what the target has gathered: the charge of its strong moves and its focus.
 class_name EffectCharge extends Effect
 
+const EDITOR_TEXT := "Charge {charge}[, focus {focus}]"
+
 ## A strong move needs 100.
 @export_range(-100, 100) var charge: int = 0
 ## How many times the target focuses. A negative one takes them away.

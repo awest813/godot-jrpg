@@ -1,3 +1,4 @@
+## Starts a quest, goes to its next step, or ends it.
 class_name CommandQuest extends Command
 
 const EDITOR_MENU := "Story/Change a quest"

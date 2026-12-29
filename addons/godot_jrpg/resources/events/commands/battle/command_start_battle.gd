@@ -1,3 +1,4 @@
+## Starts a battle. The commands go on when the party wins.
 class_name CommandStartBattle extends Command
 
 const EDITOR_MENU := "Battle/Start a battle"

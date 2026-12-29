@@ -4,4 +4,6 @@
 ## More info [url=https://rpgm.fandom.com/wiki/Traits]here[/url]
 class_name TraitCanUseEquip extends TraitObject
 
+const EDITOR_TEXT := "Can wear {equip}"
+
 @export var equip: ItemEquippable

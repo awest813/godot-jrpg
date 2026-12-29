@@ -1,3 +1,4 @@
+## Plays a sound once.
 class_name CommandPlaySFX extends Command
 
 const EDITOR_MENU := "Screen and sound/Play a sound"

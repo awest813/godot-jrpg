@@ -1,3 +1,4 @@
+## Leaves the map in silence.
 class_name CommandStopMusic extends Command
 
 const EDITOR_MENU := "Screen and sound/Stop the music"

@@ -172,6 +172,9 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 
 `editor/` (see its README): the Database, the event editor, `EventPlacer`, `JRPGValidator`, `JRPGProjectSetup`, `JRPGCharacterImport`.
 
+- `database/catalog.gd` (`JRPGCatalog`) has the categories, icons and short notes of the Database: a new kind of file goes there, with an icon in `icons/`. `home.gd` is its first page.
+- `forms/`: an `EditorInspectorPlugin` arranges the inspector of every game resource, also outside the Database. `JRPGForms` has the order, the labels, the `HOLDERS` (lists shown without their class) and `is_file_class()`. What a layout doesn't mention goes at the end. A new effect, trait or part of a list needs an `EDITOR_TEXT`. `instantiate_property_editor()` forgets the editors added before: make all of them first.
+- `ui/picker.gd` is the window to choose anything by writing; `ui/tools.gd` has the buttons and the lists for it. Use them instead of long menus.
 - `events/event_panel.gd` is the dock "Event": the commands, and for an `NPC3D` the tabs of `people/`. `JRPGPeople` has their logic without the editor, so it can be tested. Routines are changed on copies, because duplicated nodes share them. `map_view.gd` draws in the edited scene without an owner, so it is never saved.
 - `editor/scenes/`: the commands in time, with a preview. `JRPGScenePlan` has when each command happens and where the camera and everybody are at a second; what the game does too is in `SceneMath`. A new command that takes time or moves something needs its part in `JRPGScenePlan.read()`. The preview shows copies on their own render layer, so the map never changes.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.

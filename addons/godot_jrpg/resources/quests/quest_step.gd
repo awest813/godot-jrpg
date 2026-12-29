@@ -2,6 +2,8 @@
 ## Without both, only [CommandQuest] ends it, like when the player has to go back to someone.
 class_name QuestStep extends Resource
 
+const EDITOR_TEXT := "{text}"
+
 ## What the player has to do, like "Go to the ruins".
 @export_multiline var text: String
 ## For a hunt: how many of this enemy, counted since the step started.

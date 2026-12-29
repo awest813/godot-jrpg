@@ -2,6 +2,7 @@
 @tool
 extends VBoxContainer
 
+const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const DEFAULT_STAGE := "res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.tscn"
 const COLOR := Color(1.0, 0.85, 0.3)
 
@@ -13,14 +14,13 @@ var view: SubViewportContainer
 var camera: Camera3D
 var world: Node3D
 var marker: MeshInstance3D
-var add_button: MenuButton
+var add_button: Button
 var remove_button: Button
 var name_label: Label
 
 var settings: Resource
 var stage: Node3D
 var models: Array[Node3D] = []
-var enemy_paths: PackedStringArray = []
 var selected: int = -1
 var grab: Vector3
 var before_drag: Vector3
@@ -33,13 +33,7 @@ func _ready() -> void:
 	size_flags_stretch_ratio = 1.2
 	var bar := HBoxContainer.new()
 	add_child(bar)
-	add_button = MenuButton.new()
-	add_button.flat = false
-	add_button.text = "Add enemy"
-	add_button.icon = get_theme_icon("Add", "EditorIcons")
-	add_button.about_to_popup.connect(fill_menu)
-	add_button.get_popup().id_pressed.connect(func(id: int): add_enemy(enemy_paths[id]))
-	bar.add_child(add_button)
+	add_button = Tools.make_button(bar, "Add enemy", "Add", func(): Tools.Picker.open(add_button, Tools.get_file_entries(&"Enemy"), add_enemy))
 	remove_button = Button.new()
 	remove_button.text = "Remove"
 	remove_button.icon = get_theme_icon("Remove", "EditorIcons")
@@ -153,13 +147,6 @@ func get_enemy_name(index: int) -> String:
 	return JRPGLibrary.get_title(enemy) if enemy else "Empty place"
 
 # --- Changes ---
-func fill_menu() -> void:
-	enemy_paths = JRPGLibrary.find_resources(&"Enemy")
-	var popup := add_button.get_popup()
-	popup.clear()
-	for path in enemy_paths:
-		popup.add_item(JRPGLibrary.get_title(load(path)))
-
 func add_enemy(path: String) -> void:
 	var entry := JRPGLibrary.create(&"EnemySettings")
 	entry.set("enemy", load(path))

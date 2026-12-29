@@ -1,6 +1,7 @@
 ## The normal attacks of the battler have this element too.
 class_name TraitElementOfAttack extends TraitObject
 
+const EDITOR_TEXT := "Attacks with {element}"
 const EDITOR_REQUIRED: PackedStringArray = ["element"]
 
 @export var element: Element

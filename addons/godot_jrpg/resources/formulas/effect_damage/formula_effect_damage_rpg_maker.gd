@@ -1,5 +1,7 @@
 class_name FormulaEffectDamageRPGMaker extends FormulaEffectDamage
 
+const EDITOR_TEXT := "power {base_damage}"
+
 @export var base_damage: int
 
 func calculate(param: FormulaEffectDamageParameter) -> int:

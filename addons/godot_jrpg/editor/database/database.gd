@@ -1,7 +1,7 @@
 ## The main screen "Database": everything the game is made of, by type.
 ##
-## It has no screen for each type. The list comes from the files of the project and the form is Godot's own
-## inspector, so a class that someone adds to [constant TABS] works at once.
+## The categories come from [JRPGCatalog] and the list from the files of the project. The form is Godot's own
+## inspector, arranged by [JRPGForms], so a class that someone adds to the catalog works at once.
 @tool
 extends HSplitContainer
 
@@ -10,69 +10,72 @@ const FormationEditor := preload("res://addons/godot_jrpg/editor/database/format
 const SkillBoardEditor := preload("res://addons/godot_jrpg/editor/skill_board/skill_board_editor.gd")
 const PartyTalkEditor := preload("res://addons/godot_jrpg/editor/talk/party_talk_editor.gd")
 const TestBattle := preload("res://addons/godot_jrpg/editor/battle_test/test_battle.gd")
-const TABS: Array[Dictionary] = [
-	{title = "Players", type = &"Player", folder = "actors"},
-	{title = "Classes", type = &"PlayerClass", folder = "actors/classes"},
-	{title = "Skill boards", type = &"SkillBoard", folder = "actors/boards"},
-	{title = "Parties", type = &"Party", folder = "actors"},
-	{title = "Enemies", type = &"Enemy", folder = "actors/enemies"},
-	{title = "Battles", type = &"BattleSettings", folder = "battle"},
-	{title = "Random battles", type = &"EncounterTable", folder = "battle"},
-	{title = "Party orders", type = &"PartyOrder", folder = "battle/orders"},
-	{title = "Orders of the game", type = &"PartyOrderList", folder = "battle/orders"},
-	{title = "Quests", type = &"Quest", folder = "quests"},
-	{title = "Skills", type = &"Skill", folder = "skills"},
-	{title = "Items", type = &"Item", folder = "items"},
-	{title = "Equipment", type = &"ItemEquippable", folder = "items"},
-	{title = "Weapon types", type = &"WeaponType", folder = "items/types"},
-	{title = "Recipes", type = &"Recipe", folder = "recipes"},
-	{title = "Ingredient kinds", type = &"IngredientKind", folder = "items/kinds"},
-	{title = "Shops", type = &"Shop", folder = "shops"},
-	{title = "Status", type = &"Status", folder = "status"},
-	{title = "Elements", type = &"Element", folder = "elements"},
-	{title = "Speakers", type = &"SpeakerCast", folder = "dialogues"},
-	{title = "Party talks", type = &"PartyTalkList", folder = "dialogues"},
-	{title = "Music", type = &"Music", folder = "audio/music"},
-	{title = "Sounds", type = &"SFX", folder = "audio/sounds"},
-	{title = "Sounds of the game", type = &"SystemSounds", folder = "audio"},
-	{title = "Shared events", type = &"CommandList", folder = "events"},
-]
+const ModelView := preload("res://addons/godot_jrpg/editor/ui/model_view.gd")
+const Home := preload("res://addons/godot_jrpg/editor/database/home.gd")
+const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 ## Where the new files go when there is nothing of that type yet.
 const GAME_FOLDER := "res://game"
+## What the editor remembers of this project.
+const MEMORY := "godot_jrpg"
+const MAX_RECENT := 8
 
-var tab_list: ItemList
+enum MenuAction {OPEN, DUPLICATE, USERS, FILE, PATH, DELETE}
+
+## The categories, in groups. The metadata of each one is its tab, and the first is the page to start.
+var tab_tree: Tree
 var search: LineEdit
-var resource_list: ItemList
+var resource_list: Tree
 var inspector: EditorInspector
+var home: Home
+## Everything but [member home].
+var pages: HSplitContainer
+var about_label: Label
+var icon_rect: TextureRect
+var name_label: Label
 var path_label: Label
-var message: Label
-var hint: Label
+## What is wrong with the thing being edited.
+var problem_label: Label
+var hint: VBoxContainer
+var hint_label: Label
+var hint_button: Button
 var formation: FormationEditor
 var moments: MomentEditor
 ## The parts of a battle.
 var battle_tabs: TabContainer
+## The form of a battle, in the last of its tabs.
+var battle_inspector: EditorInspector
 ## It takes the place of the form of a [PartyTalkList].
 var party_talks: PartyTalkEditor
 ## And this one of a [SkillBoard].
 var skill_board: SkillBoardEditor
-## What "Check the project" found. It takes the place of the form.
-var problem_tree: Tree
+## Who or what is being edited, next to its form.
+var model_view: ModelView
+var new_button: Button
 var duplicate_button: Button
 var delete_button: Button
 var save_button: Button
 var battle_buttons: HBoxContainer
 var level_box: SpinBox
+var menu: PopupMenu
 
-var tab: Dictionary = TABS[0]
+var tabs: Array[Dictionary] = JRPGCatalog.get_tabs()
+var tab: Dictionary = tabs[0]
+var is_home: bool = true
 ## The files of the current tab, in the order of the list.
 var paths: PackedStringArray = []
 ## What goes after their names.
 var notes: PackedStringArray = []
+## The file that is chosen. A map has no [member current], because its scene is edited in the 3D screen.
+var chosen: String = ""
 var current: Resource
+## The class of each file, and the maps. They are read again only when the files change.
+var classes: Dictionary[String, StringName] = {}
+var maps: PackedStringArray = []
 ## What was opened here, so changes are not lost when something else is selected.
 var opened: Dictionary[String, Resource] = {}
 ## What the files of the resources that were edited here have. See [method get_text].
 var saved_texts: Dictionary[String, String] = {}
+var is_filling: bool = false
 
 func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -85,60 +88,128 @@ func _ready() -> void:
 	EditorInterface.get_editor_undo_redo().version_changed.connect(_on_history_changed)
 	visibility_changed.connect(_on_visibility_changed)
 
+# --- Building it ---
 func build() -> void:
-	tab_list = ItemList.new()
-	tab_list.custom_minimum_size.x = 130 * EditorInterface.get_editor_scale()
-	for entry in TABS:
-		tab_list.add_item(entry.title)
-	tab_list.select(0)
-	tab_list.item_selected.connect(_on_tab_selected)
-	tab_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var left := VBoxContainer.new()
-	left.add_child(tab_list)
-	add_button(left, "Check the project", "StatusWarning", _on_check_pressed) \
-			.tooltip_text = "Looks for mistakes in the saved maps and in the Database."
-	add_button(left, "New map", "Add", _on_new_map_pressed)
-	add_button(left, "New game", "Add", _on_new_game_pressed) \
-			.tooltip_text = "Makes a character, a party and a first map, and starts the project with them."
-	add_button(left, "Import character", "Load", _on_import_pressed) \
-			.tooltip_text = "Makes a character from a 3D model with animations."
-	add_child(left)
+	var scale := EditorInterface.get_editor_scale()
+	tab_tree = Tree.new()
+	tab_tree.custom_minimum_size.x = 200 * scale
+	tab_tree.hide_root = true
+	tab_tree.select_mode = Tree.SELECT_ROW
+	tab_tree.columns = 2
+	tab_tree.set_column_expand(1, false)
+	tab_tree.set_column_custom_minimum_width(1, int(34 * scale))
+	tab_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tab_tree.add_theme_constant_override("item_margin", int(8 * scale))
+	tab_tree.item_selected.connect(_on_tab_selected)
+	add_child(tab_tree)
+	fill_tabs()
 
-	var right := HSplitContainer.new()
+	var right := MarginContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(right)
+	home = Home.new()
+	home.database = self
+	right.add_child(home)
+	pages = HSplitContainer.new()
+	pages.hide()
+	right.add_child(pages)
+	build_list()
+	build_form()
+	menu = PopupMenu.new()
+	menu.id_pressed.connect(_on_menu_id_pressed)
+	add_child(menu)
+	split_offsets = [remember("split", 0)]
+	pages.split_offsets = [remember("list_split", 0)]
+	dragged.connect(func(offset: int): keep("split", offset))
+	pages.dragged.connect(func(offset: int): keep("list_split", offset))
+
+func fill_tabs() -> void:
+	var scale := EditorInterface.get_editor_scale()
+	var root := tab_tree.create_item()
+	var first := root.create_child()
+	first.set_text(0, "Home")
+	first.set_icon(0, JRPGCatalog.load_icon("home"))
+	first.set_metadata(0, {})
+	is_filling = true
+	first.select(0)
+	is_filling = false
+	for group in JRPGCatalog.GROUPS:
+		var header := root.create_child()
+		header.set_text(0, group.title)
+		header.set_custom_font(0, get_theme_font("bold", "EditorFonts"))
+		header.set_custom_color(0, get_theme_color("disabled_font_color", "Editor"))
+		header.set_selectable(0, false)
+		header.set_selectable(1, false)
+		for entry: Dictionary in group.tabs:
+			var item := header.create_child()
+			item.set_text(0, entry.title)
+			item.set_tooltip_text(0, entry.about)
+			item.set_icon(0, JRPGCatalog.load_icon(entry.icon))
+			item.set_icon_max_width(0, int(16 * scale))
+			item.set_metadata(0, entry)
+			item.set_custom_color(1, get_theme_color("disabled_font_color", "Editor"))
+			item.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
+
+func build_list() -> void:
+	var scale := EditorInterface.get_editor_scale()
 	var middle := VBoxContainer.new()
-	middle.custom_minimum_size.x = 260 * EditorInterface.get_editor_scale()
-	right.add_child(middle)
+	middle.custom_minimum_size.x = 250 * scale
+	pages.add_child(middle)
 	var tools := HBoxContainer.new()
 	middle.add_child(tools)
-	add_button(tools, "New", "Add", _on_new_pressed)
-	duplicate_button = add_button(tools, "Duplicate", "Duplicate", _on_duplicate_pressed)
-	delete_button = add_button(tools, "Delete", "Remove", _on_delete_pressed)
+	new_button = Tools.make_button(tools, "New", "Add", _on_new_pressed, "Ctrl+N")
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tools.add_child(space)
+	duplicate_button = Tools.make_icon_button(tools, "Duplicate", _on_duplicate_pressed, "Duplicate it (Ctrl+D)")
+	delete_button = Tools.make_icon_button(tools, "Remove", _on_delete_pressed, "Delete it (Delete)")
 	search = LineEdit.new()
-	search.placeholder_text = "Search"
 	search.clear_button_enabled = true
 	search.right_icon = get_theme_icon("Search", "EditorIcons")
+	search.tooltip_text = "Ctrl+F. To look in every category, use Ctrl+P."
 	search.text_changed.connect(func(_text: String): fill_list())
 	middle.add_child(search)
-	resource_list = ItemList.new()
+	about_label = Tools.make_note(middle, "")
+	resource_list = Tree.new()
+	resource_list.columns = 2
+	resource_list.hide_root = true
+	resource_list.select_mode = Tree.SELECT_ROW
+	resource_list.set_column_expand_ratio(0, 5)
+	resource_list.set_column_expand_ratio(1, 3)
 	resource_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	resource_list.fixed_icon_size = Vector2i.ONE * int(24 * EditorInterface.get_editor_scale())
+	resource_list.hide_folding = true
+	resource_list.allow_rmb_select = true
 	resource_list.item_selected.connect(_on_resource_selected)
+	resource_list.item_activated.connect(_on_resource_activated)
+	resource_list.item_mouse_selected.connect(_on_list_clicked)
+	resource_list.gui_input.connect(_on_list_gui_input)
 	middle.add_child(resource_list)
-	message = Label.new()
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.hide()
-	middle.add_child(message)
 
+func build_form() -> void:
+	var scale := EditorInterface.get_editor_scale()
 	var form := VBoxContainer.new()
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_child(form)
+	pages.add_child(form)
 	var bar := HBoxContainer.new()
 	form.add_child(bar)
-	path_label = Label.new()
-	path_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	icon_rect = TextureRect.new()
+	icon_rect.custom_minimum_size = Vector2.ONE * 30 * scale
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bar.add_child(icon_rect)
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 0)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(titles)
+	name_label = Label.new()
+	name_label.add_theme_font_override("font", get_theme_font("title", "EditorFonts"))
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	titles.add_child(name_label)
+	path_label = Tools.make_note(titles, "")
+	path_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	path_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	bar.add_child(path_label)
+	path_label.add_theme_font_size_override("font_size", int(11 * scale))
+	path_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	battle_buttons = HBoxContainer.new()
 	bar.add_child(battle_buttons)
 	var level_label := Label.new()
@@ -148,85 +219,162 @@ func build() -> void:
 	level_box.min_value = 1
 	level_box.max_value = 99
 	battle_buttons.add_child(level_box)
-	add_button(battle_buttons, "Play", "PlayScene", _on_test_battle_pressed.bind(false)) \
-			.tooltip_text = "Fights this battle with the starting party."
-	add_button(battle_buttons, "Simulate 200", "Reload", _on_test_battle_pressed.bind(true)) \
-			.tooltip_text = "Plays it 200 times without a screen, with a party that attacks and uses skills without a plan, and shows how often it wins."
-	save_button = add_button(bar, "Save", "Save", save_all)
-	inspector = EditorInspector.new()
-	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inspector.property_edited.connect(func(_property: String): update_state())
-	inspector.resource_selected.connect(func(resource: Resource, _path: String): EditorInterface.edit_resource(resource))
-	form.add_child(inspector)
+	Tools.make_button(battle_buttons, "Play", "PlayScene", _on_test_battle_pressed.bind(false), "Fights this battle with the starting party.")
+	Tools.make_button(battle_buttons, "Simulate 200", "Reload", _on_test_battle_pressed.bind(true),
+			"Plays it 200 times without a screen, with a party that follows its orders, and shows how often it wins.")
+	save_button = Tools.make_button(bar, "Save", "Save", save_all, "Saves everything that changed in the Database (Ctrl+S).")
+	for button in battle_buttons.get_children() + [save_button]:
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	problem_label = Label.new()
+	problem_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	problem_label.add_theme_color_override("font_color", get_theme_color("warning_color", "Editor"))
+	form.add_child(problem_label)
+
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	form.add_child(body)
+	inspector = make_inspector()
+	inspector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(inspector)
+	model_view = ModelView.new()
+	model_view.custom_minimum_size = Vector2(170, 230) * scale
+	model_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	model_view.tooltip_text = "Drag it to turn it around."
+	model_view.hide()
+	body.add_child(model_view)
 	formation = FormationEditor.new()
 	formation.changed.connect(update_state)
 	battle_tabs = TabContainer.new()
-	battle_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	battle_tabs.size_flags_stretch_ratio = 1.6
-	form.add_child(battle_tabs)
+	battle_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(battle_tabs)
 	battle_tabs.add_child(formation)
 	moments = MomentEditor.new()
 	moments.changed.connect(update_state)
 	battle_tabs.add_child(moments)
+	battle_inspector = make_inspector()
+	battle_tabs.add_child(battle_inspector)
 	battle_tabs.set_tab_title(0, "Places")
 	battle_tabs.set_tab_title(1, "Moments")
+	battle_tabs.set_tab_title(2, "Settings")
 	party_talks = PartyTalkEditor.new()
+	party_talks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	party_talks.changed.connect(update_state)
-	form.add_child(party_talks)
+	body.add_child(party_talks)
 	skill_board = SkillBoardEditor.new()
+	skill_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skill_board.changed.connect(update_state)
-	form.add_child(skill_board)
-	hint = Label.new()
-	hint.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	form.add_child(hint)
-	problem_tree = Tree.new()
-	problem_tree.columns = 2
-	problem_tree.hide_root = true
-	problem_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	problem_tree.set_column_expand_ratio(0, 2)
-	problem_tree.item_activated.connect(_on_problem_activated)
-	problem_tree.hide()
-	form.add_child(problem_tree)
+	body.add_child(skill_board)
+	hint = VBoxContainer.new()
+	hint.alignment = BoxContainer.ALIGNMENT_CENTER
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(hint)
+	hint_label = Tools.make_note(hint, "")
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_button = Tools.make_button(hint, "", "", _on_hint_pressed)
+	hint_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
-func add_button(parent: Control, text: String, icon: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.icon = get_theme_icon(icon, "EditorIcons")
-	button.pressed.connect(action)
-	parent.add_child(button)
-	return button
+func make_inspector() -> EditorInspector:
+	var made := EditorInspector.new()
+	made.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	made.property_edited.connect(func(_property: String): update_state())
+	made.resource_selected.connect(func(resource: Resource, _path: String): EditorInterface.edit_resource(resource))
+	return made
 
-# --- List ---
+# --- Memory ---
+func remember(key: String, default: Variant) -> Variant:
+	return EditorInterface.get_editor_settings().get_project_metadata(MEMORY, key, default)
+
+func keep(key: String, value: Variant) -> void:
+	EditorInterface.get_editor_settings().set_project_metadata(MEMORY, key, value)
+
+## The files that were opened last, without the ones that were deleted.
+func get_recent() -> PackedStringArray:
+	return Array(remember("recent", PackedStringArray())).filter(func(path: String): return FileAccess.file_exists(path))
+
+func add_recent(path: String) -> void:
+	var recent := Array(get_recent())
+	recent.erase(path)
+	recent.push_front(path)
+	keep("recent", PackedStringArray(recent.slice(0, MAX_RECENT)))
+
+# --- Categories ---
+func open_home() -> void:
+	is_home = true
+	tab_tree.get_root().get_first_child().select(0)
+	home.show()
+	pages.hide()
+	home.refresh()
+
 func open_tab(index: int) -> void:
-	tab = TABS[index]
-	tab_list.select(index)
+	is_home = false
+	tab = tabs[index]
+	home.hide()
+	pages.show()
+	select_tab_row()
+	new_button.text = "New %s" % tab.one
+	about_label.text = tab.about
+	search.placeholder_text = "Search in %s" % tab.title.to_lower()
 	search.text = ""
+	if classes.is_empty():
+		read_files()
 	fill_list()
 	select(paths[0] if paths else "")
 
+func select_tab_row() -> void:
+	var item := tab_tree.get_root().get_first_child()
+	while item:
+		if item.get_metadata(0) == tab:
+			is_filling = true
+			item.select(0)
+			tab_tree.scroll_to_item(item)
+			is_filling = false
+			return
+		item = item.get_next_visible()
+
+func get_tab_index(type: StringName) -> int:
+	return tabs.find_custom(func(entry: Dictionary): return JRPGLibrary.is_subclass(type, entry.type))
+
 ## Shows the file, in the tab it belongs to.
 func open_path(path: String) -> void:
-	var type := JRPGLibrary.get_class_of_file(path)
-	for i in TABS.size():
-		if JRPGLibrary.is_subclass(type, TABS[i].type):
-			open_tab(i)
-			select(path)
-			return
-	# It has no tab.
-	if ResourceLoader.exists(path):
+	var index := get_tab_index(JRPGLibrary.get_class_of_scene(path) if path.get_extension() == "tscn" else JRPGLibrary.get_class_of_file(path))
+	if index >= 0:
+		open_tab(index)
+		select(path)
+		add_recent(path)
+	elif ResourceLoader.exists(path) and path.get_extension() == "tres":
 		EditorInterface.edit_resource(load(path))
 	else:
 		EditorInterface.select_file(path)
 
+## Reads which files there are, and counts them.
+func read_files() -> void:
+	classes = JRPGLibrary.get_file_classes()
+	maps = PackedStringArray(Array(JRPGLibrary.find_scenes(&"Map3D")).filter(func(path: String): return not path.begins_with("res://addons/godot_jrpg/nodes/")))
+	var counts: Dictionary[int, int] = {}
+	for path in classes:
+		var index := get_tab_index(classes[path])
+		counts[index] = counts.get(index, 0) + 1
+	var item := tab_tree.get_root().get_first_child()
+	while item:
+		if item.get_metadata(0):
+			var entry: Dictionary = item.get_metadata(0)
+			var count: int = maps.size() if entry.has("is_scene") else counts.get(tabs.find(entry), 0)
+			item.set_text(1, str(count) if count else "")
+		item = item.get_next_visible()
+
+func get_paths() -> PackedStringArray:
+	if tab.has("is_scene"):
+		return maps
+	return PackedStringArray(classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], tab.type)))
+
+# --- List ---
 func fill_list() -> void:
 	var entries: Array[Dictionary] = []
-	for path in JRPGLibrary.find_resources(tab.type):
-		var resource := get_resource(path)
-		var title := JRPGLibrary.get_title(resource) if resource else path.get_file()
+	for path in get_paths():
+		var resource := get_resource(path) if not tab.has("is_scene") else null
+		var title := JRPGCatalog.get_title(resource) if resource else path.get_file().get_basename().capitalize()
 		if search.text == "" or title.containsn(search.text) or path.get_file().containsn(search.text):
-			entries.append({path = path, title = title, icon = JRPGLibrary.get_icon(resource)})
+			entries.append({path = path, title = title, resource = resource})
 	# Things with the same name are told apart by their folders.
 	var titles := entries.map(func(entry: Dictionary): return entry.title)
 	for entry in entries:
@@ -235,17 +383,32 @@ func fill_list() -> void:
 	entries.sort_custom(func(a: Dictionary, b: Dictionary): return a.title.naturalnocasecmp_to(b.title) < 0)
 	paths.clear()
 	notes.clear()
+	is_filling = true
 	resource_list.clear()
+	var root := resource_list.create_item()
 	for entry in entries:
 		paths.append(entry.path)
 		notes.append(entry.get("note", ""))
-		resource_list.add_item(entry.title, entry.icon if entry.icon else get_theme_icon("ResourcePreloader", "EditorIcons"))
-		resource_list.set_item_tooltip(-1, entry.path)
-	if current:
-		resource_list.deselect_all()
-		if paths.has(current.resource_path):
-			resource_list.select(paths.find(current.resource_path))
+		var item := root.create_child()
+		item.set_text(0, entry.title + notes[-1])
+		var icon := JRPGCatalog.get_icon(entry.resource) if entry.resource else null
+		item.set_icon(0, icon if icon else JRPGCatalog.load_icon(tab.icon))
+		item.set_icon_max_width(0, int(20 * EditorInterface.get_editor_scale()))
+		item.set_tooltip_text(0, entry.path)
+		item.set_custom_color(1, get_theme_color("disabled_font_color", "Editor"))
+		item.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
+	select_row(chosen)
+	is_filling = false
 	update_state()
+
+func select_row(path: String) -> void:
+	var index := paths.find(path)
+	if index >= 0:
+		var item := resource_list.get_root().get_child(index)
+		item.select(0)
+		resource_list.scroll_to_item(item)
+	else:
+		resource_list.deselect_all()
 
 func get_resource(path: String) -> Resource:
 	if not opened.has(path):
@@ -253,39 +416,98 @@ func get_resource(path: String) -> Resource:
 	return opened[path]
 
 func select(path: String) -> void:
-	problem_tree.hide()
-	current = get_resource(path) if path else null
+	chosen = path
+	current = get_resource(path) if path and path.get_extension() == "tres" else null
 	if current and not saved_texts.has(path):
 		# Not from the cache: something else in the editor could have changed that one.
 		saved_texts[path] = get_text(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE))
-	inspector.edit(current)
-	if paths.has(path):
-		resource_list.select(paths.find(path))
-		resource_list.ensure_current_is_visible()
+	var is_battle := JRPGLibrary.is_a(current, &"BattleSettings")
+	inspector.edit(current if not is_battle else null)
+	battle_inspector.edit(current if is_battle else null)
+	is_filling = true
+	select_row(path)
+	is_filling = false
 	update_state()
 
 ## Refreshes everything that depends on the values being edited.
 func update_state() -> void:
-	var has_talks := not problem_tree.visible and JRPGLibrary.is_a(current, &"PartyTalkList")
+	var has_talks := JRPGLibrary.is_a(current, &"PartyTalkList")
 	party_talks.edit(current if has_talks else null)
-	var has_board := not problem_tree.visible and JRPGLibrary.is_a(current, &"SkillBoard")
+	var has_board := JRPGLibrary.is_a(current, &"SkillBoard")
 	skill_board.edit(current if has_board else null)
-	inspector.visible = current != null and not problem_tree.visible and not has_talks and not has_board
-	hint.visible = current == null and not problem_tree.visible
-	hint.text = "Choose something on the left, or make a new one." if paths else "There are no %s yet." % tab.title.to_lower()
-	if not problem_tree.visible:
-		path_label.text = current.resource_path if current else ""
+	var is_battle := JRPGLibrary.is_a(current, &"BattleSettings")
+	battle_buttons.visible = is_battle
+	battle_tabs.visible = is_battle
+	formation.edit(current if is_battle else null)
+	moments.edit(current if is_battle else null)
+	inspector.visible = current != null and not is_battle and not has_talks and not has_board
+	show_model()
+	show_header()
+	show_hint()
 	duplicate_button.disabled = current == null
-	delete_button.disabled = current == null
-	battle_buttons.visible = not problem_tree.visible and JRPGLibrary.is_a(current, &"BattleSettings")
-	battle_tabs.visible = battle_buttons.visible
-	formation.edit(current if battle_buttons.visible else null)
-	moments.edit(current if battle_buttons.visible else null)
+	delete_button.disabled = chosen == ""
+	var root := resource_list.get_root()
 	for i in paths.size():
-		var resource := get_resource(paths[i])
+		var resource := get_resource(paths[i]) if not tab.has("is_scene") else null
 		if resource:
-			resource_list.set_item_text(i, JRPGLibrary.get_title(resource) + notes[i] + (" (*)" if is_edited(resource) else ""))
-	save_button.disabled = get_edited().is_empty()
+			var item := root.get_child(i)
+			item.set_text(0, JRPGCatalog.get_title(resource) + notes[i] + (" (*)" if is_edited(resource) else ""))
+			item.set_text(1, JRPGCatalog.get_note(resource))
+			item.set_tooltip_text(1, item.get_text(1))
+	var edited := get_edited().size()
+	save_button.disabled = edited == 0
+	save_button.text = "Save" if edited < 2 else "Save %d" % edited
+
+func show_header() -> void:
+	name_label.text = "" if chosen == "" else JRPGCatalog.get_title(current) + (" (*)" if is_edited(current) else "") if current else chosen.get_file().get_basename().capitalize()
+	icon_rect.texture = JRPGCatalog.get_icon(current) if current else JRPGCatalog.load_icon(tab.icon)
+	path_label.text = chosen + ("  -  it belongs to the addon, and an update replaces it" if chosen and is_framework(chosen) else "")
+	path_label.tooltip_text = chosen
+	var problems: Array[String] = []
+	if current:
+		var validator := JRPGValidator.new()
+		validator.check_resource(current)
+		for problem in validator.problems:
+			problems.append(problem.text)
+	problem_label.text = "\n".join(problems.slice(0, 3)) + ("\nand %d more" % (problems.size() - 3) if problems.size() > 3 else "")
+	problem_label.visible = not problems.is_empty()
+
+## Someone, or what they hold.
+func show_model() -> void:
+	var scene: PackedScene = null
+	for property: String in ["visual", "model"]:
+		if current and current.get(property) is PackedScene:
+			scene = current.get(property)
+	model_view.visible = scene != null and inspector.visible
+	model_view.show_model(scene.resource_path if model_view.visible else "")
+
+func show_hint() -> void:
+	hint.visible = current == null
+	if chosen:
+		hint_label.text = "The people, the enemies and the chests of a map are edited in the 3D screen."
+		hint_button.text = "Open the map"
+	elif paths:
+		hint_label.text = "Choose something from the list."
+	else:
+		hint_label.text = "%s\n\n%s" % [tab.about, "Nothing has that name." if search.text else "There are none yet."]
+		hint_button.text = "New %s" % tab.one
+	hint_button.visible = chosen != "" or paths.is_empty() and search.text == ""
+
+## A window with every map and every file of the Database.
+func find_anything() -> void:
+	read_files()
+	var entries: Array[Dictionary] = []
+	for i in tabs.size():
+		var found := maps if tabs[i].has("is_scene") else PackedStringArray(classes.keys().filter(func(path: String): return get_tab_index(classes[path]) == i))
+		var own: Array[Dictionary] = []
+		for path in found:
+			var resource := get_resource(path) if path.get_extension() == "tres" else null
+			own.append({title = JRPGCatalog.get_title(resource) if resource else path.get_file().get_basename().capitalize(), value = path,
+					group = tabs[i].title, icon = JRPGCatalog.get_icon(resource) if resource else JRPGCatalog.load_icon(tabs[i].icon),
+					note = JRPGCatalog.get_note(resource) if resource else "", tooltip = path})
+		Tools.sort(own)
+		entries.append_array(own)
+	Tools.Picker.open(null, entries, open_path, "Search in the whole game")
 
 # --- Files ---
 ## Whether the resource, or a part of it, is different from its file.
@@ -344,9 +566,9 @@ func add(resource: Resource, path: String) -> void:
 	resource.take_over_path(path)
 	opened[path] = resource
 	saved_texts[path] = get_text(resource)
-	show_message("")
 	EditorInterface.get_resource_filesystem().scan()
 	search.text = ""
+	read_files()
 	fill_list()
 	select(path)
 
@@ -376,29 +598,118 @@ func duplicate_current() -> void:
 	add(copy, JRPGLibrary.get_free_path(get_new_folder(), title))
 
 func delete_current() -> void:
-	var path := current.resource_path
+	var path := chosen
 	var error := OS.move_to_trash(ProjectSettings.globalize_path(path))
 	if error != OK:
 		show_message("Can't delete %s: %s" % [path, error_string(error)])
 		return
+	select("")
 	opened.erase(path)
 	saved_texts.erase(path)
-	current = null
 	EditorInterface.get_resource_filesystem().scan()
+	read_files()
 	fill_list()
 	select(paths[0] if paths else "")
 	show_message("%s is in the trash of your computer." % path.get_file())
 
 func show_message(text: String) -> void:
-	message.text = text
-	message.visible = text != ""
+	EditorInterface.get_editor_toaster().push_toast(text, EditorToaster.SEVERITY_WARNING if text.begins_with("Can't") else EditorToaster.SEVERITY_INFO)
 
 # --- Buttons ---
-func _on_tab_selected(index: int) -> void:
-	open_tab(index)
+func _on_tab_selected() -> void:
+	if is_filling:
+		return
+	var entry: Dictionary = tab_tree.get_selected().get_metadata(0)
+	if entry.is_empty():
+		open_home()
+	else:
+		open_tab(tabs.find(entry))
 
-func _on_resource_selected(index: int) -> void:
-	select(paths[index])
+func _on_resource_selected() -> void:
+	if not is_filling:
+		select(paths[resource_list.get_selected().get_index()])
+		add_recent(chosen)
+
+func _on_resource_activated() -> void:
+	if tab.has("is_scene"):
+		open_map(chosen)
+
+func _on_hint_pressed() -> void:
+	if chosen:
+		open_map(chosen)
+	else:
+		_on_new_pressed()
+
+func open_map(path: String) -> void:
+	EditorInterface.open_scene_from_path(path)
+	EditorInterface.set_main_screen_editor("3D")
+
+func _on_list_clicked(_place: Vector2, button: int) -> void:
+	if button != MOUSE_BUTTON_RIGHT:
+		return
+	menu.clear()
+	menu.add_icon_item(get_theme_icon("ExternalLink", "EditorIcons"), "Open", MenuAction.OPEN)
+	if current:
+		menu.add_icon_item(get_theme_icon("Duplicate", "EditorIcons"), "Duplicate", MenuAction.DUPLICATE)
+	menu.add_separator()
+	menu.add_icon_item(get_theme_icon("Search", "EditorIcons"), "Where is it used?", MenuAction.USERS)
+	menu.add_icon_item(get_theme_icon("Folder", "EditorIcons"), "Show the file", MenuAction.FILE)
+	menu.add_icon_item(get_theme_icon("ActionCopy", "EditorIcons"), "Copy the path", MenuAction.PATH)
+	menu.add_separator()
+	menu.add_icon_item(get_theme_icon("Remove", "EditorIcons"), "Delete", MenuAction.DELETE)
+	menu.popup(Rect2i(DisplayServer.mouse_get_position(), Vector2i.ZERO))
+
+func _on_menu_id_pressed(id: int) -> void:
+	match id:
+		MenuAction.OPEN:
+			if tab.has("is_scene"):
+				open_map(chosen)
+			else:
+				EditorInterface.edit_resource(current)
+		MenuAction.DUPLICATE: duplicate_current()
+		MenuAction.USERS: show_users()
+		MenuAction.FILE: EditorInterface.select_file(chosen)
+		MenuAction.PATH: DisplayServer.clipboard_set(chosen)
+		MenuAction.DELETE: _on_delete_pressed()
+
+## The files that use the chosen one, to go to one of them.
+func show_users() -> void:
+	var entries: Array[Dictionary] = []
+	for path in JRPGLibrary.find_users(chosen):
+		var index := get_tab_index(JRPGLibrary.get_class_of_scene(path) if path.get_extension() == "tscn" else JRPGLibrary.get_class_of_file(path))
+		entries.append({title = path.get_file().get_basename().capitalize(), value = path, tooltip = path,
+				group = tabs[index].title if index >= 0 else "Others", icon = JRPGCatalog.load_icon(tabs[index].icon if index >= 0 else "event")})
+	if entries:
+		Tools.Picker.open(null, entries, open_path, "Who uses it")
+	else:
+		show_message("Nothing uses %s." % name_label.text)
+
+func _on_list_gui_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed:
+		return
+	var is_control: bool = event.is_command_or_control_pressed()
+	if event.keycode == KEY_DELETE and chosen:
+		_on_delete_pressed()
+	elif is_control and event.keycode == KEY_D and current:
+		duplicate_current()
+	else:
+		return
+	resource_list.accept_event()
+
+func _shortcut_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.echo or not event.is_command_or_control_pressed() \
+			or event.shift_pressed or event.alt_pressed:
+		return
+	if event.keycode == KEY_P:
+		find_anything()
+	elif event.keycode == KEY_F and pages.visible:
+		search.grab_focus()
+		search.select_all()
+	elif event.keycode == KEY_N and pages.visible:
+		_on_new_pressed()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 ## A window with a field for each entry of [param fields], from its title to its value or its [Control].
 ## [param action] gets the texts.
@@ -431,6 +742,9 @@ func ask(title: String, fields: Dictionary, action: Callable) -> void:
 	edits[0].select_all()
 
 func _on_new_pressed() -> void:
+	if tab.has("is_scene"):
+		_on_new_map_pressed()
+		return
 	var types := JRPGLibrary.get_concrete_classes(tab.type)
 	var fields := {"Name": "", "Folder": get_new_folder()}
 	var choice: OptionButton = null
@@ -439,7 +753,7 @@ func _on_new_pressed() -> void:
 		for type in types:
 			choice.add_item(JRPGLibrary.humanize(type))
 		fields["Type"] = choice
-	ask("New: %s" % tab.title, fields, func(title: String, folder: String):
+	ask("New %s" % tab.one, fields, func(title: String, folder: String):
 		create_new(types[choice.selected] if choice else types[0], title if title else "New", folder))
 
 func _on_new_map_pressed() -> void:
@@ -501,33 +815,17 @@ func open_scene(path: String) -> void:
 	EditorInterface.open_scene_from_path(path)
 	EditorInterface.set_main_screen_editor("3D")
 
-func _on_check_pressed() -> void:
+func check_project() -> void:
 	# The check reads the files.
 	save_all()
-	show_problems(JRPGValidator.new().check_project())
+	open_home()
+	home.show_problems(JRPGValidator.new().check_project())
 
-func show_problems(problems: Array[Dictionary]) -> void:
-	problem_tree.clear()
-	problem_tree.show()
-	var root := problem_tree.create_item()
-	for problem in problems:
-		var item := root.create_child()
-		var is_error: bool = problem.severity == JRPGValidator.Severity.ERROR
-		item.set_icon(0, get_theme_icon("StatusError" if is_error else "StatusWarning", "EditorIcons"))
-		item.set_text(0, problem.text)
-		item.set_text(1, problem.path.get_file() + (" / " + problem.node if problem.node else ""))
-		item.set_tooltip_text(0, problem.text)
-		item.set_metadata(0, problem)
-	update_state()
-	path_label.text = "Everything looks right." if problems.is_empty() else "Problems: %d. Double-click one to go there." % problems.size()
-
-func _on_problem_activated() -> void:
-	var problem: Dictionary = problem_tree.get_selected().get_metadata(0)
+func go_to_problem(problem: Dictionary) -> void:
 	if problem.path.get_extension() != "tscn":
 		open_path(problem.path)
 		return
-	EditorInterface.open_scene_from_path(problem.path)
-	EditorInterface.set_main_screen_editor("3D")
+	open_map(problem.path)
 	var root := EditorInterface.get_edited_scene_root()
 	if problem.node and root and root.scene_file_path == problem.path and root.has_node(problem.node):
 		EditorInterface.get_selection().clear()
@@ -537,11 +835,11 @@ func _on_duplicate_pressed() -> void:
 	duplicate_current()
 
 func _on_delete_pressed() -> void:
-	var users := JRPGLibrary.find_users(current.resource_path)
+	var users := JRPGLibrary.find_users(chosen)
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Delete %s?" % JRPGLibrary.get_title(current)
+	dialog.title = "Delete %s?" % (JRPGLibrary.get_title(current) if current else chosen.get_file())
 	dialog.ok_button_text = "Delete anyway" if users else "Delete"
-	dialog.dialog_text = "%s goes to the trash." % current.resource_path
+	dialog.dialog_text = "%s goes to the trash." % chosen
 	if users:
 		dialog.dialog_text = "%d files use it and would break:\n\n%s\n\nChange them first, or delete it anyway." \
 				% [users.size(), "\n".join(users.slice(0, 12)) + ("\n..." if users.size() > 12 else "")]
@@ -559,21 +857,25 @@ func _on_test_battle_pressed(is_simulation: bool) -> void:
 
 # --- Editor ---
 func _on_visibility_changed() -> void:
-	if is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	read_files()
+	if is_home:
+		home.refresh()
+	else:
 		fill_list()
-		if current == null and paths:
-			select(paths[0])
 
 func _on_filesystem_changed() -> void:
 	for path: String in opened.keys():
 		if not FileAccess.file_exists(path):
+			if chosen == path:
+				select("")
 			opened.erase(path)
 			saved_texts.erase(path)
-			if current and current.resource_path == path:
-				select("")
+	classes.clear()
 	if is_visible_in_tree():
-		fill_list()
+		_on_visibility_changed()
 
 func _on_history_changed() -> void:
-	if is_visible_in_tree():
+	if is_visible_in_tree() and not is_home:
 		update_state()

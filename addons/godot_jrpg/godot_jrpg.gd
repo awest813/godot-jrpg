@@ -3,15 +3,19 @@ extends EditorPlugin
 
 const Database := preload("res://addons/godot_jrpg/editor/database/database.gd")
 const EventPanel := preload("res://addons/godot_jrpg/editor/events/event_panel.gd")
+const FormPlugin := preload("res://addons/godot_jrpg/editor/forms/form_plugin.gd")
 const EventPlacer := preload("res://addons/godot_jrpg/editor/events/event_placer.gd")
 
 var database: Database
+var forms: FormPlugin
 var event_panel: EventPanel
 var event_dock: EditorDock
 var event_placer: EventPlacer
 
 func _enter_tree() -> void:
 	JRPGProjectSetup.register_settings()
+	forms = FormPlugin.new()
+	add_inspector_plugin(forms)
 	database = Database.new()
 	database.name = "Database"
 	EditorInterface.get_editor_main_screen().add_child(database)
@@ -34,6 +38,7 @@ func _enter_tree() -> void:
 	_on_scene_changed(EditorInterface.get_edited_scene_root())
 
 func _exit_tree() -> void:
+	remove_inspector_plugin(forms)
 	database.queue_free()
 	remove_dock(event_dock)
 	event_dock.queue_free()

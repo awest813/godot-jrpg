@@ -1,3 +1,4 @@
+## Lets the player save the game.
 class_name CommandOpenSaveMenu extends Command
 
 const EDITOR_MENU := "Map/Open the save menu"

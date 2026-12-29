@@ -1,57 +1,55 @@
 ## The button "Add event" above the 3D view. After choosing something, the next click puts it on the map.
 @tool
-extends MenuButton
+extends Button
 
+const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const EVENTS := "res://addons/godot_jrpg/nodes/events/"
 
 ## What the next click places: scene, name, and what to do with the new node.
 var pending: Dictionary = {}
-## The entries of all the menus. The id of an item is its index here.
 var entries: Array[Dictionary] = []
 
 func _ready() -> void:
 	text = "Add event"
 	icon = get_theme_icon("Add", "EditorIcons")
+	flat = true
 	tooltip_text = "Puts people, enemies, chests and exits on the map."
-	about_to_popup.connect(fill_menu)
-	get_popup().id_pressed.connect(choose)
+	pressed.connect(func(): Tools.Picker.open(self, get_entries(), choose, "What goes on the map?"))
 
-func fill_menu() -> void:
-	var popup := get_popup()
-	popup.clear(true)
-	entries.clear()
-	var people := add_submenu(popup, "Person")
+## Everything that can be on a map, in groups.
+func get_entries() -> Array[Dictionary]:
+	entries = []
+	for thing: Dictionary in [
+		{title = "Chest", scene = EVENTS + "chest_3d.tscn", icon = "item"},
+		{title = "Something to gather", scene = EVENTS + "gather_point_3d.tscn", node_name = "Herb", icon = "ingredient", tooltip = "It grows again after a while."},
+		{title = "Invisible event", scene = EVENTS + "character_event_3d.tscn", node_name = "Event", icon = "event", tooltip = "A place where something happens."},
+		{title = "Save point", scene = EVENTS + "save_point_3d.tscn", icon = "quest"},
+		{title = "Campfire", scene = EVENTS + "campfire_3d.tscn", icon = "element", tooltip = "The party rests and talks around it."},
+		{title = "Cauldron", scene = EVENTS + "cauldron_3d.tscn", icon = "recipe", tooltip = "To mix ingredients."},
+		{title = "Statue", scene = EVENTS + "statue_3d.tscn", icon = "player_class"},
+		{title = "Street lamp", scene = "res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn", node_name = "Lamp", parent = "Lights", icon = "home", tooltip = "It lights up in the evening."},
+	]:
+		add_entry("Things", thing)
 	for path in JRPGLibrary.find_scenes(&"CharacterVisual3D"):
-		add_entry(people, {title = get_file_title(path), scene = EVENTS + "npc_3d.tscn", visual = path, message = true})
-	var fights := add_submenu(popup, "Enemy")
+		add_entry("Person", {title = get_file_title(path), scene = EVENTS + "npc_3d.tscn", visual = path, message = true, icon = "player"})
 	for path in JRPGLibrary.find_resources(&"BattleSettings"):
-		add_entry(fights, {title = get_file_title(path), scene = EVENTS + "encounter_3d.tscn", battle = path})
-	var exits := add_submenu(popup, "Exit to")
+		add_entry("Enemy", {title = get_file_title(path), scene = EVENTS + "encounter_3d.tscn", battle = path, icon = "enemy",
+				note = JRPGCatalog.get_note(load(path))})
+	add_entry("Enemy", {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true, icon = "encounter_table",
+			tooltip = "It has its own list of battles. Without a list it is a safe place."})
 	for path in JRPGLibrary.find_scenes(&"Map3D"):
 		if path != EditorInterface.get_edited_scene_root().scene_file_path and not path.ends_with("/nodes/maps/map_3d.tscn"):
-			add_entry(exits, {title = get_file_title(path), scene = EVENTS + "map_exit_3d.tscn", map = path})
-	add_entry(popup, {title = "Chest", scene = EVENTS + "chest_3d.tscn"})
-	add_entry(popup, {title = "Something to gather", scene = EVENTS + "gather_point_3d.tscn", node_name = "Herb"})
-	add_entry(popup, {title = "Cauldron", scene = EVENTS + "cauldron_3d.tscn"})
-	add_entry(popup, {title = "Save point", scene = EVENTS + "save_point_3d.tscn"})
-	add_entry(popup, {title = "Campfire", scene = EVENTS + "campfire_3d.tscn"})
-	add_entry(popup, {title = "Statue", scene = EVENTS + "statue_3d.tscn"})
-	add_entry(popup, {title = "Street lamp", scene = "res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn", node_name = "Lamp", parent = "Lights"})
-	add_entry(popup, {title = "Invisible event", scene = EVENTS + "character_event_3d.tscn", node_name = "Event"})
-	add_entry(popup, {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true})
-	popup.add_separator()
-	add_entry(popup, {title = "Fixed camera", scene = "res://addons/godot_jrpg/nodes/camera/camera_zone_3d.tscn", node_name = "CameraZone", is_editable = true})
-	add_entry(popup, {title = "Place to arrive", scene = "", node_name = "Spawn", parent = "Spawns"})
-	add_entry(popup, {title = "Place to walk to", scene = "", node_name = "Place", parent = "Places"})
+			add_entry("Exit to", {title = get_file_title(path), scene = EVENTS + "map_exit_3d.tscn", map = path, icon = "map"})
+	add_entry("Places and cameras", {title = "Place to arrive", scene = "", node_name = "Spawn", parent = "Spawns", icon = "map", tooltip = "Where the player appears when coming from another map."})
+	add_entry("Places and cameras", {title = "Place to walk to", scene = "", node_name = "Place", parent = "Places", icon = "walk", tooltip = "For the commands that move people."})
+	add_entry("Places and cameras", {title = "Fixed camera", scene = "res://addons/godot_jrpg/nodes/camera/camera_zone_3d.tscn", node_name = "CameraZone", is_editable = true, icon = "camera",
+			tooltip = "The camera of the player while they are inside of this area."})
+	return entries
 
-func add_submenu(popup: PopupMenu, title: String) -> PopupMenu:
-	var menu := PopupMenu.new()
-	menu.id_pressed.connect(choose)
-	popup.add_submenu_node_item(title, menu)
-	return menu
-
-func add_entry(menu: PopupMenu, entry: Dictionary) -> void:
-	menu.add_item(entry.title, entries.size())
+func add_entry(group: String, entry: Dictionary) -> void:
+	entry.group = group
+	entry.icon = JRPGCatalog.load_icon(entry.icon)
+	entry.value = entries.size()
 	entries.append(entry)
 
 func get_file_title(path: String) -> String:

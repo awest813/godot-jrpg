@@ -1,6 +1,8 @@
 ## This trait defines how much damage is received by the battler (multiplier).
 class_name TraitDamageReceived extends TraitValue
 
+const EDITOR_TEXT := "Damage it gets from attacks x{multiplier}[, {sum} added]"
+
 ## Damage multiplier: 
 ## 1.0 = Normal (100%)
 ## 0.5 = Resistance (50%)

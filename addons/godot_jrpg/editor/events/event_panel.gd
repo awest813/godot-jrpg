@@ -40,6 +40,11 @@ func _ready() -> void:
 	day_editor.name = "Day"
 	day_editor.drawer = drawer
 	add_child(day_editor)
+	set_tab_icon(0, JRPGCatalog.load_icon("event"))
+	set_tab_icon(1, JRPGCatalog.load_icon("player"))
+	set_tab_icon(2, get_theme_icon("Time", "EditorIcons"))
+	for i in get_tab_count():
+		set_tab_icon_max_width(i, int(16 * EditorInterface.get_editor_scale()))
 	event_editor.attention_requested.connect(attention_requested.emit)
 	person_editor.job_given.connect(_on_job_given)
 	day_editor.hour_moved.connect(update_view)

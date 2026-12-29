@@ -5,11 +5,10 @@ extends "res://addons/godot_jrpg/editor/people/person_form.gd"
 ## New commands for the person. The tab "Commands" shows them.
 signal job_given(commands: Array)
 
+const ModelView := preload("res://addons/godot_jrpg/editor/ui/model_view.gd")
 const ConditionField := preload("res://addons/godot_jrpg/editor/people/condition_field.gd")
 
-var viewport: SubViewport
-var model: Node3D
-var model_path: String
+var model_view: ModelView
 var name_edit: LineEdit
 var look_button: MenuButton
 var job_button: MenuButton
@@ -63,28 +62,11 @@ func build_look() -> void:
 	name_edit.text_submitted.connect(func(_text: String): rename())
 	name_edit.focus_exited.connect(rename)
 	column.add_child(name_edit)
-	var view := SubViewportContainer.new()
-	view.stretch = true
-	view.custom_minimum_size.y = 120 * EditorInterface.get_editor_scale()
-	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	model_view = ModelView.new()
+	model_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	model_view.tooltip_text = "Drag them to turn them around."
 	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(view)
-	viewport = SubViewport.new()
-	viewport.own_world_3d = true
-	viewport.transparent_bg = true
-	view.add_child(viewport)
-	var camera := Camera3D.new()
-	camera.fov = 32.0
-	camera.position = Vector3(0, 1.1, 4.4)
-	viewport.add_child(camera)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35, 30, 0)
-	viewport.add_child(light)
-	var world := WorldEnvironment.new()
-	world.environment = Environment.new()
-	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = Color(0.6, 0.62, 0.7)
-	viewport.add_child(world)
+	column.add_child(model_view)
 	var bar := HFlowContainer.new()
 	column.add_child(bar)
 	look_button = add_menu(bar, "Change the look", "What they look like: any scene of a CharacterVisual3D.", fill_looks, choose_look)
@@ -161,18 +143,10 @@ func fill() -> void:
 func show_model() -> void:
 	var visual := JRPGPeople.get_visual(person)
 	var path := visual.scene_file_path if visual else ""
-	if path != model_path or model == null and path:
-		model_path = path
-		if model:
-			model.free()
-			model = null
-		if path:
-			model = (load(path) as PackedScene).instantiate() as Node3D
-			viewport.add_child(model)
-			play(&"idle")
+	if model_view.show_model(path):
 		for button in gesture_box.get_children():
 			button.free()
-		for gesture in JRPGPeople.get_gestures(model):
+		for gesture in JRPGPeople.get_gestures(model_view.model):
 			var button := Button.new()
 			button.text = gesture
 			button.toggle_mode = true
@@ -182,7 +156,7 @@ func show_model() -> void:
 		button.set_pressed_no_signal(StringName(button.text) in person.get("gestures"))
 
 func play(animation: StringName) -> void:
-	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer if model else null
+	var player := model_view.get_player()
 	if player == null or not player.has_animation(animation):
 		return
 	player.stop()
@@ -217,10 +191,10 @@ func fill_looks() -> void:
 	looks = JRPGLibrary.find_scenes(&"CharacterVisual3D")
 	for i in looks.size():
 		popup.add_radio_check_item(looks[i].get_file().get_basename().capitalize(), i)
-		popup.set_item_checked(i, looks[i] == model_path)
+		popup.set_item_checked(i, looks[i] == model_view.path)
 
 func choose_look(id: int) -> void:
-	if person == null or looks[id] == model_path:
+	if person == null or looks[id] == model_view.path:
 		return
 	var root := JRPGPeople.get_map(person)
 	var old := JRPGPeople.get_visual(person)

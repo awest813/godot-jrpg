@@ -1,5 +1,7 @@
 class_name EffectHeal extends Effect
 
+const EDITOR_TEXT := "Heals {amount} HP"
+
 @export var amount: int = 20
 
 func apply(target: Battler, _attacker: Battler = null, engine: BattleEngine = null):

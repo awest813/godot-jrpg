@@ -1,3 +1,4 @@
+## Changes the music. It goes on until something else changes it.
 class_name CommandPlayMusic extends Command
 
 const EDITOR_MENU := "Screen and sound/Play music"

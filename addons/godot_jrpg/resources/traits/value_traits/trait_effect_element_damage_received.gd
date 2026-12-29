@@ -1,6 +1,7 @@
 ## This trait defines how much damage is taken from a specific element.
 class_name TraitEffectElementDamageReceived extends TraitValue
 
+const EDITOR_TEXT := "{element} damage it gets from skills x{multiplier}[, {sum} added]"
 const EDITOR_REQUIRED: PackedStringArray = ["element"]
 
 ## Reference to your custom Element Resource (e.g., Fire.tres, Ice.tres)

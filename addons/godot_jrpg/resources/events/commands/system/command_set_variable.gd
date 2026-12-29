@@ -1,3 +1,4 @@
+## Remembers a number, like how many bells were found.
 class_name CommandSetVariable extends Command
 
 const EDITOR_MENU := "Story/Change a variable"

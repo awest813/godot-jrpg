@@ -88,6 +88,15 @@ static func find_resources(type: StringName) -> PackedStringArray:
 			found.append(path)
 	return found
 
+## The class of every resource file of the game, in one look. The ones of Godot are not there.
+static func get_file_classes() -> Dictionary[String, StringName]:
+	var found: Dictionary[String, StringName] = {}
+	for path in find_files(["tres"]):
+		var type := get_class_of_file(path)
+		if type:
+			found[path] = type
+	return found
+
 static func get_class_of_file(path: String) -> StringName:
 	var file := FileAccess.open(path, FileAccess.READ)
 	return StringName(file.get_line().get_slice("script_class=\"", 1).get_slice("\"", 0)) if file else &""

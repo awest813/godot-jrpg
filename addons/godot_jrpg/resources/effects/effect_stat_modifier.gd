@@ -1,6 +1,8 @@
 ## Any effect which changes a [Stat] value should use this class.
 class_name EffectStatModifier extends Effect
 
+const EDITOR_TEXT := "{stat_name} x{value_multiply}[, {value_add} added]"
+
 ## The name for the stat. It must be equal to the name you used in the .tres resource
 ## file. By default, the stats names are: HP, MP, Attack, Defense, Intelligence, Speed,
 ## Accuracy, Evasion and Luck.

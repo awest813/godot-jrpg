@@ -2,6 +2,7 @@
 ## This trait defines multiplicative modifiers for core actor/enemy stats.
 class_name TraitStat extends TraitValue
 
+const EDITOR_TEXT := "{stat} x{multiplier}[, {sum} added]"
 const EDITOR_REQUIRED: PackedStringArray = ["stat"]
 
 ## The core statistic to be modified.

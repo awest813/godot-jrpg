@@ -1,3 +1,4 @@
+## Waits some seconds before the next command.
 class_name CommandWait extends Command
 
 const EDITOR_MENU := "Flow/Wait"

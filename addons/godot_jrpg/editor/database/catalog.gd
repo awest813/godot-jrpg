@@ -1,0 +1,185 @@
+## What a game is made of, in the order of the Database: the groups, what is in each one, and how it is shown.
+@tool
+class_name JRPGCatalog extends RefCounted
+
+const ICONS := "res://addons/godot_jrpg/editor/icons/%s.svg"
+## [code]type[/code] is the class of the files, [code]folder[/code] where the new ones go inside of the game,
+## [code]one[/code] what each one is called and [code]about[/code] what they are for.
+const GROUPS: Array[Dictionary] = [
+	{title = "Characters", tabs = [
+		{title = "Players", one = "player", type = &"Player", folder = "actors", icon = "player",
+				about = "Who can be in the party."},
+		{title = "Classes", one = "class", type = &"PlayerClass", folder = "actors/classes", icon = "player_class",
+				about = "What a character learns and can wear, and how their stats grow."},
+		{title = "Skill boards", one = "skill board", type = &"SkillBoard", folder = "actors/boards", icon = "skill_board",
+				about = "The hexagons that a character learns with skill points."},
+		{title = "Parties", one = "party", type = &"Party", folder = "actors", icon = "party",
+				about = "Who starts the game together, and what they carry."},
+		{title = "Party orders", one = "order", type = &"PartyOrder", folder = "battle/orders", icon = "party_order",
+				about = "What the player can tell the members to do alone, like \"Heal first\"."},
+		{title = "Orders of the game", one = "list of orders", type = &"PartyOrderList", folder = "battle/orders", icon = "party_order_list",
+				about = "Which orders the player can choose, and in what order."},
+	]},
+	{title = "Battle", tabs = [
+		{title = "Enemies", one = "enemy", type = &"Enemy", folder = "actors/enemies", icon = "enemy",
+				about = "Who the party fights, how they think and what they leave."},
+		{title = "Battles", one = "battle", type = &"BattleSettings", folder = "battle", icon = "battle",
+				about = "Which enemies are together, where they stand and what happens in the middle."},
+		{title = "Random battles", one = "list of battles", type = &"EncounterTable", folder = "battle", icon = "encounter_table",
+				about = "The battles that can start while the player walks."},
+		{title = "Skills", one = "skill", type = &"Skill", folder = "skills", icon = "skill",
+				about = "Attacks, spells and healing for players and enemies."},
+		{title = "Status", one = "status", type = &"Status", folder = "status", icon = "status",
+				about = "Poison, sleep, haste... and what each one does."},
+		{title = "Elements", one = "element", type = &"Element", folder = "elements", icon = "element",
+				about = "Fire, ice... The traits say who is weak to each one."},
+	]},
+	{title = "Things", tabs = [
+		{title = "Items", one = "item", type = &"Item", folder = "items", icon = "item",
+				about = "What the party uses, mixes or keeps."},
+		{title = "Equipment", one = "equipment", type = &"ItemEquippable", folder = "items", icon = "equipment",
+				about = "Weapons, armors, shields, hats and accessories."},
+		{title = "Weapon types", one = "weapon type", type = &"WeaponType", folder = "items/types", icon = "weapon_type",
+				about = "Swords, axes... The classes say who can use each one."},
+		{title = "Recipes", one = "recipe", type = &"Recipe", folder = "recipes", icon = "recipe",
+				about = "What comes out of a cauldron."},
+		{title = "Ingredient kinds", one = "kind of ingredient", type = &"IngredientKind", folder = "items/kinds", icon = "ingredient",
+				about = "For the recipes that take any herb, any ore..."},
+		{title = "Shops", one = "shop", type = &"Shop", folder = "shops", icon = "shop",
+				about = "What a shopkeeper sells and for how much."},
+	]},
+	{title = "Story", tabs = [
+		{title = "Maps", one = "map", type = &"Map3D", is_scene = true, folder = "maps", icon = "map",
+				about = "The places of the game. They are edited in the 3D screen."},
+		{title = "Quests", one = "quest", type = &"Quest", folder = "quests", icon = "quest",
+				about = "What people ask for, in steps, and the reward."},
+		{title = "Speakers", one = "list of speakers", type = &"SpeakerCast", folder = "dialogues", icon = "speaker_cast",
+				about = "The faces, colours and voices of who talks."},
+		{title = "Party talks", one = "list of talks", type = &"PartyTalkList", folder = "dialogues", icon = "party_talk",
+				about = "What the party says when the player wants to chat."},
+		{title = "Shared events", one = "shared event", type = &"CommandList", folder = "events", icon = "event",
+				about = "Commands that many places of the game use."},
+	]},
+	{title = "Sound", tabs = [
+		{title = "Music", one = "music", type = &"Music", folder = "audio/music", icon = "music",
+				about = "Songs and short tunes."},
+		{title = "Sounds", one = "sound", type = &"SFX", folder = "audio/sounds", icon = "sound",
+				about = "Steps, blows, doors..."},
+		{title = "Sounds of the game", one = "list of sounds", type = &"SystemSounds", folder = "audio", icon = "system_sounds",
+				about = "Which sound the menus, the maps and the battles use."},
+	]},
+]
+## The icons for the groups of the commands. See [Command].
+const COMMAND_ICONS: Dictionary[String, String] = {
+	"Talk": "speaker_cast", "Flow": "flow", "Camera": "camera", "Party": "party", "Map": "map", "Story": "quest",
+	"Screen and sound": "music", "Characters": "walk", "Battle": "battle",
+}
+
+## And for the events of a map. The nearest class counts.
+const EVENT_ICONS: Dictionary[StringName, String] = {
+	&"NPC3D": "player", &"Encounter3D": "enemy", &"MapExit3D": "map", &"Chest3D": "item", &"GatherPoint3D": "ingredient",
+	&"EncounterZone3D": "encounter_table", &"MapEvent3D": "event",
+}
+
+static func get_event_icon(node: Object) -> Texture2D:
+	for type in EVENT_ICONS:
+		if JRPGLibrary.is_a(node, type):
+			return load_icon(EVENT_ICONS[type])
+	return load_icon("event")
+
+static func get_tabs() -> Array[Dictionary]:
+	var tabs: Array[Dictionary] = []
+	for group in GROUPS:
+		tabs.append_array(group.tabs)
+	return tabs
+
+## Where things of this class are, or an empty dictionary.
+static func find_tab(type: StringName) -> Dictionary:
+	for tab in get_tabs():
+		if JRPGLibrary.is_subclass(type, tab.type):
+			return tab
+	return {}
+
+static func load_icon(name: String) -> Texture2D:
+	var path := ICONS % name
+	return load(path) if ResourceLoader.exists(path) else null
+
+## Its own picture, or the one of what it is.
+static func get_icon(object: Object) -> Texture2D:
+	var icon := JRPGLibrary.get_icon(object)
+	return icon if icon else get_type_icon(JRPGLibrary.get_class_of(object))
+
+static func get_type_icon(type: StringName) -> Texture2D:
+	var tab := find_tab(type)
+	return load_icon(tab.icon) if tab else null
+
+static func get_command_icon(command: Object) -> Texture2D:
+	var menu: String = JRPGLibrary.get_constant(command.get_script(), "EDITOR_MENU", "") if command else ""
+	return load_icon(COMMAND_ICONS.get(menu.get_slice("/", 0), "event"))
+
+## What tells it apart from the others in a list, in very few words.
+static func get_note(resource: Resource) -> String:
+	match find_tab(JRPGLibrary.get_class_of(resource)).get("type", &""):
+		&"Enemy":
+			return "%d HP" % get_stat(resource, "hp")
+		&"Player":
+			return "level %d" % resource.get("level")
+		&"PlayerClass":
+			return count(resource.get("levels"), "level")
+		&"SkillBoard":
+			return count(resource.get("panels"), "panel")
+		&"Party":
+			return count(resource.get("players"), "member")
+		&"BattleSettings":
+			return ", ".join(resource.get("enemies").map(func(entry: Resource):
+				return JRPGLibrary.get_title(entry.get("enemy")) if entry and entry.get("enemy") else "?"))
+		&"EncounterTable":
+			return count(resource.get("entries"), "battle")
+		&"Skill":
+			return "strong" if resource.get("is_strong") else "%d MP" % resource.get("mp_cost") if resource.get("mp_cost") else ""
+		&"Item", &"ItemEquippable":
+			return "key" if resource.get("is_key") else str(resource.get("price")) if resource.get("price") else ""
+		&"Recipe":
+			return count(resource.get("parts"), "part")
+		&"Shop":
+			return count(resource.get("stock"), "thing")
+		&"Quest":
+			return "main story" if resource.get("is_main") else count(resource.get("steps"), "step")
+		&"SpeakerCast":
+			return count(resource.get("speakers"), "speaker")
+		&"PartyTalkList":
+			return count(resource.get("talks"), "talk")
+		&"CommandList":
+			return count(resource.get("commands"), "command")
+	return ""
+
+## A battle has no name, so it takes the one of its file: "road_1" is "Road 1".
+static func get_title(resource: Resource) -> String:
+	if JRPGLibrary.get_title_property(resource) and resource.get(JRPGLibrary.get_title_property(resource)):
+		return JRPGLibrary.get_title(resource)
+	return resource.resource_path.get_file().get_basename().capitalize()
+
+static func get_stat(battler: Resource, stat: String) -> int:
+	var stats := battler.get("stats") as Resource
+	var found := stats.get(stat) as Resource if stats else null
+	return found.get("base_value") if found else 0
+
+static func count(list: Variant, word: String) -> String:
+	var size: int = list.size() if list is Array else 0
+	return "%d %s%s" % [size, word, "" if size == 1 else "s"]
+
+## The first paragraph of the documentation of a script, to explain a class to who chooses it.
+static func get_about(script: Script) -> String:
+	var lines: PackedStringArray = []
+	for line in FileAccess.get_file_as_string(script.resource_path).split("\n") if script else PackedStringArray():
+		if line.begins_with("##") and line.trim_prefix("##").strip_edges():
+			lines.append(line.trim_prefix("##").strip_edges())
+		elif lines or line.strip_edges() and not line.begins_with("@") and not line.begins_with("##"):
+			break
+	return to_plain(" ".join(lines))
+
+## Documentation without its marks: [code][member Skill.rank][/code] is only "Skill.rank".
+static func to_plain(text: String) -> String:
+	text = text.replace("[br]", "\n")
+	text = RegEx.create_from_string("\\[/?(?:code|b|i|url)[^\\]]*\\]").sub(text, "", true)
+	return RegEx.create_from_string("\\[(?:\\w+ )?([\\w./]+)\\]").sub(text, "$1", true)

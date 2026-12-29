@@ -1,3 +1,4 @@
+## Shakes the camera, like with a blow or an earthquake.
 class_name CommandCameraShake extends Command
 
 const EDITOR_MENU := "Camera/Shake the camera"

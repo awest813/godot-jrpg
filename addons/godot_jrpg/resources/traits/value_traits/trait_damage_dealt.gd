@@ -1,6 +1,8 @@
 ## This trait defines how much damage is dealt by the battler (multiplier).
 class_name TraitDamageDealt extends TraitValue
 
+const EDITOR_TEXT := "Damage it does with attacks x{multiplier}[, {sum} added]"
+
 ## Damage multiplier: 
 ## 1.0 = Normal (100%)
 ## 0.5 = Weak (50%)

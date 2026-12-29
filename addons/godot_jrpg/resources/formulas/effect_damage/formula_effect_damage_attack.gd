@@ -1,6 +1,8 @@
 ## For skills that hit with a weapon: a part of the damage of a normal attack.
 class_name FormulaEffectDamageAttack extends FormulaEffectDamage
 
+const EDITOR_TEXT := "attack x{multiplier}[, {base_damage} added]"
+
 @export var base_damage: int
 @export var multiplier: float = 1.0
 

@@ -1,5 +1,7 @@
 class_name Target extends Resource
 
+const EDITOR_TEXT := "{scope}, {side}"
+
 enum Scope { ONE, ALL }
 enum Side { ENEMIES, ALLIES, BOTH, SELF, EVERYONE }
 

@@ -1,3 +1,4 @@
+## Takes the party to another map, to one of its places to arrive.
 class_name CommandChangeScene extends Command
 
 const EDITOR_MENU := "Map/Go to another map"

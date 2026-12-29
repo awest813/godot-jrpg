@@ -1,5 +1,6 @@
 class_name EffectStatusCure extends Effect
 
+const EDITOR_TEXT := "Cures {status}"
 const EDITOR_REQUIRED: PackedStringArray = ["status"]
 
 @export var status: Status

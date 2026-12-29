@@ -1,5 +1,7 @@
 class_name EnemySettings extends Resource
 
+const EDITOR_TEXT := "{enemy}"
+
 @export var enemy: Enemy
 ## Moves it from its place in the line. X is to its right, and negative Z is towards the party. In metres.
 @export var offset: Vector3

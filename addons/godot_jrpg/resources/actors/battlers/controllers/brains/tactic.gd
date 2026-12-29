@@ -1,6 +1,8 @@
 ## One thing that a battler with [BrainTactics] may do: what, to whom and when.
 class_name Tactic extends Resource
 
+const EDITOR_TEXT := "{kind}[ {skill}], weight {weight}"
+
 enum Kind {ATTACK, SKILL, DEFEND, FOCUS}
 enum Choice {
 	ANYONE,

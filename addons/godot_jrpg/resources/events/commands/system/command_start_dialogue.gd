@@ -1,3 +1,4 @@
+## Starts a conversation of a dialogue file, made in the screen Dialogue.
 class_name CommandStartDialogue extends Command
 
 const EDITOR_MENU := "Talk/Start a dialogue"

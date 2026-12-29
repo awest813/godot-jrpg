@@ -1,3 +1,4 @@
+## Remembers something that is true or false, like whether a door is open.
 class_name CommandSetSwitch extends Command
 
 const EDITOR_MENU := "Story/Set a switch"

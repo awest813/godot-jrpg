@@ -1,0 +1,170 @@
+## How the form of each class is arranged: what goes together, in what order and what it is called.
+##
+## What a layout doesn't mention goes after it, so a new property is never lost. See [code]form_plugin.gd[/code].
+@tool
+class_name JRPGForms extends RefCounted
+
+## By class, its parts: a title and the properties. The one of the nearest base is used.
+const LAYOUTS: Dictionary[StringName, Array] = {
+	&"Player": [
+		["Who it is", ["name", "description", "face", "visual"]],
+		["Class and skills", ["level", "player_class", "second_class", "classes", "skill_board", "skills"]],
+		["Stats", ["stats", "elements", "traits"]],
+		["What they wear", ["equip"]],
+		["In battle", ["controller", "order"]],
+		["More", ["xp", "xp_formula", "grimoire", "status", "dead_status"]],
+	],
+	&"Enemy": [
+		["Who it is", ["name", "description", "visual"]],
+		["Stats", ["stats", "elements", "traits"]],
+		["How it fights", ["skills", "controller"]],
+		["What it leaves", ["xp", "money", "class_points", "loot"]],
+		["More", ["grimoire", "status", "dead_status"]],
+	],
+	&"PlayerClass": [
+		["What it is", ["name", "description"]],
+		["What it learns", ["levels", "mastery_traits", "traits", "grimoire"]],
+	],
+	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes"]]],
+	&"PartyOrder": [["What the player reads", ["display_name", "description"]], ["What they do", ["brain"]]],
+	&"BattleSettings": [
+		["Who is there", ["enemies"]],
+		["How it looks and sounds", ["stage", "music", "transition"]],
+		["What can happen", ["can_escape", "allows_surprise", "rules"]],
+	],
+	&"EncounterTable": [
+		["Which battles", ["entries"]],
+		["When", ["average_distance", "condition"]],
+		["Surprises", ["party_first_chance", "enemies_first_chance"]],
+	],
+	&"Skill": [
+		["What it is", ["display_name", "description", "icon", "used_on"]],
+		["What it does", ["targets", "effects"]],
+		["What it costs", ["mp_cost", "rank", "is_strong"]],
+		["How it looks", ["animation", "is_melee", "vfx", "message"]],
+	],
+	&"Status": [
+		["What it is", ["name", "icon"]],
+		["What it does", ["traits", "action_restriction", "is_dead_state", "is_battle_only"]],
+	],
+	&"Item": [
+		["What it is", ["display_name", "description", "icon", "price", "is_key"]],
+		["What it does", ["used_on", "targets", "effects", "is_consumable", "rank", "vfx", "traits"]],
+	],
+	&"Weapon": [
+		["What it is", ["display_name", "description", "icon", "price", "is_key"]],
+		["Kind", ["weapon_type", "is_two_handed"]],
+		["What it does", ["stats_modifiers", "elements", "traits"]],
+		["How it looks", ["model", "other_hand_model", "vfx"]],
+	],
+	&"ItemEquippable": [
+		["What it is", ["display_name", "description", "icon", "price", "is_key"]],
+		["Kind", ["armor_type", "shield_type", "head_type", "accessory_type"]],
+		["What it does", ["stats_modifiers", "traits"]],
+		["How it looks", ["model"]],
+	],
+	&"Recipe": [["What it is", ["display_name", "description", "icon"]], ["How it is made", ["parts", "results"]]],
+	&"Quest": [["What the player reads", ["display_name", "description", "giver", "is_main"]], ["What to do", ["steps"]]],
+	&"Shop": [["What it sells", ["display_name", "stock"]], ["Prices", ["buy_rate", "sell_rate"]]],
+}
+## Better names than the ones of the code.
+const LABELS: Dictionary[String, String] = {
+	"display_name": "Name", "used_on": "Used in", "rank": "Wait after it", "is_strong": "Strong move", "mp_cost": "MP cost",
+	"vfx": "Visual effect", "is_melee": "Runs to the target", "controller": "Who decides", "order": "First order",
+	"player_class": "Class", "xp_formula": "XP for each level", "equip": "Equipment", "is_key": "Can't be sold",
+	"is_consumable": "Used up", "stats_modifiers": "Adds to the stats", "is_two_handed": "Needs both hands",
+	"max_active": "How many fight", "players": "Fight", "reserve": "Wait", "can_escape": "The party can run away",
+	"allows_surprise": "Can start with a surprise", "average_distance": "Metres between battles",
+	"party_first_chance": "The party goes first", "enemies_first_chance": "The enemies go first",
+	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
+	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",
+	"loot": "Things it can leave", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
+}
+## What only makes sense to Godot.
+const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
+## What has a better place than the form.
+const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments"], &"BattleMoment": ["lines"]}
+const ACRONYMS: PackedStringArray = ["Hp", "Mp", "Xp", "Vfx", "Ai", "Id", "Npc"]
+## A scene has to be of this class to be used in the property.
+const SCENES: Dictionary[String, StringName] = {"visual": &"CharacterVisual3D", "stage": &"BattleStage3D"}
+## Classes that only hold a value for another one: the form shows the value and not the class.
+const HOLDERS: Dictionary[StringName, String] = {
+	&"TraitList": "entries", &"EffectList": "entries", &"Grimoire": "skills", &"WeaponSlot": "item", &"ArmorSlot": "item",
+	&"ShieldSlot": "item", &"HeadSlot": "item", &"AccessorySlot": "item",
+}
+## Parts that are always open in the form, because they are most of what there is to say.
+const OPEN_PARTS: Array[StringName] = [&"Target", &"BattlerController", &"Brain", &"EquipmentSlots", &"Inventory"]
+
+static func get_layout(object: Object) -> Array:
+	var script := object.get_script() as Script if object else null
+	while script:
+		if LAYOUTS.has(script.get_global_name()):
+			return LAYOUTS[script.get_global_name()]
+		script = script.get_base_script()
+	return []
+
+static func is_hidden(object: Object, property: String) -> bool:
+	return HIDDEN.has(property) or ELSEWHERE.get(JRPGLibrary.get_class_of(object), PackedStringArray()).has(property)
+
+static func get_label(property: String) -> String:
+	return LABELS.get(property, to_sentence(property.capitalize()))
+
+## "Heals Below" is "Heals below", and "Hp Regen" is "HP regen".
+static func to_sentence(title: String) -> String:
+	var words := title.split(" ", false)
+	for i in words.size():
+		words[i] = words[i].to_upper() if ACRONYMS.has(words[i]) else words[i] if i == 0 else words[i].to_lower()
+	return " ".join(words)
+
+## Whether the class is one of the game, and not of Godot or of another plugin.
+static func is_game_class(object: Object) -> bool:
+	var script := object.get_script() as Script if object else null
+	while script:
+		if script.resource_path.begins_with("res://addons/godot_jrpg/"):
+			return true
+		script = script.get_base_script()
+	return false
+
+## "TraitStatusCancel" is "Status cancel" in a list of traits.
+static func get_class_title(type: StringName, base: StringName) -> String:
+	var title := String(type).trim_prefix(base)
+	return to_sentence(JRPGLibrary.humanize(title if title else String(type)))
+
+## The folder of the script, when there are many: "Value traits".
+static func get_class_group(type: StringName) -> String:
+	var folder := JRPGLibrary.get_script_of(type).resource_path.get_base_dir().get_file()
+	return to_sentence(folder.capitalize()) if folder.contains("_") else ""
+
+## The class of what an array has inside, from the hint that Godot gives to its property.
+static func get_item_class(hint_string: String) -> StringName:
+	return StringName(hint_string.get_slice(":", hint_string.get_slice_count(":") - 1).get_slice(";", 0))
+
+## Whether each one is a file of its own, which many others use, instead of a part of what is being edited.
+static func is_file_class(type: StringName) -> bool:
+	return not JRPGCatalog.find_tab(type).is_empty() or type in [&"Stuff", &"Player", &"Element", &"Status", &"SFX",
+			&"ArmorType", &"ShieldType", &"HeadType", &"AccessoryType", &"VFX", &"PartyOrder"]
+
+## The entry of a property in the list that Godot gives, or an empty dictionary. It works without an object.
+static func get_script_property(type: StringName, property: String) -> Dictionary:
+	var script := JRPGLibrary.get_script_of(type)
+	while script:
+		for entry in script.get_script_property_list():
+			if entry.name == property:
+				return entry
+		script = script.get_base_script()
+	return {}
+
+## What the script says about a property, right before it. The same text as in the documentation.
+static func get_property_about(object: Object, property: String) -> String:
+	var script := object.get_script() as Script
+	while script:
+		var lines: PackedStringArray = []
+		for line in FileAccess.get_file_as_string(script.resource_path).split("\n"):
+			if line.begins_with("##"):
+				lines.append(line.trim_prefix("##").strip_edges())
+			elif line.contains("var %s:" % property) or line.contains("var %s " % property):
+				return JRPGCatalog.to_plain(" ".join(lines))
+			elif not line.begins_with("@") or line.contains("var "):
+				lines.clear()
+		script = script.get_base_script()
+	return ""

@@ -1,6 +1,8 @@
 ## What a [Recipe] needs: one thing, or anything of a kind.
 class_name RecipePart extends Resource
 
+const EDITOR_TEXT := "{amount} x[ {stuff}][ {kind}]"
+
 ## This thing and nothing else. Empty is anything of the kind below.
 @export var stuff: Stuff
 @export var kind: IngredientKind

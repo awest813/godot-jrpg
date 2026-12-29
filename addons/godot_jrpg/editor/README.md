@@ -7,43 +7,55 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 
 ## Your first game, without code
 
-1. **New game** (Database, bottom left): choose the title, the first character and a folder. It makes the character, a
+1. **New game** (Database > Home): choose the title, the first character and a folder. It makes the character, a
    party and an empty map, and the project starts with them. The demo stays there, and its models and enemies can be used.
 2. **Add event > Person**, and click on the ground. Select the person: the panel *Event* has what they say.
 3. **New map**, for the second one. Save both.
 4. On the first map, **Add event > Exit to > your second map**. Make another exit to come back.
    *Spawn Point*, in the inspector, is the name of the place where the player appears. **Add event > Place to arrive** makes one.
-5. Database > **Enemies** > New, then choose its *Visual* and its *Stats*.
-6. Database > **Battles** > New, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate 200** says
-   how often a party that attacks and uses skills without a plan wins.
+5. Database > **Enemies** > **New enemy**, then choose its *Visual* and its *Stats*.
+6. Database > **Battles** > **New battle**, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate 200**
+   says how often a party that follows its orders wins.
 7. On the second map, **Add event > Enemy > your battle**. Turn off *Comes Back* for a boss.
-8. **Check the project**, and press F5.
+8. **Check the project** (Database > Home), and press F5.
 
 ## Database
+
+![The start page of the Database](../assets/screenshots/editor_home.png)
+
+- **Home** has the choices of the game (its first map, its party, its sounds...), what you opened last, and the problems of
+  the project. The categories below it have everything else, with how many there are.
+- **Ctrl+P**, or *Find anything*, looks for a word in every map and every file. Ctrl+F looks in the open category, and Ctrl+N
+  makes a new one. The right button on the list has the rest, like *Where is it used?*.
+- **The form** is the inspector of Godot, with the properties in order and lists that can be read: click a line like
+  *Damage: power 10, Fire* to change it there. The arrow next to a skill or a class opens it, and the rubber leaves it empty.
+  Lists can be dragged. What is wrong with the open file is in yellow above its form.
+
+![A character in the Database](../assets/screenshots/editor_form.png)
 
 - **New**, **Duplicate** and **Delete** work on files. Deleting says first who uses the file, and moves it to the trash
   of the computer.
 - `(*)` marks what is not saved. **Save**, or Ctrl+S, saves everything. Ctrl+Z works.
 - New things go next to the others of their type, or to `res://game/`. Don't put yours in `addons/`: an update would
   replace them.
-- **How an enemy thinks** is its *Controller > Brain*. `BrainTactics` is a list: attack, defend or use a skill, on whom
-  (the weakest, the next to act...), when (its HP, the target's HP, from turn 3, every 4 turns) and how often. *Is Urgent*
-  goes before the rest. A tactic that would do nothing, like healing who is well, is skipped.
+- **How an enemy thinks** is its *Who decides > Brain*. *Tactics* is a list: attack, defend or use a skill, on whom
+  (the weakest, the next to act...), when (its HP, the target's HP, from turn 3, every 4 turns) and how often. *Before the rest*
+  goes first. A tactic that would do nothing, like healing who is well, is skipped.
 - **Moments**, beside the places of a battle, are what happens in the middle of it: a boss that talks at half of its HP, calls
   for help, changes the music or uses a skill. *Simulate 200* has them too.
 - **Party orders** are what the player can tell the members to do alone, like *Heal first*. In their *Brain*, higher numbers of
   *Damage*, *Care* and *Support* make them prefer that. **Orders of the game** is the list to choose from, and the project
   setting *Godot Jrpg > Game > Orders* says which list the game uses.
-- **How a skill looks**: *Animation*, *Is Melee* (runs to the target) and *Vfx*, which can have a *Projectile*.
+- **How a skill looks**: *Animation*, *Runs to the target* and *Visual effect*, which can have a *Projectile*.
 - **Import character** makes a character from a 3D model (`.glb`, `.gltf`, `.fbx`), which must already be in the project.
   It guesses the animations by their names, sets the height, and changes the materials for the PS2 ones.
 - **Check the project** finds exits to nowhere, battles without enemies, missing files, animations and dialogue parts,
   maps without a way in, traits and effects that do nothing, and switches that nothing changes. It looks at the saved files.
 
-- **Classes**: *Levels* say how many class points each one takes and which skills it teaches. *Mastery Traits* stay when all
+- **Classes**: *Levels* say how many class points each one takes and which skills it teaches. *Mastery traits* stay when all
   are done. *Equipment* says what the class can wear; empty is everything. The commands *Teach a class* and *Change a
   class* use them in the story, and the player changes them in the menu.
-- **Equipment**: *Model* is what the character holds. A weapon can have *Elements*, a *Vfx*, need both hands, or give a
+- **Equipment**: *Model* is what the character holds. A weapon can have *Elements*, a *Visual effect*, need both hands, or give a
   skill or a status with its *Traits*. New kinds of weapon are in **Weapon types**.
 - **Speakers** has the faces and the colours of who talks. The one of a new game is chosen in the project settings,
   *Godot Jrpg > Game > Cast*.
@@ -52,6 +64,9 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 
 ## Events
 
+- With nothing selected, the panel has every event of the map: click one to go to it. Later, the button with its name goes to another.
+- Next to the name is what starts the commands and what is left of the event after them.
+- **Add command** (Insert) has a search: write *money*, *shop* or *camera*. The right button on a command has the rest.
 - A command goes after the selected one, or inside the selected branch. Drag it, or use the arrows, to move it.
 - *If*, *Ask with choices* and *Repeat* have their own commands inside.
 - The commands of a save point come with its scene. *Change it only here* makes a copy for this map.

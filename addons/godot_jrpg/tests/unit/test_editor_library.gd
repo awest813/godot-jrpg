@@ -106,3 +106,21 @@ func test_ps2_material_keeps_the_texture() -> void:
 	var material := JRPGCharacterImport.make_material(old)
 	check_eq(material.get_shader_parameter("albedo_texture"), old.albedo_texture, "texture")
 	check(material.shader.resource_path.ends_with("ps2_cutout.gdshader"), "holes need the shader with cutout")
+
+func test_new_parts_know_their_file() -> void:
+	var skill: Skill = load("res://addons/godot_jrpg/demo/skills/fire.tres").duplicate(true)
+	var file := "res://addons/godot_jrpg/tests/not_saved.tres"
+	skill.resource_path = file
+	skill.effects.entries.append(EffectStatusAdd.new())
+	var icon := skill.icon.resource_path if skill.icon else ""
+	JRPGLibrary.name_parts(skill)
+	var paths := skill.effects.entries.map(func(effect: Effect): return effect.resource_path)
+	for path: String in paths + [skill.effects.resource_path]:
+		check(path.begins_with(file + "::"), "%s is in the file" % path)
+	check(paths[0] != paths[1], "each part has its own path")
+	JRPGLibrary.name_parts(skill)
+	check_eq(skill.effects.entries.map(func(effect: Effect): return effect.resource_path), paths, "they stay the same")
+	check_eq(skill.icon.resource_path if skill.icon else "", icon, "other files are left alone")
+	var alone := EffectStatusAdd.new()
+	JRPGLibrary.name_parts(alone)
+	check_eq(alone.resource_path, "", "nothing without a file")

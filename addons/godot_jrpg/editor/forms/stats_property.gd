@@ -15,17 +15,18 @@ func _ready() -> void:
 	more_button = Tools.make_button(self, "More stats", "GuiTreeArrowRight", _on_more_pressed, "Regeneration, criticals, reflection...")
 	add_focusable(more_button)
 	box = VBoxContainer.new()
-	make_grid(MAIN)
+	var main := make_grid(MAIN)
 	others = make_grid(OTHERS)
+	box.resized.connect(func():
+		fit_grid(main)
+		fit_grid(others))
 	others.hide()
 	add_child(box)
 	set_bottom_editor(box)
 
 func make_grid(stats: PackedStringArray) -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = 6
-	# A narrow form has two in each row instead of three, so their names can be read.
-	box.resized.connect(func(): grid.columns = 6 if box.size.x > 500 * EditorInterface.get_editor_scale() else 4)
+	grid.columns = 2
 	box.add_child(grid)
 	for stat in stats:
 		var label := Label.new()
@@ -40,13 +41,26 @@ func make_grid(stats: PackedStringArray) -> GridContainer:
 		var number := SpinBox.new()
 		number.min_value = -9999
 		number.max_value = 9999
+		number.get_line_edit().add_theme_constant_override("minimum_character_width", 3)
 		number.allow_greater = true
 		number.allow_lesser = true
-		number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		number.value_changed.connect(_on_number_changed.bind(stat))
 		grid.add_child(number)
 		numbers[stat] = number
 	return grid
+
+## As many in each row as there is room for with their whole names.
+func fit_grid(grid: GridContainer) -> void:
+	var name_width := 0.0
+	var number_width := 0.0
+	for child in grid.get_children():
+		if child is Label:
+			name_width = maxf(name_width, child.get_theme_font("font").get_string_size(child.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+					child.get_theme_font_size("font_size")).x + child.get_theme_stylebox("normal").get_minimum_size().x)
+		else:
+			number_width = maxf(number_width, child.get_combined_minimum_size().x)
+	var pair := name_width + number_width + 2 * grid.get_theme_constant("h_separation") + 4 * EditorInterface.get_editor_scale()
+	grid.columns = 2 * clampi(int(box.size.x / pair), 1, 3)
 
 func get_stat(stat: String) -> Resource:
 	var stats := get_value() as Resource

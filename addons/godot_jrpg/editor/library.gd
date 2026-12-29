@@ -268,6 +268,36 @@ static func create(type: StringName) -> Resource:
 	resource.set_script(script)
 	return resource
 
+## Tells the new parts of a file which file they are in. Without a path the editor thinks that they belong to the open
+## scene: changing them would mark it as unsaved, and be undone with it.
+static func name_parts(resource: Resource) -> void:
+	var path := resource.resource_path.get_slice("::", 0)
+	if path.get_extension() == "tres":
+		name_parts_in(resource, path, [])
+
+static func name_parts_in(value: Variant, path: String, seen: Array[Resource]) -> void:
+	if value is Array:
+		for item: Variant in value:
+			name_parts_in(item, path, seen)
+	elif value is Dictionary:
+		name_parts_in(value.keys(), path, seen)
+		name_parts_in(value.values(), path, seen)
+	elif value is Resource and not value is Script and not seen.has(value):
+		if value.resource_path == "":
+			if value.resource_scene_unique_id == "":
+				value.resource_scene_unique_id = Resource.generate_scene_unique_id()
+			var part_path := "%s::%s" % [path, value.resource_scene_unique_id]
+			if ResourceLoader.has_cached(part_path):
+				value.resource_scene_unique_id = Resource.generate_scene_unique_id()
+				part_path = "%s::%s" % [path, value.resource_scene_unique_id]
+			value.resource_path = part_path
+		elif value.resource_path.get_slice("::", 0) != path:
+			return
+		seen.append(value)
+		for property: Dictionary in value.get_property_list():
+			if property.usage & PROPERTY_USAGE_STORAGE and property.type in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY]:
+				name_parts_in(value.get(property.name), path, seen)
+
 ## Makes a resource that already works in the game, with what the class needs to not be empty.
 static func create_filled(type: StringName, title: String = "") -> Resource:
 	var resource := create(type)

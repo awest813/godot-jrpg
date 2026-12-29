@@ -92,7 +92,6 @@ func _ready() -> void:
 func build() -> void:
 	var scale := EditorInterface.get_editor_scale()
 	tab_tree = Tree.new()
-	tab_tree.custom_minimum_size.x = 200 * scale
 	tab_tree.hide_root = true
 	tab_tree.select_mode = Tree.SELECT_ROW
 	tab_tree.columns = 2
@@ -125,6 +124,7 @@ func build() -> void:
 
 func fill_tabs() -> void:
 	var scale := EditorInterface.get_editor_scale()
+	var longest := 0.0
 	var root := tab_tree.create_item()
 	var first := root.create_child()
 	first.set_text(0, "Home")
@@ -143,12 +143,30 @@ func fill_tabs() -> void:
 		for entry: Dictionary in group.tabs:
 			var item := header.create_child()
 			item.set_text(0, entry.title)
+			longest = maxf(longest, get_text_width(tab_tree, entry.title))
 			item.set_tooltip_text(0, entry.about)
 			item.set_icon(0, JRPGCatalog.load_icon(entry.icon))
 			item.set_icon_max_width(0, int(16 * scale))
 			item.set_metadata(0, entry)
 			item.set_custom_color(1, get_theme_color("disabled_font_color", "Editor"))
 			item.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
+
+	# The names, their icons and margins, and the counts.
+	tab_tree.custom_minimum_size.x = longest + 104 * scale
+
+func get_text_width(tree: Tree, text: String) -> float:
+	return tree.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tree.get_theme_font_size("font_size")).x
+
+## The names take what they need, and the notes the rest. Only a long note is cut, like the enemies of a battle.
+func fit_list() -> void:
+	var scale := EditorInterface.get_editor_scale()
+	var longest := 0.0
+	var longest_note := 0.0
+	for item in resource_list.get_root().get_children() if resource_list.get_root() else []:
+		longest = maxf(longest, get_text_width(resource_list, item.get_text(0)))
+		longest_note = maxf(longest_note, get_text_width(resource_list, item.get_text(1)))
+	var room := resource_list.size.x - minf(longest_note + 28 * scale, resource_list.size.x * 0.4)
+	resource_list.set_column_custom_minimum_width(0, int(minf(longest + 44 * scale, room)))
 
 func build_list() -> void:
 	var scale := EditorInterface.get_editor_scale()
@@ -174,8 +192,8 @@ func build_list() -> void:
 	resource_list.columns = 2
 	resource_list.hide_root = true
 	resource_list.select_mode = Tree.SELECT_ROW
-	resource_list.set_column_expand_ratio(0, 5)
-	resource_list.set_column_expand_ratio(1, 3)
+	resource_list.set_column_expand(0, false)
+	resource_list.resized.connect(fit_list)
 	resource_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	resource_list.hide_folding = true
 	resource_list.allow_rmb_select = true
@@ -200,18 +218,20 @@ func build_form() -> void:
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 0)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_child(titles)
 	name_label = Label.new()
 	name_label.add_theme_font_override("font", get_theme_font("title", "EditorFonts"))
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	titles.add_child(name_label)
-	path_label = Tools.make_note(titles, "")
+	path_label = Tools.make_note(form, "")
 	path_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	path_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	path_label.add_theme_font_size_override("font_size", int(11 * scale))
 	path_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	# In a row of its own, so the name of the battle has room.
 	battle_buttons = HBoxContainer.new()
-	bar.add_child(battle_buttons)
+	form.add_child(battle_buttons)
 	var level_label := Label.new()
 	level_label.text = "Party level"
 	battle_buttons.add_child(level_label)
@@ -223,8 +243,7 @@ func build_form() -> void:
 	Tools.make_button(battle_buttons, "Simulate 200", "Reload", _on_test_battle_pressed.bind(true),
 			"Plays it 200 times without a screen, with a party that follows its orders, and shows how often it wins.")
 	save_button = Tools.make_button(bar, "Save", "Save", save_all, "Saves everything that changed in the Database (Ctrl+S).")
-	for button in battle_buttons.get_children() + [save_button]:
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	save_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	problem_label = Label.new()
 	problem_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	problem_label.add_theme_color_override("font_color", get_theme_color("warning_color", "Editor"))
@@ -237,7 +256,7 @@ func build_form() -> void:
 	inspector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(inspector)
 	model_view = ModelView.new()
-	model_view.custom_minimum_size = Vector2(170, 230) * scale
+	model_view.custom_minimum_size = Vector2(130, 200) * scale
 	model_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	model_view.tooltip_text = "Drag it to turn it around."
 	model_view.hide()
@@ -454,6 +473,7 @@ func update_state() -> void:
 			item.set_text(0, JRPGCatalog.get_title(resource) + notes[i] + (" (*)" if is_edited(resource) else ""))
 			item.set_text(1, JRPGCatalog.get_note(resource))
 			item.set_tooltip_text(1, item.get_text(1))
+	fit_list()
 	var edited := get_edited().size()
 	save_button.disabled = edited == 0
 	save_button.text = "Save" if edited < 2 else "Save %d" % edited
@@ -564,6 +584,7 @@ func add(resource: Resource, path: String) -> void:
 		show_message("Can't save %s: %s" % [path, error_string(error)])
 		return
 	resource.take_over_path(path)
+	JRPGLibrary.name_parts(resource)
 	opened[path] = resource
 	saved_texts[path] = get_text(resource)
 	EditorInterface.get_resource_filesystem().scan()
@@ -877,5 +898,8 @@ func _on_filesystem_changed() -> void:
 		_on_visibility_changed()
 
 func _on_history_changed() -> void:
+	for object: Object in [current, EditorInterface.get_inspector().get_edited_object()]:
+		if object is Resource:
+			JRPGLibrary.name_parts(object)
 	if is_visible_in_tree() and not is_home:
 		update_state()

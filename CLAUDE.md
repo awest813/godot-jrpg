@@ -182,6 +182,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - An exported packed array needs a typed constant as its default, or the editor sees another type.
 - Game scripts are not `@tool`: in the editor only `get()`/`set()` of exported properties and constants of scripts work on their objects. `in` misses empty properties: use `JRPGLibrary.has_property()`. New ones come from `JRPGLibrary.create()`.
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.
+- The editor thinks that a new part without a path is of the open scene: `JRPGLibrary.name_parts()` gives it the one of its file. The Database does it after each change.
 - Changes go through `EditorUndoRedoManager`; listen to `history_changed` and `version_changed` (undo).
 - `ProjectOptions` has the choices of a game (party, first map, title, cast). `tests/unit/test_validator.gd` fails if the demo has a problem.
 

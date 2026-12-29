@@ -172,6 +172,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 `editor/` (see its README): the Database, the event editor, `EventPlacer`, `JRPGValidator`, `JRPGProjectSetup`, `JRPGCharacterImport`.
 
 - `events/event_panel.gd` is the dock "Event": the commands, and for an `NPC3D` the tabs of `people/`. `JRPGPeople` has their logic without the editor, so it can be tested. Routines are changed on copies, because duplicated nodes share them. `map_view.gd` draws in the edited scene without an owner, so it is never saved.
+- `editor/scenes/`: the commands in time, with a preview. `JRPGScenePlan` has when each command happens and where the camera and everybody are at a second; what the game does too is in `SceneMath`. A new command that takes time or moves something needs its part in `JRPGScenePlan.read()`. The preview shows copies on their own render layer, so the map never changes.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
 - `Battler.create_runtime_copy()` keeps levels, HP and MP: previews and simulations depend on it.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.

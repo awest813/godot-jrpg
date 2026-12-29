@@ -85,6 +85,7 @@ The project is structured in:
 - Original music and sounds: themes for places and battles that fade and resume, footsteps, weapons, spells and voices
 - Quests with steps, hunts, rewards, a log, and news on the screen
 - Events made of commands, switches, and dialogues with choices
+- Cutscenes on a timeline, with a preview in the editor: shots taken from the 3D view, and walks drawn on the map
 - Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log
 - Classes that teach skills, a second class, and weapons that are seen in the hands
 - Camps on the way, where the party rests until morning, talks around the fire and mixes recipes

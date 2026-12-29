@@ -4,10 +4,10 @@
 ## [code]is_acting[/code] of the player and of the events tells them to leave their own animations alone.
 class_name CharacterMover extends RefCounted
 
-const WALK_SPEED := 1.7
-const RUN_SPEED := 4.6
-const TURN_SPEED := 12.0
-const TURN_TIME := 0.25
+const WALK_SPEED := SceneMath.WALK_SPEED
+const RUN_SPEED := SceneMath.RUN_SPEED
+const TURN_SPEED := SceneMath.TURN_SPEED
+const TURN_TIME := SceneMath.TURN_TIME
 ## How fast the feet follow a step of the ground, in metres per second.
 const STEP_SPEED := 4.0
 
@@ -40,10 +40,9 @@ static func walk(character: Node3D, points: Array[Vector3], speed: float) -> voi
 		(character.get_meta(&"walk") as Tween).kill()
 	var path: Array[Vector3] = [character.global_position]
 	path.append_array(points)
-	var length: float = 0.0
 	for i in range(1, path.size()):
 		path[i].y = path[0].y
-		length += path[i - 1].distance_to(path[i])
+	var length := SceneMath.get_length(path)
 	if length < 0.01:
 		return
 	set_acting(character, true)
@@ -54,21 +53,12 @@ static func walk(character: Node3D, points: Array[Vector3], speed: float) -> voi
 		character.stop_turning()
 	var tween := character.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	character.set_meta(&"walk", tween)
-	tween.tween_method(func(distance: float): step_to(character, get_point(path, distance)), 0.0, length, length / speed)
+	tween.tween_method(func(distance: float): step_to(character, SceneMath.get_point(path, distance)), 0.0, length, length / speed)
 	await tween.finished
 	if visual:
 		visual.play(CharacterVisual3D.IDLE)
 	keep_rotation(character)
 	set_acting(character, false)
-
-## The point of the path at this distance from its start.
-static func get_point(path: Array[Vector3], distance: float) -> Vector3:
-	for i in range(1, path.size()):
-		var length := path[i - 1].distance_to(path[i])
-		if distance < length:
-			return path[i - 1].lerp(path[i], distance / length)
-		distance -= length
-	return path.back()
 
 static func step_to(character: Node3D, point: Vector3) -> void:
 	var delta := character.get_physics_process_delta_time()

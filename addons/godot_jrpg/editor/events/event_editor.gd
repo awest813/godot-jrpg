@@ -10,6 +10,7 @@ signal attention_requested
 signal target_changed(target: Object)
 
 const TalkEditor := preload("res://addons/godot_jrpg/editor/talk/talk_editor.gd")
+const SceneView := preload("res://addons/godot_jrpg/editor/scenes/scene_view.gd")
 const COMMAND_SCRIPT := "res://addons/godot_jrpg/resources/events/commands/command.gd"
 
 var title_label: Label
@@ -26,6 +27,11 @@ var copy_button: Button
 var paste_button: Button
 var local_button: Button
 var body: HSplitContainer
+var scene_button: Button
+var commands_box: Control
+## The same commands in time, with a preview. It takes the place of the tree, which still knows what is chosen.
+var scene_view: SceneView
+var placer: Object
 
 ## The [MapEvent3D] or the [CommandList] being edited.
 var target: Object
@@ -57,6 +63,13 @@ func build() -> void:
 	copy_button = make_button(bar, "Copy (Ctrl+C)", "ActionCopy", _on_copy_pressed)
 	paste_button = make_button(bar, "Paste (Ctrl+V)", "ActionPaste", _on_paste_pressed)
 	delete_button = make_button(bar, "Delete (Delete)", "Remove", _on_delete_pressed)
+	scene_button = Button.new()
+	scene_button.text = "Scene"
+	scene_button.toggle_mode = true
+	scene_button.icon = get_theme_icon("Animation", "EditorIcons")
+	scene_button.tooltip_text = "Shows the commands in time, with a preview of the cameras and the characters."
+	scene_button.toggled.connect(func(_is_on: bool): refresh())
+	bar.add_child(scene_button)
 	title_label = Label.new()
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -71,11 +84,26 @@ func build() -> void:
 	tree = Tree.new()
 	tree.hide_root = true
 	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tree.size_flags_stretch_ratio = 1.6
 	tree.item_selected.connect(_on_item_selected)
 	tree.set_drag_forwarding(get_drag_row, can_drop_row, drop_row)
 	tree.gui_input.connect(_on_tree_gui_input)
-	body.add_child(tree)
+	# A split has two sides: the commands, and the one that is chosen.
+	var scenes_box := HBoxContainer.new()
+	scenes_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scenes_box.size_flags_stretch_ratio = 1.6
+	body.add_child(scenes_box)
+	commands_box = scenes_box
+	scenes_box.add_child(tree)
+	scene_view = SceneView.new()
+	scene_view.placer = placer
+	scene_view.size_flags_stretch_ratio = 3.0
+	scene_view.hide()
+	scene_view.picked.connect(select)
+	scene_view.opened.connect(_on_scene_opened)
+	scene_view.closed.connect(_on_scene_closed)
+	scene_view.insert_wanted.connect(_on_insert_wanted)
+	scene_view.order_changed.connect(_on_order_changed)
+	scenes_box.add_child(scene_view)
 	inspector = EditorInspector.new()
 	inspector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inspector.property_edited.connect(_on_property_edited)
@@ -117,7 +145,22 @@ func edit_command(command: Object) -> void:
 	inspector.visible = not is_talk
 	talk_editor.visible = is_talk
 	# Words need more room.
-	tree.size_flags_stretch_ratio = 0.7 if is_talk else 1.6
+	commands_box.size_flags_stretch_ratio = (1.4 if is_talk else 2.6) if is_scene() else 0.7 if is_talk else 1.6
+
+## Whether the commands are seen in time.
+func is_scene() -> bool:
+	return scene_button.button_pressed and target is Node3D
+
+func show_scene() -> void:
+	scene_button.disabled = not target is Node3D
+	tree.visible = not is_scene()
+	scene_view.visible = is_scene()
+	if is_scene():
+		var row := get_selected()
+		var place: Dictionary = row.place if row else get_root_place()
+		scene_view.edit(target, get_commands(place), row.get("command"), not is_foreign(), not is_same_place(place, get_root_place()))
+	else:
+		scene_view.forget()
 
 ## The name of a person in the conversations, if it is them who talk.
 func get_speaker() -> String:
@@ -163,9 +206,11 @@ func get_root_place() -> Dictionary:
 
 # --- Changes ---
 ## Sets the commands of some places in one step that can be undone.
-func change(title: String, changes: Array[Dictionary]) -> void:
+func change(title: String, changes: Array[Dictionary], markers: Array = []) -> void:
 	var undo_redo := EditorInterface.get_editor_undo_redo()
 	undo_redo.create_action(title, UndoRedo.MERGE_DISABLE, target)
+	for marker: Marker3D in markers:
+		scene_view.add_marker(undo_redo, marker, JRPGScenes.SHOTS)
 	for entry in changes:
 		var commands := Array(entry.commands, TYPE_OBJECT, &"Resource", load(COMMAND_SCRIPT))
 		var list := get_list(entry.place)
@@ -266,6 +311,7 @@ func refresh() -> void:
 		# It was undone, and could be freed.
 		edit_command(null)
 	update_buttons()
+	show_scene()
 
 func add_rows(parent: TreeItem, place: Dictionary) -> void:
 	var commands := get_commands(place)
@@ -413,11 +459,39 @@ func _on_history_changed() -> void:
 func _on_item_selected() -> void:
 	edit_command(get_selected().command if not is_foreign() else null)
 	update_buttons()
+	show_scene()
 
 func _on_property_edited(_property: String) -> void:
 	if target is Node:
 		EditorInterface.mark_scene_as_unsaved()
 	refresh()
+
+## The first branch of a command that has them.
+func _on_scene_opened(command: Resource) -> void:
+	var item := find_row(command)
+	if item and item.get_child_count():
+		item.get_first_child().select(0)
+
+func _on_scene_closed() -> void:
+	var item := tree.get_selected()
+	while item and item.get_metadata(0).index >= 0:
+		item = item.get_parent()
+	if item and item != tree.get_root():
+		item.get_parent().select(0)
+
+## After the chosen command, with the markers that they need, in one step.
+func _on_insert_wanted(commands: Array, markers: Array) -> void:
+	var point := get_insert_point()
+	var list := get_commands(point.place)
+	for i in commands.size():
+		list.insert(point.index + i, commands[i])
+	change("Add to the scene", [{place = point.place, commands = list}], markers)
+	select(commands[-1])
+
+func _on_order_changed(command: Resource, index: int) -> void:
+	if not is_foreign():
+		var row: Dictionary = find_row(command).get_metadata(0)
+		move(row.place, row.index, row.place, index)
 
 func _on_question_wanted() -> void:
 	var row := get_selected()

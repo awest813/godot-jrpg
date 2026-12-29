@@ -152,6 +152,27 @@ Select a person, and the panel **Event** has three tabs.
 - In a dialogue, `Maro: Get out! [#mood=angry]` uses another face of the speaker, and `[#animation=victory]` plays an
   animation of their character. For others than the party, the event has the name of the speaker or is the one running.
 
+## Scenes
+
+The button **Scene**, in the panel *Event*, shows the commands of an event in time, with a preview of what the player will see.
+
+![The opening of the demo as a scene](../assets/screenshots/editor_scene.png)
+
+- There is a row for the camera, for each character, for the words and for the sounds. Click a command to change it on the
+  right, and drag it to put it before or after others. Drag the right side of a shot, a wait or a fade to change its time.
+- Click or drag on the seconds to see any moment, or press play. Ctrl and the wheel make the rows wider or narrower.
+- **New shot**: fly in the 3D view to what the camera must show, and press it. The first shot is a cut, and to the next ones the
+  camera travels. **Retake** moves the chosen shot to what you see now.
+- **Walk**: choose who, and click on the ground for each corner. The walks and the shots are drawn on the map, and their
+  markers can be moved like anything else.
+- **With the next** makes two commands happen together: a camera that moves while someone walks. They have a white side.
+- **Ready-made** adds a small scene to change: two people who talk, someone who comes, a place, or a surprise.
+- Double click a question or an *If* to see one of its branches, and *Back* to leave it. A branch starts with everybody in their
+  place on the map, not where the commands before it left them.
+- The time of the words is a guess, because the player decides when to go on. Sounds are not played, and battles, shops
+  and menus take no time.
+- Deleting a shot leaves its marker in *Shots*, because another command could use it.
+
 ## Adding to the tools
 
 They are made from the classes of the project, so most things need no change here.

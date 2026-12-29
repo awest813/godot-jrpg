@@ -3,11 +3,6 @@
 class_name SceneCamera3D extends Node3D
 
 const PRIORITY := 30
-## Where a camera that looks at someone goes: in front of them, and a bit to the side.
-const SIDE_ANGLE := 28.0
-const MIN_DISTANCE := 1.4
-## The camera stays this far from a wall.
-const WALL_MARGIN := 0.25
 
 var camera: PhantomCamera3D
 var is_active: bool = false
@@ -64,36 +59,16 @@ func release(time: float = 0.6) -> void:
 func get_view_of(character: Node3D, distance: float = 3.0) -> Transform3D:
 	var visual := CharacterMover.get_visual(character)
 	var height := visual.height * visual.scale.y if visual else 1.0
-	var front := CharacterMover.get_body(character).global_basis.z
-	front.y = 0.0
-	var point := character.global_position + Vector3.UP * height * 0.7
-	return get_view(point, front.normalized().rotated(Vector3.UP, deg_to_rad(SIDE_ANGLE)) + Vector3.UP * 0.1, distance)
+	return SceneMath.get_view_of(get_space(), character.global_position, CharacterMover.get_body(character).global_basis.z, height, distance)
 
-## Two people who talk, seen from the side where the camera is now, or from the other one if a wall is in the
-## way. They are above the middle, because the box of the dialogue is below.
+## Two people who talk. See [method SceneMath.get_view_of_talk].
 func get_view_of_talk(one: Node3D, other: Node3D) -> Transform3D:
-	var way := other.global_position - one.global_position
-	way.y = 0.0
-	var point := (one.global_position + other.global_position) / 2.0 + Vector3.UP * 0.95
-	var side := way.normalized().cross(Vector3.UP)
 	var current := get_viewport().get_camera_3d()
-	if current and side.dot(current.global_position - point) < 0.0:
-		side = -side
-	# Not exactly from the side, so both faces are seen.
-	var back := -way.normalized() * 0.45
-	var distance := 2.9 + way.length() * 0.5
-	var view := get_view(point, side + back + Vector3.UP * 0.22, distance)
-	if view.origin.distance_to(point) < distance * 0.8:
-		var opposite := get_view(point, -side + back + Vector3.UP * 0.22, distance)
-		if opposite.origin.distance_to(point) > view.origin.distance_to(point):
-			return opposite
-	return view
+	return SceneMath.get_view_of_talk(get_space(), one.global_position, other.global_position, current.global_position if current else global_position)
 
 ## Looks at a point from a direction, in front of the first wall.
 func get_view(point: Vector3, direction: Vector3, distance: float) -> Transform3D:
-	direction = direction.normalized()
-	var query := PhysicsRayQueryParameters3D.create(point, point + direction * (distance + WALL_MARGIN), 1)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit:
-		distance = maxf(point.distance_to(hit.position) - WALL_MARGIN, MIN_DISTANCE)
-	return Transform3D(Basis.IDENTITY, point + direction * distance).looking_at(point)
+	return SceneMath.get_view(get_space(), point, direction, distance)
+
+func get_space() -> PhysicsDirectSpaceState3D:
+	return get_world_3d().direct_space_state

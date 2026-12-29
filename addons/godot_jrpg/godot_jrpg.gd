@@ -64,9 +64,10 @@ func _get_unsaved_status(for_scene: String) -> String:
 	return ""
 
 func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
-	return AFTER_GUI_INPUT_STOP if event_placer.handle_input(camera, event) or event_panel.drawer.handle_input(camera, event) else AFTER_GUI_INPUT_PASS
+	return AFTER_GUI_INPUT_STOP if event_placer.handle_input(camera, event) or event_panel.handle_input(camera, event) else AFTER_GUI_INPUT_PASS
 
 func _on_scene_changed(root: Node) -> void:
 	event_placer.cancel()
 	event_panel.drawer.stop()
+	event_panel.event_editor.scene_view.stop_drawing()
 	event_placer.visible = JRPGLibrary.is_a(root, &"Map3D")

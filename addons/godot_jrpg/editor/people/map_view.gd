@@ -2,6 +2,7 @@
 @tool
 extends Node3D
 
+const ScenePreview := preload("res://addons/godot_jrpg/editor/scenes/scene_preview.gd")
 const WIDTH := 0.09
 const HEIGHT := 0.06
 const ROUTE_COLOR := Color(0.35, 0.7, 1.0)
@@ -24,6 +25,8 @@ func _init() -> void:
 	material.no_depth_test = true
 	lines = MeshInstance3D.new()
 	lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The preview of the scenes must not show the guides.
+	lines.layers = ScenePreview.ORIGINAL_LAYER
 	add_child(lines)
 
 ## [param paths] have [code]points[/code] and a [code]color[/code]. [param texts] have a [code]text[/code], a
@@ -54,6 +57,7 @@ func make_label() -> Label3D:
 	label.font_size = 30
 	label.outline_size = 10
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.layers = ScenePreview.ORIGINAL_LAYER
 	add_child(label)
 	return label
 

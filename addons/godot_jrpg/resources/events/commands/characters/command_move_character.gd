@@ -5,8 +5,6 @@ class_name CommandMoveCharacter extends Command
 const EDITOR_MENU := "Characters/Walk"
 const EDITOR_TEXT := "{character} walks[ to {points}][, by {offset}]"
 const EDITOR_REQUIRED: PackedStringArray = ["character"]
-## They stop this far from another character, in metres.
-const CLOSE := 1.2
 
 ## "player", "this" for the event that is running, or the name of another event of the map.
 @export_custom(PROPERTY_HINT_ENUM_SUGGESTION, "player,this") var character: String = "player"
@@ -26,13 +24,7 @@ func execute(context: CommandContext) -> void:
 		if target:
 			path.append(target.global_position)
 			if point == points.back() and offset == Vector3.ZERO and (target is FieldPlayer3D or target is MapEvent3D):
-				stop_before(path, walker.global_position)
+				SceneMath.stop_before(path, walker.global_position)
 	if offset != Vector3.ZERO:
 		path.append((path.back() if path else walker.global_position) + offset)
 	await CharacterMover.walk(walker, path, CharacterMover.RUN_SPEED if runs else CharacterMover.WALK_SPEED)
-
-func stop_before(path: Array[Vector3], start: Vector3) -> void:
-	var from: Vector3 = path[-2] if path.size() > 1 else start
-	var way := path[-1] - from
-	way.y = 0.0
-	path[-1] = from + way.normalized() * maxf(way.length() - CLOSE, 0.0)

@@ -75,7 +75,7 @@ func test_an_event_walks_to_the_player_and_keeps_looking_there() -> void:
 	var event: MapEvent3D = map.get_node("Events/Child")
 	await run_event([make_walk("this", ["player"])])
 	var distance := flat(event.global_position).distance_to(flat(map.player.global_position))
-	check_near(distance, CommandMoveCharacter.CLOSE, "in front of the player", 0.05)
+	check_near(distance, SceneMath.CLOSE, "in front of the player", 0.05)
 	var way := (map.player.global_position - event.global_position).normalized()
 	check(event.visual.global_basis.z.normalized().dot(way) > 0.95, "and looks at the player")
 

@@ -30,6 +30,7 @@ func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	event_editor = EventEditor.new()
 	event_editor.name = "Commands"
+	event_editor.placer = drawer.placer
 	add_child(event_editor)
 	person_editor = PersonEditor.new()
 	person_editor.name = "Person"
@@ -86,6 +87,10 @@ func _on_job_given(commands: Array) -> void:
 	current_tab = 0
 	event_editor.append(commands)
 
+## Returns whether a click on the 3D view was used.
+func handle_input(camera: Camera3D, event: InputEvent) -> bool:
+	return drawer.handle_input(camera, event) or event_editor.scene_view.handle_input(camera, event)
+
 # --- On the map ---
 func remove_view() -> void:
 	if is_instance_valid(view):
@@ -96,7 +101,8 @@ func update_view() -> void:
 	if tabs_visible and not is_instance_valid(person):
 		refresh()
 		return
-	if not is_visible_in_tree() or not is_instance_valid(person) or not person.is_inside_tree():
+	var is_scene: bool = event_editor.scene_view != null and event_editor.scene_view.plan != null and event_editor.scene_view.is_visible_in_tree()
+	if not is_visible_in_tree() or not is_scene and (not is_instance_valid(person) or not person.is_inside_tree()):
 		remove_view()
 		return
 	var root := EditorInterface.get_edited_scene_root()
@@ -108,7 +114,9 @@ func update_view() -> void:
 	view.global_transform = Transform3D.IDENTITY
 	var paths: Array[Dictionary] = []
 	var texts: Array[Dictionary] = []
-	if get_current_tab_control() == day_editor:
+	if is_scene:
+		event_editor.scene_view.add_to_map(paths, texts)
+	elif get_current_tab_control() == day_editor:
 		add_day(paths, texts)
 	else:
 		add_movement(person.get("movement"), person.global_position, paths, texts)

@@ -813,6 +813,8 @@ Three commands act on a character: "Walk", "Turn" and "Play an animation". The c
 - **Poses:** With `stays`, the last pose of an animation stays, like someone who fell. The player gets up when the event ends.
 - **After the scene:** Characters are back in their place when the player returns to the map. For someone who moves for good, use two events that depend on a switch, like Tam in the demo's town.
 
+The button "Scene" of the event editor shows them in time, with a preview: see `editor/README.md`. The preview can't run the game, so what both need to know (where a camera goes, how fast people walk) is in `SceneMath`.
+
 "Check the project" finds names that are not on the map. The commands use `CharacterMover`, which can also be called from code.
 
 #### 14.7. People

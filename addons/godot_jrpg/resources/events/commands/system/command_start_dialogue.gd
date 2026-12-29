@@ -2,7 +2,6 @@ class_name CommandStartDialogue extends Command
 
 const EDITOR_MENU := "Talk/Start a dialogue"
 const EDITOR_TEXT := "Dialogue {dialogue}, from \"{title}\""
-const CAMERA_TIME := 0.7
 const EDITOR_REQUIRED: PackedStringArray = ["dialogue"]
 
 @export var dialogue: DialogueResource
@@ -21,7 +20,7 @@ static func create(_dialogue: DialogueResource, _title: String = "start") -> Com
 func execute(context: CommandContext) -> void:
 	var map := SceneFlow.get_active_scene() as Map3D
 	if shows_speakers and map and is_instance_valid(context.source) and context.source is Node3D:
-		map.scene_camera.show_view(map.scene_camera.get_view_of_talk(map.player, context.source), CAMERA_TIME)
+		map.scene_camera.show_view(map.scene_camera.get_view_of_talk(map.player, context.source), SceneMath.TALK_CAMERA_TIME)
 	await show_dialogue(dialogue, title)
 
 ## [param extra_states] are objects whose properties the dialogue can read and change.

@@ -29,6 +29,8 @@ panel **Event** at the bottom, and the button **Add event** above the 3D view of
 - **How an enemy thinks** is its *Controller > Brain*. `BrainTactics` is a list: attack, defend or use a skill, on whom
   (the weakest, the next to act...), when (its HP, the target's HP, from turn 3, every 4 turns) and how often. *Is Urgent*
   goes before the rest. A tactic that would do nothing, like healing who is well, is skipped.
+- **Moments**, beside the places of a battle, are what happens in the middle of it: a boss that talks at half of its HP, calls
+  for help, changes the music or uses a skill. *Simulate 200* has them too.
 - **Party orders** are what the player can tell the members to do alone, like *Heal first*. In their *Brain*, higher numbers of
   *Damage*, *Care* and *Support* make them prefer that. **Orders of the game** is the list to choose from, and the project
   setting *Godot Jrpg > Game > Orders* says which list the game uses.

@@ -36,7 +36,7 @@ func setup(players: Array[Player], enemies: Array[Enemy], enemy_settings: Array[
 	camera.setup(party_center.global_position, enemy_center.global_position)
 	camera.make_current()
 
-func add_view(battler: Battler, center: Marker3D, slot: Vector3, model_scale: float) -> void:
+func add_view(battler: Battler, center: Marker3D, slot: Vector3, model_scale: float) -> BattlerView3D:
 	var view := BattlerView3D.new()
 	add_child(view)
 	view.global_position = center.to_global(slot)
@@ -44,6 +44,38 @@ func add_view(battler: Battler, center: Marker3D, slot: Vector3, model_scale: fl
 	view.global_rotation.y = center.global_rotation.y + PI
 	view.setup(battler, battler.visual if battler.visual else fallback_visual, model_scale)
 	views[battler] = view
+	return view
+
+## Someone who comes in the middle of the battle. Returns when they are in their place.
+func add_enemy(enemy: Enemy, entry: EnemySettings) -> void:
+	var view := add_view(enemy, enemy_center, find_free_slot(entry.model_scale) + entry.offset, entry.model_scale)
+	camera.show_all()
+	if view.visual.has(CharacterVisual3D.ENTRANCE):
+		await view.wait(view.play_entrance())
+	else:
+		await view.arrive()
+
+## The nearest place to the middle of the enemies where nobody stands.
+func find_free_slot(model_scale: float) -> Vector3:
+	var taken := views.values().filter(func(view: BattlerView3D): return view.battler is Enemy and not view.is_down)
+	var slot := Vector3.ZERO
+	for i in 14:
+		@warning_ignore("integer_division")
+		var x := (i + 1) / 2 * (0.5 if i % 2 else -0.5)
+		slot = Vector3(x * spacing, 0.0, x * x * curve)
+		var point := enemy_center.to_global(slot)
+		if taken.all(func(view: BattlerView3D): return view.home.distance_to(point) > spacing * (view.visual.scale.x + model_scale) * 0.45):
+			break
+	return slot
+
+## Someone talks. The camera only moves when it is someone else.
+func show_speaker(battler: Battler, animation: StringName) -> void:
+	var view := get_view(battler)
+	if view == null:
+		return
+	camera.show_caster(view.global_position, battler is Enemy, view.get_height())
+	if view.visual.has(animation):
+		view.visual.play_once(animation, view.get_pose())
 
 func get_view(battler: Battler) -> BattlerView3D:
 	return views.get(battler)

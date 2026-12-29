@@ -11,30 +11,17 @@ extends Node
 const LIMIT := 30.0
 const MOVES: Array[String] = ["left", "right", "up", "down"]
 
+## Fights with the orders of the game, and lets someone fresh take the place of who is badly hurt.
 class PlayerBrain extends Brain:
-	const FAVORITES := {"Rowan": "Shield Bash", "Brandt": "Cleave", "Lyra": "Fire"}
+	const ORDERS := "res://addons/godot_jrpg/resources/battle/orders/%s.tres"
 
 	func get_action(request: BattleRequest) -> BattleAction:
-		var actions := request.get_legal_actions()
 		if request.actor.current_hp < request.actor.get_max_hp() * 0.4:
-			for action in actions:
+			for action in request.get_legal_actions():
 				if action is BattleActionSwap and action.member.current_hp > action.member.get_max_hp() * 0.6:
 					return action.with_targets(request.get_target_groups(action)[0])
-		for ally in request.allies:
-			if ally.is_alive() and ally.current_hp < ally.get_max_hp() * 0.4:
-				for action in actions:
-					if action.get_label() in ["Mend", "Tonic"]:
-						for group in request.get_target_groups(action):
-							if group[0] == ally:
-								return action.with_targets(group)
-		for action in actions:
-			if action is BattleActionSkill and action.skill.is_strong:
-				return action.with_targets(request.get_target_groups(action)[0])
-		for action in actions:
-			if action.get_label() == FAVORITES.get(request.actor.name):
-				return action.with_targets(request.get_target_groups(action)[0])
-		var attack := BattleActionAttack.new(request.actor)
-		return attack.with_targets(request.get_target_groups(attack)[0])
+		var order: PartyOrder = load(ORDERS % ("heal_first" if request.actor.name == "Lyra" else "fight_wisely"))
+		return order.brain.get_action(request)
 
 var director: Director
 var time: float = 0.0

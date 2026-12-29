@@ -115,7 +115,7 @@ func refresh() -> void:
 	var lines := get_lines()
 	line_button.visible = not is_question()
 	script_button.visible = not is_question()
-	question_button.visible = not is_question() and not JRPGLibrary.is_a(owner_object, &"PartyTalk")
+	question_button.visible = not is_question() and not JRPGLibrary.is_a(owner_object, &"PartyTalk") and not JRPGLibrary.is_a(owner_object, &"BattleMoment")
 	answer_button.visible = is_question()
 	is_filling = true
 	while rows.size() > lines.size():

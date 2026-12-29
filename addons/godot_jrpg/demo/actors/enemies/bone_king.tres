@@ -26,7 +26,8 @@ kind = 1
 skill = ExtResource("wrath")
 is_urgent = true
 own_hp_to = 0.5
-max_uses = 2
+max_uses = 1
+first_turn = 6
 every = 3
 
 [sub_resource type="Resource" id="tactic_0"]
@@ -80,7 +81,7 @@ base_value = 10
 script = ExtResource("10_kuf2p")
 display_name = "Attack"
 id = 2
-base_value = 24
+base_value = 27
 
 [sub_resource type="Resource" id="Resource_co4tw"]
 script = ExtResource("10_kuf2p")
@@ -118,7 +119,7 @@ base_value = 3
 [sub_resource type="Resource" id="Resource_xdse0"]
 script = ExtResource("10_kuf2p")
 display_name = "HP"
-base_value = 1300
+base_value = 1200
 
 [sub_resource type="Resource" id="Resource_v68yk"]
 script = ExtResource("10_kuf2p")
@@ -190,7 +191,7 @@ script = ExtResource("6_fcwf1")
 money = 300
 stats = SubResource("Resource_01jmo")
 controller = SubResource("Resource_0wgi8")
-current_hp = 1300
+current_hp = 1200
 traits = SubResource("Resource_llpnj")
 skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8"), ExtResource("wrath")])
 name = "The Bone King"

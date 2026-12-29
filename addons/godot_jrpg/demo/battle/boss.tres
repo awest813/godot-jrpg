@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" uid="uid://bgfk5jhub1mq" path="res://addons/godot_jrpg/demo/battle/stage_ruins.tscn" id="6_udwvo"]
 [ext_resource type="Resource" uid="uid://bctfgndsi5yq" path="res://addons/godot_jrpg/resources/audio/music/boss.tres" id="music"]
 [ext_resource type="Resource" uid="uid://btrshatterjrp" path="res://addons/godot_jrpg/resources/battle/transitions/shatter.tres" id="transition"]
+[ext_resource type="Script" uid="uid://bftrjivwn31y7" path="res://addons/godot_jrpg/resources/battle/moments/battle_moment.gd" id="moment"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Resource" uid="uid://ckingswrathab" path="res://addons/godot_jrpg/demo/skills/kings_wrath.tres" id="wrath"]
+[ext_resource type="Resource" uid="uid://br2l6wrxe0ne" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="skeleton"]
 
 [sub_resource type="Resource" id="Resource_xyrem"]
 script = ExtResource("1_65utl")
@@ -22,6 +26,39 @@ model_scale = 1.75
 script = ExtResource("1_65utl")
 enemy = ExtResource("4_uah55")
 
+[sub_resource type="Resource" id="alone_1"]
+script = ExtResource("line")
+speaker = "Bone King"
+text = "They sleep again. Then I will do it myself."
+
+[sub_resource type="Resource" id="rise_1"]
+script = ExtResource("line")
+speaker = "Bone King"
+text = "Enough! You will not walk past me. RISE!"
+animation = &"taunt"
+
+[sub_resource type="Resource" id="rise_2"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "He is calling them back. Stay close!"
+
+[sub_resource type="Resource" id="arrival"]
+script = ExtResource("1_65utl")
+enemy = ExtResource("skeleton")
+
+[sub_resource type="Resource" id="alone"]
+script = ExtResource("moment")
+enemy = ExtResource("3_jgn43")
+when = 3
+lines = Array[ExtResource("line")]([SubResource("alone_1")])
+
+[sub_resource type="Resource" id="rise"]
+script = ExtResource("moment")
+enemy = ExtResource("3_jgn43")
+lines = Array[ExtResource("line")]([SubResource("rise_1"), SubResource("rise_2")])
+arrivals = Array[ExtResource("1_65utl")]([SubResource("arrival")])
+skill = ExtResource("wrath")
+
 [resource]
 script = ExtResource("5_rgb34")
 can_escape = false
@@ -30,3 +67,4 @@ transition = ExtResource("transition")
 stage = ExtResource("6_udwvo")
 enemies = Array[ExtResource("1_65utl")]([SubResource("Resource_xyrem"), SubResource("Resource_iccm8"), SubResource("Resource_g8xqa")])
 music = ExtResource("music")
+moments = Array[ExtResource("moment")]([SubResource("rise"), SubResource("alone")])

@@ -41,6 +41,12 @@ var can_escape: bool = true
 ## Set it before [method run].
 var opening: Opening = Opening.NORMAL
 var failed_escapes: int = 0
+## What can still happen. See [BattleMoment].
+var moments: Array[BattleMoment] = []
+## The file that each enemy came from.
+var files: Dictionary[Enemy, Enemy] = {}
+## The moments of who has just fallen: what follows their words happens after the action.
+var last_words: Array[BattleEvent] = []
 ## Everyone who was in the battle, also the ones who left their place. They get all the XP.
 var fought: Array[Player] = []
 var has_swapped: bool = false
@@ -70,16 +76,21 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 	can_escape = settings.can_escape and rules.escape_chance_formula != null
 	players.assign(party.players)
 	fought.assign(party.players)
-	for enemy_settings in settings.enemies:
-		var enemy: Enemy = enemy_settings.enemy.create_runtime_copy()
-		enemy.fill_up()
-		for status in enemy.status:
-			status.roll_duration(rng)
-		enemies.append(enemy)
+	moments.assign(settings.moments.filter(func(moment: BattleMoment): return moment != null))
+	for entry in settings.enemies:
+		enemies.append(create_enemy(entry))
 	name_enemies()
 	battlers.append_array(players)
 	battlers.append_array(enemies)
 	scheduler = CTBScheduler.new(battlers, rules)
+
+func create_enemy(entry: EnemySettings) -> Enemy:
+	var enemy: Enemy = entry.enemy.create_runtime_copy()
+	enemy.fill_up()
+	for status in enemy.status:
+		status.roll_duration(rng)
+	files[enemy] = entry.enemy
+	return enemy
 
 ## Tells apart enemies with the same name: Ghost A, Ghost B.
 func name_enemies() -> void:
@@ -103,8 +114,9 @@ func run() -> Result:
 	elif opening == Opening.ENEMIES_FIRST:
 		scheduler.give_first_turns(battlers.filter(func(battler: Battler): return battler is Enemy))
 	add_event(BattleEvent.Type.BATTLE_STARTED).opening = opening
-	check_result()
 	await present()
+	await play_moments()
+	check_result()
 	while result == Result.NONE:
 		await take_turn()
 	finish()
@@ -135,9 +147,10 @@ func take_turn() -> void:
 		history.get_or_add(current_battler, []).append(action)
 	else:
 		add_event(BattleEvent.Type.TURN_SKIPPED, current_battler)
-	check_result()
 	# What follows happens when the actor is back in its place.
 	await present()
+	await play_moments()
+	check_result()
 
 	if result == Result.NONE and current_battler.is_alive():
 		regenerate(current_battler)
@@ -146,8 +159,59 @@ func take_turn() -> void:
 		for status in current_battler.end_turn():
 			add_event(BattleEvent.Type.STATUS_REMOVED, current_battler).status = status
 	scheduler.end_turn(rank)
-	check_result()
 	await present()
+	if result == Result.NONE:
+		await play_moments()
+		check_result()
+
+# --- Moments ---
+## What the [BattleMoment]s wait for may have happened. Nothing does once the party has lost.
+func play_moments() -> void:
+	while last_words:
+		var event := last_words.pop_front() as BattleEvent
+		await follow_moment(event.moment, event.battler)
+	for moment: BattleMoment in moments.duplicate():
+		var left := enemies.filter(func(enemy: Enemy): return enemy.is_alive())
+		if not has_party_left():
+			return
+		for enemy: Enemy in left:
+			if moment.is_about(enemy, files[enemy]) and moment.is_now(enemy, history.get(enemy, []).size(), left.size()):
+				moments.erase(moment)
+				add_event(BattleEvent.Type.MOMENT, enemy).moment = moment
+				await present()
+				await follow_moment(moment, enemy)
+				break
+
+func has_party_left() -> bool:
+	return players.any(func(player: Player): return player.is_alive())
+
+## What happens after the lines.
+func follow_moment(moment: BattleMoment, enemy: Enemy) -> void:
+	if not has_party_left():
+		return
+	for entry in moment.arrivals:
+		if entry and entry.enemy:
+			add_enemy(entry)
+	await present()
+	if moment.skill == null or not enemy.is_alive():
+		return
+	var action := BattleActionSkill.new(enemy, moment.skill)
+	var groups := make_request(enemy).get_target_groups(action)
+	if groups:
+		var targets: Array[Battler] = groups[rng.randi_range(0, groups.size() - 1)]
+		add_event(BattleEvent.Type.ACTION_STARTED, enemy).action = action.with_targets(targets)
+		perform(action)
+		await present()
+
+func add_enemy(entry: EnemySettings) -> void:
+	var enemy := create_enemy(entry)
+	var twins := enemies.filter(func(other: Enemy): return files[other].name == enemy.name).size()
+	if twins > 0:
+		enemy.name = "%s %s" % [enemy.name, String.chr("A".unicode_at(0) + twins)]
+	enemies.append(enemy)
+	battlers.append(enemy)
+	scheduler.refresh()
+	add_event(BattleEvent.Type.ARRIVED, enemy).entry = entry
 
 func perform(action: BattleAction) -> void:
 	var actor := action.actor
@@ -391,6 +455,12 @@ func damage(target: Battler, amount: int) -> void:
 
 func kill(battler: Battler, dead_status: Status = null) -> void:
 	battler.die(dead_status)
+	if battler is Enemy:
+		for moment: BattleMoment in moments.duplicate():
+			if moment.when == BattleMoment.When.FALLS and moment.is_about(battler, files[battler as Enemy]):
+				moments.erase(moment)
+				last_words.append(add_event(BattleEvent.Type.MOMENT, battler))
+				last_words.back().moment = moment
 	add_event(BattleEvent.Type.DIED, battler)
 
 ## A blow wakes up who sleeps. [param percentage] is the part of the HP that it took.

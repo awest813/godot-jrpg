@@ -5,6 +5,7 @@
 @tool
 extends HSplitContainer
 
+const MomentEditor := preload("res://addons/godot_jrpg/editor/database/moment_editor.gd")
 const FormationEditor := preload("res://addons/godot_jrpg/editor/database/formation_editor.gd")
 const SkillBoardEditor := preload("res://addons/godot_jrpg/editor/skill_board/skill_board_editor.gd")
 const PartyTalkEditor := preload("res://addons/godot_jrpg/editor/talk/party_talk_editor.gd")
@@ -47,6 +48,9 @@ var path_label: Label
 var message: Label
 var hint: Label
 var formation: FormationEditor
+var moments: MomentEditor
+## The parts of a battle.
+var battle_tabs: TabContainer
 ## It takes the place of the form of a [PartyTalkList].
 var party_talks: PartyTalkEditor
 ## And this one of a [SkillBoard].
@@ -156,7 +160,16 @@ func build() -> void:
 	form.add_child(inspector)
 	formation = FormationEditor.new()
 	formation.changed.connect(update_state)
-	form.add_child(formation)
+	battle_tabs = TabContainer.new()
+	battle_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	battle_tabs.size_flags_stretch_ratio = 1.6
+	form.add_child(battle_tabs)
+	battle_tabs.add_child(formation)
+	moments = MomentEditor.new()
+	moments.changed.connect(update_state)
+	battle_tabs.add_child(moments)
+	battle_tabs.set_tab_title(0, "Places")
+	battle_tabs.set_tab_title(1, "Moments")
 	party_talks = PartyTalkEditor.new()
 	party_talks.changed.connect(update_state)
 	form.add_child(party_talks)
@@ -265,7 +278,9 @@ func update_state() -> void:
 	duplicate_button.disabled = current == null
 	delete_button.disabled = current == null
 	battle_buttons.visible = not problem_tree.visible and JRPGLibrary.is_a(current, &"BattleSettings")
+	battle_tabs.visible = battle_buttons.visible
 	formation.edit(current if battle_buttons.visible else null)
+	moments.edit(current if battle_buttons.visible else null)
 	for i in paths.size():
 		var resource := get_resource(paths[i])
 		if resource:

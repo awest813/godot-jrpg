@@ -117,9 +117,11 @@ func show_melee(points: Array[Vector3], is_enemy: bool) -> void:
 	set_shot(middle + outer * distance * 0.98 - direction * distance * 0.22 + Vector3.UP * (1.5 + width * 0.3), middle + Vector3.UP * 0.4)
 
 ## The face of someone who prepares a great spell.
-func show_caster(point: Vector3, is_enemy: bool) -> void:
+## [param height] is of their body, in metres.
+func show_caster(point: Vector3, is_enemy: bool, height: float = 1.6) -> void:
 	var direction := -forward if is_enemy else forward
-	set_shot(point + direction * 3.4 + side * 1.3 + Vector3.UP * 0.9, point + Vector3.UP * 1.15)
+	var size := maxf(height / 1.6, 1.0)
+	set_shot(point + (direction * 3.4 + side * 1.3 + Vector3.UP * 0.9) * size, point + Vector3.UP * 1.15 * size)
 
 ## The party after winning, from the front.
 func show_victory(points: Array[Vector3]) -> void:

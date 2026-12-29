@@ -50,6 +50,8 @@ var last_button: Button
 var is_taking_over: bool = false
 ## Whether someone who can still act follows one.
 var has_orders: bool = false
+## Whether a [BattleMoment] shows its lines.
+var is_talking: bool = false
 ## The action being played. When someone strikes back, theirs.
 var current_action: BattleAction
 ## Everything that was played since the last pause. Its actors aren't in their places.
@@ -119,6 +121,10 @@ func play(events: Array[BattleEvent]) -> void:
 			stage.get_view(event.battler).aura.show_level(event.focus)
 		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]))
 	current_action = null
+	await finish_actions()
+
+## Everybody goes back to their place.
+func finish_actions() -> void:
 	var played := played_actions
 	played_actions = []
 	for action in played:
@@ -138,6 +144,16 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			messenger.hide()
 			party_panel.show()
 			await stage.finish_opening()
+		BattleEvent.Type.MOMENT:
+			await play_moment(event)
+		BattleEvent.Type.ARRIVED:
+			show_message(tr("%s joins the battle!") % battler_name)
+			if has_twin:
+				stage.add_enemy(event.battler, event.entry)
+				await wait(STAGGER)
+			else:
+				await stage.add_enemy(event.battler, event.entry)
+				await wait(0.5)
 		BattleEvent.Type.TURN_STARTED:
 			messenger.hide()
 			turn_list.show_order(event.battler, event.turn_order)
@@ -244,6 +260,28 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 				await show_message(tr("%s learned %s!") % [battler_name, tr(skill.display_name)], 1.5)
 		BattleEvent.Type.ITEM_FOUND:
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
+
+## The lines and the music. The battle goes on when the last line was read.
+func play_moment(event: BattleEvent) -> void:
+	if event.moment.music:
+		Audio.play_music(event.moment.music)
+	var dialogue := TalkLine.make_dialogue(event.moment.lines)
+	if dialogue == null:
+		return
+	await finish_actions()
+	messenger.hide()
+	party_panel.hide()
+	is_talking = true
+	show_take_over()
+	GameManager.change_game_state(GameManager.GameStates.DIALOGUE)
+	var balloon := DialogueManager.show_dialogue_balloon(dialogue, "start")
+	balloon.connect("line_shown", _on_line_shown.bind(event.battler))
+	await balloon.tree_exited
+	GameManager.get_back_to_last_game_state()
+	is_talking = false
+	show_take_over()
+	party_panel.show()
+	stage.camera.show_all()
 
 ## Names the enemies, if they aren't many.
 func get_opening_text(opening: int) -> String:
@@ -474,7 +512,7 @@ func take_over() -> bool:
 ## Tells how to stop someone who chooses alone.
 func show_take_over() -> void:
 	has_orders = players.any(func(player: Player): return player.order != null)
-	take_over_label.visible = has_orders and request == null
+	take_over_label.visible = has_orders and request == null and not is_talking
 	take_over_label.text = tr("You choose the next turn.") if is_taking_over else tr("Cancel: choose the next turn")
 
 # --- Targets ---
@@ -513,7 +551,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if UI.is_locked:
 		return
 	if request == null:
-		if has_orders and not is_taking_over and event.is_action_pressed("cancel"):
+		if has_orders and not is_taking_over and not is_talking and event.is_action_pressed("cancel"):
 			Audio.play_sfx(Audio.sounds.select)
 			get_viewport().set_input_as_handled()
 			is_taking_over = true
@@ -561,6 +599,15 @@ func _on_escape_pressed() -> void:
 
 func _on_menu_pressed(menu: Step) -> void:
 	answered.emit(menu)
+
+## Someone of the battle with that name, or the enemy that the moment is about.
+func _on_line_shown(line: DialogueLine, enemy: Battler) -> void:
+	var speaker := enemy
+	for battler: Battler in stage.views:
+		if battler.name == line.character:
+			speaker = battler
+	if line.character:
+		stage.show_speaker(speaker, line.get_tag_value("animation"))
 
 func _on_order_changed(member: Player) -> void:
 	if player_uis.has(member):

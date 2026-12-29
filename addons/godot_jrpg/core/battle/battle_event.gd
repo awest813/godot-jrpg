@@ -6,6 +6,8 @@ class_name BattleEvent extends RefCounted
 
 enum Type {
 	BATTLE_STARTED,
+	MOMENT, ## See [member moment]. The battler is the enemy it is about.
+	ARRIVED, ## An enemy joins the battle, as [member entry] says.
 	TURN_STARTED, ## [member turn_order] has the turns that follow, when the presenter shows them.
 	SWAPPED, ## The battler took the place of [member other], and it is its turn now.
 	TURN_SKIPPED, ## The battler can't act.
@@ -46,6 +48,8 @@ var action: BattleAction
 var status: Status
 var stat: Stat
 var stuff: Stuff
+var moment: BattleMoment
+var entry: EnemySettings
 var player_class: PlayerClass
 var skills: Array[Skill] = []
 ## A value of [enum BattleEngine.Result].

@@ -81,8 +81,7 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 
 	if result == BattleEngine.Result.VICTORY:
 		var defeated: Array[Enemy] = []
-		for entry in settings.enemies:
-			defeated.append(entry.enemy)
+		defeated.assign(battle.engine.files.values())
 		GameManager.quests.count_defeated(defeated)
 	begin_transition()
 	await Fade.fade_out(BATTLE_END_TIME).finished

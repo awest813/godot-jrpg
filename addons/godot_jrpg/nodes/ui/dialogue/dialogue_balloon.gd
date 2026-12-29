@@ -5,6 +5,9 @@
 ## animation of their character on the map. Holding cancel goes fast, and up shows what was said.
 class_name DialogueBalloon extends CanvasLayer
 
+## A new line is on the screen.
+signal line_shown(line: DialogueLine)
+
 ## How long cancel is held before the texts go fast, and how long each one stays then, in seconds.
 const HOLD_TIME := 0.4
 const FAST_LINE_TIME := 0.07
@@ -75,6 +78,7 @@ func show_line(_line: DialogueLine) -> void:
 	name_label.text = tr(line.character, "dialogue")
 	responses_box.hide()
 	show_speaker()
+	line_shown.emit(line)
 	dialogue_label.seconds_per_step = GameSettings.get_text_speed()
 	dialogue_label.dialogue_line = line
 	if line.text:
@@ -109,7 +113,8 @@ func find_member(member_name: String) -> Player:
 ## that is running.
 func find_body(member: Player) -> Node3D:
 	var map := SceneFlow.get_active_scene() as Map3D
-	if map == null:
+	# A battle takes the map away, and shows its own characters.
+	if map == null or not map.is_inside_tree():
 		return null
 	if member and map.stand_ins.has(member):
 		return map.stand_ins[member]

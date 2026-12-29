@@ -178,9 +178,9 @@ func turn_home() -> void:
 	var from := global_rotation.y
 	create_tween().tween_method(func(weight: float): global_rotation.y = lerp_angle(from, home_rotation, weight), 0.0, 1.0, ARRIVE_TIME * 0.6)
 
-func play_entrance() -> void:
-	if not is_down:
-		visual.play_once(CharacterVisual3D.ENTRANCE, get_pose(), 0.0)
+## Returns how long it takes, in seconds.
+func play_entrance() -> float:
+	return 0.0 if is_down else visual.play_once(CharacterVisual3D.ENTRANCE, get_pose(), 0.0)
 
 # --- Reactions ---
 func play_hit(strength: float = 1.0) -> void:

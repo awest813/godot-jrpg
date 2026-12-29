@@ -80,7 +80,6 @@ func edit(_settings: Resource) -> void:
 		selected = -1
 		is_dragging = false
 	settings = _settings
-	visible = settings != null
 	refresh()
 
 # --- Preview ---

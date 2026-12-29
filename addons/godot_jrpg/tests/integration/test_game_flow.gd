@@ -144,6 +144,33 @@ func test_changing_places_in_battle() -> void:
 	check(await wait_until(func(): return find_battle() == null, 20.0), "the battle ends")
 	check_eq(GameManager.party.players, order, "the party is as before")
 
+func test_a_moment_in_a_battle() -> void:
+	if not await start_game():
+		return
+	var settings := make_settings(1)
+	var moment := BattleMoment.new()
+	moment.when = BattleMoment.When.THERE
+	moment.lines = [TalkLine.create("Bone King", "Rise!"), TalkLine.create("Rowan", "More of them!", &"", &"victory")]
+	moment.arrivals = [settings.enemies[0]]
+	settings.moments = [moment]
+	var battle := await start_battle(settings)
+	var ui := get_ui(battle)
+	var find := func() -> Array[Node]: return get_tree().root.find_children("*", "DialogueBalloon", true, false)
+	check(await wait_until(func(): return not find.call().is_empty() and find.call()[0].line != null, 20.0), "someone talks")
+	check(ui.is_talking and not ui.party_panel.visible and ui.request == null, "the battle waits")
+	check_eq(GameManager.game_state, GameManager.GameStates.DIALOGUE, "talking")
+	while not find.call().is_empty():
+		press("ui_accept")
+		await get_tree().create_timer(0.02, true, false, true).timeout
+	check(await wait_until(func(): return ui.request != null, 20.0), "the battle goes on")
+	check_eq(GameManager.game_state, GameManager.GameStates.BATTLE, "in the battle again")
+	check(ui.party_panel.visible, "the party is on the screen")
+	check_eq(battle.engine.enemies.size(), 2, "help came")
+	check(battle.stage.get_view(battle.engine.enemies[1]) != null, "with a body")
+	var map := director.current_scene
+	play_battle(battle)
+	check(await wait_until(func(): return map.is_inside_tree(), 20.0), "the map returns")
+
 func test_orders_in_a_battle() -> void:
 	if not await start_game():
 		return

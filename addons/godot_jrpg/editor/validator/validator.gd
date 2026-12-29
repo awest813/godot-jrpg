@@ -191,6 +191,12 @@ func check_battle(settings: Resource) -> void:
 	for entry: Resource in enemies:
 		if entry == null or entry.get("enemy") == null:
 			add(Severity.ERROR, "The battle has an empty place in its enemies")
+	for moment: Resource in settings.get("moments"):
+		if moment == null:
+			add(Severity.WARNING, "There is an empty moment")
+		else:
+			for problem in JRPGMoments.get_problems(settings, moment):
+				add(Severity.WARNING, "%s: %s" % [JRPGMoments.describe_when(moment), problem])
 
 func check_battler(battler: Resource) -> void:
 	for property: String in ["stats", "controller", "traits"]:

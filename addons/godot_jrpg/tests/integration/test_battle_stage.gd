@@ -79,6 +79,20 @@ func test_changing_places() -> void:
 	check(stage.get_view(member).global_position.distance_to(place) < 0.01, "the other one stands in the same place")
 	check_near(stage.get_view(member).global_rotation.y, stage.get_view(players[0]).global_rotation.y, "and looks at the enemies", 0.001)
 
+func test_an_enemy_arrives_where_nobody_stands() -> void:
+	var entry := EnemySettings.new()
+	var enemy := make_enemy()
+	await stage.add_enemy(enemy, entry)
+	var view := stage.get_view(enemy)
+	for other in enemies:
+		check(stage.get_view(other).home.distance_to(view.home) > 1.2, "far from the others")
+	check(view.global_position.distance_to(view.home) < 0.01 and view.global_basis.z.z > 0.0, "in its place, looking at the party")
+	var place := stage.get_view(enemies[1]).home
+	await stage.get_view(enemies[1]).die()
+	enemy = make_enemy()
+	await stage.add_enemy(enemy, entry)
+	check(stage.get_view(enemy).home.distance_to(place) < 0.6, "the place of who fell")
+
 func test_a_model_without_the_animation_uses_a_common_one() -> void:
 	var view := stage.get_view(players[0])
 	await view.start_attack(stage.get_views([enemies[0], enemies[1]]), &"nothing_like_it")

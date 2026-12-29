@@ -16,6 +16,7 @@
   - [2.5. Surprises](#25-surprises)
   - [2.6. From the Map to the Battle](#26-from-the-map-to-the-battle)
   - [2.7. Focus and Strong Moves](#27-focus-and-strong-moves)
+  - [2.9. Moments: a Boss that Talks and Calls for Help](#29-moments-a-boss-that-talks-and-calls-for-help)
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
@@ -205,6 +206,17 @@ These stats are percentages, usually 0. Give them with the stats of an enemy, or
 - **Skill Reflection** is the chance to send a skill of the other side back to its user. It doesn't stop melee skills or items.
 - **`TraitAdditionalAttack`** gives more blows to the normal attack, and **`TraitElementOfAttack`** an element.
 - A damage trait with a *Multiplier* of 0 is an immunity. Otherwise a blow always takes 1 HP or more.
+
+### 2.9. Moments: a Boss that Talks and Calls for Help
+
+`BattleSettings.moments` has what happens in the middle of a battle. Each `BattleMoment` happens once, and the *Moments* tab of a battle in the Database writes them.
+
+- **When:** as soon as the enemy is there, after some of its turns, when its HP is low, when it is alone, or when it falls. An empty *Enemy* is any of them. Someone who can't act waits until they can.
+- **What:** lines, with the box, the faces and the gestures of any dialogue; other music; `arrivals`, enemies who join the battle; and a `skill` that the enemy does at once. It doesn't have to know it. All of them are optional, and happen in this order.
+- **Last words:** with *When it falls*, the enemy talks before it disappears. If someone arrives then, the battle goes on, so a boss can come back in another form.
+- **For code:** `BattleEngine.play_moments()` runs them between turns. The presenter gets the events `MOMENT` and `ARRIVED`, and simulations have the arrivals and the skills too. The victory gives the rewards of everybody who came.
+
+The Bone King of the demo talks when he is alone, and at half of his HP he calls a skeleton and gets stronger.
 
 ---
 
@@ -646,7 +658,7 @@ The great strength of this system is that it's context-agnostic:
 
 - **On the Map:** A "Teleport" object or an "NPC" can hold a `CommandList`. Upon interacting with them, the object's script passes its list to `EventRunner.run()`.
     
-- **In Battle:** Events inside a battle, like a boss that speaks at 50% HP, are not available yet.
+- **In Battle:** a battle has its own `BattleMoment`s, like a boss that speaks at 50% of its HP: see 2.9.
     
 
 ### 10.5. Examples of Implemented Commands

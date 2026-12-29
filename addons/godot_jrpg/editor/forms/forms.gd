@@ -27,6 +27,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	],
 	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes"]]],
 	&"PartyOrder": [["What the player reads", ["display_name", "description"]], ["What they do", ["brain"]]],
+	&"BattleMoment": [["When", ["enemy", "when", "hp", "turns"]], ["What happens", ["arrivals", "skill", "music"]]],
 	&"BattleSettings": [
 		["Who is there", ["enemies"]],
 		["How it looks and sounds", ["stage", "music", "transition"]],
@@ -84,6 +85,13 @@ const LABELS: Dictionary[String, String] = {
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
 ## What has a better place than the form.
 const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments"], &"BattleMoment": ["lines"]}
+## Properties that only matter with some values of another one: which one, and its values.
+const ONLY_WITH: Dictionary[StringName, Dictionary] = {&"BattleMoment": {
+	"hp": ["when", [JRPGMoments.When.HP]], "turns": ["when", [JRPGMoments.When.TURNS]], "skill": ["when", [
+			JRPGMoments.When.THERE, JRPGMoments.When.TURNS, JRPGMoments.When.HP, JRPGMoments.When.ALONE]],
+}}
+## Better words for the values of an enum.
+const CHOICES: Dictionary[StringName, Dictionary] = {&"BattleMoment": {"when": JRPGMoments.NAMES}}
 const ACRONYMS: PackedStringArray = ["Hp", "Mp", "Xp", "Vfx", "Ai", "Id", "Npc"]
 ## A scene has to be of this class to be used in the property.
 const SCENES: Dictionary[String, StringName] = {"visual": &"CharacterVisual3D", "stage": &"BattleStage3D"}
@@ -104,7 +112,17 @@ static func get_layout(object: Object) -> Array:
 	return []
 
 static func is_hidden(object: Object, property: String) -> bool:
-	return HIDDEN.has(property) or ELSEWHERE.get(JRPGLibrary.get_class_of(object), PackedStringArray()).has(property)
+	var type := JRPGLibrary.get_class_of(object)
+	if HIDDEN.has(property) or ELSEWHERE.get(type, PackedStringArray()).has(property):
+		return true
+	var only: Array = ONLY_WITH.get(type, {}).get(property, [])
+	# What is wrong has to be seen, to take it out.
+	return only.size() > 0 and not only[1].has(object.get(only[0])) and not object.get(property) is Resource
+
+## The values of an enum as Godot writes them in a hint, or empty to leave the ones of the code.
+static func get_choices(object: Object, property: String) -> String:
+	var names: Dictionary = CHOICES.get(JRPGLibrary.get_class_of(object), {}).get(property, {})
+	return ",".join(names.keys().map(func(value: int): return "%s:%d" % [names[value], value]))
 
 static func get_label(property: String) -> String:
 	return LABELS.get(property, to_sentence(property.capitalize()))

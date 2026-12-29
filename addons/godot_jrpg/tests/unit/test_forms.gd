@@ -73,3 +73,18 @@ func test_effects_and_traits_say_what_they_do() -> void:
 				check(part.get_string(1) in JRPGLibrary.create(type), "%s.%s exists" % [type, part.get_string(1)])
 	var fire: Skill = load("res://addons/godot_jrpg/demo/skills/fire.tres")
 	check(JRPGLibrary.describe(fire.effects.entries[0]).ends_with("Fire"), "the damage of a spell says its element")
+
+func test_only_what_matters_is_asked() -> void:
+	var moment := BattleMoment.new()
+	moment.when = BattleMoment.When.HP
+	check(not JRPGForms.is_hidden(moment, "hp") and JRPGForms.is_hidden(moment, "turns"), "its HP")
+	moment.when = BattleMoment.When.TURNS
+	check(JRPGForms.is_hidden(moment, "hp") and not JRPGForms.is_hidden(moment, "turns"), "its turns")
+	moment.when = BattleMoment.When.FALLS
+	check(JRPGForms.is_hidden(moment, "skill"), "who fell can't use a skill")
+	moment.skill = Skill.new()
+	check(not JRPGForms.is_hidden(moment, "skill"), "but a wrong one is shown")
+	var choices := JRPGForms.get_choices(moment, "when").split(",")
+	check_eq(choices.size(), BattleMoment.When.size(), "every value has words")
+	check_eq(choices[2], "When its HP is low:2", "with its number")
+	check_eq(JRPGForms.get_choices(moment, "hp"), "", "and nothing for the others")

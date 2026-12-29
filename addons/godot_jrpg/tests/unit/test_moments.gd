@@ -127,7 +127,7 @@ func test_the_editor_describes_them() -> void:
 	moment.arrivals = [make_entry("Guard"), make_entry("Mage")] as Array[EnemySettings]
 	moment.skill = WRATH
 	check_eq(JRPGMoments.describe_when(moment), "King has 50% of its HP", "when")
-	check_eq(JRPGMoments.describe_what(moment), "\"Rise!\", Guard and Mage arrive, King's Wrath", "what")
+	check_eq(JRPGMoments.describe_what(moment), "Guard and Mage arrive, King's Wrath, \"Rise!\"", "what")
 	check(JRPGMoments.get_problems(settings, moment).is_empty(), "nothing is wrong")
 	moment.enemy = make_enemy()
 	moment.when = BattleMoment.When.FALLS

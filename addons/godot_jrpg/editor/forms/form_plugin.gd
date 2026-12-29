@@ -13,6 +13,8 @@ const AmountsProperty := preload("res://addons/godot_jrpg/editor/forms/amounts_p
 
 ## What the layout already put in the form that is being made.
 var placed: Dictionary[String, bool] = {}
+## The properties of the groups that have nothing left to show, because all of it is placed or hidden.
+var in_empty_group: Dictionary[String, bool] = {}
 ## Godot asks the plugins for its own editors too.
 var is_asking: bool = false
 
@@ -30,25 +32,46 @@ func _parse_begin(object: Object) -> void:
 	for part: Array in JRPGForms.get_layout(object):
 		var editors: Dictionary[String, EditorProperty] = {}
 		for property: String in part[1]:
-			var editor := make_any_editor(object, entries[property]) if entries.has(property) else null
+			var editor := make_any_editor(object, entries[property]) if entries.has(property) and not JRPGForms.is_hidden(object, property) else null
 			if editor:
 				editors[property] = editor
 				placed[property] = true
 		parts.append({title = part[0], editors = editors})
+	find_empty_groups(object)
 	for part in parts:
 		if part.editors:
 			add_custom_control(Tools.make_title(null, part.title))
 		for property: String in part.editors:
 			add_property_editor(property, part.editors[property], false, JRPGForms.get_label(property))
 
+func find_empty_groups(object: Object) -> void:
+	in_empty_group.clear()
+	var group: Array[String] = []
+	var is_empty := false
+	for entry in object.get_property_list():
+		if entry.usage & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_CATEGORY):
+			if is_empty:
+				for property in group:
+					in_empty_group[property] = true
+			group.clear()
+			is_empty = entry.usage & PROPERTY_USAGE_GROUP and entry.name != ""
+		elif entry.usage & PROPERTY_USAGE_EDITOR:
+			group.append(entry.name)
+			is_empty = is_empty and (placed.has(entry.name) or JRPGForms.is_hidden(object, entry.name))
+	if is_empty:
+		for property in group:
+			in_empty_group[property] = true
+
 func _parse_property(object: Object, type: Variant.Type, name: String, hint_type: PropertyHint, hint_string: String, usage_flags: int, _wide: bool) -> bool:
 	if is_asking:
 		return false
 	if JRPGForms.is_hidden(object, name):
-		if name == JRPGForms.HIDDEN[0]:
+		if name == JRPGForms.HIDDEN[0] or in_empty_group.has(name):
 			add_custom_control(SectionHider.new())
 		return true
 	if placed.has(name):
+		if in_empty_group.has(name):
+			add_custom_control(SectionHider.new())
 		return true
 	var made := make_any_editor(object, {name = name, type = type, hint = hint_type, hint_string = hint_string, usage = usage_flags})
 	if made:
@@ -59,7 +82,9 @@ func make_any_editor(object: Object, entry: Dictionary) -> EditorProperty:
 	var editor := make_editor(object, entry)
 	if editor == null:
 		is_asking = true
-		editor = EditorInspector.instantiate_property_editor(object, entry.type, entry.name, entry.hint, entry.hint_string, entry.usage)
+		var choices := JRPGForms.get_choices(object, entry.name)
+		editor = EditorInspector.instantiate_property_editor(object, entry.type, entry.name, entry.hint, choices if choices else entry.hint_string,
+				entry.usage)
 		is_asking = false
 	if editor:
 		if entry.hint == PROPERTY_HINT_MULTILINE_TEXT:

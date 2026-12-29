@@ -47,18 +47,19 @@ static func describe_when(moment: Resource) -> String:
 
 static func describe_what(moment: Resource) -> String:
 	var parts: PackedStringArray = []
-	for line: Resource in moment.get("lines"):
-		if line and line.get("text"):
-			parts.append("\"%s\"" % (line.get("text") as String).replace("\n", " ").left(40))
-			break
-	if moment.get("music"):
-		parts.append("other music")
 	var names := (moment.get("arrivals") as Array).filter(func(entry: Resource): return entry and entry.get("enemy")) \
 			.map(func(entry: Resource): return JRPGLibrary.get_title(entry.get("enemy")))
 	if names:
 		parts.append("%s arrives" % names[0] if names.size() == 1 else "%s arrive" % " and ".join([", ".join(names.slice(0, -1)), names[-1]]))
 	if moment.get("skill"):
 		parts.append(JRPGLibrary.get_title(moment.get("skill")))
+	if moment.get("music"):
+		parts.append("other music")
+	# The words are the longest part, so they go last.
+	for line: Resource in moment.get("lines"):
+		if line and line.get("text"):
+			parts.append("\"%s\"" % (line.get("text") as String).replace("\n", " ").left(40))
+			break
 	return ", ".join(parts) if parts else "Nothing happens yet"
 
 static func get_problems(settings: Resource, moment: Resource) -> PackedStringArray:

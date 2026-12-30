@@ -19,7 +19,7 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
    is in a bad spot. *Spawn Point*, in the inspector, chooses another place.
 5. Database > **Enemies** > **New enemy**, choose how it looks, and then change its *Stats*.
 6. Database > **Battles** > **New battle**, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate**
-   says how hard it is for a party that only attacks and for one that plays well, at that level and near it. The page
+   says how hard it is for a party that only attacks, for one that plays well and for one that is fully charged, at that level and near it. The page
    **Balance** has all of them.
 7. On the second map, **Add event > Enemy > your battle**. Turn off *Comes Back* for a boss.
 8. **Check the project** (Database > Home), and press F5.
@@ -69,7 +69,8 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
   ![The page Balance](../assets/screenshots/editor_balance.png)
 
 - **How hard**, the last tab of a battle, has the details. *Simulate* tries it two levels below and above too, and says who does the
-  most harm. The party has the equipment it starts with. *Easy* is right for the
+  most harm. *Fully charged* starts with the charge of everybody full and with every team attack that the party could learn:
+  it warns you when that ends the battle in one turn, and says with what. The party has the equipment it starts with. *Easy* is right for the
   battles on the way, *Fair* for the ones that guard something, and *Hard* for a boss. After a defeat the player can try the
   same battle again, with the party as it was: *Can be tried again* turns that off. How different two equal blows can be is
   the *Damage Spread* of the rules.

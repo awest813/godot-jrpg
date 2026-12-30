@@ -11,6 +11,7 @@ const ABOUT: PackedStringArray = ["The level of the party, and how it plays.", "
 
 ## The height of a line of the table.
 const LINE := 23.0
+const WON_WIDTH := 62.0
 
 var runner: Runner
 var settings: Resource
@@ -46,13 +47,16 @@ func _ready() -> void:
 		table.set_column_title_tooltip_text(i, ABOUT[i])
 		table.set_column_title_alignment(i, HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
 	table.set_column_expand(0, false)
-	table.set_column_custom_minimum_width(0, int(150 * scale))
+	# "100%" is longer than the title.
+	table.set_column_custom_minimum_width(1, int(WON_WIDTH * scale))
+	table.set_column_custom_minimum_width(0, int(130 * scale))
 	add_child(table)
 	advice = Label.new()
 	advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(advice)
 	note = Tools.make_note(self, "Each line is 100 battles of the starting party, raised to that level, with the things it starts with. "
-			+ "It chooses alone and uses no items, so a person does a bit better.")
+			+ "It chooses alone and uses no items, so a person does a bit better. "
+			+ "Fully charged is how it goes for who saved the charge of everybody, and knows every team attack of the game.")
 	runner.changed.connect(refresh)
 
 func edit(_settings: Resource) -> void:
@@ -121,4 +125,4 @@ func fill_table(result: Dictionary) -> void:
 		if int(row.level) != int(result.level):
 			for i in COLUMNS.size():
 				item.set_custom_color(i, get_theme_color("disabled_font_color", "Editor"))
-	table.custom_minimum_size.y = (LINE * lines + 40.0) * EditorInterface.get_editor_scale()
+	table.custom_minimum_size.y = (LINE * lines + 52.0) * EditorInterface.get_editor_scale()

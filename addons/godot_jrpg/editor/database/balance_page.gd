@@ -5,12 +5,15 @@ extends MarginContainer
 const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const Runner := preload("res://addons/godot_jrpg/editor/database/balance_runner.gd")
 
-enum Column {NAME, LEVEL, VERDICT, ATTACKING, PLAYING_WELL, TURNS, HP, XP}
+enum Column {NAME, LEVEL, VERDICT, ATTACKING, PLAYING_WELL, TURNS, CHARGED, HP, XP}
 
-const TITLES: PackedStringArray = ["Battle", "Level", "How hard", "Only attacking", "Playing well", "Turns", "HP left", "For a level"]
+const TITLES: PackedStringArray = ["Battle", "Level", "How hard", "Attacking", "Playing well", "Turns", "Charged", "HP left", "For a level"]
 const ABOUT: PackedStringArray = ["", "The level that the party will probably have there. Click it to change it.", "At that level.",
 		"How many battles a party wins that only attacks.", "And one that uses what it knows.", "When it plays well.",
+		"The turns it takes when everybody's charge is full and they know every team attack.",
 		"After the worst tenth of the victories, when it plays well.", "How many battles like this one give a level."]
+
+const NAME_WIDTH := 110.0
 
 var database: Control
 var runner: Runner
@@ -61,6 +64,7 @@ func _ready() -> void:
 	table.select_mode = Tree.SELECT_ROW
 	table.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	table.set_column_expand_ratio(Column.NAME, 3)
+	table.set_column_custom_minimum_width(Column.NAME, int(NAME_WIDTH * scale))
 	for i in TITLES.size():
 		table.set_column_title(i, TITLES[i])
 		table.set_column_title_tooltip_text(i, ABOUT[i])
@@ -136,10 +140,16 @@ func fill_row(item: TreeItem, path: String, times: Dictionary) -> String:
 		return ""
 	var rows := JRPGBalance.get_rows(result)
 	show_verdict(item, JRPGBalance.VERDICTS[verdict].title, JRPGBalance.VERDICTS[verdict].color, JRPGBalance.VERDICTS[verdict].about)
-	item.set_text(Column.ATTACKING, "%d%%" % JRPGBalance.get_win_rate(rows[0]))
-	item.set_text(Column.PLAYING_WELL, "%d%%" % JRPGBalance.get_win_rate(rows[1]))
-	item.set_text(Column.TURNS, str(roundi(rows[1].turns)))
-	item.set_text(Column.HP, "%d%%" % roundi(rows[1].worst_hp * 100.0) if rows[1].wins else "-")
+	item.set_text(Column.ATTACKING, "%d%%" % JRPGBalance.get_win_rate(rows[JRPGBalance.Style.ATTACKING]))
+	item.set_text(Column.PLAYING_WELL, "%d%%" % JRPGBalance.get_win_rate(rows[JRPGBalance.Style.PLAYING_WELL]))
+	item.set_text(Column.TURNS, str(roundi(rows[JRPGBalance.Style.PLAYING_WELL].turns)))
+	item.set_text(Column.HP, "%d%%" % roundi(rows[JRPGBalance.Style.PLAYING_WELL].worst_hp * 100.0) if rows[JRPGBalance.Style.PLAYING_WELL].wins else "-")
+	var charged: Dictionary = rows[JRPGBalance.Style.CHARGED]
+	var turns := roundi(charged.turns)
+	item.set_text(Column.CHARGED, "%d turn%s" % [turns, "" if turns == 1 else "s"])
+	if JRPGBalance.is_quick(result) and verdict != "easy":
+		item.set_custom_color(Column.CHARGED, get_theme_color("warning_color", "Editor"))
+		item.set_tooltip_text(Column.CHARGED, "It is over in one turn, mostly with %s." % charged.finisher)
 	var battles := JRPGBalance.get_battles_for_level(result)
 	item.set_text(Column.XP, str(battles) if battles else "-")
 	if not waiting.has(path):

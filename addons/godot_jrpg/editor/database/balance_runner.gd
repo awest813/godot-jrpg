@@ -36,7 +36,7 @@ func _exit_tree() -> void:
 func is_running() -> bool:
 	return process > 0
 
-func start(requests: Array, is_wide: bool) -> void:
+func start(requests: Array, is_wide: bool, team_skills: PackedStringArray) -> void:
 	if is_running() or requests.is_empty():
 		return
 	asked = requests
@@ -44,7 +44,7 @@ func start(requests: Array, is_wide: bool) -> void:
 	done = 0
 	waited = 0.0
 	started = int(Time.get_unix_time_from_system())
-	process = JRPGBalance.start(requests, is_wide)
+	process = JRPGBalance.start(requests, is_wide, team_skills)
 	problem = "" if is_running() else "The game couldn't be started."
 	if is_running():
 		timer.start()

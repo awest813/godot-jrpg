@@ -1071,7 +1071,8 @@ func try_battles(battles: PackedStringArray, is_wide: bool) -> void:
 	for path in battles:
 		if JRPGBalance.get_problem(get_resource(path)) == "":
 			requests.append({path = path, level = get_resource(path).get("expected_level")})
-	runner.start(requests, is_wide)
+	var team_skills := classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], &"TeamSkill"))
+	runner.start(requests, is_wide, PackedStringArray(team_skills))
 
 func set_expected_level(battle: Resource, level: int) -> void:
 	if battle == null or battle.get("expected_level") == level:

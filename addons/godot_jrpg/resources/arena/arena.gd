@@ -36,7 +36,7 @@ func enter(rank: ArenaRank, party: Party) -> bool:
 	party.remove_money(rank.fee)
 	return true
 
-## Between two battles. Whoever fell gets up with it too.
+## Between two battles. The fallen already got up with 1 HP, unless [member BattleRules.fallen_recover] is off: then they stay down.
 func rest(rank: ArenaRank, party: Party) -> void:
 	for player in party.get_members():
 		if player.is_alive():

@@ -9,6 +9,7 @@ class_name TitleMenu extends Control
 
 @export var settings_scene: PackedScene
 @export var load_scene: PackedScene
+@export var difficulty_scene: PackedScene
 @export var first_map: PackedScene
 
 var menu: Node
@@ -42,7 +43,16 @@ func handle_back() -> bool:
 	return true
 
 func _on_new_game_button_pressed():
+	if difficulty_scene == null or DifficultyList.get_for_game().get_options().size() < 2:
+		start_game(DifficultyList.get_for_game().get_default())
+		return
+	menu = difficulty_scene.instantiate()
+	menu.chosen.connect(start_game)
+	get_tree().root.add_child(menu)
+
+func start_game(difficulty: Difficulty) -> void:
 	GameManager.start_new_game()
+	GameManager.difficulty = difficulty
 	SceneFlow.change_scene(ProjectOptions.get_resource(ProjectOptions.FIRST_MAP, first_map) as PackedScene, 4.0)
 
 func _on_load_game_button_pressed():

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Difficulty" format=3 uid="uid://bdiffeasyab"]
+
+[ext_resource type="Script" uid="uid://dlo4bmoqw1ex2" path="res://addons/godot_jrpg/resources/battle/difficulty/difficulty.gd" id="difficulty"]
+[ext_resource type="Resource" uid="uid://cci5bhhtnli2d" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/hp.tres" id="hp"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://cs3byvuqjoqbc" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_damage_dealt.gd" id="trait_damage_dealt"]
+[ext_resource type="Script" uid="uid://lg7nrp7c2odj" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_effect_damage_dealt.gd" id="trait_effect_damage_dealt"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="enemies_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("hp")
+multiplier = 0.8
+
+[sub_resource type="Resource" id="enemies_t1"]
+script = ExtResource("trait_damage_dealt")
+multiplier = 0.7
+
+[sub_resource type="Resource" id="enemies_t2"]
+script = ExtResource("trait_effect_damage_dealt")
+multiplier = 0.7
+
+[sub_resource type="Resource" id="enemies"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("enemies_t0"), SubResource("enemies_t1"), SubResource("enemies_t2")])
+
+[resource]
+script = ExtResource("difficulty")
+display_name = "Easy"
+description = "For the story. The enemies are weaker, and you learn faster."
+enemy_traits = SubResource("enemies")
+xp_rate = 1.25

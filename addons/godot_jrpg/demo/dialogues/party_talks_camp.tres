@@ -4,6 +4,10 @@
 [ext_resource type="Script" uid="uid://b8e5eo2itbdup" path="res://addons/godot_jrpg/resources/dialogue/party_talk.gd" id="talk"]
 [ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
 [ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="switch"]
+[ext_resource type="Resource" uid="uid://bbondlyraab" path="res://addons/godot_jrpg/demo/bonds/lyra.tres" id="lyra"]
+[ext_resource type="Script" uid="uid://bdsvghpu5v6s" path="res://addons/godot_jrpg/resources/events/conditions/condition_bond.gd" id="condition_bond"]
+[ext_resource type="Resource" uid="uid://bbondbrandt" path="res://addons/godot_jrpg/demo/bonds/brandt.tres" id="brandt"]
+[ext_resource type="Resource" uid="uid://bbondwrenab" path="res://addons/godot_jrpg/demo/bonds/wren.tres" id="wren"]
 
 [sub_resource type="Resource" id="king"]
 script = ExtResource("switch")
@@ -89,6 +93,95 @@ script = ExtResource("talk")
 condition = SubResource("before")
 lines = Array[ExtResource("line")]([SubResource("l9"), SubResource("l10"), SubResource("l11")])
 
+[sub_resource type="Resource" id="love_lyra_if"]
+script = ExtResource("condition_bond")
+bond = ExtResource("lyra")
+level = 0
+needs_romance = true
+
+[sub_resource type="Resource" id="love_lyra_0"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "So. Which of you is going to tell us?"
+
+[sub_resource type="Resource" id="love_lyra_1"]
+script = ExtResource("line")
+speaker = "Rowan"
+text = "Tell you what?"
+emote = &"worry"
+
+[sub_resource type="Resource" id="love_lyra_2"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "You gave her the warm side of the fire, lad. The whole road knows."
+emote = &"song"
+
+[sub_resource type="Resource" id="love_lyra"]
+script = ExtResource("talk")
+condition = SubResource("love_lyra_if")
+lines = Array[ExtResource("line")]([SubResource("love_lyra_0"), SubResource("love_lyra_1"), SubResource("love_lyra_2")])
+
+[sub_resource type="Resource" id="love_brandt_if"]
+script = ExtResource("condition_bond")
+bond = ExtResource("brandt")
+level = 0
+needs_romance = true
+
+[sub_resource type="Resource" id="love_brandt_0"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "Brandt is humming."
+emote = &"surprise"
+
+[sub_resource type="Resource" id="love_brandt_1"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "I'm not."
+
+[sub_resource type="Resource" id="love_brandt_2"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "He's been humming since the roof thing. It's nice. Don't stop."
+emote = &"song"
+
+[sub_resource type="Resource" id="love_brandt"]
+script = ExtResource("talk")
+condition = SubResource("love_brandt_if")
+lines = Array[ExtResource("line")]([SubResource("love_brandt_0"), SubResource("love_brandt_1"), SubResource("love_brandt_2")])
+
+[sub_resource type="Resource" id="love_wren_if"]
+script = ExtResource("condition_bond")
+bond = ExtResource("wren")
+level = 0
+needs_romance = true
+
+[sub_resource type="Resource" id="love_wren_0"]
+script = ExtResource("line")
+speaker = "Brandt"
+text = "Lass, you left your pack by his."
+
+[sub_resource type="Resource" id="love_wren_1"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "So I did."
+
+[sub_resource type="Resource" id="love_wren_2"]
+script = ExtResource("line")
+speaker = "Lyra"
+text = "The one with ALL your things? The one you never put down?"
+emote = &"surprise"
+
+[sub_resource type="Resource" id="love_wren_3"]
+script = ExtResource("line")
+speaker = "Wren"
+text = "Eat your stew."
+emote = &"love"
+
+[sub_resource type="Resource" id="love_wren"]
+script = ExtResource("talk")
+condition = SubResource("love_wren_if")
+lines = Array[ExtResource("line")]([SubResource("love_wren_0"), SubResource("love_wren_1"), SubResource("love_wren_2"), SubResource("love_wren_3")])
+
 [resource]
 script = ExtResource("list")
-talks = Array[ExtResource("talk")]([SubResource("t0"), SubResource("t1"), SubResource("t2"), SubResource("t3")])
+talks = Array[ExtResource("talk")]([SubResource("t0"), SubResource("t1"), SubResource("t2"), SubResource("t3"), SubResource("love_lyra"), SubResource("love_brandt"), SubResource("love_wren")])

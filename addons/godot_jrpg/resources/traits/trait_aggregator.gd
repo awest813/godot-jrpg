@@ -61,6 +61,7 @@ func get_sources():
 				sources.append(panel.traits)
 	if battler.traits:
 		sources.append(battler.traits)
+	sources.append_array(battler.added_traits)
 	for s in battler.status:
 		if s.traits:
 			sources.append(s.traits)

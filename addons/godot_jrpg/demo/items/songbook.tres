@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bitsongbook"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="item"]
+[ext_resource type="Texture2D" uid="uid://c4ou3cscg17l5" path="res://addons/godot_jrpg/demo/items/icons/songbook.png" id="icon"]
+[resource]
+script = ExtResource("item")
+display_name = "Songbook"
+description = "Road songs, with the rude verses crossed out. You can still read them."
+icon = ExtResource("icon")
+price = 45

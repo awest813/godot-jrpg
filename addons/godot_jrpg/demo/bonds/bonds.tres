@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BondBook" format=3 uid="uid://bbondbookab"]
+
+[ext_resource type="Script" uid="uid://brrdb8n4ghrd6" path="res://addons/godot_jrpg/resources/bonds/bond_book.gd" id="bond_book"]
+[ext_resource type="Resource" uid="uid://byewxc2a420b" path="res://addons/godot_jrpg/demo/actors/knight.tres" id="knight"]
+[ext_resource type="Resource" uid="uid://bbondlyraab" path="res://addons/godot_jrpg/demo/bonds/lyra.tres" id="lyra"]
+[ext_resource type="Resource" uid="uid://bbondbrandt" path="res://addons/godot_jrpg/demo/bonds/brandt.tres" id="brandt"]
+[ext_resource type="Resource" uid="uid://bbondwrenab" path="res://addons/godot_jrpg/demo/bonds/wren.tres" id="wren"]
+[ext_resource type="Resource" uid="uid://bbondneighb" path="res://addons/godot_jrpg/demo/bonds/neighbour.tres" id="neighbour"]
+[ext_resource type="Script" uid="uid://dw8quy1uevf8p" path="res://addons/godot_jrpg/resources/bonds/bond.gd" id="bond"]
+[resource]
+script = ExtResource("bond_book")
+hero = ExtResource("knight")
+bonds = Array[ExtResource("bond")]([ExtResource("lyra"), ExtResource("brandt"), ExtResource("wren"), ExtResource("neighbour")])

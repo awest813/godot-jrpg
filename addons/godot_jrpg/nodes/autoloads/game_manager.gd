@@ -7,8 +7,8 @@ var last_game_state: GameStates = GameStates.INTRO
 enum Languages {EN,PT,ES}
 @export var language: Languages = Languages.PT
 
-enum Difficulties {HARD, NIGHTMARE, HELL}
-@export var difficulty: Difficulties = Difficulties.HARD
+## How hard this game is, or null. The player chooses it at the start. See [DifficultyList].
+var difficulty: Difficulty
 
 ## The party being played. The one set in the editor is the starting party: it is copied when a game
 ## starts, so it never changes.
@@ -28,9 +28,12 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var world_map: WorldMap
 ## What the player can read about the enemies. See [ProjectOptions].
 @export var monster_book: MonsterBook
+## Who the hero can get closer to. See [ProjectOptions].
+@export var bond_book: BondBook
 
 var quests := QuestLog.new()
 var monsters := MonsterLog.new()
+var bonds := BondLog.new()
 ## Always the same object, so nodes can listen to it.
 var clock := GameClock.new()
 var steps_walked: int = 0
@@ -54,6 +57,7 @@ func _ready() -> void:
 	party_talks = ProjectOptions.get_resource(ProjectOptions.PARTY_TALKS, party_talks) as PartyTalkList
 	world_map = ProjectOptions.get_resource(ProjectOptions.WORLD_MAP, world_map) as WorldMap
 	monster_book = ProjectOptions.get_resource(ProjectOptions.MONSTER_BOOK, monster_book) as MonsterBook
+	bond_book = ProjectOptions.get_resource(ProjectOptions.BONDS, bond_book) as BondBook
 	starting_switches = switches
 	starting_variables = variables
 	start_new_game()
@@ -82,6 +86,7 @@ func match_game_state():
 			can_act = true
 			# After an event, a battle or a menu, which can change anything.
 			quests.check()
+			bonds.apply_to(party)
 		GameStates.MAP_ACT:
 			can_open_menu = false
 			can_act = false
@@ -110,6 +115,9 @@ func start_new_game() -> void:
 		switches[switch_name] = starting_switches[switch_name].duplicate()
 	quests = QuestLog.new()
 	monsters = MonsterLog.new()
+	bonds = BondLog.new(bond_book)
+	bonds.apply_to(party)
+	difficulty = DifficultyList.get_for_game().get_default()
 	clock.set_time(ProjectOptions.get_number(ProjectOptions.START_HOUR, 9.0))
 	steps_walked = 0
 	time_played = 0
@@ -147,8 +155,9 @@ func save_game(path: String):
 	save.variable_data = variables.duplicate()
 	save.store_quests(quests)
 	save.store_monsters(monsters)
+	save.store_bonds(bonds)
 	save.language = language
-	save.difficulty = difficulty
+	save.difficulty_id = save.get_id(difficulty)
 	save.steps_walked = steps_walked
 	save.time = clock.time
 	save.day = clock.day
@@ -171,8 +180,10 @@ func save_game(path: String):
 func load_game(path: String) -> bool:
 	var save := SaveState.read(path)
 	var saved_party: Party = null
+	var saved_bonds: BondLog = null
 	if save and save.is_compatible():
-		saved_party = save.restore_party(starting_party)
+		saved_bonds = save.restore_bonds(bond_book)
+		saved_party = save.restore_party(starting_party, saved_bonds)
 
 	if saved_party == null:
 		push_error("[GameManager]: Error loading save file: " + path)
@@ -183,8 +194,11 @@ func load_game(path: String) -> bool:
 	variables = starting_variables.merged(save.variable_data, true)
 	quests = save.restore_quests()
 	monsters = save.restore_monsters()
+	bonds = saved_bonds
 	language = save.language as Languages
-	difficulty = save.difficulty as Difficulties
+	difficulty = save.load_id(save.difficulty_id) as Difficulty
+	if difficulty == null:
+		difficulty = DifficultyList.get_for_game().get_default()
 
 	steps_walked = save.steps_walked
 	clock.set_time(save.time if save.time >= 0.0 else ProjectOptions.get_number(ProjectOptions.START_HOUR, 9.0), save.day)

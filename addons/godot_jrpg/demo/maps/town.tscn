@@ -69,6 +69,8 @@
 [ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
 [ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="camp_stew"]
 [ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
+[ext_resource type="Resource" uid="uid://bbondneighb" path="res://addons/godot_jrpg/demo/bonds/neighbour.tres" id="bond_nb"]
+[ext_resource type="Script" uid="uid://cvp8u3hnjhl5j" path="res://addons/godot_jrpg/resources/events/commands/party/command_spend_time.gd" id="command_spend_time"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -331,9 +333,13 @@ script = ExtResource("e6")
 dialogue = ExtResource("e5")
 title = "neighbour"
 
+[sub_resource type="Resource" id="nb_time"]
+script = ExtResource("command_spend_time")
+bond = ExtResource("bond_nb")
+
 [sub_resource type="Resource" id="nb2"]
 script = ExtResource("e8")
-commands = Array[ExtResource("e7")]([SubResource("nb1")])
+commands = Array[ExtResource("e7")]([SubResource("nb1"), SubResource("nb_time")])
 
 [sub_resource type="Resource" id="day_m1"]
 script = ExtResource("routine")
@@ -698,6 +704,7 @@ routines = Array[ExtResource("routine")]([SubResource("day_m1"), SubResource("da
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Neighbour" parent="Events" node_paths=PackedStringArray("route") instance=ExtResource("e10")]
+bond = ExtResource("bond_nb")
 position = Vector3(-2.3, 0, -3)
 commands = SubResource("nb2")
 movement = 2

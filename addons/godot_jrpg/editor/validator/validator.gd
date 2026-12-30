@@ -28,6 +28,9 @@ var map_names: Dictionary[String, bool] = {}
 var quests: Dictionary[String, Dictionary] = {}
 ## Whether the party starts with each recipe or an event teaches it.
 var recipes: Dictionary[String, bool] = {}
+## What the bonds say about gifts. They are looked for once.
+var gifts: Array[Resource] = []
+var has_gifts: bool = false
 ## Not known yet while it is negative. See [method get_best_thievery].
 var best_thievery: int = -1
 ## Where the check is now.
@@ -36,7 +39,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -127,6 +130,8 @@ func check_resource(resource: Resource) -> void:
 			return
 		if JRPGLibrary.has_property(resource, "ingredient_kinds") and resource.get("ingredient_kinds") and resource.get("effects") == null:
 			return
+		if resource.get("effects") == null and is_gift(resource):
+			return
 		if resource.get("is_strong") and resource.get("used_on") != 1:
 			add(Severity.WARNING, "A strong move only charges in battle, so it should only be used there")
 		var effects: Resource = resource.get("effects")
@@ -155,10 +160,68 @@ func check_resource(resource: Resource) -> void:
 		for i in enemies.size():
 			if enemies[i] and enemies.find(enemies[i]) < i:
 				add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(enemies[i]))
+	elif JRPGLibrary.is_a(resource, &"Bond"):
+		check_bond(resource)
+	elif JRPGLibrary.is_a(resource, &"BondBook"):
+		var bonds: Array = resource.get("bonds")
+		if bonds.has(null):
+			add(Severity.WARNING, "There is an empty place in the list of bonds")
+		for bond: Resource in bonds:
+			if bond and bond.get("player") and bond.get("player") == resource.get("hero"):
+				add(Severity.ERROR, "%s is the hero, and can't have a bond with themselves" % bond.get("player").get("name"))
+	elif JRPGLibrary.is_a(resource, &"Difficulty"):
+		check_traits(resource.get("enemy_traits"))
+	elif JRPGLibrary.is_a(resource, &"DifficultyList"):
+		var difficulties: Array = resource.get("difficulties")
+		if difficulties.has(null):
+			add(Severity.WARNING, "There is an empty place in the list of difficulties")
+		if resource.get("normal") and resource.get("normal") not in difficulties:
+			add(Severity.ERROR, "The one marked at the start isn't in the list")
 	elif JRPGLibrary.is_a(resource, &"Mount"):
 		check_mount(resource)
 	elif JRPGLibrary.is_a(resource, &"CommandList"):
 		check_commands(resource)
+
+## Whether someone has an opinion about it.
+func is_gift(stuff: Resource) -> bool:
+	if not has_gifts:
+		has_gifts = true
+		for file in JRPGLibrary.find_resources(&"Bond"):
+			for property: String in ["loved", "liked", "disliked"]:
+				gifts.append_array((load(file) as Resource).get(property))
+	return gifts.has(stuff)
+
+func check_bond(bond: Resource) -> void:
+	if bond.get("player") == null and bond.get("person") == "":
+		add(Severity.ERROR, "It doesn't say who it is with")
+	var levels: Array = bond.get("levels")
+	if levels.is_empty():
+		add(Severity.WARNING, "The bond has no levels, so it never grows")
+	var points := 0
+	for level: Resource in levels:
+		if level == null:
+			add(Severity.ERROR, "There is an empty level")
+			continue
+		if level.get("points") <= points:
+			add(Severity.ERROR, "\"%s\" needs %d points, and the level before it %d" % [level.get("title"), level.get("points"), points])
+		points = level.get("points")
+		check_traits(level.get("traits"))
+		check_commands(level.get("scene"))
+	if bond.get("can_romance"):
+		if bond.get("romance_scene") == null:
+			add(Severity.WARNING, "They can be together, but they say nothing about it")
+		if bond.get("romance_level") > levels.size():
+			add(Severity.ERROR, "The romance needs %d hearts, and there are only %d" % [bond.get("romance_level"), levels.size()])
+		check_traits(bond.get("romance_traits"))
+		check_commands(bond.get("romance_scene"))
+	var things: Array = bond.get("loved") + bond.get("liked") + bond.get("disliked")
+	for gift: Resource in things:
+		if gift == null:
+			add(Severity.WARNING, "There is an empty gift")
+		elif things.count(gift) > 1:
+			add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(gift))
+		elif gift.get("is_key"):
+			add(Severity.WARNING, "%s is a key, so nobody can give it away" % JRPGLibrary.get_title(gift))
 
 func check_required(object: Object) -> void:
 	for property: String in JRPGLibrary.get_constant(object.get_script(), "EDITOR_REQUIRED", PackedStringArray()):

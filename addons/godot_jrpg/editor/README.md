@@ -296,6 +296,23 @@ Select a person, and the panel **Event** has three tabs.
   Commands* can do more: call a guard, close a shop, turn on a switch.
 - *Check the project* finds locks that nobody could ever open.
 
+## Bonds and romance
+
+- Database > **Bonds**: one for each friend, with a *Player*, or a *Person* of a town by their name. Add levels with their
+  points. The pencil next to *Scene* opens what they say in the dock "Event", and it is saved with the bond.
+- *Loves*, *Likes* and *Dislikes* are gifts. A gift is any item, and one without effects is only that. Sell it somewhere.
+- *They can be together* is for a romance, from the number of hearts that you choose. Only for adults.
+- Database > **Bonds of the game**: the hero, who has a bond, and how many points a battle or a gift gives.
+- The members of the party talk at a camp. For someone in a town, put the command *Spend time with someone* in their
+  commands and choose the same *Bond* in the inspector.
+- The condition *Bond* opens something for close friends or for a couple: a talk, a chest, a shop.
+
+## Difficulty
+
+- Database > **Difficulties**: traits for all the enemies, and how much XP and money they leave. *Difficulties of the game*
+  has the ones that the player can choose. Without a list there are Easy, Normal and Hard, and with only one nobody asks.
+- Make the battles for *Normal*: it is what the page *Balance* tries.
+
 ## Camping
 
 - *Add event > Campfire* puts a fire with a tent. The party can rest until morning or evening, talk and mix. *Make camp* has

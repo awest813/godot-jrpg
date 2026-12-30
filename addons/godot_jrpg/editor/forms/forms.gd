@@ -36,6 +36,19 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["What can happen", ["can_escape", "allows_surprise", "can_retry", "rules"]],
 	],
 	&"MonsterBook": [["What the player opens", ["display_name"]], ["Its pages, by number", ["enemies"]]],
+	&"Bond": [
+		["Who it is", ["player", "person", "description", "greeting"]],
+		["How they get closer", ["levels"]],
+		["Gifts", ["loved", "liked", "disliked"]],
+		["What they say about a gift", ["loved_text", "liked_text", "other_text", "disliked_text"]],
+		["Romance", ["can_romance", "romance_level", "romance_scene", "romance_traits", "romance_description"]],
+	],
+	&"BondLevel": [["What it is", ["title", "points", "scene"]], ["What it gives", ["traits", "description"]]],
+	&"BondBook": [["Whose bonds", ["display_name", "hero", "bonds"]],
+			["Points", ["battle_points", "loved_points", "liked_points", "other_points", "disliked_points", "caught_points"]],
+			["Rules", ["gifts_per_day", "allows_many"]]],
+	&"Difficulty": [["What the player reads", ["display_name", "description"]], ["The enemies", ["enemy_traits"]], ["After a battle", ["xp_rate", "money_rate"]]],
+	&"DifficultyList": [["From the easiest one", ["difficulties"]], ["The one marked at the start", ["normal"]]],
 	&"EncounterTable": [
 		["Which battles", ["entries"]],
 		["How they start", ["is_visible", "visible_count", "average_distance", "condition"]],
@@ -88,7 +101,11 @@ const LABELS: Dictionary[String, String] = {
 	"party_first_chance": "The party goes first", "enemies_first_chance": "The enemies go first",
 	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
 	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",
-	"loot": "Things it can leave", "stealable": "Things to steal", "uses_up_key": "The key is used up", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
+	"loot": "Things it can leave", "stealable": "Things to steal", "can_romance": "They can be together", "romance_level": "Hearts it needs",
+	"romance_scene": "What they say", "romance_traits": "What it gives to both", "romance_description": "That, in words", "allows_many": "Many sweethearts",
+	"battle_points": "A battle together", "loved_points": "A gift they love", "liked_points": "A gift they like", "other_points": "Any other gift",
+	"disliked_points": "A gift they dislike", "caught_points": "Caught stealing from them", "loved": "Loves", "liked": "Likes", "disliked": "Dislikes",
+	"enemy_traits": "What every enemy has", "money_rate": "Money", "uses_up_key": "The key is used up", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
 	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
 	"look_color": "Colour", "look_body": "Pose", "look_speed": "Speed of its movements", "look_mark": "Over the head", "look_particles": "Particles",
@@ -102,6 +119,7 @@ const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings":
 const ONLY_WITH: Dictionary[StringName, Dictionary] = {&"BattleMoment": {
 	"hp": ["when", [JRPGMoments.When.HP]], "turns": ["when", [JRPGMoments.When.TURNS]], "skill": ["when", [
 			JRPGMoments.When.THERE, JRPGMoments.When.TURNS, JRPGMoments.When.HP, JRPGMoments.When.ALONE]],
+}, &"Bond": {"romance_level": ["can_romance", [true]], "romance_description": ["can_romance", [true]]
 }, &"EncounterTable": {"visible_count": ["is_visible", [true]], "average_distance": ["is_visible", [false]]}}
 ## Better words for the values of an enum.
 const CHOICES: Dictionary[StringName, Dictionary] = {&"BattleMoment": {"when": JRPGMoments.NAMES}}
@@ -115,6 +133,8 @@ const HOLDERS: Dictionary[StringName, String] = {
 	&"TraitList": "entries", &"EffectList": "entries", &"Grimoire": "skills", &"WeaponSlot": "item", &"ArmorSlot": "item",
 	&"ShieldSlot": "item", &"HeadSlot": "item", &"AccessorySlot": "item",
 }
+## Labels that only one class has.
+const LABELS_OF: Dictionary[StringName, Dictionary] = {&"Difficulty": {"xp_rate": "XP"}}
 ## Parts that are always open in the form, because they are most of what there is to say.
 const OPEN_PARTS: Array[StringName] = [&"Target", &"BattlerController", &"Brain", &"EquipmentSlots", &"Inventory"]
 
@@ -139,8 +159,8 @@ static func get_choices(object: Object, property: String) -> String:
 	var names: Dictionary = CHOICES.get(JRPGLibrary.get_class_of(object), {}).get(property, {})
 	return ",".join(names.keys().map(func(value: int): return "%s:%d" % [names[value], value]))
 
-static func get_label(property: String) -> String:
-	return LABELS.get(property, to_sentence(property.capitalize()))
+static func get_label(property: String, type: StringName = &"") -> String:
+	return LABELS_OF[type][property] if LABELS_OF.has(type) and LABELS_OF[type].has(property) else LABELS.get(property, to_sentence(property.capitalize()))
 
 ## A part of a list in words. The battles of an [EncounterTable] say how often each one comes out.
 static func get_item_title(items: Array, index: int) -> String:

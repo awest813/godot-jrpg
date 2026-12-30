@@ -1,6 +1,7 @@
 @tool
 extends EditorPlugin
 
+const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const Database := preload("res://addons/godot_jrpg/editor/database/database.gd")
 const EventPanel := preload("res://addons/godot_jrpg/editor/events/event_panel.gd")
 const FormPlugin := preload("res://addons/godot_jrpg/editor/forms/form_plugin.gd")
@@ -45,6 +46,7 @@ func _enter_tree() -> void:
 	piece_panel.painter.changed.connect(_on_piece_chosen)
 	ground_panel.painter.changed.connect(_on_brush_chosen)
 	event_panel.attention_requested.connect(event_dock.make_visible)
+	Tools.command_writer = write_commands
 
 	add_control_to_container(CONTAINER_SPATIAL_EDITOR_MENU, event_placer)
 	piece_button = make_tool_button("Build", "piece", piece_dock, "Houses, walls, trees, paths and floors to build the map with.")
@@ -52,6 +54,11 @@ func _enter_tree() -> void:
 	set_input_event_forwarding_always_enabled()
 	scene_changed.connect(_on_scene_changed)
 	_on_scene_changed(EditorInterface.get_edited_scene_root())
+
+## The commands of a scene that isn't on a map, like the ones of a bond.
+func write_commands(list: Resource) -> void:
+	event_panel.event_editor.set_target(list)
+	event_dock.make_visible()
 
 ## In the bar above the 3D view.
 func make_tool_button(text: String, icon: String, dock: EditorDock, tooltip: String) -> Button:

@@ -19,6 +19,7 @@
   - [2.9. Moments: a Boss that Talks and Calls for Help](#29-moments-a-boss-that-talks-and-calls-for-help)
   - [2.10. Weak Points](#210-weak-points)
   - [2.11. How a Battle Moves](#211-how-a-battle-moves)
+  - [2.12. Difficulty](#212-difficulty)
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
@@ -89,6 +90,7 @@
   - [14.10. Camping](#1410-camping)
   - [14.11. The Book of the Monsters](#1411-the-book-of-the-monsters)
   - [14.12. Thieves](#1412-thieves)
+  - [14.13. Bonds and Romance](#1413-bonds-and-romance)
 
 ---
 
@@ -243,6 +245,14 @@ The Bone King of the demo talks when he is alone, and at half of his HP he calls
 - Whoever stands between the camera and the one who is struck is seen through for that moment.
 
 What a status looks like is in its data: see 9.6.
+
+### 2.12. Difficulty
+
+When a game starts, the player chooses how hard its battles are. A `Difficulty` gives `enemy_traits` to every enemy, and has an `xp_rate` and a `money_rate`. The formulas and the battles stay the same, so a game is balanced once, in *Normal*.
+
+- **`DifficultyList`** has them from the easiest one. The one of a game is in the project setting *Godot Jrpg > Game > Difficulties*, and without it there are Easy, Normal and Hard. With only one, nobody asks.
+- **After a defeat**, "Try again on Easy" goes one step down, and the game stays there.
+- `GameManager.difficulty` is the one being played, and the save remembers it. `BattleEngine.new()` takes it as its last parameter, so a test or a simulation can use any.
 
 ---
 
@@ -940,6 +950,18 @@ A thief steals from enemies, opens what is locked, and picks the pockets of the 
 - **Locks:** any `MapEvent3D` can have a `Lock`, with a `key`, a `level` or both. Someone in the party with a `TraitThievery` of that level opens it. It stays open.
 - **Pockets:** an `NPC3D` with `pockets` can be robbed with the action `steal`, if someone in the party has a `TraitThievery`. The player chooses what to take and sees the chance, which is better from behind and at night. Who notices says `caught_text`, runs `caught_commands`, and is careful until the next day.
 - **In the book:** the page of an enemy has what can be stolen, and each thing is "???" until someone steals it. The order *Steal first* makes a member do it alone (`BrainPlanner.greed`).
+
+#### 14.13. Bonds and Romance
+
+The hero gets closer to the members of the party and to the people of the towns. Each `Bond` is a file with its levels, its gifts and its scenes, and never changes during play: `GameManager.bonds` (a `BondLog`) has the state.
+
+- **Points** come from battles won together, gifts, being listened to, and the command *Change a bond*. A `BondLevel` with a `scene` waits: the person has something to say (a "!" on the map, a yellow name in the menu), and the level comes after the scene. A level is never lost.
+- **At a camp**, "Sit with someone" has everybody in the party. A person of a town uses the command *Spend time with someone*, with the `bond` of its `NPC3D`, so the "!" shows.
+- **Gifts:** each person loves, likes and dislikes some things, and the menu remembers what they said. One each day (`BondBook.gifts_per_day`). An `Item` without effects can be only a gift.
+- **Each level gives traits** to the member of the bond, or to the hero if the person doesn't fight. `BondLog.apply_to()` puts them in `Battler.added_traits`, so nothing in the files changes.
+- **Romance** needs `can_romance` and a number of hearts (`romance_level`). The player says it first, and only if there is nobody else, unless `BondBook.allows_many`. Turn it on only for adults. Its `romance_traits` are for both.
+- **In the story:** `ConditionBond` asks for a level or for a couple, in events, party talks and dialogues.
+- **`BondBook`** has the hero, the bonds of the game and what each thing is worth, in the project setting *Godot Jrpg > Game > Bonds*.
 
 ### 15. Skill Boards
 

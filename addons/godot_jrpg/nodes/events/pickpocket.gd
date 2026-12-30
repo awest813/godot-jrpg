@@ -49,6 +49,8 @@ func run(context: CommandContext, roll: float = randf()) -> void:
 
 func be_caught(context: CommandContext) -> void:
 	npc.notice_thief()
+	if npc.bond:
+		GameManager.bonds.add_points(npc.bond, GameManager.bond_book.caught_points)
 	Audio.play_sfx(Audio.sounds.denied)
 	if npc.visual:
 		var player := npc.get_tree().get_first_node_in_group("player") as Node3D

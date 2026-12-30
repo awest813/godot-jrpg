@@ -59,6 +59,9 @@ const MARK_COLOR := Color(1.0, 0.82, 0.25)
 ## While it is true, a mark over the head tells that there is something new to hear.
 @export var news: Condition
 
+@export_group("Bond")
+## The hero can get closer to them. Use the command "Spend time with someone" to talk about it.
+@export var bond: Bond
 @export_group("Pockets")
 ## What a thief of the party can take, each one once in the whole game. The chance is the one from the front and by day.
 ## See [Pickpocket].
@@ -326,7 +329,7 @@ func update_texts(far: float, delta: float) -> void:
 		next_remark += 1
 		remark_wait = REMARK_TIME + REMARK_PAUSE
 	remark.visible = is_free and not is_pointed and remark_wait > REMARK_PAUSE
-	mark.visible = is_free and not is_pointed and not remark.visible and news != null and news.is_met()
+	mark.visible = is_free and not is_pointed and not remark.visible and (news != null and news.is_met() or bond != null and GameManager.bonds.is_ready(bond))
 
 # --- Pockets ---
 ## What nobody took yet.

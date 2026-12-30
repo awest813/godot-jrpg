@@ -386,7 +386,8 @@ func show_title() -> void:
 	title_button.visible = target != null
 	title_button.disabled = not is_event
 	if target:
-		title_button.text = String(target.name) if is_event else JRPGLibrary.get_title(target)
+		title_button.text = String(target.name) if is_event else "Scene of %s" % JRPGCatalog.get_title(load(target.resource_path.get_slice("::", 0))) \
+				if target.resource_path.contains("::") else JRPGLibrary.get_title(target)
 		title_button.icon = JRPGCatalog.get_event_icon(target)
 	is_filling = true
 	trigger_options.visible = is_event

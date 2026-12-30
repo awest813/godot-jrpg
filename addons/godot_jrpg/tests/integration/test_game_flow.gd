@@ -31,6 +31,7 @@ func start_game() -> bool:
 		check(false, "the title menu becomes active")
 		return false
 	title.new_game_button.pressed.emit()
+	(title.menu as MenuDifficulty).choose(DifficultyList.get_for_game().get_default())
 	if not await wait_until(func(): return director.current_scene is Map3D):
 		check(false, "the first map opens")
 		return false

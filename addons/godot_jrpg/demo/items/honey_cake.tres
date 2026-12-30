@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bithoneycak"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="item"]
+[ext_resource type="Texture2D" uid="uid://c7oaf6dtei1uh" path="res://addons/godot_jrpg/demo/items/icons/honey_cake.png" id="icon"]
+[resource]
+script = ExtResource("item")
+display_name = "Honey Cake"
+description = "Still warm. Somebody always wants the corner piece."
+icon = ExtResource("icon")
+price = 24

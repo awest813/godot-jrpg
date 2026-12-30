@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bitwhetston"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="item"]
+[ext_resource type="Texture2D" uid="uid://b1asi6lrl5yee" path="res://addons/godot_jrpg/demo/items/icons/whetstone.png" id="icon"]
+[resource]
+script = ExtResource("item")
+display_name = "Whetstone"
+description = "A good grey stone. An edge is a promise you make every evening."
+icon = ExtResource("icon")
+price = 30

@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 15
+const CURRENT_VERSION := 16
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -21,6 +21,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 @export var quest_data: Dictionary
 ## What the player knows about each enemy, by identifier.
 @export var monster_data: Dictionary
+## How near the hero is to everybody, by the identifier of each bond.
+@export var bond_data: Dictionary
 @export var current_scene_path: String
 @export var player_position: Vector3
 ## Where the player looks, in radians.
@@ -33,8 +35,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 @export var time_played: int = 0
 ## A value of [enum GameManager.Languages].
 @export var language: int = 0
-## A value of [enum GameManager.Difficulties].
-@export var difficulty: int = 0
+## The identifier of the [Difficulty]. Empty is the normal one.
+@export var difficulty_id: String = ""
 
 ## Reads a save file, or returns null if it isn't one or isn't safe. Saves can come from other people,
 ## so never use a plain load() for them. The cache is skipped because it would return the old content
@@ -108,6 +110,9 @@ func migrate() -> void:
 		for page: Dictionary in monster_data.values():
 			page["stolen"] = []
 		version = 15
+	if version == 15:
+		# Version 16 has the bonds, and how hard the game is.
+		version = 16
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -150,18 +155,18 @@ func store_party(party: Party) -> void:
 		"mount": get_id(party.mount) if party.mount else "",
 	}
 
-## Rebuilds the party, or returns null if none of its players exist anymore. [param starting_party] is used only to find players that are not saved in
+## Rebuilds the party, or returns null if none of its players exist anymore. The [param bonds] give traits to it. [param starting_party] is used only to find players that are not saved in
 ## their own file.
-func restore_party(starting_party: Party) -> Party:
+func restore_party(starting_party: Party, bonds: BondLog = null) -> Party:
 	var party := Party.new()
 	party.money = party_data.money
 	party.inventory = Inventory.new()
 	restore_amounts(party_data.items, party.inventory)
 	restore_amounts(party_data.equippables, party.inventory)
 	party.max_active = starting_party.max_active
-	party.players = restore_players(party_data.players, starting_party)
-	party.reserve = restore_players(party_data.reserve, starting_party)
-	party.away = restore_players(party_data.away, starting_party)
+	party.players = restore_players(party_data.players, starting_party, bonds)
+	party.reserve = restore_players(party_data.reserve, starting_party, bonds)
+	party.away = restore_players(party_data.away, starting_party, bonds)
 	party.recipes = starting_party.recipes.duplicate()
 	for id: String in party_data.recipes:
 		var recipe := load_id(id) as Recipe
@@ -172,10 +177,10 @@ func restore_party(starting_party: Party) -> Party:
 		party.players.append(party.reserve.pop_front())
 	return party if party.players else null
 
-func restore_players(list: Array, starting_party: Party) -> Array[Player]:
+func restore_players(list: Array, starting_party: Party, bonds: BondLog = null) -> Array[Player]:
 	var players: Array[Player] = []
 	for data: Dictionary in list:
-		var player := restore_player(data, starting_party)
+		var player := restore_player(data, starting_party, bonds)
 		if player:
 			players.append(player)
 	return players
@@ -218,7 +223,7 @@ func store_player(player: Player) -> Dictionary:
 		"order": get_id(player.order),
 	}
 
-func restore_player(data: Dictionary, starting_party: Party) -> Player:
+func restore_player(data: Dictionary, starting_party: Party, bonds: BondLog = null) -> Player:
 	var definition := load_id(data.id) as Player
 	if definition == null:
 		for candidate in starting_party.get_members():
@@ -259,6 +264,8 @@ func restore_player(data: Dictionary, starting_party: Party) -> Player:
 		player.grimoire.skills.assign(data.grimoire.map(load_id).filter(func(skill): return skill != null))
 
 	# HP and MP go last, because their limits depend on everything above.
+	if bonds:
+		player.added_traits = bonds.get_traits(player)
 	player.refresh_traits()
 	player.current_hp = data.hp
 	player.current_mp = data.mp
@@ -309,6 +316,38 @@ func restore_switches(starting_switches: Dictionary[String, Switch]) -> Dictiona
 			switches[switch_name] = Switch.new()
 		switches[switch_name].value = switch_data[switch_name]
 	return switches
+
+# --- Bonds ---
+func store_bonds(bonds: BondLog) -> void:
+	bond_data = {}
+	for path in bonds.entries:
+		var entry := bonds.entries[path]
+		var tastes := {}
+		for file in entry.tastes:
+			tastes[path_to_id(file)] = entry.tastes[file]
+		bond_data[path_to_id(path)] = {
+			"points": entry.points, "level": entry.level, "is_sweetheart": entry.is_sweetheart,
+			"gift_day": entry.gift_day, "gifts": entry.gifts, "tastes": tastes,
+		}
+
+func restore_bonds(book: BondBook) -> BondLog:
+	var bonds := BondLog.new(book)
+	for id: String in bond_data:
+		var bond := load_id(id) as Bond
+		if bond == null:
+			continue
+		var data: Dictionary = bond_data[id]
+		var entry := bonds.meet(bond)
+		entry.points = data.points
+		# The game may have fewer levels now.
+		entry.level = mini(data.level, bond.levels.size())
+		entry.is_sweetheart = data.is_sweetheart
+		entry.gift_day = data.gift_day
+		entry.gifts = data.gifts
+		for file: String in data.tastes:
+			for path in restore_paths([file]):
+				entry.tastes[path] = data.tastes[file]
+	return bonds
 
 # --- Quests ---
 func store_quests(quests: QuestLog) -> void:

@@ -1,0 +1,247 @@
+[gd_resource type="Resource" script_class="Bond" format=3 uid="uid://bbondwrenab"]
+
+[ext_resource type="Script" uid="uid://dw8quy1uevf8p" path="res://addons/godot_jrpg/resources/bonds/bond.gd" id="bond"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="talk_line"]
+[ext_resource type="Script" uid="uid://d0vugyd3ji2ww" path="res://addons/godot_jrpg/resources/events/commands/system/command_talk.gd" id="command_talk"]
+[ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="command"]
+[ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="command_list"]
+[ext_resource type="Script" uid="uid://uopytyulorc7" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_steal_rate.gd" id="trait_steal_rate"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[ext_resource type="Script" uid="uid://d0q572kog5hyn" path="res://addons/godot_jrpg/resources/bonds/bond_level.gd" id="bond_level"]
+[ext_resource type="Resource" uid="uid://c30y5nkac2ce3" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/speed.tres" id="speed"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Resource" uid="uid://byogchqadd1y" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/evasion.tres" id="evasion"]
+[ext_resource type="Resource" uid="uid://b2kfu7121tf6" path="res://addons/godot_jrpg/demo/actors/rogue.tres" id="rogue"]
+[ext_resource type="Resource" uid="uid://bitsongbook" path="res://addons/godot_jrpg/demo/items/songbook.tres" id="songbook"]
+[ext_resource type="Script" uid="uid://b4oeo7auqonvn" path="res://addons/godot_jrpg/resources/stuff/stuff.gd" id="stuff"]
+[ext_resource type="Resource" uid="uid://bithoneycak" path="res://addons/godot_jrpg/demo/items/honey_cake.tres" id="honey_cake"]
+[ext_resource type="Resource" uid="uid://bitgloves" path="res://addons/godot_jrpg/demo/items/light_gloves.tres" id="light_gloves"]
+[ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="moonleaf"]
+[ext_resource type="Script" uid="uid://b78sx7iljpxfq" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_charge_rate.gd" id="trait_charge_rate"]
+[sub_resource type="Resource" id="scene_1_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I put everything back, you know. Mostly."
+
+[sub_resource type="Resource" id="scene_1_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "Mostly?"
+
+[sub_resource type="Resource" id="scene_1_2"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "The Elder has a very nice spoon. Had."
+animation = &"item"
+
+[sub_resource type="Resource" id="scene_1_3"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "Wren."
+
+[sub_resource type="Resource" id="scene_1_4"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "HAS. He has it. He'll find it tomorrow, in his other coat."
+emote = &"song"
+
+[sub_resource type="Resource" id="scene_1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("scene_1_0"), SubResource("scene_1_1"), SubResource("scene_1_2"), SubResource("scene_1_3"), SubResource("scene_1_4")])
+
+[sub_resource type="Resource" id="scene_1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("scene_1_talk")])
+
+[sub_resource type="Resource" id="gives_1_t0"]
+script = ExtResource("trait_steal_rate")
+multiplier = 1.2
+
+[sub_resource type="Resource" id="gives_1"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_1_t0")])
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("bond_level")
+title = "Friend"
+points = 6
+scene = SubResource("scene_1")
+traits = SubResource("gives_1")
+description = "Wren steals more often."
+
+[sub_resource type="Resource" id="scene_2_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I mapped every way out of the village. Twelve, if you count the well."
+
+[sub_resource type="Resource" id="scene_2_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "Are you thinking of leaving?"
+emote = &"question"
+
+[sub_resource type="Resource" id="scene_2_2"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "No. That's the odd part. I stopped checking them last week."
+emote = &"silence"
+
+[sub_resource type="Resource" id="scene_2_3"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "I'm glad."
+
+[sub_resource type="Resource" id="scene_2_4"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Don't make a face about it. I can see it through the helmet."
+
+[sub_resource type="Resource" id="scene_2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("scene_2_0"), SubResource("scene_2_1"), SubResource("scene_2_2"), SubResource("scene_2_3"), SubResource("scene_2_4")])
+
+[sub_resource type="Resource" id="scene_2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("scene_2_talk")])
+
+[sub_resource type="Resource" id="gives_2_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("speed")
+sum = 1
+
+[sub_resource type="Resource" id="gives_2"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_2_t0")])
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("bond_level")
+title = "Good friend"
+points = 16
+scene = SubResource("scene_2")
+traits = SubResource("gives_2")
+description = "Her speed goes up by 1."
+
+[sub_resource type="Resource" id="scene_3_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I had a letter once with no name on it. Just \"To whoever is still awake\"."
+
+[sub_resource type="Resource" id="scene_3_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "Did you open it?"
+
+[sub_resource type="Resource" id="scene_3_2"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I was awake. It said: \"Somebody is glad you got home\"."
+
+[sub_resource type="Resource" id="scene_3_3"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I walked all night with it. I read it at every milestone."
+emote = &"silence"
+
+[sub_resource type="Resource" id="scene_3_4"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "We're glad when you get home."
+
+[sub_resource type="Resource" id="scene_3_5"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I know. That's thirteen, then. Ways in, I mean."
+emote = &"song"
+
+[sub_resource type="Resource" id="scene_3_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("scene_3_0"), SubResource("scene_3_1"), SubResource("scene_3_2"), SubResource("scene_3_3"), SubResource("scene_3_4"), SubResource("scene_3_5")])
+
+[sub_resource type="Resource" id="scene_3"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("scene_3_talk")])
+
+[sub_resource type="Resource" id="gives_3_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("evasion")
+sum = 5
+
+[sub_resource type="Resource" id="gives_3"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_3_t0")])
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("bond_level")
+title = "Heart to heart"
+points = 28
+scene = SubResource("scene_3")
+traits = SubResource("gives_3")
+description = "She is harder to hit."
+
+[sub_resource type="Resource" id="romance_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "You're standing like someone with a speech."
+
+[sub_resource type="Resource" id="romance_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "I had one. I've lost it."
+emote = &"worry"
+
+[sub_resource type="Resource" id="romance_2"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I know. It was in your left pocket."
+animation = &"item"
+
+[sub_resource type="Resource" id="romance_3"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "You read it?"
+
+[sub_resource type="Resource" id="romance_4"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Twice. The second page is very good."
+
+[sub_resource type="Resource" id="romance_5"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "The answer is yes. And you're getting it back, because I want to hear you say it."
+emote = &"love"
+
+[sub_resource type="Resource" id="romance_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("romance_0"), SubResource("romance_1"), SubResource("romance_2"), SubResource("romance_3"), SubResource("romance_4"), SubResource("romance_5")])
+
+[sub_resource type="Resource" id="romance"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("romance_talk")])
+
+[sub_resource type="Resource" id="together_t0"]
+script = ExtResource("trait_charge_rate")
+multiplier = 1.15
+
+[sub_resource type="Resource" id="together"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("together_t0")])
+
+[resource]
+script = ExtResource("bond")
+player = ExtResource("rogue")
+description = "Carried letters over the hills for a living, and opened only the ones that needed it. She always knows the way out."
+greeting = "You found me. Most people walk past twice."
+levels = Array[ExtResource("bond_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])
+loved = Array[ExtResource("stuff")]([ExtResource("songbook")])
+liked = Array[ExtResource("stuff")]([ExtResource("honey_cake"), ExtResource("light_gloves")])
+disliked = Array[ExtResource("stuff")]([ExtResource("moonleaf")])
+loved_text = "Is this the one with the rude verses? Oh, it IS. You're the best."
+liked_text = "Ooh. Mine now. No returns."
+disliked_text = "A leaf. You shouldn't have. Really."
+other_text = "Thanks. I didn't even have to take it myself."
+can_romance = true
+romance_scene = SubResource("romance")
+romance_traits = SubResource("together")
+romance_description = "The strong moves of Rowan and Wren come sooner."

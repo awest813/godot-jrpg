@@ -98,6 +98,7 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	GameManager.monsters.add_battle(enemies, place, result == BattleEngine.Result.VICTORY)
 	if result == BattleEngine.Result.VICTORY:
 		GameManager.quests.count_defeated(enemies)
+		GameManager.bonds.add_battle(battle.engine.fought)
 	begin_transition()
 	await Fade.fade_out(BATTLE_END_TIME).finished
 	Audio.restore_music(music)

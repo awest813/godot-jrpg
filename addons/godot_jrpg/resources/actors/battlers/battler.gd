@@ -47,6 +47,8 @@ var trait_aggregator: TraitAggregator
 var focus: int = 0
 ## The path of the resource this battler was copied from. See [method create_runtime_copy].
 var definition_path: String = ""
+## Traits from outside: a [Bond], or the [Difficulty]. Call [method refresh_traits] after changing them.
+var added_traits: Array[TraitList] = []
 
 @warning_ignore_start("unused_signal")
 ## Used to change values in [Bar] and [BarLabel].
@@ -68,6 +70,7 @@ func create_runtime_copy() -> Battler:
 	if grimoire:
 		copy.grimoire = grimoire.create_runtime_copy()
 	copy.status = []
+	copy.added_traits = added_traits.duplicate()
 	for s in status:
 		if s != null:
 			copy.status.append(s.create_runtime_copy())
@@ -192,6 +195,7 @@ func create_draft() -> Battler:
 	var draft: Battler = duplicate()
 	draft.stats = stats.create_draft()
 	draft.status = []
+	draft.added_traits = added_traits
 	for s in status:
 		draft.status.append(s.create_runtime_copy())
 	draft.refresh_traits()

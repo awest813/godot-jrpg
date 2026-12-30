@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DifficultyList" format=3 uid="uid://bdifflistab"]
+
+[ext_resource type="Script" uid="uid://chaqf10oe5d8u" path="res://addons/godot_jrpg/resources/battle/difficulty/difficulty_list.gd" id="difficulty_list"]
+[ext_resource type="Resource" uid="uid://bdiffeasyab" path="res://addons/godot_jrpg/resources/battle/difficulty/easy.tres" id="easy"]
+[ext_resource type="Resource" uid="uid://bdiffnormal" path="res://addons/godot_jrpg/resources/battle/difficulty/normal.tres" id="normal"]
+[ext_resource type="Resource" uid="uid://bdiffhardab" path="res://addons/godot_jrpg/resources/battle/difficulty/hard.tres" id="hard"]
+[ext_resource type="Script" uid="uid://dlo4bmoqw1ex2" path="res://addons/godot_jrpg/resources/battle/difficulty/difficulty.gd" id="difficulty"]
+[resource]
+script = ExtResource("difficulty_list")
+difficulties = Array[ExtResource("difficulty")]([ExtResource("easy"), ExtResource("normal"), ExtResource("hard")])
+normal = ExtResource("normal")

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bv1preurt15al" path="res://addons/godot_jrpg/nodes/ui/title_menu/load_menu/menu_load.tscn" id="load"]
 [ext_resource type="PackedScene" uid="uid://bo4md13rj6wq" path="res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn" id="settings"]
 [ext_resource type="PackedScene" uid="uid://bktoq14jlp6b" path="res://addons/godot_jrpg/demo/maps/town.tscn" id="map"]
+[ext_resource type="PackedScene" uid="uid://bmenudiffic0" path="res://addons/godot_jrpg/nodes/ui/title_menu/difficulty/menu_difficulty.tscn" id="difficulty"]
 [ext_resource type="PackedScene" uid="uid://b7h6yegvoxf1" path="res://addons/godot_jrpg/demo/world/backdrop.tscn" id="backdrop"]
 
 [node name="MainMenu" type="Control"]
@@ -17,6 +18,7 @@ grow_vertical = 2
 script = ExtResource("menu")
 settings_scene = ExtResource("settings")
 load_scene = ExtResource("load")
+difficulty_scene = ExtResource("difficulty")
 first_map = ExtResource("map")
 
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]

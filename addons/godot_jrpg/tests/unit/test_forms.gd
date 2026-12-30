@@ -49,6 +49,7 @@ func test_layouts_match_the_classes() -> void:
 func test_names() -> void:
 	check_eq(JRPGForms.get_label("hp_regen"), "HP regen", "a stat")
 	check_eq(JRPGForms.get_label("heals_below"), "Heals below", "a sentence")
+	check_eq([JRPGForms.get_label("xp_rate"), JRPGForms.get_label("xp_rate", &"Difficulty")], ["XP for knocking over", "XP"], "one of a class")
 	check_eq(JRPGForms.get_label("display_name"), "Name", "a better name")
 	check_eq(JRPGForms.get_class_title(&"TraitStatusCancel", &"Trait"), "Status cancel", "without the name of its base")
 	check_eq(JRPGForms.get_class_group(&"TraitStat"), "Value traits", "its folder")

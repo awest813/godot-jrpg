@@ -31,6 +31,8 @@ var scheduler: TurnScheduler
 var rng := RandomNumberGenerator.new()
 
 var party: Party
+## Null changes nothing.
+var difficulty: Difficulty
 var players: Array[Player] = []
 var enemies: Array[Enemy] = []
 var battlers: Array[Battler] = []
@@ -66,7 +68,8 @@ var power: float = 1.0
 var is_power_used: bool = false
 
 ## [param rng_seed] makes the battle repeatable. A negative one picks a random seed.
-func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter, rng_seed: int = -1) -> void:
+func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter, rng_seed: int = -1, _difficulty: Difficulty = null) -> void:
+	difficulty = _difficulty
 	party = _party
 	presenter = _presenter
 	rules = settings.rules if settings.rules else load(DEFAULT_RULES)
@@ -88,6 +91,9 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 
 func create_enemy(entry: EnemySettings) -> Enemy:
 	var enemy: Enemy = entry.enemy.create_runtime_copy()
+	if difficulty and difficulty.enemy_traits:
+		enemy.added_traits.append(difficulty.enemy_traits)
+		enemy.refresh_traits()
 	enemy.fill_up()
 	for status in enemy.status:
 		status.roll_duration(rng)
@@ -368,6 +374,9 @@ func give_rewards() -> void:
 			if rng.randf() <= loot.chance:
 				found.append(loot)
 				owners.append(enemy)
+	if difficulty:
+		xp = roundi(xp * difficulty.xp_rate)
+		money = roundi(money * difficulty.money_rate)
 
 	if money > 0:
 		party.add_money(money)

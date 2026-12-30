@@ -7,6 +7,7 @@ class_name Menu extends Control
 @onready var panels_button: Button = %Panels
 @onready var quests_button: Button = %Quests
 @onready var monsters_button: Button = %Monsters
+@onready var bonds_button: Button = %Bonds
 @onready var orders_button: Button = %Orders
 @onready var map_button: Button = %Map
 @onready var time_label: Label = %Time
@@ -19,6 +20,7 @@ class_name Menu extends Control
 @export var menu_panels_scene: PackedScene
 @export var menu_quests_scene: PackedScene
 @export var menu_monsters_scene: PackedScene
+@export var menu_bonds_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
 @export var menu_orders_scene: PackedScene
@@ -33,6 +35,8 @@ var menu_state
 ## More buttons than these need lower ones, or the last ones would be out of the screen.
 const MANY_BUTTONS := 11
 const LOW_MARGIN := 2.0
+## And with more than these, there is nothing between them.
+const TOO_MANY_BUTTONS := 13
 
 var menu: Control
 
@@ -79,6 +83,8 @@ func connect_signals():
 	quests_button.button_up.connect(_on_quests_button_up)
 	monsters_button.visible = MenuMonsters.is_available()
 	monsters_button.button_up.connect(_on_monsters_button_up)
+	bonds_button.visible = MenuBonds.is_available()
+	bonds_button.button_up.connect(_on_bonds_button_up)
 	map_button.visible = MenuMap.is_available()
 	map_button.button_up.connect(_on_map_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
@@ -102,17 +108,22 @@ func fit_buttons() -> void:
 	var buttons := first_button.get_parent().get_children().filter(func(button: Control): return button.visible)
 	if buttons.size() <= MANY_BUTTONS:
 		return
+	var margin := LOW_MARGIN
+	if buttons.size() > TOO_MANY_BUTTONS:
+		margin = LOW_MARGIN / 2.0
+		first_button.get_parent().add_theme_constant_override("separation", 0)
 	for button: Button in buttons:
 		for style_name: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled", &"hover_pressed"]:
 			var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
-			style.content_margin_top = LOW_MARGIN
-			style.content_margin_bottom = LOW_MARGIN
+			style.content_margin_top = margin
+			style.content_margin_bottom = margin
 			button.add_theme_stylebox_override(style_name, style)
 
-## Yellow when someone has points to spend.
+## Yellow when someone has points to spend, or something to say.
 func show_panel_news() -> void:
 	var has_news := GameManager.party.get_members().any(func(player: Player): return player.can_learn_something())
 	panels_button.self_modulate = Color(1.0, 0.85, 0.35) if has_news else Color.WHITE
+	bonds_button.self_modulate = Color(1.0, 0.85, 0.35) if GameManager.bonds.has_news() else Color.WHITE
 
 ## Only where the time can be seen.
 func show_time() -> void:
@@ -159,6 +170,10 @@ func open_menu_quests():
 
 func open_menu_monsters():
 	menu = menu_monsters_scene.instantiate()
+	get_tree().root.add_child(menu)
+
+func open_menu_bonds():
+	menu = menu_bonds_scene.instantiate()
 	get_tree().root.add_child(menu)
 
 func open_menu_save():
@@ -219,6 +234,9 @@ func _on_quests_button_up():
 
 func _on_monsters_button_up():
 	open_menu_monsters()
+
+func _on_bonds_button_up():
+	open_menu_bonds()
 
 func _on_map_button_up():
 	open_menu_map()

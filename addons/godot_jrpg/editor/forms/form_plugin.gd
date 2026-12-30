@@ -43,7 +43,7 @@ func _parse_begin(object: Object) -> void:
 		if part.editors:
 			add_custom_control(Tools.make_title(null, part.title))
 		for property: String in part.editors:
-			add_property_editor(property, part.editors[property], false, JRPGForms.get_label(property))
+			add_property_editor(property, part.editors[property], false, JRPGForms.get_label(property, JRPGLibrary.get_class_of(object)))
 
 func find_empty_groups(object: Object) -> void:
 	in_empty_group.clear()
@@ -76,7 +76,7 @@ func _parse_property(object: Object, type: Variant.Type, name: String, hint_type
 		return true
 	var made := make_any_editor(object, {name = name, type = type, hint = hint_type, hint_string = hint_string, usage = usage_flags})
 	if made:
-		add_property_editor(name, made, false, JRPGForms.get_label(name))
+		add_property_editor(name, made, false, JRPGForms.get_label(name, JRPGLibrary.get_class_of(object)))
 	return made != null
 
 func make_any_editor(object: Object, entry: Dictionary) -> EditorProperty:

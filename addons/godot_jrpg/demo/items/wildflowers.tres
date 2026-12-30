@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bitwildflow"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="item"]
+[ext_resource type="Texture2D" uid="uid://cvvvysb1hbbek" path="res://addons/godot_jrpg/demo/items/icons/wildflowers.png" id="icon"]
+[resource]
+script = ExtResource("item")
+display_name = "Wildflowers"
+description = "Picked by the bridge this morning. They smell of rain."
+icon = ExtResource("icon")
+price = 20

@@ -211,3 +211,24 @@ func test_finds_locks_that_nobody_opens() -> void:
 	validator.problems.clear()
 	validator.check_lock(lock)
 	check_eq(validator.problems, [], "with a key")
+
+func test_finds_mistakes_in_bonds() -> void:
+	var validator := JRPGValidator.new()
+	var bond := Bond.new()
+	validator.check_resource(bond)
+	check_eq(find(validator.problems, "who it is with").size(), 1, "nobody")
+	check_eq(find(validator.problems, "no levels").size(), 1, "no levels")
+	for i in 2:
+		var level := BondLevel.new()
+		level.title = "Friend"
+		bond.levels.append(level)
+	bond.can_romance = true
+	validator.problems.clear()
+	validator.check_resource(bond)
+	check_eq(find(validator.problems, "the level before").size(), 1, "the same points")
+	check_eq(find(validator.problems, "needs 3 hearts").size(), 1, "a romance that can't be")
+	check_eq(find(validator.problems, "say nothing").size(), 1, "without words")
+	var difficulties := DifficultyList.new()
+	difficulties.normal = Difficulty.new()
+	validator.check_resource(difficulties)
+	check_eq(find(validator.problems, "isn't in the list").size(), 1, "the first difficulty")

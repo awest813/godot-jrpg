@@ -19,6 +19,10 @@ const GROUPS: Array[Dictionary] = [
 				about = "What the player can tell the members to do alone, like \"Heal first\"."},
 		{title = "Orders of the game", one = "list of orders", type = &"PartyOrderList", folder = "battle/orders", icon = "party_order_list",
 				about = "Which orders the player can choose, and in what order."},
+		{title = "Bonds", one = "bond", type = &"Bond", folder = "bonds", icon = "bond",
+				about = "Friends and sweethearts of the hero: what they like, their scenes and what each heart gives."},
+		{title = "Bonds of the game", one = "list of bonds", type = &"BondBook", folder = "bonds", icon = "bond_book",
+				about = "Whose friends they are, and how many points a gift or a battle gives."},
 		{title = "Horses", one = "horse", type = &"Mount", folder = "field", icon = "mount",
 				about = "What the party can ride on the maps, and how fast it is. The command \"Give a horse\" gives it."},
 	]},
@@ -31,6 +35,10 @@ const GROUPS: Array[Dictionary] = [
 				about = "The battles that can start while the player walks."},
 		{title = "Monster book", one = "monster book", type = &"MonsterBook", folder = "battle", icon = "monster_book",
 				about = "The enemies that the player can read about, by number. Its pages fill themselves as they fight."},
+		{title = "Difficulties", one = "difficulty", type = &"Difficulty", folder = "battle/difficulty", icon = "difficulty",
+				about = "How strong the enemies are in an easy or a hard game."},
+		{title = "Difficulties of the game", one = "list of difficulties", type = &"DifficultyList", folder = "battle/difficulty", icon = "difficulty_list",
+				about = "What the player can choose when a game starts."},
 		{title = "Skills", one = "skill", type = &"Skill", folder = "skills", icon = "skill",
 				about = "Attacks, spells and healing for players and enemies."},
 		{title = "Status", one = "status", type = &"Status", folder = "status", icon = "status",
@@ -141,6 +149,12 @@ static func get_note(resource: Resource) -> String:
 				return JRPGLibrary.get_title(entry.get("enemy")) if entry and entry.get("enemy") else "?"))
 		&"MonsterBook":
 			return count(resource.get("enemies"), "monster")
+		&"Bond":
+			return count(resource.get("levels"), "level")
+		&"BondBook":
+			return count(resource.get("bonds"), "bond")
+		&"DifficultyList":
+			return count(resource.get("difficulties"), "difficulty").replace("difficultys", "difficulties")
 		&"EncounterTable":
 			return count(resource.get("entries"), "battle")
 		&"Skill":

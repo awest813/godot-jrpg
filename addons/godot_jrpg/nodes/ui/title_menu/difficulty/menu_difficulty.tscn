@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bmenudiffic0"]
+
+[ext_resource type="Script" uid="uid://cn3ua6acfihh0" path="res://addons/godot_jrpg/nodes/ui/title_menu/difficulty/menu_difficulty.gd" id="menu"]
+[ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+
+[node name="MenuDifficulty" type="Control"]
+z_index = 99
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("menu")
+row_scene = ExtResource("row")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 130.0
+offset_right = 480.0
+offset_bottom = 330.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Question" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+text = "How hard should the battles be?"
+horizontal_alignment = 1
+
+[node name="List" type="VBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

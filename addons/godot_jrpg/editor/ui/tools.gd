@@ -38,6 +38,14 @@ static func make_note(parent: Control, text: String) -> Label:
 		parent.add_child(label)
 	return label
 
+## What writes a list of commands that isn't on a map. The plugin sets it.
+static var command_writer: Callable
+
+## Opens the commands of a scene of the Database in the dock "Event".
+static func write_commands(list: Resource) -> void:
+	if command_writer.is_valid():
+		command_writer.call(list)
+
 ## Shows a file in the Database, from anywhere in the editor.
 static func open_in_database(path: String) -> void:
 	var database := EditorInterface.get_editor_main_screen().get_node_or_null("Database")

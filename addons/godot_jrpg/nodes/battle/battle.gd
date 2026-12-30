@@ -20,7 +20,7 @@ func _ready() -> void:
 		run()
 
 func setup(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> void:
-	engine = BattleEngine.new(settings, GameManager.party, BattleUIPresenter.new(ui))
+	engine = BattleEngine.new(settings, GameManager.party, BattleUIPresenter.new(ui), -1, GameManager.difficulty)
 	if settings.allows_surprise:
 		engine.opening = opening
 	stage = (settings.stage if settings.stage else default_stage).instantiate() as BattleStage3D

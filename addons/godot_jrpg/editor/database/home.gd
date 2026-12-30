@@ -10,6 +10,8 @@ const OPTIONS: Array[Array] = [
 	["Starting party", ProjectOptions.STARTING_PARTY, &"Party", "Who starts it, and what they carry."],
 	["World map", ProjectOptions.WORLD_MAP, &"WorldMap", "What the player opens to see where they are."],
 	["Monster book", ProjectOptions.MONSTER_BOOK, &"MonsterBook", "The enemies that the player can read about."],
+	["Bonds", ProjectOptions.BONDS, &"BondBook", "The friends and sweethearts of the hero."],
+	["Difficulties", ProjectOptions.DIFFICULTIES, &"DifficultyList", "What the player can choose when a game starts."],
 	["Speakers", ProjectOptions.CAST, &"SpeakerCast", "The faces and colours of the conversations."],
 	["Party talks", ProjectOptions.PARTY_TALKS, &"PartyTalkList", "What the party says anywhere in the game."],
 	["Party orders", ProjectOptions.ORDERS, &"PartyOrderList", "The orders that the player can give."],

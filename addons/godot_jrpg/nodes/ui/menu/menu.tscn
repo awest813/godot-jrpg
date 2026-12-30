@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://bmenuordersab" path="res://addons/godot_jrpg/nodes/ui/menu/orders/menu_orders.tscn" id="orders"]
 [ext_resource type="PackedScene" uid="uid://bmenuworldmap" path="res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn" id="map"]
 [ext_resource type="PackedScene" uid="uid://bmenumonsters" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/menu_monsters.tscn" id="monsters"]
+[ext_resource type="PackedScene" uid="uid://bmenubonds0" path="res://addons/godot_jrpg/nodes/ui/menu/bonds/menu_bonds.tscn" id="bonds"]
 
 [node name="Menu" type="Control" unique_id=652208107]
 z_index = 99
@@ -44,6 +45,7 @@ menu_party_scene = ExtResource("party")
 menu_orders_scene = ExtResource("orders")
 menu_map_scene = ExtResource("map")
 menu_monsters_scene = ExtResource("monsters")
+menu_bonds_scene = ExtResource("bonds")
 menu_player_scene = ExtResource("7_ab2m6")
 menu_signals = ExtResource("3_f3mx3")
 
@@ -181,16 +183,27 @@ layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Quests")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Map")
+focus_neighbor_bottom = NodePath("../Bonds")
 theme_override_font_sizes/font_size = 14
 text = "Monsters"
+script = ExtResource("button")
+
+[node name="Bonds" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Monsters")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Map")
+theme_override_font_sizes/font_size = 14
+text = "Bonds"
 script = ExtResource("button")
 
 [node name="Map" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Monsters")
+focus_neighbor_top = NodePath("../Bonds")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Save")
 theme_override_font_sizes/font_size = 14

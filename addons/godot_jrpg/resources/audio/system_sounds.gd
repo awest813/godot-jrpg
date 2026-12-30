@@ -28,6 +28,8 @@ class_name SystemSounds extends Resource
 ## Picking something up.
 @export var gather: SFX
 ## A battle starts.
+## A gift that someone likes.
+@export var gift: SFX
 @export var encounter: SFX
 @export var quest_news: SFX
 @export var item_found: Music

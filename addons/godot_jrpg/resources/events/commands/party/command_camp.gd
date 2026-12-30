@@ -69,6 +69,9 @@ func get_options(context: CommandContext, scene: CampScene3D, last: PartyTalk) -
 		options.append(Option.new(tr("Talk (something new)") if next.is_new() else tr("Talk"), talk.bind(next, context)))
 	if can_mix and GameManager.party.recipes:
 		options.append(Option.new(tr("Mix ingredients"), mix.bind(context)))
+	if GameManager.bonds.get_known().any(is_here):
+		options.append(Option.new(tr("Sit with someone (they have something to say)") if GameManager.bonds.get_known().filter(is_here).any(GameManager.bonds.is_ready)
+				else tr("Sit with someone"), sit_with_someone.bind(context)))
 	options.append(Option.new(tr("Leave"), func(): return true))
 	return options
 
@@ -94,6 +97,18 @@ func talk(next: PartyTalk, context: CommandContext) -> PartyTalk:
 	GameManager.set_switch(next.get_switch_name())
 	await CommandTalk.create(next.lines).execute(context)
 	return next
+
+## Only the members who are here, and not the ones that the hero knows from somewhere else.
+func is_here(bond: Bond) -> bool:
+	return bond.player != null and GameManager.party.find_member(bond.player) != null
+
+func sit_with_someone(context: CommandContext) -> bool:
+	var bonds: Array[Bond] = GameManager.bonds.get_known().filter(is_here)
+	var names := bonds.map(func(bond: Bond): return tr(bond.get_person()) + (" (!)" if GameManager.bonds.is_ready(bond) else ""))
+	var answer := await CommandShowChoices.ask(tr("Who will you sit with?"), names + [tr("Nobody")])
+	if answer >= 0 and answer < bonds.size():
+		await CommandSpendTime.create(bonds[answer]).execute(context)
+	return false
 
 func mix(context: CommandContext) -> bool:
 	var command := CommandOpenMixing.new()

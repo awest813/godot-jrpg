@@ -28,10 +28,14 @@ func test_every_resource_and_scene_loads() -> void:
 func test_every_item_and_skill_can_be_used_in_battle() -> void:
 	var engine := BattleEngine.new(BattleSettings.new(), PARTY.create_runtime_copy(), HeadlessPresenter.new())
 	var count: int = 0
+	var gifts: Array[Stuff] = []
+	for resource in load_all("tres"):
+		if resource is Bond:
+			gifts.append_array(resource.loved + resource.liked + resource.disliked)
 	for resource in load_all("tres"):
 		if resource is Item or resource is Skill:
-			# Something to mix and a key do nothing by themselves.
-			if resource is Item and resource.effects == null and (resource.ingredient_kinds or resource.is_key):
+			# Something to mix a key and a gift do nothing by themselves.
+			if resource is Item and resource.effects == null and (resource.ingredient_kinds or resource.is_key or gifts.has(resource)):
 				continue
 			count += 1
 			check(not resource.effects.entries.has(null), "%s has no empty effect" % resource.resource_path)

@@ -19,6 +19,10 @@ const ORDERS := "godot_jrpg/game/orders"
 const WORLD_MAP := "godot_jrpg/game/world_map"
 ## A [MonsterBook].
 const MONSTER_BOOK := "godot_jrpg/game/monster_book"
+## A [BondBook].
+const BONDS := "godot_jrpg/game/bonds"
+## A [DifficultyList].
+const DIFFICULTIES := "godot_jrpg/game/difficulties"
 ## From 0 to 24. See [GameClock].
 const START_HOUR := "godot_jrpg/game/start_hour"
 

@@ -76,7 +76,15 @@ func test_cancel_does_not_close_the_title() -> void:
 func test_cancel_and_second_click_during_the_new_game_fade() -> void:
 	var title := await open_title()
 	click(title.new_game_button)
-	check(UI.is_locked, "the click starts the game")
+	await get_tree().process_frame
+	check(get_top_menu() is MenuDifficulty, "it asks how hard it will be")
+	await press_cancel()
+	check(get_top_menu() == title and title.visible, "cancel goes back")
+	click(title.new_game_button)
+	await get_tree().create_timer(0.2).timeout
+	click(title.menu.list.get_child(2))
+	check(UI.is_locked, "the choice starts the game")
+	check_eq(GameManager.difficulty.display_name, "Hard", "it is a hard one")
 	await press_cancel()
 	click(title.new_game_button)
 	await wait_until(func(): return GameManager.game_state != GameManager.GameStates.TITLE)
@@ -431,3 +439,21 @@ func test_the_menu_fits_with_every_button() -> void:
 	await get_tree().create_timer(0.2).timeout
 	var last := menu.first_button.get_parent().get_child(-1) as Control
 	check(last.get_global_rect().end.y <= 352.0, "the last one is on the screen: %.0f" % last.get_global_rect().end.y)
+
+func test_the_bonds() -> void:
+	await open_map()
+	var bonds: BondLog = GameManager.bonds
+	var menu := (load("res://addons/godot_jrpg/nodes/ui/menu/bonds/menu_bonds.tscn") as PackedScene).instantiate() as MenuBonds
+	bonds.add_points("lyra", 6)
+	bonds.raise("lyra")
+	bonds.give(bonds.find_bond("lyra"), load("res://addons/godot_jrpg/demo/items/wildflowers.tres"), 1)
+	get_tree().root.add_child(menu)
+	check_eq(menu.list.get_child_count(), 3, "the three members, and nobody else yet")
+	check_eq([menu.name_label.text, menu.state_label.text], ["Lyra", "Friend"], "the first one")
+	check_near(menu.hearts.value, 1.8, "one heart, and a part of the next one", 0.01)
+	var text := menu.details.get_parsed_text()
+	check(text.contains("Loves  Wildflowers") and text.contains("Likes  ???, ???"), "what they said about the gifts")
+	menu.list.get_child(1).grab_focus()
+	check_eq(menu.name_label.text, "Brandt", "the next one")
+	await press_cancel()
+	check(not is_instance_valid(menu) or menu.is_queued_for_deletion(), "it closes")

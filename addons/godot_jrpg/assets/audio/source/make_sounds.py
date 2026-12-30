@@ -188,6 +188,11 @@ def stolen():
     return mix(0.45, (0, 0.8, swing(0.13, 1500, 7500)), (0.1, 0.6, band(noise(0.07), 500, 3500) * fall(0.07)), (0.15, 0.5, bell(0.26, 1568, 6)), (0.2, 0.5, bell(0.24, 2093, 6)))
 
 
+def gift():
+    notes = [(0.07 * i, 0.55, bell(0.7, f, 4)) for i, f in enumerate((784, 988, 1175, 1568))]
+    return echo(mix(1.0, *notes, (0.0, 0.25, tone(0.5, 392, 392) * fall(0.5))), 0.3, 0.25)
+
+
 def encounter():
     seconds = 0.95
     whirl = band(noise(seconds), sweep(seconds, 300, 1200, 5000), sweep(seconds, 900, 3200, 9000)) * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(sweep(seconds, 6, 26)) / RATE))
@@ -336,7 +341,7 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break, stolen]),
     "ambience": (0.5, [birds, cave, torch, crickets]),

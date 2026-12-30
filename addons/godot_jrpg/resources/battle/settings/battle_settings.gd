@@ -3,6 +3,8 @@ class_name BattleSettings extends Resource
 ## The place where it happens. The root of the scene is a [BattleStage3D]. Empty uses the default one.
 @export var stage: PackedScene
 @export var music: Music
+## The level that the party will probably have there. Only the editor uses it, to tell how hard the battle is.
+@export_range(1, 99) var expected_level: int = 1
 ## How the screen goes from the map to it. Empty uses the one of the game.
 @export var transition: BattleTransition
 @export var enemies: Array[EnemySettings]

@@ -198,6 +198,9 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `editor/ground/`: the dock "Ground". `JRPGGround` has the brushes without the editor; `ground_painter.gd` changes the arrays of the node in place during a stroke, so it gives it copies first, for the undo. `find_standing()` says what goes up with the ground.
 - `editor/world/`: the page "World map". `JRPGWorld` has the logic without the editor: it draws the picture of a map and finds its places.
   `demo/world/source/make_kingdom.tscn` makes the ground, the pieces and the picture of the land of the demo and keeps its events: change the script.
+- `editor/battle_test/`: how hard a battle is. `JRPGBalance` starts the game without a window, which plays the battles
+  (`test_battle.gd`) and leaves the results in `.godot/`; it also explains them, without the editor. The Database shows them
+  (`balance_page.gd`, `battle_report.gd`), and `BattleSettings.expected_level` is the level they are tried at.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
 - `Battler.create_runtime_copy()` keeps levels, HP and MP: previews and simulations depend on it.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.

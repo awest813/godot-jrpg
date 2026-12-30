@@ -14,7 +14,7 @@ linked page in December 2026. The right column is our own reading of it.
 
 ## A checklist for your game
 
-1. *Simulate* each battle at the level that the player will have. The ones on the way should be *Easy*, and a boss *Fair* or *Hard*.
+1. Database > *Balance* tries every battle at the level that the player will have. The ones on the way should be *Easy*, and a boss *Fair* or *Hard*.
 2. Only attacking should not beat a boss. If it does, the player never needs what they learned.
 3. Look at the HP left in a bad battle, not only at the average: that is the one the player remembers.
 4. Put a place to save and heal before a boss, and leave *Can be tried again* on.

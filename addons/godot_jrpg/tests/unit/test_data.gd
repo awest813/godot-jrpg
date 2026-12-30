@@ -54,15 +54,3 @@ func get_wins(test_battle: Script, party: Party, battle: String, level: int, bra
 	var copy := party.create_runtime_copy()
 	test_battle.set_level(copy, level)
 	return (await test_battle.simulate(load("res://addons/godot_jrpg/demo/battle/%s.tres" % battle), copy, count, brain)).wins
-
-func test_the_report_of_a_battle() -> void:
-	var test_battle: Script = load("res://addons/godot_jrpg/editor/battle_test/test_battle.gd")
-	var settings: BattleSettings = load("res://addons/godot_jrpg/demo/battle/ruins_1.tres")
-	var results: Array[Dictionary] = await test_battle.compare(settings, GameManager.starting_party, 5, 8)
-	check_eq(results.map(func(result: Dictionary): return result.level), [3, 3, 5, 5, 7, 7], "the levels around, in two ways")
-	check(results[0].hp < results[2].hp and results[2].hp < results[4].hp, "a higher level keeps more HP")
-	check(test_battle.get_report(settings, results, 5).contains("Easy at level 5"), "in words")
-	for entry: Array in [[4, 8, "Fair"], [0, 5, "Hard"], [0, 1, "Too hard"]]:
-		results[2].wins = entry[0]
-		results[3].wins = entry[1]
-		check(test_battle.get_verdict(results, 5).begins_with(entry[2]), entry[2])

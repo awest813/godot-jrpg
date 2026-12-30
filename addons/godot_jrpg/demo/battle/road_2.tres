@@ -16,5 +16,6 @@ enemy = ExtResource("3_jv8jm")
 
 [resource]
 script = ExtResource("4_6u7js")
+expected_level = 2
 stage = ExtResource("5_ycgdh")
 enemies = Array[ExtResource("1_jeh4l")]([SubResource("Resource_ci3if"), SubResource("Resource_hne41")])

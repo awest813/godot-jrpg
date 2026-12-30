@@ -19,7 +19,8 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
    is in a bad spot. *Spawn Point*, in the inspector, chooses another place.
 5. Database > **Enemies** > **New enemy**, choose how it looks, and then change its *Stats*.
 6. Database > **Battles** > **New battle**, **Add enemy**, and drag it to its place. **Play** tries it, and **Simulate**
-   says how hard it is for a party that only attacks and for one that plays well, at that level and near it.
+   says how hard it is for a party that only attacks and for one that plays well, at that level and near it. The page
+   **Balance** has all of them.
 7. On the second map, **Add event > Enemy > your battle**. Turn off *Comes Back* for a boss.
 8. **Check the project** (Database > Home), and press F5.
 
@@ -51,7 +52,15 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
 
   ![The moments of a battle](../assets/screenshots/editor_moments.png)
 
-- **How hard a battle is**: *Simulate* plays it a hundred times for each line, and says it in words. *Easy* is right for the
+- **Balance**, below Home, has every battle in the order of its level, with how hard each one is, how long it takes and how
+  many like it give a level. Write the *Level* that the party will have there, and press **Try**: the computer plays them
+  in the background, a hundred times in each way. When you change an enemy, a skill or the party, the battles that have it
+  become *Changed*, and *Try* repeats only those.
+
+  ![The page Balance](../assets/screenshots/editor_balance.png)
+
+- **How hard**, the last tab of a battle, has the details. *Simulate* tries it two levels below and above too, and says who does the
+  most harm. The party has the equipment it starts with. *Easy* is right for the
   battles on the way, *Fair* for the ones that guard something, and *Hard* for a boss. After a defeat the player can try the
   same battle again, with the party as it was: *Can be tried again* turns that off. How different two equal blows can be is
   the *Damage Spread* of the rules.

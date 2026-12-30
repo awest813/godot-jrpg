@@ -93,7 +93,7 @@ const LABELS: Dictionary[String, String] = {
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
 ## What has a better place than the form.
-const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments"], &"BattleMoment": ["lines"], &"WorldMap": ["places"]}
+const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments", "expected_level"], &"BattleMoment": ["lines"], &"WorldMap": ["places"]}
 ## Properties that only matter with some values of another one: which one, and its values.
 const ONLY_WITH: Dictionary[StringName, Dictionary] = {&"BattleMoment": {
 	"hp": ["when", [JRPGMoments.When.HP]], "turns": ["when", [JRPGMoments.When.TURNS]], "skill": ["when", [

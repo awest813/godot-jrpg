@@ -1,0 +1,159 @@
+## How hard the battles are: starts the game without a window to try them many times, and reads and explains what it
+## found. The numbers are in a file of this computer, so they are still there tomorrow. See [code]test_battle.gd[/code],
+## which plays them.
+@tool
+class_name JRPGBalance extends RefCounted
+
+const SCENE := "res://addons/godot_jrpg/editor/battle_test/test_battle.tscn"
+const REQUEST_PATH := "res://.godot/godot_jrpg_balance_request.json"
+const RESULTS_PATH := "res://.godot/godot_jrpg_balance.json"
+## What the game is started with.
+const ARGUMENT := "--balance"
+const DEFAULT_RULES := "res://addons/godot_jrpg/resources/battle/rules/default_battle_rules.tres"
+
+## How hard a battle can be: what it is called, what that means, and its colour in the theme of the editor.
+const VERDICTS: Dictionary[String, Dictionary] = {
+	"easy": {title = "Easy", about = "Attacking is enough. Good for the battles on the way.", color = "success_color"},
+	"fair": {title = "Fair", about = "It asks for some thought. Good for what guards something.", color = "accent_color"},
+	"hard": {title = "Hard", about = "A party that plays well loses sometimes too. Good for a boss.", color = "warning_color"},
+	"too_hard": {title = "Too hard", about = "Most parties lose, also when they play well.", color = "error_color"},
+}
+## The two ways to play, in the order of the results.
+const STYLES: PackedStringArray = ["Only attacking", "Playing well"]
+## The percentages of battles won that divide the verdicts.
+const EASY_WINS := 95
+const FAIR_WINS := 90
+const HARD_WINS := 50
+## More turns than these feel long in a battle that isn't hard.
+const LONG := 18
+## The part of the harm that makes an enemy the one to look at.
+const MOST_HARM := 0.5
+
+# --- Trying ---
+## Starts the game in the background. [param requests] have a [code]path[/code] and a [code]level[/code] each, and
+## [param is_wide] tries the levels around too. Returns its process, or -1.
+static func start(requests: Array, is_wide: bool) -> int:
+	if not write_json(REQUEST_PATH, {requests = requests, is_wide = is_wide}):
+		return -1
+	return OS.create_process(OS.get_executable_path(), get_arguments())
+
+static func get_arguments() -> PackedStringArray:
+	return ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--scene", SCENE, "--", ARGUMENT]
+
+## Why a battle can't be tried, or empty.
+static func get_problem(settings: Resource) -> String:
+	var enemies: Array = settings.get("enemies") if settings else []
+	if enemies.is_empty():
+		return "There are no enemies yet."
+	if enemies.any(func(entry: Resource): return entry == null or entry.get("enemy") == null):
+		return "There is an empty place in the list of enemies."
+	return ""
+
+# --- Files ---
+## By the path of the battle.
+static func read_results() -> Dictionary:
+	return read_json(RESULTS_PATH)
+
+static func store_result(path: String, result: Dictionary) -> void:
+	var results := read_results()
+	results[path] = result
+	write_json(RESULTS_PATH, results)
+
+static func read_json(path: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return data if data is Dictionary else {}
+
+## Through another file, so whoever reads it meanwhile never finds half of it.
+static func write_json(path: String, data: Dictionary) -> bool:
+	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
+	if file == null:
+		push_error("[JRPGBalance] Can't write %s: %s" % [path, error_string(FileAccess.get_open_error())])
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	return DirAccess.rename_absolute(path + ".new", path) == OK
+
+## Whether the battle, an enemy, a skill, the party... or anything else it uses changed after it was tried.
+## [param times] keeps what was read already: give the same one for many battles.
+static func is_old(path: String, level: int, result: Dictionary, times: Dictionary = {}) -> bool:
+	if int(result.get("level", 0)) != level:
+		return true
+	var party := ProjectOptions.get_text(ProjectOptions.STARTING_PARTY)
+	var orders := ProjectOptions.get_text(ProjectOptions.ORDERS)
+	var newest := 0
+	for used: String in [path, DEFAULT_RULES, party, orders]:
+		if used:
+			newest = maxi(newest, get_change_time(ResourceUID.ensure_path(used), times))
+	return newest > int(result.get("time", 0))
+
+## When a resource or something inside of it was saved last.
+static func get_change_time(path: String, times: Dictionary = {}) -> int:
+	if times.has(path):
+		return times[path]
+	# Two files that use each other end here.
+	times[path] = 0
+	if path.get_extension() != "tres" or not FileAccess.file_exists(path):
+		return 0
+	var newest := int(FileAccess.get_modified_time(path))
+	for dependency in ResourceLoader.get_dependencies(path):
+		# The id goes first and the path last.
+		var used := dependency.get_slice("::", 0)
+		used = ResourceUID.ensure_path(used) if used.begins_with("uid://") else used
+		newest = maxi(newest, get_change_time(used if used.begins_with("res://") else dependency.get_slice("::", 2), times))
+	times[path] = newest
+	return newest
+
+# --- Explaining ---
+static func get_win_rate(row: Dictionary) -> int:
+	return roundi(100.0 * row.wins / maxf(row.count, 1.0))
+
+## The two rows of the level that was asked, in the order of [constant STYLES]. Empty if there are none.
+static func get_rows(result: Dictionary) -> Array:
+	var rows: Array = result.get("rows", []).filter(func(row: Dictionary): return int(row.level) == int(result.level))
+	return rows if rows.size() == STYLES.size() else []
+
+## One of [constant VERDICTS], or empty.
+static func get_verdict(result: Dictionary) -> String:
+	var rows := get_rows(result)
+	if rows.is_empty():
+		return ""
+	if get_win_rate(rows[0]) >= EASY_WINS:
+		return "easy"
+	if get_win_rate(rows[1]) >= FAIR_WINS:
+		return "fair"
+	return "hard" if get_win_rate(rows[1]) >= HARD_WINS else "too_hard"
+
+## What to look at, in whole sentences.
+static func get_advice(result: Dictionary) -> PackedStringArray:
+	var advice: PackedStringArray = []
+	var rows := get_rows(result)
+	if rows.is_empty():
+		return advice
+	var verdict := get_verdict(result)
+	var harm: Dictionary = result.get("harm", {})
+	var worst := get_worst(harm)
+	if verdict == "too_hard":
+		advice.append("Lower the attack or the HP of %s, or let the party come with a higher level." % (worst if worst else "the enemies"))
+	if worst and harm.size() > 1 and harm[worst] >= MOST_HARM:
+		advice.append("%s does %d%% of the harm." % [worst, roundi(harm[worst] * 100.0)])
+	if verdict in ["easy", "fair"] and rows[1].turns > LONG:
+		advice.append("It is long for how hard it is. With less HP or defense it would be quicker.")
+	if verdict == "easy" and rows[1].worst_hp > 0.97:
+		advice.append("The party is hardly hurt. Right for the first battles, and dull later.")
+	if verdict != "too_hard" and rows[1].fallen >= 1.0:
+		advice.append("Someone falls in most of the battles that the party wins.")
+	var battles := get_battles_for_level(result)
+	if battles > 0:
+		advice.append("%s like this one %s a level." % ["One battle" if battles == 1 else "%d battles" % battles, "gives" if battles == 1 else "give"])
+	return advice
+
+## How many times it has to be won to go from its level to the next one. 0 if it gives no XP.
+static func get_battles_for_level(result: Dictionary) -> int:
+	return ceili(result.get("needed_xp", 0) / float(result.xp)) if result.get("xp", 0) > 0 else 0
+
+static func get_worst(harm: Dictionary) -> String:
+	var worst := ""
+	for enemy: String in harm:
+		if worst == "" or harm[enemy] > harm[worst]:
+			worst = enemy
+	return worst

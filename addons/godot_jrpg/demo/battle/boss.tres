@@ -61,6 +61,7 @@ skill = ExtResource("wrath")
 
 [resource]
 script = ExtResource("5_rgb34")
+expected_level = 5
 can_escape = false
 allows_surprise = false
 transition = ExtResource("transition")

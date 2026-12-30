@@ -13,12 +13,18 @@ const PartyTalkEditor := preload("res://addons/godot_jrpg/editor/talk/party_talk
 const TestBattle := preload("res://addons/godot_jrpg/editor/battle_test/test_battle.gd")
 const ModelView := preload("res://addons/godot_jrpg/editor/ui/model_view.gd")
 const Home := preload("res://addons/godot_jrpg/editor/database/home.gd")
+const BalancePage := preload("res://addons/godot_jrpg/editor/database/balance_page.gd")
+const BalanceRunner := preload("res://addons/godot_jrpg/editor/database/balance_runner.gd")
+const BattleReport := preload("res://addons/godot_jrpg/editor/database/battle_report.gd")
 const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 ## Where the new files go when there is nothing of that type yet.
 const GAME_FOLDER := "res://game"
 ## What the editor remembers of this project.
 const MEMORY := "godot_jrpg"
 const MAX_RECENT := 8
+## What the row of the page "Balance" has in the place of a tab.
+const BALANCE := {is_balance = true}
+const REPORT_TAB := 3
 
 enum MenuAction {OPEN, DUPLICATE, USERS, FILE, PATH, DELETE}
 
@@ -28,7 +34,10 @@ var search: LineEdit
 var resource_list: Tree
 var inspector: EditorInspector
 var home: Home
-## Everything but [member home].
+## The page with all the battles.
+var balance: BalancePage
+var runner: BalanceRunner
+## Everything but [member home] and [member balance].
 var pages: HSplitContainer
 var about_label: Label
 var icon_rect: TextureRect
@@ -41,6 +50,7 @@ var hint_label: Label
 var hint_button: Button
 var formation: FormationEditor
 var moments: MomentEditor
+var report: BattleReport
 ## The parts of a battle.
 var battle_tabs: TabContainer
 ## The form of a battle, in the last of its tabs.
@@ -64,6 +74,7 @@ var menu: PopupMenu
 var tabs: Array[Dictionary] = JRPGCatalog.get_tabs()
 var tab: Dictionary = tabs[0]
 var is_home: bool = true
+var is_balance: bool = false
 ## The files of the current tab, in the order of the list.
 var paths: PackedStringArray = []
 ## What goes after their names.
@@ -112,6 +123,13 @@ func build() -> void:
 	home = Home.new()
 	home.database = self
 	right.add_child(home)
+	runner = BalanceRunner.new()
+	add_child(runner, false, Node.INTERNAL_MODE_BACK)
+	balance = BalancePage.new()
+	balance.database = self
+	balance.runner = runner
+	balance.hide()
+	right.add_child(balance)
 	pages = HSplitContainer.new()
 	pages.hide()
 	right.add_child(pages)
@@ -133,6 +151,12 @@ func fill_tabs() -> void:
 	first.set_text(0, "Home")
 	first.set_icon(0, JRPGCatalog.load_icon("home"))
 	first.set_metadata(0, {})
+	var second := root.create_child()
+	second.set_text(0, "Balance")
+	second.set_tooltip_text(0, "How hard each battle is.")
+	second.set_icon(0, JRPGCatalog.load_icon("balance"))
+	second.set_icon_max_width(0, int(16 * scale))
+	second.set_metadata(0, BALANCE)
 	is_filling = true
 	first.select(0)
 	is_filling = false
@@ -241,10 +265,12 @@ func build_form() -> void:
 	level_box = SpinBox.new()
 	level_box.min_value = 1
 	level_box.max_value = 99
+	level_box.tooltip_text = "The level that the party will probably have in this battle."
+	level_box.value_changed.connect(_on_level_changed)
 	battle_buttons.add_child(level_box)
 	Tools.make_button(battle_buttons, "Play", "PlayScene", _on_test_battle_pressed.bind(false), "Fights this battle with the starting party.")
 	Tools.make_button(battle_buttons, "Simulate", "Reload", _on_test_battle_pressed.bind(true),
-			"Plays it many times without a screen, only attacking and playing well, at this level and near it, and shows how hard it is.")
+			"Plays it many times without a screen, only attacking and playing well, at this level and near it, and shows how hard it is. The game stays closed.")
 	save_button = Tools.make_button(bar, "Save", "Save", save_all, "Saves everything that changed in the Database (Ctrl+S).")
 	save_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	problem_label = Label.new()
@@ -277,7 +303,15 @@ func build_form() -> void:
 	battle_tabs.add_child(battle_inspector)
 	battle_tabs.set_tab_title(0, "Places")
 	battle_tabs.set_tab_title(1, "Moments")
+	report = BattleReport.new()
+	report.runner = runner
+	var report_scroll := ScrollContainer.new()
+	report_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	report.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	report_scroll.add_child(report)
+	battle_tabs.add_child(report_scroll)
 	battle_tabs.set_tab_title(2, "Settings")
+	battle_tabs.set_tab_title(REPORT_TAB, "How hard")
 	party_talks = PartyTalkEditor.new()
 	party_talks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	party_talks.changed.connect(update_state)
@@ -326,13 +360,35 @@ func add_recent(path: String) -> void:
 # --- Categories ---
 func open_home() -> void:
 	is_home = true
+	is_balance = false
+	balance.hide()
 	tab_tree.get_root().get_first_child().select(0)
 	home.show()
 	pages.hide()
 	home.refresh()
 
+func open_balance() -> void:
+	is_home = false
+	is_balance = true
+	is_filling = true
+	tab_tree.get_root().get_child(1).select(0)
+	is_filling = false
+	home.hide()
+	pages.hide()
+	balance.show()
+	if classes.is_empty():
+		read_files()
+	balance.refresh()
+
+## How hard this battle is.
+func open_report(path: String) -> void:
+	open_path(path)
+	battle_tabs.current_tab = REPORT_TAB
+
 func open_tab(index: int) -> void:
 	is_home = false
+	is_balance = false
+	balance.hide()
 	tab = tabs[index]
 	home.hide()
 	pages.show()
@@ -382,7 +438,7 @@ func read_files() -> void:
 		counts[index] = counts.get(index, 0) + 1
 	var item := tab_tree.get_root().get_first_child()
 	while item:
-		if item.get_metadata(0):
+		if item.get_metadata(0) and item.get_metadata(0) != BALANCE:
 			var entry: Dictionary = item.get_metadata(0)
 			var count: int = maps.size() if entry.has("is_scene") else counts.get(tabs.find(entry), 0)
 			item.set_text(1, str(count) if count else "")
@@ -447,9 +503,8 @@ func get_resource(path: String) -> Resource:
 func select(path: String) -> void:
 	chosen = path
 	current = get_resource(path) if path and path.get_extension() == "tres" else null
-	if current and not saved_texts.has(path):
-		# Not from the cache: something else in the editor could have changed that one.
-		saved_texts[path] = get_text(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE))
+	if current:
+		read_saved_text(path)
 	var is_battle := JRPGLibrary.is_a(current, &"BattleSettings")
 	inspector.edit(current if not is_battle else null)
 	battle_inspector.edit(current if is_battle else null)
@@ -457,6 +512,12 @@ func select(path: String) -> void:
 	select_row(path)
 	is_filling = false
 	update_state()
+
+## What the file has, to know later whether the resource changed.
+func read_saved_text(path: String) -> void:
+	if not saved_texts.has(path):
+		# Not from the cache: something else in the editor could have changed that one.
+		saved_texts[path] = get_text(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE))
 
 ## Refreshes everything that depends on the values being edited.
 func update_state() -> void:
@@ -471,6 +532,9 @@ func update_state() -> void:
 	battle_tabs.visible = is_battle
 	formation.edit(current if is_battle else null)
 	moments.edit(current if is_battle else null)
+	report.edit(current if is_battle else null)
+	if is_battle:
+		level_box.set_value_no_signal(current.get("expected_level"))
 	inspector.visible = current != null and not is_battle and not has_talks and not has_board and not has_world
 	show_model()
 	show_header()
@@ -659,6 +723,8 @@ func _on_tab_selected() -> void:
 	var entry: Dictionary = tab_tree.get_selected().get_metadata(0)
 	if entry.is_empty():
 		open_home()
+	elif entry == BALANCE:
+		open_balance()
 	else:
 		open_tab(tabs.find(entry))
 
@@ -912,8 +978,38 @@ func _on_delete_pressed() -> void:
 func _on_test_battle_pressed(is_simulation: bool) -> void:
 	# The battle reads the files, not what is here.
 	save_all()
-	TestBattle.write_request(current.resource_path, int(level_box.value), is_simulation)
+	if is_simulation:
+		battle_tabs.current_tab = REPORT_TAB
+		try_battles([current.resource_path], true)
+		return
+	TestBattle.write_request(current.resource_path, int(level_box.value))
 	EditorInterface.play_custom_scene(TestBattle.SCENE)
+
+## Plays the battles in the background. [param is_wide] tries other levels too.
+func try_battles(battles: PackedStringArray, is_wide: bool) -> void:
+	if runner.is_running():
+		show_message("Can't start yet: other battles are being tried.")
+		return
+	# They read the files, not what is here.
+	save_all()
+	var requests: Array = []
+	for path in battles:
+		if JRPGBalance.get_problem(get_resource(path)) == "":
+			requests.append({path = path, level = get_resource(path).get("expected_level")})
+	runner.start(requests, is_wide)
+
+func set_expected_level(battle: Resource, level: int) -> void:
+	if battle == null or battle.get("expected_level") == level:
+		return
+	read_saved_text(battle.resource_path)
+	var undo_redo := EditorInterface.get_editor_undo_redo()
+	undo_redo.create_action("Change the level of a battle", UndoRedo.MERGE_ENDS, battle)
+	undo_redo.add_do_property(battle, "expected_level", level)
+	undo_redo.add_undo_property(battle, "expected_level", battle.get("expected_level"))
+	undo_redo.commit_action()
+
+func _on_level_changed(value: float) -> void:
+	set_expected_level(current, int(value))
 
 # --- Editor ---
 func _on_visibility_changed() -> void:
@@ -922,6 +1018,8 @@ func _on_visibility_changed() -> void:
 	read_files()
 	if is_home:
 		home.refresh()
+	elif is_balance:
+		balance.refresh()
 	else:
 		fill_list()
 
@@ -940,5 +1038,7 @@ func _on_history_changed() -> void:
 	for object: Object in [current, EditorInterface.get_inspector().get_edited_object()]:
 		if object is Resource:
 			JRPGLibrary.name_parts(object)
-	if is_visible_in_tree() and not is_home:
+	if is_visible_in_tree() and is_balance:
+		balance.refresh.call_deferred()
+	elif is_visible_in_tree() and not is_home:
 		update_state()

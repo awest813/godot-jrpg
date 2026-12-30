@@ -22,6 +22,7 @@ enemy = ExtResource("4_ccbuy")
 
 [resource]
 script = ExtResource("5_habpl")
+expected_level = 4
 stage = ExtResource("6_le7f6")
 transition = ExtResource("transition")
 enemies = Array[ExtResource("1_a4vbd")]([SubResource("Resource_w85ls"), SubResource("Resource_utkou"), SubResource("Resource_43s4q")])

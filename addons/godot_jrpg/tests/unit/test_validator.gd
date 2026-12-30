@@ -166,3 +166,28 @@ func test_finds_a_star_that_leads_nowhere() -> void:
 	step.map = "res://missing.tscn"
 	validator.check_resource(quest)
 	check_eq(find(validator.problems, "doesn't exist").size(), 1, "a missing map")
+
+func test_finds_mistakes_with_monsters_and_emotes() -> void:
+	var validator := JRPGValidator.new()
+	var book := MonsterBook.new()
+	validator.check_resource(book)
+	check_eq(validator.problems, [] as Array[Dictionary], "a new game has no battles yet")
+	var skeleton: Enemy = load("res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres")
+	book.enemies = [skeleton, null, skeleton]
+	validator.check_resource(book)
+	var list := CommandList.new()
+	var branch := CommandIf.new()
+	var condition := ConditionBeaten.new()
+	condition.amount = 99
+	branch.condition = condition
+	list.add_command(branch)
+	var emote := CommandEmote.new()
+	emote.emote = "surprize"
+	list.add_command(emote)
+	var talk := CommandTalk.new()
+	talk.lines = [TalkLine.create("Rowan", "Hm.", &"", &"", &"thinking"), TalkLine.create("Rowan", "Oh!", &"", &"", &"surprise")]
+	list.add_command(talk)
+	validator.check_commands(list)
+	for text in ["empty page", "more than once", "99 different monsters", "\"surprize\"", "\"thinking\""]:
+		check_eq(find(validator.problems, text).size(), 1, text)
+	check_eq(find(validator.problems, "no emote").size(), 2, "the right one is fine")

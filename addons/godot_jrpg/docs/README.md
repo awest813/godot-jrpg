@@ -230,7 +230,7 @@ The Bone King of the demo talks when he is alone, and at half of his HP he calls
 
 `BattlerView3D` and `BattleStage3D` do these without any data:
 
-- After a melee blow the attacker leaps back to its place, with the animation `dodge`, or runs if it is far.
+- After a melee blow the attacker leaps back to its place, with the animation `dodge`. A model without it runs.
 - An attack with several blows swings once for each one. The numbers go to both sides, so all can be read.
 - Everybody looks at who acts. Below a quarter of the HP they stand tired.
 - The last blow of a battle is slower and is seen from nearer. This changes only the animation, never `Engine.time_scale`.
@@ -920,9 +920,9 @@ As in Dragon Quest XI, the party can rest at a fire on the way. `campfire_3d.tsc
 
 The menu "Monsters" has a page for each enemy: its body, where it was seen, how many were beaten, its strength, its weak points and what it leaves. It fills itself while the party fights.
 
-- **`MonsterBook`** is the list of enemies, in the order of their numbers. The one of the game is in the project setting *Godot Jrpg > Game > Monster Book*. An enemy that isn't there is a secret, and the player isn't told that it is missing.
+- **`MonsterBook`** is the list of enemies, in the order of their numbers. The one of the game is in the project setting *Godot Jrpg > Game > Monster Book*. *New game* makes one, and the game of the demo has its own. An enemy that isn't there is a secret, and the player isn't told that it is missing.
 - **`GameManager.monsters`** is the `MonsterLog`, with what the player knows. Meeting an enemy opens its page. Beating it once shows its strength and how many things it can leave. A weak point or an immunity is written when the player sees it, and a thing it leaves is "???" until they find it.
-- **In the menu:** Left and right, or the mouse, turn the body, and the action button makes it move. *Previous* and *next* move a long page.
+- **In the menu:** A yellow name is new. Left and right, or the mouse, turn the body, and the action button makes it move. *Previous* and *next* move a long page.
 - **In the story:** `ConditionBeaten` asks how many of an enemy the party beat since the start, or how many different monsters of the book. In a dialogue: `if GameManager.monsters.get_beaten("skeleton") >= 5`.
 
 ### 15. Skill Boards

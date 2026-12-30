@@ -75,6 +75,7 @@ static func create_game(folder: String, title: String, hero: String, visual: Str
 	var party_path := save(party, folder.path_join("actors"), "party")
 	var cast_path := save(JRPGLibrary.create_filled(&"SpeakerCast"), folder.path_join("dialogues"), "cast")
 	var talks_path := save(JRPGLibrary.create_filled(&"PartyTalkList"), folder.path_join("dialogues"), "party talks")
+	var book_path := save(JRPGLibrary.create_filled(&"MonsterBook"), folder.path_join("battle"), "monster book")
 	var map_path := create_map(folder.path_join("maps"), "First map", look)
 	ProjectSettings.set_setting(ProjectOptions.STARTING_PARTY, party_path)
 	ProjectSettings.set_setting(ProjectOptions.FIRST_MAP, map_path)
@@ -82,6 +83,7 @@ static func create_game(folder: String, title: String, hero: String, visual: Str
 	use_world_of(map_path)
 	ProjectSettings.set_setting(ProjectOptions.CAST, cast_path)
 	ProjectSettings.set_setting(ProjectOptions.PARTY_TALKS, talks_path)
+	ProjectSettings.set_setting(ProjectOptions.MONSTER_BOOK, book_path)
 	ProjectSettings.set_setting("application/config/name", title)
 	ProjectSettings.save()
 	return map_path

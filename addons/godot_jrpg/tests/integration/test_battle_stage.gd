@@ -253,3 +253,26 @@ func test_nobody_hides_the_one_who_is_struck() -> void:
 	await stage.finish_action(action)
 	await ghost.wait(1.0)
 	check(stage.ghosts.is_empty() and is_equal_approx(ghost.shadow.strength, BattlerView3D.SHADOW), "and then not")
+
+func test_a_member_who_falls_while_the_camera_looks_through_them() -> void:
+	var view := stage.get_view(players[1])
+	stage.ghosts.append(view)
+	await view.fade(1.0, BattleStage3D.GHOST, 0.05)
+	view.is_down = true
+	await stage.finish_action(BattleActionAttack.new(players[0]).with_targets([enemies[0]] as Array[Battler]))
+	await view.wait(0.4)
+	check(is_equal_approx(view.shadow.strength, BattlerView3D.SHADOW), "the body is still on the ground")
+
+func test_who_gets_up_with_few_hp_is_tired() -> void:
+	var view := stage.get_view(players[0])
+	view.is_down = true
+	view.show_condition(0.1, [])
+	view.revive()
+	check(view.visual.body_pose != null and view.visual.body_pose.goal > 0.0, "bent")
+
+func test_a_paralysed_body_arrives_at_its_pose_before_it_stops() -> void:
+	var view := stage.get_view(players[0])
+	view.show_condition(1.0, [load("res://addons/godot_jrpg/resources/status/paralysed.tres")] as Array[Status])
+	view.play_hit()
+	check(await wait_until(func(): return view.visual.animation_player.speed_scale == 0.0, 6.0), "it stops")
+	check(view.visual.animation_player.current_animation_position >= BattlerView3D.BLEND_TIME, "in its own pose")

@@ -11,6 +11,8 @@ class_name JRPGValidator extends RefCounted
 enum Severity {ERROR, WARNING}
 
 const TITLE_SCENE := "res://addons/godot_jrpg/nodes/ui/title_menu/title_menu.tscn"
+## The one of a game that didn't choose any.
+const DEMO_BOOK := "res://addons/godot_jrpg/demo/battle/monster_book.tres"
 
 ## Each one has the severity, a text, the file, and the path of the node inside a map.
 var problems: Array[Dictionary] = []
@@ -141,8 +143,11 @@ func check_resource(resource: Resource) -> void:
 		check_world(resource)
 	elif JRPGLibrary.is_a(resource, &"MonsterBook"):
 		var enemies: Array = resource.get("enemies")
-		if enemies.is_empty() or enemies.has(null):
-			add(Severity.WARNING, "The book is empty or has an empty page")
+		if enemies.has(null):
+			add(Severity.WARNING, "The book has an empty page")
+		# A new game has a book before its first battle.
+		if enemies.is_empty() and JRPGLibrary.find_enemies_of_battles(path):
+			add(Severity.WARNING, "The book of the monsters is empty: its page in the Database has a button to add the ones of the battles")
 		for i in enemies.size():
 			if enemies[i] and enemies.find(enemies[i]) < i:
 				add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(enemies[i]))
@@ -174,6 +179,12 @@ func check_lines(lines: Array) -> void:
 	for line: Resource in lines:
 		if line == null or (line.get("text") as String).strip_edges() == "":
 			add(Severity.WARNING, "There is a line without words in a conversation")
+		if line:
+			check_emote(line.get("emote"))
+
+func check_emote(emote: String) -> void:
+	if emote and JRPGTalk.get_emote_picture(emote) == null:
+		add(Severity.ERROR, "There is no emote called \"%s\"" % emote)
 
 ## The list can also be in a file of its own, or missing.
 func check_traits(list: Resource) -> void:
@@ -559,6 +570,8 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				check_character_names([command.get("character"), command.get("towards")])
 			&"CommandPlayAnimation", &"CommandEmote":
 				check_character_names([command.get("character")])
+				if JRPGLibrary.is_a(command, &"CommandEmote"):
+					check_emote(command.get("emote"))
 			&"CommandQuest":
 				var quest: Resource = command.get("quest")
 				if quest and quests.has(quest.resource_path):
@@ -582,9 +595,19 @@ func check_character_names(names: Array) -> void:
 		if map_names and character and character not in ["player", "this"] and not map_names.has(character):
 			add(Severity.ERROR, "The map has nobody and no marker called \"%s\"" % character)
 
+## Beating many different monsters needs a book with as many.
+func check_book_goal(amount: int) -> void:
+	var file := ProjectOptions.get_text(ProjectOptions.MONSTER_BOOK)
+	var book := load(file if file else DEMO_BOOK) as Resource
+	var pages: int = (book.get("enemies") as Array).size() if book else 0
+	if amount > pages:
+		add(Severity.ERROR, "It asks for %d different monsters, but the book has %d" % [amount, pages])
+
 ## The command or the event, and the conditions inside it.
 func check_parts(object: Object) -> void:
 	check_required(object)
+	if JRPGLibrary.is_a(object, &"ConditionBeaten") and object.get("enemy") == null:
+		check_book_goal(object.get("amount"))
 	for property: String in ["player", "player_class", "quest", "recipe"]:
 		var used := object.get(property) as Resource
 		if used and JRPGLibrary.is_local(used):

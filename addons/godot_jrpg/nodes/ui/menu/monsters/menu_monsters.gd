@@ -5,10 +5,12 @@ class_name MenuMonsters extends Control
 const DIM := Color(1, 1, 1, 0.6)
 const TITLE_COLOR := Color(1.0, 0.86, 0.45)
 const UNKNOWN := "???"
+const CELL_PADDING := Rect2(0, 0, 8, 0)
 
 @export var row_scene: PackedScene
 
 @onready var title: Label = %Title
+@onready var count: Label = %Count
 @onready var list: VBoxContainer = %List
 @onready var view: MonsterView = %View
 @onready var name_label: Label = %Name
@@ -25,14 +27,19 @@ static func is_available() -> bool:
 func _ready() -> void:
 	MenuManager.register_menu(self)
 	var known := book.get_known(monsters)
-	title.text = "%s   %d/%d" % [tr(book.display_name), known.size(), book.enemies.size()]
+	title.text = tr(book.display_name)
+	count.text = "%d/%d" % [known.size(), book.enemies.size()]
 	for i in book.enemies.size():
 		var enemy := book.enemies[i]
 		var row: Button = row_scene.instantiate()
 		var is_known := enemy in known
 		row.text = "%03d  %s" % [i + 1, tr(enemy.name) if is_known else UNKNOWN]
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.modulate.a = 1.0 if is_known else 0.5
-		row.get_node("Price").text = tr("New") if is_known and not monsters.find(enemy).is_read else ""
+		row.get_node("Price").hide()
+		# Yellow is new, as in the main menu.
+		if is_known and not monsters.find(enemy).is_read:
+			row.add_theme_color_override("font_color", TITLE_COLOR)
 		row.focus_entered.connect(show_page.bind(i, row))
 		row.pressed.connect(view.play_gesture)
 		list.add_child(row)
@@ -63,9 +70,10 @@ func show_page(index: int, row: Button) -> void:
 		details.pop()
 		return
 	entry.is_read = true
-	row.get_node("Price").text = ""
-	details.add_text(tr(enemy.description))
-	details.newline()
+	row.remove_theme_color_override("font_color")
+	if enemy.description:
+		details.add_text(tr(enemy.description))
+		details.newline()
 	add_line(tr("Beaten"), str(entry.beaten))
 	if entry.places:
 		add_line(tr("Seen in"), ", ".join(entry.places.map(func(place: String): return tr(place))))
@@ -77,7 +85,7 @@ func show_page(index: int, row: Button) -> void:
 	else:
 		details.newline()
 		details.push_color(DIM)
-		details.add_text(tr("Beat it to know how strong it is."))
+		details.add_text(tr("Beat it to learn its strength."))
 		details.pop()
 
 func show_strength(enemy: Enemy) -> void:
@@ -86,10 +94,12 @@ func show_strength(enemy: Enemy) -> void:
 	details.newline()
 	details.push_table(2)
 	for column in 2:
-		details.set_table_column_expand(column, true)
+		# The second one has the longest name.
+		details.set_table_column_expand(column, true, 5 + column)
 	for pair: Array in [[stats.hp, body.get_max_hp()], [stats.mp, body.get_max_mp()], [stats.attack, body.get_attack()], [stats.defense, body.get_defense()],
 			[stats.speed, body.get_speed()], [stats.intelligence, body.get_intelligence()]]:
 		details.push_cell()
+		details.set_cell_padding(CELL_PADDING)
 		add_pair(tr(pair[0].display_name), str(pair[1]))
 		details.pop()
 	details.pop()

@@ -177,7 +177,8 @@ func start_action(action: BattleAction) -> void:
 func finish_action(action: BattleAction) -> void:
 	set_watched(null)
 	for ghost in ghosts:
-		if is_instance_valid(ghost) and not ghost.is_down:
+		# An enemy who fell meanwhile is gone.
+		if is_instance_valid(ghost) and (ghost.battler is Player or not ghost.is_down):
 			ghost.fade(GHOST, 1.0, 0.2)
 	ghosts.clear()
 	camera.show_all()

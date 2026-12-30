@@ -22,6 +22,8 @@ const SLUMPS: Dictionary[Status.BodyLook, float] = {Status.BodyLook.NORMAL: 0.0,
 const COLOR_TIME := 1.6
 ## The blows after the first one of the same attack.
 const REPEAT_SPEED := 1.9
+## From another animation to the one of waiting, in seconds.
+const BLEND_TIME := 0.2
 
 var battler: Battler
 var visual: CharacterVisual3D
@@ -106,8 +108,10 @@ func rest() -> void:
 func _process(delta: float) -> void:
 	color_time += delta
 	update_tint()
-	# After any other animation, the one of waiting comes back at the usual speed.
-	if rest_speed != 1.0 and not is_down and visual.animation_player and visual.animation_player.current_animation == visual.get_own_name(get_pose()):
+	# After any other animation, the one of waiting comes back at the usual speed. Before it slows down or stops, the
+	# body has to arrive at it.
+	if rest_speed != 1.0 and not is_down and visual.animation_player and visual.animation_player.current_animation == visual.get_own_name(get_pose()) \
+			and visual.animation_player.current_animation_position >= BLEND_TIME:
 		visual.animation_player.speed_scale = rest_speed
 
 # --- Condition ---
@@ -148,6 +152,8 @@ func show_condition(hp_rate: float, status: Array[Status]) -> void:
 			add_child(mark)
 	if not is_acting and not is_down:
 		visual.set_slump(slump)
+	if is_asleep():
+		watch(null)
 
 ## The ones that are in the air fall first.
 func stop_particles(path: String) -> void:
@@ -395,6 +401,7 @@ func revive() -> void:
 	show()
 	visual.set_fade(1.0)
 	shadow.strength = SHADOW
+	visual.set_slump(slump)
 	if not visual.play_once(CharacterVisual3D.GET_UP, get_pose(), 0.1, 1.6):
 		rest()
 

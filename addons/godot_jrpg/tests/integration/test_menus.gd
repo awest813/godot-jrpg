@@ -406,6 +406,7 @@ func test_the_monster_book() -> void:
 	var text := menu.details.get_parsed_text()
 	check(text.contains("The Old Road") and not text.contains("Attack"), "it isn't beaten")
 	check(menu.view.visual != null, "its body")
+	check(not menu.list.get_child(1).has_theme_color_override("font_color"), "read, so it isn't new")
 	menu.list.get_child(1).pressed.emit()
 	check(menu.view.gesture >= 0, "it moves")
 	menu.list.get_child(0).grab_focus()

@@ -60,10 +60,18 @@ layout_mode = 2
 layout_mode = 2
 custom_minimum_size = Vector2(196, 0)
 
-[node name="Title" type="Label" parent="Panel/Columns/Side"]
+[node name="Head" type="HBoxContainer" parent="Panel/Columns/Side"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Columns/Side/Head"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="Count" type="Label" parent="Panel/Columns/Side/Head"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ListPanel" type="PanelContainer" parent="Panel/Columns/Side"]
 layout_mode = 2
@@ -83,14 +91,14 @@ size_flags_horizontal = 3
 [node name="View" type="SubViewportContainer" parent="Panel/Columns"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(178, 0)
+custom_minimum_size = Vector2(170, 0)
 stretch = true
 script = ExtResource("view")
 
 [node name="Viewport" type="SubViewport" parent="Panel/Columns/View"]
 own_world_3d = true
 handle_input_locally = false
-size = Vector2i(178, 336)
+size = Vector2i(170, 336)
 msaa_3d = 1
 render_target_update_mode = 4
 
@@ -130,5 +138,5 @@ theme_override_styles/panel = SubResource("box")
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_override_constants/table_h_separation = 12
+theme_override_constants/table_h_separation = 0
 theme_override_constants/table_v_separation = 0

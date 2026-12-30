@@ -152,6 +152,12 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
   `begin()`, not in `start()`, because a lock can stop it.
 - `GameManager.bonds` is the `BondLog` (`resources/bonds/`): how near the hero is to each `Bond`, by the path of its file. A `BondLevel`
   with a scene waits for `CommandSpendTime`. What a bond gives goes in `Battler.added_traits`, with `apply_to()`, after every change of the party.
+- `Outing` (`resources/bonds/`) belongs to a `Bond`: `CommandGoOut` shows it on another map with `SceneFlow.start_visit()` and `end_visit()`,
+  and the map before waits outside of the tree. The answers change `context.mood` with `CommandDateMood`.
+- `Recipe.work` is mixing, forging or cooking, and `MenuMixing` shows only one of them. The rules of the games inside are without a screen:
+  `ForgeWork`, `CookTiming` and `FishingFight`. `ItemEquippable.get_improved(n)` is the "+n" of a thing: never duplicate one, or it won't stack or be saved.
+- A `Dish` is eaten at once (`Party.eat()`), and gives traits through `BondLog.apply_to()` for some battles.
+- `FishingSpot3D` (`nodes/fishing/`) has what bites; `FishingScene3D` shows it and `MenuFishing` plays it. `GameManager.fish` is the `FishLog`.
 - `Map3D.scene_camera` (`nodes/camera/`) is the camera of the scenes: `show_view()`, then `release()`, which `EventRunner` does when an event ends. `CameraZone3D` is a fixed camera while the player is in it. Priorities: player 10, zone 20, scene 30.
 - `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]`, `[#animation=...]` and `[#emote=...]` (`Emote3D`, pictures in `resources/dialogue/emotes/`). `BodyPose3D` nods and slumps over any animation. `CommandStartDialogue.shows_speakers` frames both.
 - `CommandTalk` has `TalkLine`s, which become a dialogue at runtime: `to_script_line()` keeps any words from being read as syntax. `PartyChat` (in each `Map3D`) plays the `PartyTalkList`s of the map and of `GameManager`.

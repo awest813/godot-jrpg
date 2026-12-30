@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FishingRod" format=3 uid="uid://bfishrodash"]
+
+[ext_resource type="Script" uid="uid://cqmrsters6tv6" path="res://addons/godot_jrpg/resources/fishing/fishing_rod.gd" id="fishing_rod"]
+[ext_resource type="Texture2D" uid="uid://crfitq7t00m6g" path="res://addons/godot_jrpg/demo/items/icons/fishing_rod.png" id="icon"]
+[resource]
+script = ExtResource("fishing_rod")
+display_name = "Ash Rod"
+description = "Strong and patient. It holds what an ordinary rod only meets."
+icon = ExtResource("icon")
+price = 220
+power = 4

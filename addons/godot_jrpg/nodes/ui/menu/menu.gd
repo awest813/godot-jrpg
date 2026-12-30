@@ -20,6 +20,7 @@ class_name Menu extends Control
 @export var menu_panels_scene: PackedScene
 @export var menu_quests_scene: PackedScene
 @export var menu_monsters_scene: PackedScene
+@export var menu_fish_scene: PackedScene
 @export var menu_bonds_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
@@ -81,7 +82,10 @@ func connect_signals():
 	panels_button.button_up.connect(_on_panels_button_up)
 	quests_button.visible = not GameManager.quests.entries.is_empty()
 	quests_button.button_up.connect(_on_quests_button_up)
-	monsters_button.visible = MenuMonsters.is_available()
+	# One button for both books, which are next to each other.
+	monsters_button.visible = MenuMonsters.is_available() or MenuFish.is_available()
+	if MenuFish.is_available():
+		monsters_button.text = tr("Books") if MenuMonsters.is_available() else tr("Fish")
 	monsters_button.button_up.connect(_on_monsters_button_up)
 	bonds_button.visible = MenuBonds.is_available()
 	bonds_button.button_up.connect(_on_bonds_button_up)
@@ -125,11 +129,17 @@ func show_panel_news() -> void:
 	panels_button.self_modulate = Color(1.0, 0.85, 0.35) if has_news else Color.WHITE
 	bonds_button.self_modulate = Color(1.0, 0.85, 0.35) if GameManager.bonds.has_news() else Color.WHITE
 
-## Only where the time can be seen.
+## The time, only where it can be seen, and the last meal with the battles that it still helps in.
 func show_time() -> void:
 	var map := SceneFlow.get_active_scene() as Map3D
-	time_label.visible = map != null and map.day_look != null
-	time_label.text = "%s\n%s" % [tr("Day %d") % GameManager.clock.day, tr(GameManager.clock.get_name())]
+	var lines: PackedStringArray = []
+	if GameManager.party.meal:
+		lines.append("%s (%d)" % [tr(GameManager.party.meal.display_name), GameManager.party.meal_battles])
+	if map != null and map.day_look != null:
+		lines.append(tr("Day %d") % GameManager.clock.day)
+		lines.append(tr(GameManager.clock.get_name()))
+	time_label.visible = not lines.is_empty()
+	time_label.text = "\n".join(lines)
 
 func go_to_players_menu():
 	players_container.get_child(0).get_child(0).grab_focus()
@@ -169,7 +179,7 @@ func open_menu_quests():
 	get_tree().root.add_child(menu)
 
 func open_menu_monsters():
-	menu = menu_monsters_scene.instantiate()
+	menu = (menu_monsters_scene if MenuMonsters.is_available() else menu_fish_scene).instantiate()
 	get_tree().root.add_child(menu)
 
 func open_menu_bonds():

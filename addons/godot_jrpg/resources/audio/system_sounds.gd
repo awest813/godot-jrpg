@@ -27,9 +27,20 @@ class_name SystemSounds extends Resource
 @export var unlock: SFX
 ## Picking something up.
 @export var gather: SFX
-## A battle starts.
 ## A gift that someone likes.
 @export var gift: SFX
+## A smith hits the metal, and hits just the right place.
+@export var hammer: SFX
+@export var hammer_perfect: SFX
+## Something falls in the water.
+@export var splash: SFX
+## A fish bites.
+@export var bite: SFX
+## The line of the fishing rod comes back.
+@export var reel: SFX
+## Something is in the pan.
+@export var sizzle: SFX
+## A battle starts.
 @export var encounter: SFX
 @export var quest_news: SFX
 @export var item_found: Music

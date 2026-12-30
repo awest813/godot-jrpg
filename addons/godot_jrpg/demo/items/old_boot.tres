@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bfishbootab"]
+
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="item"]
+[ext_resource type="Texture2D" uid="uid://p6rugsgcmhp5" path="res://addons/godot_jrpg/demo/items/icons/old_boot.png" id="icon"]
+[resource]
+script = ExtResource("item")
+display_name = "Old Boot"
+description = "Left foot. The right one is still down there, somewhere."
+icon = ExtResource("icon")
+price = 2
+

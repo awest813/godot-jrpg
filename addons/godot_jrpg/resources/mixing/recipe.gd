@@ -4,9 +4,17 @@
 ## [CommandLearnRecipe] teaches a recipe.
 class_name Recipe extends Resource
 
+## How it is made, which decides where. See [CommandOpenMixing].
+enum Work {
+	MIXING, ## In a cauldron.
+	FORGING, ## With a hammer. What is worn can turn out better than usual: see [ForgeWork].
+	COOKING, ## Over a fire. A [Dish] is eaten at once, by everybody.
+}
+
 @export var display_name: String
 @export_multiline var description: String
 @export var icon: Texture2D
+@export var work: Work = Work.MIXING
 @export var parts: Array[RecipePart] = []
 ## The one with the highest quality that was reached is made.
 @export var results: Array[RecipeResult] = []
@@ -78,14 +86,20 @@ func can_make(chosen: Array[Stuff], inventory: Inventory) -> bool:
 	if not has_ingredients(chosen, inventory):
 		return false
 	var result := get_result(chosen)
+	if result and result.stuff is Dish:
+		return true
 	return result != null and inventory.get_amount(result.stuff) - chosen.count(result.stuff) + result.amount <= Shop.MAX_AMOUNT
 
-## Returns what was made, or null, changing nothing, if it can't be.
-func make(chosen: Array[Stuff], inventory: Inventory) -> RecipeResult:
+## Returns what was made, or null, changing nothing, if it can't be. [param plus] is how well a smith did it. A [Dish]
+## isn't added to the inventory, because [method Party.eat] is for that.
+func make(chosen: Array[Stuff], inventory: Inventory, plus: int = 0) -> RecipeResult:
 	if not can_make(chosen, inventory):
 		return null
 	for stuff in chosen:
 		inventory.remove_item(stuff)
 	var result := get_result(chosen)
-	inventory.add_item(result.stuff, result.amount)
+	if result.stuff is ItemEquippable:
+		inventory.add_item(result.stuff.get_improved(plus), result.amount)
+	elif not result.stuff is Dish:
+		inventory.add_item(result.stuff, result.amount)
 	return result

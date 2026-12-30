@@ -12,6 +12,10 @@ class Entry:
 	## The day of the last gift, and how many there were in it.
 	var gift_day: int = 0
 	var gifts: int = 0
+	## The day of the last [Outing] together.
+	var outing_day: int = 0
+	## How the outings went, by their files: a value of [enum Outing.Success].
+	var outings: Dictionary[String, int] = {}
 	## What they said about each gift, by its file: a value of [enum Bond.Taste].
 	var tastes: Dictionary[String, int] = {}
 
@@ -108,6 +112,32 @@ func can_confess(bond: Bond) -> bool:
 	return bond.can_romance and is_known(bond) and get_level(bond) >= bond.romance_level and not is_sweetheart(bond) \
 			and (book.allows_many or not has_sweetheart())
 
+# --- Outings ---
+## Where they could go now.
+func get_outings(bond: Bond) -> Array[Outing]:
+	var found: Array[Outing] = []
+	for outing in bond.outings:
+		if outing and get_level(bond) >= outing.level and (is_sweetheart(bond) or not outing.needs_romance) and outing.is_open():
+			found.append(outing)
+	return found
+
+func can_go_out(bond: Bond, day: int) -> bool:
+	var entry := find(bond)
+	return entry != null and entry.outing_day != day
+
+func has_gone(bond: Bond, outing: Outing) -> bool:
+	var entry := find(bond)
+	return entry != null and entry.outings.has(outing.resource_path)
+
+## Remembers how it went. Returns whether it is the first time that it went so well.
+func add_outing(bond: Bond, outing: Outing, success: Outing.Success, day: int) -> bool:
+	var entry := meet(bond)
+	var best: int = entry.outings.get(outing.resource_path, -1)
+	entry.outing_day = day
+	entry.outings[outing.resource_path] = maxi(best, success)
+	add_points(bond, outing.get_points(success))
+	return success > best
+
 # --- Changes ---
 func meet(who: Variant) -> Entry:
 	var bond := find_bond(who)
@@ -188,13 +218,14 @@ func get_traits(player: Player) -> Array[TraitList]:
 			result.append(bond.romance_traits)
 	return result.filter(func(list: TraitList): return list != null)
 
-## Gives everybody in the party what their bonds give, and meets the ones who are new.
+## Gives everybody in the party what their bonds and their last meal give, and meets the ones who are new.
 func apply_to(party: Party) -> void:
 	for player in party.get_members():
 		if find_bond(player) and not is_hero(player):
 			meet(player)
 	for player in party.get_members():
 		var traits := get_traits(player)
+		traits.append_array(party.get_meal_traits())
 		if traits != player.added_traits:
 			player.added_traits = traits
 			player.refresh_traits()

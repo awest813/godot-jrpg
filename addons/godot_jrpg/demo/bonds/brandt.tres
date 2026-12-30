@@ -19,6 +19,12 @@
 [ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="camp_stew"]
 [ext_resource type="Resource" uid="uid://bitwildflow" path="res://addons/godot_jrpg/demo/items/wildflowers.tres" id="wildflowers"]
 [ext_resource type="Script" uid="uid://chlf53ncfevyi" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_damage_received.gd" id="trait_damage_received"]
+[ext_resource type="Script" uid="uid://c81n0s3pkajmq" path="res://addons/godot_jrpg/resources/events/commands/party/command_date_mood.gd" id="command_date_mood"]
+[ext_resource type="Script" uid="uid://vbm3y478lolv" path="res://addons/godot_jrpg/resources/events/commands/flow/choice.gd" id="choice"]
+[ext_resource type="Script" uid="uid://8ucow4yfbufs" path="res://addons/godot_jrpg/resources/events/commands/flow/command_show_choices.gd" id="command_show_choices"]
+[ext_resource type="Resource" uid="uid://bkeepacorna" path="res://addons/godot_jrpg/demo/items/first_acorn.tres" id="first_acorn"]
+[ext_resource type="Script" uid="uid://cb5ubaajg728o" path="res://addons/godot_jrpg/resources/bonds/outing.gd" id="outing"]
+[ext_resource type="Resource" uid="uid://bdishgrille" path="res://addons/godot_jrpg/demo/items/grilled_fish.tres" id="grilled_fish"]
 [sub_resource type="Resource" id="scene_1_0"]
 script = ExtResource("talk_line")
 speaker = "Brandt"
@@ -229,13 +235,222 @@ multiplier = 0.94
 script = ExtResource("trait_list")
 entries = Array[ExtResource("trait")]([SubResource("together_t0")])
 
+[sub_resource type="Resource" id="trees_0_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "Here they are. Mind your boots. That one's shy."
+
+[sub_resource type="Resource" id="trees_0_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "You know them all?"
+emote = &"question"
+
+[sub_resource type="Resource" id="trees_0_2"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "Planted them. It would be rude not to."
+
+[sub_resource type="Resource" id="trees_0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_0_0"), SubResource("trees_0_1"), SubResource("trees_0_2")])
+
+[sub_resource type="Resource" id="trees_1_m0"]
+script = ExtResource("command_date_mood")
+amount = 1
+
+[sub_resource type="Resource" id="trees_1_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "Hah! Stand up straight then, Sir Oak."
+emote = &"song"
+
+[sub_resource type="Resource" id="trees_1_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_1_a0_0")])
+
+[sub_resource type="Resource" id="trees_1_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_1_m0"), SubResource("trees_1_a0_talk")])
+
+[sub_resource type="Resource" id="trees_1_c0"]
+script = ExtResource("choice")
+text = "Give it a grand name: Sir Oak"
+commands = SubResource("trees_1_l0")
+
+[sub_resource type="Resource" id="trees_1_m1"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="trees_1_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "..."
+emote = &"silence"
+
+[sub_resource type="Resource" id="trees_1_a1_1"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "She'd have said it's crooked. And she'd have watered it every day."
+
+[sub_resource type="Resource" id="trees_1_a1_2"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "Aye. That's its name, then."
+emote = &"love"
+
+[sub_resource type="Resource" id="trees_1_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_1_a1_0"), SubResource("trees_1_a1_1"), SubResource("trees_1_a1_2")])
+
+[sub_resource type="Resource" id="trees_1_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_1_m1"), SubResource("trees_1_a1_talk")])
+
+[sub_resource type="Resource" id="trees_1_c1"]
+script = ExtResource("choice")
+text = "Name it after your mother"
+commands = SubResource("trees_1_l1")
+
+[sub_resource type="Resource" id="trees_1_m2"]
+script = ExtResource("command_date_mood")
+amount = -1
+
+[sub_resource type="Resource" id="trees_1_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "Hm. Suppose not."
+
+[sub_resource type="Resource" id="trees_1_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_1_a2_0")])
+
+[sub_resource type="Resource" id="trees_1_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_1_m2"), SubResource("trees_1_a2_talk")])
+
+[sub_resource type="Resource" id="trees_1_c2"]
+script = ExtResource("choice")
+text = "It's a tree. Does it need one?"
+commands = SubResource("trees_1_l2")
+
+[sub_resource type="Resource" id="trees_1"]
+script = ExtResource("command_show_choices")
+speaker = "Brandt"
+text = "This little one took two winters to decide. What do we call it?"
+choices = Array[ExtResource("choice")]([SubResource("trees_1_c0"), SubResource("trees_1_c1"), SubResource("trees_1_c2")])
+
+[sub_resource type="Resource" id="trees_2_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "They'll be woods when we're long gone. Does that bother you?"
+
+[sub_resource type="Resource" id="trees_2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_2_0")])
+
+[sub_resource type="Resource" id="trees_3_m0"]
+script = ExtResource("command_date_mood")
+amount = 1
+
+[sub_resource type="Resource" id="trees_3_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "That's it. That's the whole idea, right there."
+emote = &"song"
+
+[sub_resource type="Resource" id="trees_3_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_3_a0_0")])
+
+[sub_resource type="Resource" id="trees_3_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_3_m0"), SubResource("trees_3_a0_talk")])
+
+[sub_resource type="Resource" id="trees_3_c0"]
+script = ExtResource("choice")
+text = "\"No. Somebody will sit in the shade.\""
+commands = SubResource("trees_3_l0")
+
+[sub_resource type="Resource" id="trees_3_m1"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="trees_3_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "It's not that heavy, you know."
+
+[sub_resource type="Resource" id="trees_3_a1_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "I know."
+
+[sub_resource type="Resource" id="trees_3_a1_2"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "Hm. Well. Don't let go."
+emote = &"love"
+
+[sub_resource type="Resource" id="trees_3_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_3_a1_0"), SubResource("trees_3_a1_1"), SubResource("trees_3_a1_2")])
+
+[sub_resource type="Resource" id="trees_3_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_3_m1"), SubResource("trees_3_a1_talk")])
+
+[sub_resource type="Resource" id="trees_3_c1"]
+script = ExtResource("choice")
+text = "Take the other handle"
+commands = SubResource("trees_3_l1")
+
+[sub_resource type="Resource" id="trees_3_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Brandt"
+text = "We could. You'd hit your thumb."
+
+[sub_resource type="Resource" id="trees_3_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("trees_3_a2_0")])
+
+[sub_resource type="Resource" id="trees_3_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_3_a2_talk")])
+
+[sub_resource type="Resource" id="trees_3_c2"]
+script = ExtResource("choice")
+text = "\"We could build a fence.\""
+commands = SubResource("trees_3_l2")
+
+[sub_resource type="Resource" id="trees_3"]
+script = ExtResource("command_show_choices")
+speaker = "Rowan"
+text = "(He is holding the watering can very carefully.)"
+choices = Array[ExtResource("choice")]([SubResource("trees_3_c0"), SubResource("trees_3_c1"), SubResource("trees_3_c2")])
+
+[sub_resource type="Resource" id="trees_scene"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("trees_0_talk"), SubResource("trees_1"), SubResource("trees_2_talk"), SubResource("trees_3")])
+
+[sub_resource type="Resource" id="trees"]
+script = ExtResource("outing")
+display_name = "The young trees, in the morning"
+map = "res://addons/godot_jrpg/demo/maps/kingdom.tscn"
+place = &"YoungTrees"
+hour = 8
+needs_romance = true
+level = 0
+scene = SubResource("trees_scene")
+keepsake = ExtResource("first_acorn")
+
 [resource]
 script = ExtResource("bond")
 player = ExtResource("barbarian")
 description = "Cut wood for thirty winters, and then the forest ended. He says little before breakfast, and it is always worth it."
 greeting = "Hm. There's room on this log."
 levels = Array[ExtResource("bond_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])
-loved = Array[ExtResource("stuff")]([ExtResource("honey_cake")])
+loved = Array[ExtResource("stuff")]([ExtResource("honey_cake"), ExtResource("grilled_fish")])
 liked = Array[ExtResource("stuff")]([ExtResource("whetstone"), ExtResource("camp_stew")])
 disliked = Array[ExtResource("stuff")]([ExtResource("wildflowers")])
 loved_text = "Honey cake. The CORNER piece. Rowan, I could weep."
@@ -246,3 +461,4 @@ can_romance = true
 romance_scene = SubResource("romance")
 romance_traits = SubResource("together")
 romance_description = "Rowan and Brandt take a little less damage from blows."
+outings = Array[ExtResource("outing")]([SubResource("trees")])

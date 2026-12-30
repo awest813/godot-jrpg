@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://bmenuordersab" path="res://addons/godot_jrpg/nodes/ui/menu/orders/menu_orders.tscn" id="orders"]
 [ext_resource type="PackedScene" uid="uid://bmenuworldmap" path="res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn" id="map"]
 [ext_resource type="PackedScene" uid="uid://bmenumonsters" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/menu_monsters.tscn" id="monsters"]
+[ext_resource type="PackedScene" uid="uid://bmenufishbok" path="res://addons/godot_jrpg/nodes/ui/menu/fish/menu_fish.tscn" id="fish"]
 [ext_resource type="PackedScene" uid="uid://bmenubonds0" path="res://addons/godot_jrpg/nodes/ui/menu/bonds/menu_bonds.tscn" id="bonds"]
 
 [node name="Menu" type="Control" unique_id=652208107]
@@ -45,6 +46,7 @@ menu_party_scene = ExtResource("party")
 menu_orders_scene = ExtResource("orders")
 menu_map_scene = ExtResource("map")
 menu_monsters_scene = ExtResource("monsters")
+menu_fish_scene = ExtResource("fish")
 menu_bonds_scene = ExtResource("bonds")
 menu_player_scene = ExtResource("7_ab2m6")
 menu_signals = ExtResource("3_f3mx3")

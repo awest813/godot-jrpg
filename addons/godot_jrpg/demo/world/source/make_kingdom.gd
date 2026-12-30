@@ -19,9 +19,13 @@ const TOWN_GATE := Vector2(-30, 48)
 const PASS := Vector2(30, -92)
 const LAKE := Vector2(52, 62)
 const LAKE_RADIUS := 17.0
+## Low and flat, for who fishes there.
+const LAKE_SHORE := Vector2(52, 41)
 const WOOD := Vector2(82, 14)
 const WOOD_RADIUS := 36.0
 const CLEARING := Vector2(86, 12)
+## The ones that Brandt planted.
+const YOUNG_TREES := Vector2(60, 5)
 const PIER := Vector2(-90, 30)
 ## The one of the river is in the middle of the map, where the main road crosses it.
 const BRIDGE := Vector2(0, 4)
@@ -59,6 +63,7 @@ func _ready() -> void:
 	add_pass()
 	add_shore()
 	add_clearing()
+	add_young_trees()
 	add_nature()
 	put_on_ground()
 	var scene := PackedScene.new()
@@ -99,9 +104,13 @@ func get_height(point: Vector2) -> float:
 	height *= smoothstep(13.0, 24.0, maxf(absf(point.x - TOWN.x) * 0.9, absf(point.y - TOWN.y)))
 	height *= smoothstep(8.0, 18.0, point.distance_to(CLEARING))
 	height = lerpf(-1.8, height, smoothstep(1.4, 5.2, JRPGGround.get_way_from(point, RIVER)))
+	height = lerpf(0.1, height, smoothstep(4.0, 13.0, point.distance_to(LAKE_SHORE)))
 	var from_lake := point.distance_to(LAKE) - LAKE_RADIUS + bumps.get_noise_2dv(point) * 6.0
 	height = lerpf(-2.8, height, smoothstep(-4.0, 3.5, from_lake))
-	return lerpf(-4.0, height, smoothstep(-9.0, 7.0, way_from_sea(point)))
+	height = lerpf(-4.0, height, smoothstep(-9.0, 7.0, way_from_sea(point)))
+	# The bay of the pier, which has water below all of it.
+	var bay := smoothstep(PIER.x - 1.5, PIER.x - 4.5, point.x) * (1.0 - smoothstep(6.0, 11.0, absf(point.y - PIER.y)))
+	return lerpf(height, minf(height, -2.6), bay)
 
 func make_heights() -> void:
 	var heights := PackedFloat32Array()
@@ -180,12 +189,18 @@ func add_clearing() -> void:
 	add("ruins/pillar.glb", CLEARING + Vector2(-5.0, -6.0))
 	add("ruins/broken_pillar.glb", CLEARING + Vector2(5.0, -6.0))
 
+func add_young_trees() -> void:
+	for at: Vector3 in [Vector3(-2.6, -0.4, 0.3), Vector3(-1.3, -1.7, 0.24), Vector3(0.4, -1.9, 0.33), Vector3(2.1, -1.2, 0.27), Vector3(3.0, 0.5, 0.31), Vector3(-0.6, -3.8, 0.36), Vector3(1.8, -3.6, 0.3)]:
+		add("nature/tree.glb", YOUNG_TREES + Vector2(at.x, at.y), at.x * 70.0, at.z)
+	# The water for them.
+	add("things/barrel.glb", YOUNG_TREES + Vector2(-3.4, 1.8))
+
 func add_nature() -> void:
 	for i in 9000:
 		var point := Vector2(rng.randf_range(-122, 122), rng.randf_range(-122, 122))
 		var height := ground.get_height(Vector3(point.x, 0, point.y))
 		var slope := get_slope(point)
-		if height < WATER + 0.35 or slope > 0.75 or way_from_roads(point) < 3.4 or point.distance_to(CLEARING) < 10.0 \
+		if height < WATER + 0.35 or slope > 0.75 or way_from_roads(point) < 3.4 or point.distance_to(CLEARING) < 10.0 or point.distance_to(YOUNG_TREES) < 6.0 or point.distance_to(LAKE_SHORE) < 5.0 \
 				or absf(point.x - TOWN.x) < 18.0 and absf(point.y - TOWN.y) < 18.0 or point.distance_to(PIER + Vector2(8, 6)) < 9.0 \
 				or JRPGGround.get_way_from(point, RIVER) < 4.4:
 			continue

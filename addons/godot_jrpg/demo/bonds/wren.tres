@@ -19,6 +19,14 @@
 [ext_resource type="Resource" uid="uid://bitgloves" path="res://addons/godot_jrpg/demo/items/light_gloves.tres" id="light_gloves"]
 [ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="moonleaf"]
 [ext_resource type="Script" uid="uid://b78sx7iljpxfq" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_charge_rate.gd" id="trait_charge_rate"]
+[ext_resource type="Script" uid="uid://vbm3y478lolv" path="res://addons/godot_jrpg/resources/events/commands/flow/choice.gd" id="choice"]
+[ext_resource type="Script" uid="uid://c81n0s3pkajmq" path="res://addons/godot_jrpg/resources/events/commands/party/command_date_mood.gd" id="command_date_mood"]
+[ext_resource type="Script" uid="uid://8ucow4yfbufs" path="res://addons/godot_jrpg/resources/events/commands/flow/command_show_choices.gd" id="command_show_choices"]
+[ext_resource type="Resource" uid="uid://bkeeplettera" path="res://addons/godot_jrpg/demo/items/thirteenth_letter.tres" id="thirteenth_letter"]
+[ext_resource type="Script" uid="uid://cb5ubaajg728o" path="res://addons/godot_jrpg/resources/bonds/outing.gd" id="outing"]
+[ext_resource type="Resource" uid="uid://bdishgrille" path="res://addons/godot_jrpg/demo/items/grilled_fish.tres" id="grilled_fish"]
+[ext_resource type="Resource" uid="uid://bdishpieabc" path="res://addons/godot_jrpg/demo/items/moonlit_pie.tres" id="moonlit_pie"]
+[ext_resource type="Resource" uid="uid://bfishbootab" path="res://addons/godot_jrpg/demo/items/old_boot.tres" id="old_boot"]
 [sub_resource type="Resource" id="scene_1_0"]
 script = ExtResource("talk_line")
 speaker = "Wren"
@@ -228,20 +236,212 @@ multiplier = 1.15
 script = ExtResource("trait_list")
 entries = Array[ExtResource("trait")]([SubResource("together_t0")])
 
+[sub_resource type="Resource" id="rounds_0_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "This is my favourite minute. Watch. They all come on, one after another."
+
+[sub_resource type="Resource" id="rounds_0_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "You could have any road in the hills, and you like a village street?"
+emote = &"question"
+
+[sub_resource type="Resource" id="rounds_0_2"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "From the hills it's only lights. From here you can hear the plates."
+emote = &"song"
+
+[sub_resource type="Resource" id="rounds_0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_0_0"), SubResource("rounds_0_1"), SubResource("rounds_0_2")])
+
+[sub_resource type="Resource" id="rounds_1_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Those? I took those in spring. Try again. Or don't."
+
+[sub_resource type="Resource" id="rounds_1_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_1_a0_0")])
+
+[sub_resource type="Resource" id="rounds_1_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_1_a0_talk")])
+
+[sub_resource type="Resource" id="rounds_1_c0"]
+script = ExtResource("choice")
+text = "My second pair of gloves"
+commands = SubResource("rounds_1_l0")
+
+[sub_resource type="Resource" id="rounds_1_m1"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="rounds_1_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Rowan! In the middle of the street!"
+emote = &"surprise"
+
+[sub_resource type="Resource" id="rounds_1_a1_1"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "...Say it again, slower. The Neighbour didn't hear."
+emote = &"love"
+
+[sub_resource type="Resource" id="rounds_1_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_1_a1_0"), SubResource("rounds_1_a1_1")])
+
+[sub_resource type="Resource" id="rounds_1_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_1_m1"), SubResource("rounds_1_a1_talk")])
+
+[sub_resource type="Resource" id="rounds_1_c1"]
+script = ExtResource("choice")
+text = "My heart, a while ago"
+commands = SubResource("rounds_1_l1")
+
+[sub_resource type="Resource" id="rounds_1_m2"]
+script = ExtResource("command_date_mood")
+amount = -1
+
+[sub_resource type="Resource" id="rounds_1_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "All right, all right. It was a button. It was going to be charming."
+
+[sub_resource type="Resource" id="rounds_1_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_1_a2_0")])
+
+[sub_resource type="Resource" id="rounds_1_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_1_m2"), SubResource("rounds_1_a2_talk")])
+
+[sub_resource type="Resource" id="rounds_1_c2"]
+script = ExtResource("choice")
+text = "Give it back, please"
+commands = SubResource("rounds_1_l2")
+
+[sub_resource type="Resource" id="rounds_1"]
+script = ExtResource("command_show_choices")
+speaker = "Wren"
+text = "I took something of yours today. Guess what."
+choices = Array[ExtResource("choice")]([SubResource("rounds_1_c0"), SubResource("rounds_1_c1"), SubResource("rounds_1_c2")])
+
+[sub_resource type="Resource" id="rounds_2_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "I used to walk through here at night with other people's letters. Never one for me."
+emote = &"silence"
+
+[sub_resource type="Resource" id="rounds_2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_2_0")])
+
+[sub_resource type="Resource" id="rounds_3_m0"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="rounds_3_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Right answer. There's a cat on the third wall that I want you to meet."
+emote = &"love"
+
+[sub_resource type="Resource" id="rounds_3_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_3_a0_0")])
+
+[sub_resource type="Resource" id="rounds_3_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_3_m0"), SubResource("rounds_3_a0_talk")])
+
+[sub_resource type="Resource" id="rounds_3_c0"]
+script = ExtResource("choice")
+text = "The long way"
+commands = SubResource("rounds_3_l0")
+
+[sub_resource type="Resource" id="rounds_3_m1"]
+script = ExtResource("command_date_mood")
+amount = 1
+
+[sub_resource type="Resource" id="rounds_3_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Thirteen of them. Come on. I'll show you the one that nobody knows."
+emote = &"song"
+
+[sub_resource type="Resource" id="rounds_3_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_3_a1_0")])
+
+[sub_resource type="Resource" id="rounds_3_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_3_m1"), SubResource("rounds_3_a1_talk")])
+
+[sub_resource type="Resource" id="rounds_3_c1"]
+script = ExtResource("choice")
+text = "You choose. You know them all."
+commands = SubResource("rounds_3_l1")
+
+[sub_resource type="Resource" id="rounds_3_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Wren"
+text = "Romance is dead, and it died of soup. Fine. Soup."
+
+[sub_resource type="Resource" id="rounds_3_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("rounds_3_a2_0")])
+
+[sub_resource type="Resource" id="rounds_3_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_3_a2_talk")])
+
+[sub_resource type="Resource" id="rounds_3_c2"]
+script = ExtResource("choice")
+text = "The quick one. I'm hungry."
+commands = SubResource("rounds_3_l2")
+
+[sub_resource type="Resource" id="rounds_3"]
+script = ExtResource("command_show_choices")
+speaker = "Wren"
+text = "So. Which way home?"
+choices = Array[ExtResource("choice")]([SubResource("rounds_3_c0"), SubResource("rounds_3_c1"), SubResource("rounds_3_c2")])
+
+[sub_resource type="Resource" id="rounds_scene"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("rounds_0_talk"), SubResource("rounds_1"), SubResource("rounds_2_talk"), SubResource("rounds_3")])
+
+[sub_resource type="Resource" id="rounds"]
+script = ExtResource("outing")
+display_name = "The village, when the lamps go on"
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+place = &"LampWalk"
+hour = 18
+needs_romance = true
+level = 0
+scene = SubResource("rounds_scene")
+keepsake = ExtResource("thirteenth_letter")
+
 [resource]
 script = ExtResource("bond")
 player = ExtResource("rogue")
 description = "Carried letters over the hills for a living, and opened only the ones that needed it. She always knows the way out."
 greeting = "You found me. Most people walk past twice."
 levels = Array[ExtResource("bond_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])
-loved = Array[ExtResource("stuff")]([ExtResource("songbook")])
-liked = Array[ExtResource("stuff")]([ExtResource("honey_cake"), ExtResource("light_gloves")])
-disliked = Array[ExtResource("stuff")]([ExtResource("moonleaf")])
+loved = Array[ExtResource("stuff")]([ExtResource("songbook"), ExtResource("moonlit_pie")])
+liked = Array[ExtResource("stuff")]([ExtResource("honey_cake"), ExtResource("light_gloves"), ExtResource("grilled_fish")])
+disliked = Array[ExtResource("stuff")]([ExtResource("moonleaf"), ExtResource("old_boot")])
 loved_text = "Is this the one with the rude verses? Oh, it IS. You're the best."
 liked_text = "Ooh. Mine now. No returns."
-disliked_text = "A leaf. You shouldn't have. Really."
+disliked_text = "Oh. That's... a thing. You shouldn't have. Really."
 other_text = "Thanks. I didn't even have to take it myself."
 can_romance = true
 romance_scene = SubResource("romance")
 romance_traits = SubResource("together")
 romance_description = "The strong moves of Rowan and Wren come sooner."
+outings = Array[ExtResource("outing")]([SubResource("rounds")])

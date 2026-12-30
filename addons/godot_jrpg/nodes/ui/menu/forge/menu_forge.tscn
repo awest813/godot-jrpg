@@ -1,0 +1,143 @@
+[gd_scene format=3 uid="uid://bmenuforgeab"]
+
+[ext_resource type="Script" uid="uid://y21j12eneays" path="res://addons/godot_jrpg/nodes/ui/menu/forge/menu_forge.gd" id="main"]
+[ext_resource type="Script" uid="uid://cwg5gm0bg3xcf" path="res://addons/godot_jrpg/nodes/ui/menu/forge/forge_part.gd" id="part"]
+[ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+
+[sub_resource type="StyleBoxFlat" id="box"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.06, 0.16, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.52, 0.8, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="MenuForge" type="Control"]
+z_index = 99
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+row_scene = ExtResource("row")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 352.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Bar" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Hint" type="Label" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.6)
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("box")
+
+[node name="Side" type="VBoxContainer" parent="Panel/Rows/Columns/ListPanel"]
+layout_mode = 2
+
+[node name="Blows" type="VBoxContainer" parent="Panel/Rows/Columns/ListPanel/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="WorkPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("box")
+
+[node name="Work" type="VBoxContainer" parent="Panel/Rows/Columns/WorkPanel"]
+layout_mode = 2
+
+[node name="Bars" type="HBoxContainer" parent="Panel/Rows/Columns/WorkPanel/Work"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="FocusSide" type="VBoxContainer" parent="Panel/Rows/Columns/WorkPanel/Work/Bars"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FocusLabel" type="Label" parent="Panel/Rows/Columns/WorkPanel/Work/Bars/FocusSide"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Focus" type="ProgressBar" parent="Panel/Rows/Columns/WorkPanel/Work/Bars/FocusSide"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+show_percentage = false
+max_value = 1.0
+step = 0.01
+modulate = Color(0.55, 0.8, 1, 1)
+
+[node name="HeatSide" type="VBoxContainer" parent="Panel/Rows/Columns/WorkPanel/Work/Bars"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HeatLabel" type="Label" parent="Panel/Rows/Columns/WorkPanel/Work/Bars/HeatSide"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Heat" type="ProgressBar" parent="Panel/Rows/Columns/WorkPanel/Work/Bars/HeatSide"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+show_percentage = false
+max_value = 1.0
+step = 0.01
+modulate = Color(1, 0.6, 0.35, 1)
+
+[node name="Center" type="CenterContainer" parent="Panel/Rows/Columns/WorkPanel/Work"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Parts" type="GridContainer" parent="Panel/Rows/Columns/WorkPanel/Work/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="DescriptionPanel" type="PanelContainer" parent="Panel/Rows"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/panel = SubResource("box")
+
+[node name="Description" type="Label" parent="Panel/Rows/DescriptionPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+autowrap_mode = 2
+

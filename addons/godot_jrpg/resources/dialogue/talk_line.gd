@@ -33,17 +33,21 @@ func to_script_line() -> String:
 	if speaker:
 		words = "%s: %s" % [speaker, words if words else "..."]
 	else:
-		words = words.replace(":", "\\:")
-		for start in SYNTAX:
-			if words.begins_with(start):
-				words = INVISIBLE + words
-				break
+		words = keep_words(words)
 	if mood:
 		words += " [#mood=%s]" % mood
 	if animation:
 		words += " [#animation=%s]" % animation
 	if emote:
 		words += " [#emote=%s]" % emote
+	return words
+
+## Without a speaker, a dialogue file could read some words as something else.
+static func keep_words(words: String) -> String:
+	words = words.replace(":", "\\:")
+	for start in SYNTAX:
+		if words.begins_with(start):
+			return INVISIBLE + words
 	return words
 
 ## Empty lines are left out. Returns null if nothing is left.

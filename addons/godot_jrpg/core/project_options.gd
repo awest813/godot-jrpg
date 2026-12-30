@@ -20,6 +20,7 @@ const WORLD_MAP := "godot_jrpg/game/world_map"
 ## A [MonsterBook].
 const MONSTER_BOOK := "godot_jrpg/game/monster_book"
 ## A [BondBook].
+const FISH_BOOK := "godot_jrpg/game/fish_book"
 const BONDS := "godot_jrpg/game/bonds"
 ## A [DifficultyList].
 const DIFFICULTIES := "godot_jrpg/game/difficulties"

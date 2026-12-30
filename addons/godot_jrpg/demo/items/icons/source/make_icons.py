@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the icons of the gifts, the key and the things of a thief, in the folder above.
+"""Draws the icons of the gifts, the fish, the meals, the key and the things of a thief, in the folder above.
 
     pip install pillow
     python3 make_icons.py
 """
+import math
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -113,6 +114,82 @@ def stone():
     icon.turn(14).save("whetstone")
 
 
+def fish(name, body, belly, back, long=30, tall=13, spots=None, crown=False):
+    icon = Icon().polygon([(48 + long - 6, 48), (48 + long + 13, 32), (48 + long + 8, 48), (48 + long + 13, 64)], back)
+    icon.polygon([(36, 48 - tall + 3), (52, 48 - tall - 11), (62, 48 - tall + 6)], back).polygon([(44, 48 + tall - 3), (54, 48 + tall + 8), (60, 48 + tall - 5)], back)
+    for i in range(41):
+        x = i / 40
+        high = tall * (math.sin(math.pi * min(x * 1.12, 1) ** 0.7) if x < 0.9 else 0.35)
+        left = 48 - long + x * long * 2
+        icon.box(left, 48 - high, left + 2.4, 48 + high, body, 1).box(left, 48 + high * 0.25, left + 2.4, 48 + high, belly, 1).box(left, 48 - high, left + 2.4, 48 - high * 0.55, back, 1)
+    for x, y in spots or []:
+        icon.circle(x, y, 2.6, back)
+    icon.circle(48 - long + 13, 45, 4, (250, 250, 240, 255)).circle(48 - long + 12.4, 45, 2, LINE)
+    if crown:
+        icon.polygon([(22, 34), (20, 20), (28, 27), (33, 17), (38, 27), (46, 20), (44, 34)], (240, 196, 80, 255))
+    icon.turn(20).save(name)
+
+
+def fishes():
+    fish("minnow", (176, 200, 214, 255), (226, 236, 240, 255), (112, 146, 172, 255), 22, 8)
+    fish("silver_trout", (164, 178, 172, 255), (240, 214, 200, 255), (98, 124, 112, 255), 31, 12, [(40, 41), (50, 43), (58, 40), (66, 44)])
+    fish("moon_carp", (150, 164, 232, 255), (220, 226, 255, 255), (92, 98, 184, 255), 28, 16, [(44, 46), (54, 50), (62, 45)])
+    fish("old_king", (170, 118, 70, 255), (232, 200, 140, 255), (108, 68, 48, 255), 33, 17, [(44, 44), (52, 49), (60, 43), (68, 47)], True)
+
+
+def boot():
+    skin, dark = (126, 90, 62, 255), (84, 58, 44, 255)
+    icon = Icon().box(30, 16, 54, 70, skin, 5).polygon([(30, 50), (54, 50), (80, 62), (82, 76), (30, 76)], skin).box(28, 74, 84, 82, dark, 3).box(27, 13, 57, 24, dark, 3)
+    icon.line([(40, 34), (54, 38)], 3, (222, 206, 170, 255)).line([(40, 44), (56, 48)], 3, (222, 206, 170, 255)).polygon([(58, 56), (72, 60), (66, 68)], LINE).save("old_boot")
+
+
+def rod():
+    icon = Icon().line([(16, 82), (78, 14)], 5, (150, 98, 54, 255)).line([(16, 82), (34, 62)], 9, (70, 60, 84, 255)).circle(38, 64, 8, (170, 180, 196, 255)).circle(38, 64, 3, (90, 98, 118, 255))
+    icon.line([(78, 14), (80, 58)], 2, (230, 234, 244, 255)).circle(80, 62, 6, (220, 66, 58, 255)).save("fishing_rod")
+
+
+def grilled():
+    icon = Icon().line([(10, 78), (86, 20)], 4, (190, 140, 84, 255))
+    body, dark = (206, 138, 70, 255), (120, 66, 36, 255)
+    icon.polygon([(22, 60), (36, 42), (58, 32), (70, 34), (62, 50), (42, 64)], body).polygon([(66, 38), (74, 18), (82, 36)], dark)
+    for x in (36, 46, 56):
+        icon.line([(x - 4, 44), (x + 4, 58)], 3, dark)
+    icon.circle(30, 54, 2.5, LINE).save("grilled_fish")
+
+
+def soup():
+    icon = Icon().polygon([(12, 46), (84, 46), (74, 72), (62, 80), (34, 80), (22, 72)], (92, 116, 168, 255)).polygon([(48, 46), (84, 46), (74, 72), (62, 80), (48, 80)], (70, 90, 140, 255))
+    icon.circle(48, 46, 36, (232, 190, 110, 255), 0.3).polygon([(34, 46), (48, 30), (54, 44)], (150, 170, 180, 255)).circle(64, 45, 5, (90, 160, 80, 255), 0.6).circle(38, 50, 4, (220, 110, 60, 255), 0.6)
+    for x in (36, 50, 64):
+        icon.line([(x, 26), (x + 4, 20), (x, 14), (x + 4, 8)], 3, (240, 240, 250, 180))
+    icon.save("fisher_soup")
+
+
+def pie():
+    icon = Icon().polygon([(14, 54), (82, 54), (72, 76), (24, 76)], (150, 158, 180, 255)).circle(48, 52, 36, (226, 170, 92, 255), 0.5).circle(48, 50, 29, (244, 202, 126, 255), 0.42)
+    icon.circle(48, 48, 12, (250, 240, 190, 255), 0.6).circle(54, 46, 10, (244, 202, 126, 255), 0.6).save("moonlit_pie")
+
+
+def star_shell():
+    icon = Icon()
+    points = [(48 + (34 if i % 2 == 0 else 15) * math.sin(math.pi * i / 5), 52 - (34 if i % 2 == 0 else 15) * math.cos(math.pi * i / 5)) for i in range(10)]
+    icon.polygon(points, (250, 206, 160, 255)).circle(48, 52, 8, (255, 236, 210, 255))
+    for i in range(5):
+        angle = math.tau * i / 5
+        icon.circle(48 + 17 * math.sin(angle), 52 - 17 * math.cos(angle), 3, (226, 140, 120, 255))
+    icon.save("star_shell")
+
+
+def acorn():
+    icon = Icon().circle(48, 56, 20, (186, 122, 60, 255), 1.3).circle(42, 54, 6, (222, 166, 96, 255), 1.8).box(24, 30, 72, 48, (110, 78, 50, 255), 9).box(45, 14, 51, 32, (110, 78, 50, 255), 2)
+    icon.polygon([(51, 22), (66, 10), (76, 18), (62, 26)], (96, 160, 80, 255)).save("first_acorn")
+
+
+def letter():
+    icon = Icon().box(14, 28, 82, 74, (240, 228, 200, 255), 3).polygon([(14, 30), (82, 30), (48, 56)], (222, 204, 168, 255)).circle(48, 54, 10, (196, 56, 70, 255)).circle(48, 54, 5, (150, 36, 54, 255))
+    icon.turn(-10).save("thirteenth_letter")
+
+
 if __name__ == "__main__":
-    for make in (key, gloves, signet, flowers, cake, book, stone):
+    for make in (key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter):
         make()

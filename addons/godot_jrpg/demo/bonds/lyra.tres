@@ -19,6 +19,13 @@
 [ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="moonleaf"]
 [ext_resource type="Resource" uid="uid://bitwhetston" path="res://addons/godot_jrpg/demo/items/whetstone.tres" id="whetstone"]
 [ext_resource type="Resource" uid="uid://bnapikt0dfmsx" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/hp_regen.tres" id="hp_regen"]
+[ext_resource type="Script" uid="uid://c81n0s3pkajmq" path="res://addons/godot_jrpg/resources/events/commands/party/command_date_mood.gd" id="command_date_mood"]
+[ext_resource type="Script" uid="uid://vbm3y478lolv" path="res://addons/godot_jrpg/resources/events/commands/flow/choice.gd" id="choice"]
+[ext_resource type="Script" uid="uid://8ucow4yfbufs" path="res://addons/godot_jrpg/resources/events/commands/flow/command_show_choices.gd" id="command_show_choices"]
+[ext_resource type="Script" uid="uid://cb5ubaajg728o" path="res://addons/godot_jrpg/resources/bonds/outing.gd" id="outing"]
+[ext_resource type="Resource" uid="uid://bkeepshella" path="res://addons/godot_jrpg/demo/items/star_shell.tres" id="star_shell"]
+[ext_resource type="Resource" uid="uid://bdishsoupab" path="res://addons/godot_jrpg/demo/items/fisher_soup.tres" id="fisher_soup"]
+[ext_resource type="Resource" uid="uid://bdishpieabc" path="res://addons/godot_jrpg/demo/items/moonlit_pie.tres" id="moonlit_pie"]
 [sub_resource type="Resource" id="scene_1_0"]
 script = ExtResource("talk_line")
 speaker = "Lyra"
@@ -230,14 +237,389 @@ sum = 3
 script = ExtResource("trait_list")
 entries = Array[ExtResource("trait")]([SubResource("together_t0")])
 
+[sub_resource type="Resource" id="milestone_0_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Here. Everybody walks past it, and nobody reads the back."
+
+[sub_resource type="Resource" id="milestone_0_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "There's something on the back?"
+emote = &"question"
+
+[sub_resource type="Resource" id="milestone_0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_0_0"), SubResource("milestone_0_1")])
+
+[sub_resource type="Resource" id="milestone_1_m0"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="milestone_1_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Yes! Two hundred years ago, with a chisel, for people they would never meet."
+emote = &"song"
+
+[sub_resource type="Resource" id="milestone_1_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_1_a0_0")])
+
+[sub_resource type="Resource" id="milestone_1_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_1_m0"), SubResource("milestone_1_a0_talk")])
+
+[sub_resource type="Resource" id="milestone_1_c0"]
+script = ExtResource("choice")
+text = "Somebody cared about strangers."
+commands = SubResource("milestone_1_l0")
+
+[sub_resource type="Resource" id="milestone_1_m1"]
+script = ExtResource("command_date_mood")
+amount = 1
+
+[sub_resource type="Resource" id="milestone_1_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Practical. The stone would like you."
+
+[sub_resource type="Resource" id="milestone_1_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_1_a1_0")])
+
+[sub_resource type="Resource" id="milestone_1_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_1_m1"), SubResource("milestone_1_a1_talk")])
+
+[sub_resource type="Resource" id="milestone_1_c1"]
+script = ExtResource("choice")
+text = "It's good advice. Let's rest."
+commands = SubResource("milestone_1_l1")
+
+[sub_resource type="Resource" id="milestone_1_m2"]
+script = ExtResource("command_date_mood")
+amount = -1
+
+[sub_resource type="Resource" id="milestone_1_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "It's not that kind of stone, Rowan."
+
+[sub_resource type="Resource" id="milestone_1_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_1_a2_0")])
+
+[sub_resource type="Resource" id="milestone_1_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_1_m2"), SubResource("milestone_1_a2_talk")])
+
+[sub_resource type="Resource" id="milestone_1_c2"]
+script = ExtResource("choice")
+text = "They could have told us how far."
+commands = SubResource("milestone_1_l2")
+
+[sub_resource type="Resource" id="milestone_1"]
+script = ExtResource("command_show_choices")
+speaker = "Lyra"
+text = "\"Rest here. You have come further than you think.\" What do you make of it?"
+choices = Array[ExtResource("choice")]([SubResource("milestone_1_c0"), SubResource("milestone_1_c1"), SubResource("milestone_1_c2")])
+
+[sub_resource type="Resource" id="milestone_2_m0"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="milestone_2_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Ha! You remembered."
+emote = &"idea"
+
+[sub_resource type="Resource" id="milestone_2_a0_1"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "I'll bring the chisel next time. You carve, I'll spell."
+
+[sub_resource type="Resource" id="milestone_2_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_2_a0_0"), SubResource("milestone_2_a0_1")])
+
+[sub_resource type="Resource" id="milestone_2_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_2_m0"), SubResource("milestone_2_a0_talk")])
+
+[sub_resource type="Resource" id="milestone_2_c0"]
+script = ExtResource("choice")
+text = "\"Mind the step.\""
+commands = SubResource("milestone_2_l0")
+
+[sub_resource type="Resource" id="milestone_2_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Hm. True, at least. It would last."
+
+[sub_resource type="Resource" id="milestone_2_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_2_a1_0")])
+
+[sub_resource type="Resource" id="milestone_2_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_2_a1_talk")])
+
+[sub_resource type="Resource" id="milestone_2_c1"]
+script = ExtResource("choice")
+text = "\"Wardens on duty.\""
+commands = SubResource("milestone_2_l1")
+
+[sub_resource type="Resource" id="milestone_2_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Then I'll write yours. I know what goes on it."
+
+[sub_resource type="Resource" id="milestone_2_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("milestone_2_a2_0")])
+
+[sub_resource type="Resource" id="milestone_2_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_2_a2_talk")])
+
+[sub_resource type="Resource" id="milestone_2_c2"]
+script = ExtResource("choice")
+text = "I'm better with shields."
+commands = SubResource("milestone_2_l2")
+
+[sub_resource type="Resource" id="milestone_2"]
+script = ExtResource("command_show_choices")
+speaker = "Lyra"
+text = "If you had to leave a stone here, what would it say?"
+choices = Array[ExtResource("choice")]([SubResource("milestone_2_c0"), SubResource("milestone_2_c1"), SubResource("milestone_2_c2")])
+
+[sub_resource type="Resource" id="milestone_scene"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("milestone_0_talk"), SubResource("milestone_1"), SubResource("milestone_2")])
+
+[sub_resource type="Resource" id="milestone"]
+script = ExtResource("outing")
+display_name = "The first milestone, to read it"
+map = "res://addons/godot_jrpg/demo/maps/road.tscn"
+place = &"Milestone"
+hour = 10
+needs_romance = false
+level = 1
+scene = SubResource("milestone_scene")
+
+[sub_resource type="Resource" id="pier_0_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Careful, that plank is loose. I counted them. Forty-one, and that one."
+
+[sub_resource type="Resource" id="pier_0_1"]
+script = ExtResource("talk_line")
+speaker = "Rowan"
+text = "You came here before?"
+emote = &"question"
+
+[sub_resource type="Resource" id="pier_0_2"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "When a word is missing, yes. The water is good at not helping."
+
+[sub_resource type="Resource" id="pier_0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_0_0"), SubResource("pier_0_1"), SubResource("pier_0_2")])
+
+[sub_resource type="Resource" id="pier_1_m0"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="pier_1_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "An owl! Nobody ever sees the owl. I thought I had made it up."
+emote = &"love"
+
+[sub_resource type="Resource" id="pier_1_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_1_a0_0")])
+
+[sub_resource type="Resource" id="pier_1_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_1_m0"), SubResource("pier_1_a0_talk")])
+
+[sub_resource type="Resource" id="pier_1_c0"]
+script = ExtResource("choice")
+text = "A bird. No, an owl."
+commands = SubResource("pier_1_l0")
+
+[sub_resource type="Resource" id="pier_1_m1"]
+script = ExtResource("command_date_mood")
+amount = 1
+
+[sub_resource type="Resource" id="pier_1_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "That's... not a star, Rowan."
+emote = &"surprise"
+
+[sub_resource type="Resource" id="pier_1_a1_1"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Keep looking, though."
+
+[sub_resource type="Resource" id="pier_1_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_1_a1_0"), SubResource("pier_1_a1_1")])
+
+[sub_resource type="Resource" id="pier_1_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_1_m1"), SubResource("pier_1_a1_talk")])
+
+[sub_resource type="Resource" id="pier_1_c1"]
+script = ExtResource("choice")
+text = "Your hand, pointing."
+commands = SubResource("pier_1_l1")
+
+[sub_resource type="Resource" id="pier_1_m2"]
+script = ExtResource("command_date_mood")
+amount = -1
+
+[sub_resource type="Resource" id="pier_1_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "It may. Oh well."
+
+[sub_resource type="Resource" id="pier_1_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_1_a2_0")])
+
+[sub_resource type="Resource" id="pier_1_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_1_m2"), SubResource("pier_1_a2_talk")])
+
+[sub_resource type="Resource" id="pier_1_c2"]
+script = ExtResource("choice")
+text = "Clouds. It may rain."
+commands = SubResource("pier_1_l2")
+
+[sub_resource type="Resource" id="pier_1"]
+script = ExtResource("command_show_choices")
+speaker = "Lyra"
+text = "Look up. That one is the Lantern. What do you see next to it?"
+choices = Array[ExtResource("choice")]([SubResource("pier_1_c0"), SubResource("pier_1_c1"), SubResource("pier_1_c2")])
+
+[sub_resource type="Resource" id="pier_2_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "The old people thought that each star was a window, and somebody had left a light on."
+
+[sub_resource type="Resource" id="pier_2_1"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "For whoever was still on the road."
+emote = &"silence"
+
+[sub_resource type="Resource" id="pier_2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_2_0"), SubResource("pier_2_1")])
+
+[sub_resource type="Resource" id="pier_3_m0"]
+script = ExtResource("command_date_mood")
+amount = 2
+
+[sub_resource type="Resource" id="pier_3_a0_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "It smells of campfire and polish. It smells of you."
+emote = &"love"
+
+[sub_resource type="Resource" id="pier_3_a0_1"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Stay a little longer. I'm not reading anything. I only want to be here."
+
+[sub_resource type="Resource" id="pier_3_a0_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_3_a0_0"), SubResource("pier_3_a0_1")])
+
+[sub_resource type="Resource" id="pier_3_l0"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_3_m0"), SubResource("pier_3_a0_talk")])
+
+[sub_resource type="Resource" id="pier_3_c0"]
+script = ExtResource("choice")
+text = "Put your cloak around her shoulders"
+commands = SubResource("pier_3_l0")
+
+[sub_resource type="Resource" id="pier_3_a1_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "Not yet. Five more stars."
+
+[sub_resource type="Resource" id="pier_3_a1_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_3_a1_0")])
+
+[sub_resource type="Resource" id="pier_3_l1"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_3_a1_talk")])
+
+[sub_resource type="Resource" id="pier_3_c1"]
+script = ExtResource("choice")
+text = "Ask if she wants to go back"
+commands = SubResource("pier_3_l1")
+
+[sub_resource type="Resource" id="pier_3_m2"]
+script = ExtResource("command_date_mood")
+amount = -1
+
+[sub_resource type="Resource" id="pier_3_a2_0"]
+script = ExtResource("talk_line")
+speaker = "Lyra"
+text = "With goose fat? Really. How... thorough."
+
+[sub_resource type="Resource" id="pier_3_a2_talk"]
+script = ExtResource("command_talk")
+lines = Array[ExtResource("talk_line")]([SubResource("pier_3_a2_0")])
+
+[sub_resource type="Resource" id="pier_3_l2"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_3_m2"), SubResource("pier_3_a2_talk")])
+
+[sub_resource type="Resource" id="pier_3_c2"]
+script = ExtResource("choice")
+text = "Tell her about armour care"
+commands = SubResource("pier_3_l2")
+
+[sub_resource type="Resource" id="pier_3"]
+script = ExtResource("command_show_choices")
+speaker = "Rowan"
+text = "(She's cold, but she won't say it.)"
+choices = Array[ExtResource("choice")]([SubResource("pier_3_c0"), SubResource("pier_3_c1"), SubResource("pier_3_c2")])
+
+[sub_resource type="Resource" id="pier_scene"]
+script = ExtResource("command_list")
+commands = Array[ExtResource("command")]([SubResource("pier_0_talk"), SubResource("pier_1"), SubResource("pier_2_talk"), SubResource("pier_3")])
+
+[sub_resource type="Resource" id="pier"]
+script = ExtResource("outing")
+display_name = "The pier, when the stars are out"
+map = "res://addons/godot_jrpg/demo/maps/kingdom.tscn"
+place = &"PierEnd"
+hour = 21
+needs_romance = true
+level = 0
+scene = SubResource("pier_scene")
+keepsake = ExtResource("star_shell")
+
 [resource]
 script = ExtResource("bond")
 player = ExtResource("mage")
 description = "Came to Brackenford ten years ago to read its stones, and never left. She forgets to eat when a word is missing."
 greeting = "Sit, sit. I was only arguing with a dead language."
 levels = Array[ExtResource("bond_level")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])
-loved = Array[ExtResource("stuff")]([ExtResource("wildflowers")])
-liked = Array[ExtResource("stuff")]([ExtResource("songbook"), ExtResource("moonleaf")])
+loved = Array[ExtResource("stuff")]([ExtResource("wildflowers"), ExtResource("fisher_soup")])
+liked = Array[ExtResource("stuff")]([ExtResource("songbook"), ExtResource("moonleaf"), ExtResource("moonlit_pie")])
 disliked = Array[ExtResource("stuff")]([ExtResource("whetstone")])
 loved_text = "Oh! They are from the bridge. You remembered that I stopped there."
 liked_text = "How thoughtful. I'll read by it tonight."
@@ -247,3 +629,4 @@ can_romance = true
 romance_scene = SubResource("romance")
 romance_traits = SubResource("together")
 romance_description = "Rowan and Lyra get back some HP in each of their turns."
+outings = Array[ExtResource("outing")]([SubResource("milestone"), SubResource("pier")])

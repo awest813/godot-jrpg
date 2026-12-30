@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://bkeepshella"]
+
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="accessory"]
+[ext_resource type="Texture2D" uid="uid://b5dgunyw5h3a6" path="res://addons/godot_jrpg/demo/items/icons/star_shell.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bm2mnyfo2sqo" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/charm.tres" id="charm"]
+[ext_resource type="Resource" uid="uid://di3rno4wx76xc" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/mp_regen.tres" id="mp_regen"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="gives_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("mp_regen")
+sum = 2
+
+[sub_resource type="Resource" id="gives"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_t0")])
+
+[resource]
+script = ExtResource("accessory")
+display_name = "Star Shell"
+description = "Lyra found it under the pier. A little more MP in each turn."
+icon = ExtResource("icon")
+price = 0
+is_key = true
+accessory_type = ExtResource("charm")
+traits = SubResource("gives")

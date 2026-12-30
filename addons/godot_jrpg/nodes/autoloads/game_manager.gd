@@ -31,7 +31,11 @@ var difficulty: Difficulty
 ## Who the hero can get closer to. See [ProjectOptions].
 @export var bond_book: BondBook
 
+## The fish that the player can look for. See [ProjectOptions].
+@export var fish_book: FishBook
+
 var quests := QuestLog.new()
+var fish := FishLog.new()
 var monsters := MonsterLog.new()
 var bonds := BondLog.new()
 ## Always the same object, so nodes can listen to it.
@@ -58,6 +62,7 @@ func _ready() -> void:
 	world_map = ProjectOptions.get_resource(ProjectOptions.WORLD_MAP, world_map) as WorldMap
 	monster_book = ProjectOptions.get_resource(ProjectOptions.MONSTER_BOOK, monster_book) as MonsterBook
 	bond_book = ProjectOptions.get_resource(ProjectOptions.BONDS, bond_book) as BondBook
+	fish_book = ProjectOptions.get_resource(ProjectOptions.FISH_BOOK, fish_book) as FishBook
 	starting_switches = switches
 	starting_variables = variables
 	start_new_game()
@@ -115,6 +120,7 @@ func start_new_game() -> void:
 		switches[switch_name] = starting_switches[switch_name].duplicate()
 	quests = QuestLog.new()
 	monsters = MonsterLog.new()
+	fish = FishLog.new()
 	bonds = BondLog.new(bond_book)
 	bonds.apply_to(party)
 	difficulty = DifficultyList.get_for_game().get_default()
@@ -156,6 +162,7 @@ func save_game(path: String):
 	save.store_quests(quests)
 	save.store_monsters(monsters)
 	save.store_bonds(bonds)
+	save.store_fish(fish)
 	save.language = language
 	save.difficulty_id = save.get_id(difficulty)
 	save.steps_walked = steps_walked
@@ -195,6 +202,7 @@ func load_game(path: String) -> bool:
 	quests = save.restore_quests()
 	monsters = save.restore_monsters()
 	bonds = saved_bonds
+	fish = save.restore_fish()
 	language = save.language as Languages
 	difficulty = save.load_id(save.difficulty_id) as Difficulty
 	if difficulty == null:

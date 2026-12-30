@@ -47,6 +47,12 @@ const GROUPS: Array[Dictionary] = [
 				about = "Fire, ice... The traits say who is weak to each one."},
 	]},
 	{title = "Things", tabs = [
+		{title = "Meals", one = "meal", type = &"Dish", folder = "items", icon = "dish",
+				about = "What the party eats together over a fire. It helps everybody for some battles."},
+		{title = "Fish", one = "fish", type = &"Fish", folder = "items", icon = "fish",
+				about = "What bites, how long it is and how hard it pulls. The fishing places of the maps say where."},
+		{title = "Fish book", one = "fish book", type = &"FishBook", folder = "items", icon = "fish_book",
+				about = "The fish that the player can look for, by number. Its pages fill as they catch them."},
 		{title = "Items", one = "item", type = &"Item", folder = "items", icon = "item",
 				about = "What the party uses, mixes or keeps."},
 		{title = "Equipment", one = "equipment", type = &"ItemEquippable", folder = "items", icon = "equipment",
@@ -54,7 +60,7 @@ const GROUPS: Array[Dictionary] = [
 		{title = "Weapon types", one = "weapon type", type = &"WeaponType", folder = "items/types", icon = "weapon_type",
 				about = "Swords, axes... The classes say who can use each one."},
 		{title = "Recipes", one = "recipe", type = &"Recipe", folder = "recipes", icon = "recipe",
-				about = "What comes out of a cauldron."},
+				about = "What comes out of a cauldron, a forge or a pan."},
 		{title = "Ingredient kinds", one = "kind of ingredient", type = &"IngredientKind", folder = "items/kinds", icon = "ingredient",
 				about = "For the recipes that take any herb, any ore..."},
 		{title = "Shops", one = "shop", type = &"Shop", folder = "shops", icon = "shop",
@@ -149,6 +155,12 @@ static func get_note(resource: Resource) -> String:
 				return JRPGLibrary.get_title(entry.get("enemy")) if entry and entry.get("enemy") else "?"))
 		&"MonsterBook":
 			return count(resource.get("enemies"), "monster")
+		&"Fish":
+			return "%d-%d cm" % [resource.get("shortest"), resource.get("longest")]
+		&"FishBook":
+			return "%d fish" % (resource.get("fish") as Array).size()
+		&"Dish":
+			return "%d battles" % resource.get("lasts")
 		&"Bond":
 			return count(resource.get("levels"), "level")
 		&"BondBook":

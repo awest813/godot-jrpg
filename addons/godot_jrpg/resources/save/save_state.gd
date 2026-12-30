@@ -6,9 +6,9 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 16
+const CURRENT_VERSION := 17
 
-const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount"]
+const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
 	"class", "second_class", "classes", "class_points", "panels", "skill_points", "order"]
 
@@ -23,6 +23,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 @export var monster_data: Dictionary
 ## How near the hero is to everybody, by the identifier of each bond.
 @export var bond_data: Dictionary
+## How many the player caught of each fish and the longest one, by identifier.
+@export var fish_data: Dictionary
 @export var current_scene_path: String
 @export var player_position: Vector3
 ## Where the player looks, in radians.
@@ -113,6 +115,13 @@ func migrate() -> void:
 	if version == 15:
 		# Version 16 has the bonds, and how hard the game is.
 		version = 16
+	if version == 16:
+		# Version 17 has the last meal, the fish and the outings.
+		party_data["meal"] = ["", 0, 0]
+		party_data["works"] = 0
+		for entry: Dictionary in bond_data.values():
+			entry.merge({"outing_day": 0, "outings": {}})
+		version = 17
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -153,10 +162,12 @@ func store_party(party: Party) -> void:
 		"away": party.away.map(store_player),
 		"recipes": party.recipes.map(get_id),
 		"mount": get_id(party.mount) if party.mount else "",
+		"meal": [get_id(party.meal), party.meal_battles, party.meal_day],
+		"works": party.works,
 	}
 
-## Rebuilds the party, or returns null if none of its players exist anymore. The [param bonds] give traits to it. [param starting_party] is used only to find players that are not saved in
-## their own file.
+## Rebuilds the party, or returns null if none of its players exist anymore. The [param bonds] give traits
+## to it. [param starting_party] is used only to find players that are not saved in their own file.
 func restore_party(starting_party: Party, bonds: BondLog = null) -> Party:
 	var party := Party.new()
 	party.money = party_data.money
@@ -164,9 +175,14 @@ func restore_party(starting_party: Party, bonds: BondLog = null) -> Party:
 	restore_amounts(party_data.items, party.inventory)
 	restore_amounts(party_data.equippables, party.inventory)
 	party.max_active = starting_party.max_active
-	party.players = restore_players(party_data.players, starting_party, bonds)
-	party.reserve = restore_players(party_data.reserve, starting_party, bonds)
-	party.away = restore_players(party_data.away, starting_party, bonds)
+	party.meal = load_id(party_data.meal[0]) as Dish
+	party.meal_battles = party_data.meal[1] if party.meal else 0
+	party.meal_day = party_data.meal[2]
+	party.works = party_data.works
+	var added := party.get_meal_traits()
+	party.players = restore_players(party_data.players, starting_party, bonds, added)
+	party.reserve = restore_players(party_data.reserve, starting_party, bonds, added)
+	party.away = restore_players(party_data.away, starting_party, bonds, added)
 	party.recipes = starting_party.recipes.duplicate()
 	for id: String in party_data.recipes:
 		var recipe := load_id(id) as Recipe
@@ -177,10 +193,10 @@ func restore_party(starting_party: Party, bonds: BondLog = null) -> Party:
 		party.players.append(party.reserve.pop_front())
 	return party if party.players else null
 
-func restore_players(list: Array, starting_party: Party, bonds: BondLog = null) -> Array[Player]:
+func restore_players(list: Array, starting_party: Party, bonds: BondLog = null, added: Array[TraitList] = []) -> Array[Player]:
 	var players: Array[Player] = []
 	for data: Dictionary in list:
-		var player := restore_player(data, starting_party, bonds)
+		var player := restore_player(data, starting_party, bonds, added)
 		if player:
 			players.append(player)
 	return players
@@ -223,7 +239,7 @@ func store_player(player: Player) -> Dictionary:
 		"order": get_id(player.order),
 	}
 
-func restore_player(data: Dictionary, starting_party: Party, bonds: BondLog = null) -> Player:
+func restore_player(data: Dictionary, starting_party: Party, bonds: BondLog = null, added: Array[TraitList] = []) -> Player:
 	var definition := load_id(data.id) as Player
 	if definition == null:
 		for candidate in starting_party.get_members():
@@ -266,6 +282,7 @@ func restore_player(data: Dictionary, starting_party: Party, bonds: BondLog = nu
 	# HP and MP go last, because their limits depend on everything above.
 	if bonds:
 		player.added_traits = bonds.get_traits(player)
+	player.added_traits.append_array(added)
 	player.refresh_traits()
 	player.current_hp = data.hp
 	player.current_mp = data.mp
@@ -322,12 +339,11 @@ func store_bonds(bonds: BondLog) -> void:
 	bond_data = {}
 	for path in bonds.entries:
 		var entry := bonds.entries[path]
-		var tastes := {}
-		for file in entry.tastes:
-			tastes[path_to_id(file)] = entry.tastes[file]
+		var tastes := store_paths(entry.tastes)
 		bond_data[path_to_id(path)] = {
 			"points": entry.points, "level": entry.level, "is_sweetheart": entry.is_sweetheart,
 			"gift_day": entry.gift_day, "gifts": entry.gifts, "tastes": tastes,
+			"outing_day": entry.outing_day, "outings": store_paths(entry.outings),
 		}
 
 func restore_bonds(book: BondBook) -> BondLog:
@@ -344,10 +360,39 @@ func restore_bonds(book: BondBook) -> BondLog:
 		entry.is_sweetheart = data.is_sweetheart
 		entry.gift_day = data.gift_day
 		entry.gifts = data.gifts
-		for file: String in data.tastes:
-			for path in restore_paths([file]):
-				entry.tastes[path] = data.tastes[file]
+		entry.outing_day = data.outing_day
+		entry.tastes.assign(restore_path_values(data.tastes))
+		entry.outings.assign(restore_path_values(data.outings))
 	return bonds
+
+## The keys are paths of files.
+func store_paths(values: Dictionary) -> Dictionary:
+	var data := {}
+	for path: String in values:
+		data[path_to_id(path)] = values[path]
+	return data
+
+func restore_path_values(data: Dictionary) -> Dictionary:
+	var values := {}
+	for id: String in data:
+		for path: String in restore_paths([id]):
+			values[path] = data[id]
+	return values
+
+# --- Fish ---
+func store_fish(fish: FishLog) -> void:
+	fish_data = {}
+	for path in fish.entries:
+		var entry := fish.entries[path]
+		fish_data[path_to_id(path)] = [entry.caught, entry.longest]
+
+func restore_fish() -> FishLog:
+	var fish := FishLog.new()
+	for id: String in fish_data:
+		var kind := load_id(id) as Fish
+		if kind:
+			fish.add(kind, fish_data[id][1], fish_data[id][0])
+	return fish
 
 # --- Quests ---
 func store_quests(quests: QuestLog) -> void:
@@ -416,13 +461,16 @@ func restore_paths(ids: Array) -> Array:
 # --- Identifiers ---
 ## Returns the identifier written in the file for one of the project's resources, or an empty text when
 ## there is no resource. It is the UID of the resource's file, which survives moving or renaming it. A
-## resource embedded in another file gets "::" and its id inside that file.
+## resource embedded in another file gets "::" and its id inside that file, and a better one of something to wear gets
+## "#" and its number.
 func get_id(resource: Resource) -> String:
 	if resource == null:
 		return ""
 	var path := resource.resource_path
 	if resource is Status and resource.definition_path != "":
 		path = resource.definition_path
+	if resource is ItemEquippable and resource.plus > 0:
+		return "%s#%d" % [get_id(resource.base), resource.plus]
 	if path == "":
 		push_error("[SaveState] %s can't be saved, because it is not part of any file." % resource)
 		return ""
@@ -441,6 +489,9 @@ func is_project_path(path: String) -> bool:
 func load_id(id: String) -> Resource:
 	if id == "":
 		return null
+	if id.contains("#"):
+		var item := load_id(id.get_slice("#", 0)) as ItemEquippable
+		return item.get_improved(id.get_slice("#", 1).to_int()) if item else null
 	var parts := id.split("::")
 	# An embedded resource is only available while the file around it is loaded.
 	var file: Resource = load(parts[0]) if is_project_path(parts[0]) and ResourceLoader.exists(parts[0]) else null

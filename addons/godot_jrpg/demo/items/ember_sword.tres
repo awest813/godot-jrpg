@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bitemberswd"]
+
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_oa2ee"]
+[ext_resource type="Texture2D" uid="uid://drnwqwibyqbpk" path="res://addons/godot_jrpg/demo/items/icons/sword_1handed.png" id="2_cskol"]
+[ext_resource type="PackedScene" uid="uid://b4357nwbyqstu" path="res://addons/godot_jrpg/demo/weapons/sword_1handed.glb" id="3_0nqbm"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="4_67ma2"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="5_1y2yu"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="6_qgw53"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="7_f6kfp"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="8_apgx5"]
+[ext_resource type="Resource" uid="uid://b35c1muj5re2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/sword.tres" id="9_5witw"]
+[ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="fire"]
+
+[sub_resource type="Resource" id="Resource_5pitn"]
+script = ExtResource("5_1y2yu")
+display_name = "Attack"
+id = 2
+base_value = 6
+
+[sub_resource type="Resource" id="Resource_q1466"]
+script = ExtResource("6_qgw53")
+attack = SubResource("Resource_5pitn")
+
+[sub_resource type="Resource" id="Resource_6xtlr"]
+script = ExtResource("8_apgx5")
+
+[resource]
+script = ExtResource("4_67ma2")
+elements = Array[ExtResource("1_oa2ee")]([ExtResource("fire")])
+weapon_type = ExtResource("9_5witw")
+stats_modifiers = SubResource("Resource_q1466")
+traits = SubResource("Resource_6xtlr")
+model = ExtResource("3_0nqbm")
+display_name = "Ember Sword"
+description = "There are embers folded into the blade. In the cold it steams."
+icon = ExtResource("2_cskol")
+price = 150

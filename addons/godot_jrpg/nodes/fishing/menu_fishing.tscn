@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://bmenufishing"]
+
+[ext_resource type="Script" uid="uid://c8fxct2gfejn7" path="res://addons/godot_jrpg/nodes/fishing/menu_fishing.gd" id="main"]
+
+[sub_resource type="StyleBoxFlat" id="box"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.06, 0.16, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.52, 0.8, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="MenuFishing" type="Control"]
+z_index = 99
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+
+[node name="Fight" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 170.0
+offset_top = 12.0
+offset_right = 470.0
+
+[node name="Rows" type="VBoxContainer" parent="Fight"]
+layout_mode = 2
+
+[node name="LineLabel" type="Label" parent="Fight/Rows"]
+layout_mode = 2
+text = "The line"
+
+[node name="Line" type="ProgressBar" parent="Fight/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 12)
+layout_mode = 2
+show_percentage = false
+max_value = 1.0
+step = 0.001
+modulate = Color(1, 1, 1, 1)
+
+[node name="DistanceLabel" type="Label" parent="Fight/Rows"]
+layout_mode = 2
+text = "How far it is"
+
+[node name="Distance" type="ProgressBar" parent="Fight/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 12)
+layout_mode = 2
+show_percentage = false
+max_value = 1.0
+step = 0.001
+modulate = Color(0.55, 0.8, 1, 1)
+
+[node name="Bottom" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 290.0
+grow_vertical = 0
+offset_right = 520.0
+offset_bottom = 344.0
+
+[node name="Text" type="Label" parent="Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+

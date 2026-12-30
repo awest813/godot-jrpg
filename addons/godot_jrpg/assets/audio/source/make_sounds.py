@@ -193,6 +193,14 @@ def gift():
     return echo(mix(1.0, *notes, (0.0, 0.25, tone(0.5, 392, 392) * fall(0.5))), 0.3, 0.25)
 
 
+def hammer(): return echo(mix(0.6, (0, 1, metal(0.45, 980, 6)), (0, 0.7, tone(0.08, 260, 120) * fall(0.08)), (0, 0.4, band(noise(0.05), 1500, 8000) * fall(0.05))), 0.4, 0.2)
+def hammer_perfect(): return echo(mix(1.0, (0, 0.8, metal(0.6, 1180, 5)), (0, 0.6, tone(0.1, 260, 120) * fall(0.1)), (0.05, 0.6, bell(0.7, 1568, 4)), (0.11, 0.5, bell(0.7, 2349, 4))), 0.5, 0.25)
+def splash(): return mix(0.7, (0, 0.9, tone(0.12, 480, 170) * fall(0.12)), (0.02, 1, band(noise(0.45), 700, 5200) * fall(0.45, 6)), (0.12, 0.35, tone(0.09, 700, 1100) * arch(0.09)), (0.24, 0.25, tone(0.07, 900, 1400) * arch(0.07)))
+def bite(): return mix(0.55, (0, 0.9, tone(0.1, 420, 150) * fall(0.1)), (0, 0.6, band(noise(0.2), 600, 4000) * fall(0.2)), (0.07, 0.7, bell(0.22, 1319, 6)), (0.2, 0.8, bell(0.3, 1760, 6)))
+def reel(): return mix(0.22, *[(i * 0.045, 0.8, metal(0.03, 2300 + 150 * (i % 2), 9)) for i in range(4)])
+def sizzle(): return mix(1.6, (0, 1, band(noise(1.5), 2500, 9000) * arch(1.5, 0.12) * 0.5), (0, 1.4, crackle(1.5, 60, 1500, 8000) * arch(1.5, 0.2)))
+
+
 def encounter():
     seconds = 0.95
     whirl = band(noise(seconds), sweep(seconds, 300, 1200, 5000), sweep(seconds, 900, 3200, 9000)) * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(sweep(seconds, 6, 26)) / RATE))
@@ -341,7 +349,7 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift, hammer, hammer_perfect, splash, bite, reel, sizzle]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break, stolen]),
     "ambience": (0.5, [birds, cave, torch, crickets]),

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Fish" format=3 uid="uid://bfishkingab"]
+
+[ext_resource type="Script" uid="uid://bhcto42chc2p8" path="res://addons/godot_jrpg/resources/fishing/fish.gd" id="fish"]
+[ext_resource type="Texture2D" uid="uid://dkf4oncjh0trf" path="res://addons/godot_jrpg/demo/items/icons/old_king.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bkindfishab" path="res://addons/godot_jrpg/demo/items/kinds/fish.tres" id="kind_fish"]
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="ingredient_kind"]
+[resource]
+script = ExtResource("fish")
+display_name = "The Old King"
+description = "Older than the bridge. Three hooks hang from his lip like medals."
+icon = ExtResource("icon")
+price = 150
+shortest = 85
+longest = 140
+strength = 6
+hint = "By the pier, when the sun goes down. A better rod helps."
+ingredient_kinds = Array[ExtResource("ingredient_kind")]([ExtResource("kind_fish")])
+quality = 14

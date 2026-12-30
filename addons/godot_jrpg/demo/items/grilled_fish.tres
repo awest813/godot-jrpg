@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Dish" format=3 uid="uid://bdishgrille"]
+
+[ext_resource type="Script" uid="uid://cbkaw061hk7dg" path="res://addons/godot_jrpg/resources/cooking/dish.gd" id="dish"]
+[ext_resource type="Texture2D" uid="uid://l3e8vwnko6t2" path="res://addons/godot_jrpg/demo/items/icons/grilled_fish.png" id="icon"]
+[ext_resource type="Resource" uid="uid://b8e8ek0dt5gd7" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/attack.tres" id="attack"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="meal_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("attack")
+sum = 2
+
+[sub_resource type="Resource" id="meal"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("meal_t0")])
+
+[resource]
+script = ExtResource("dish")
+display_name = "Grilled Fish"
+description = "On a stick, over the fire, until the skin sings."
+icon = ExtResource("icon")
+price = 20
+meal_traits = SubResource("meal")
+lasts = 5
+meal_description = "Everybody's attack goes up by 2."

@@ -9,6 +9,8 @@ var scene: Node
 var is_canceled: bool = false
 ## Skips what is left of the [CommandLoop] being run, and leaves it.
 var is_breaking: bool = false
+## How an [Outing] is going. See [CommandDateMood].
+var mood: int = 0
 
 func _init(_source: Node = null, _scene: Node = null) -> void:
 	source = _source

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://brecfsoupab"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="recipe"]
+[ext_resource type="Texture2D" uid="uid://0dqjnhv6iyw5" path="res://addons/godot_jrpg/demo/items/icons/fisher_soup.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bkindfishab" path="res://addons/godot_jrpg/demo/items/kinds/fish.tres" id="fish"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="recipe_part"]
+[ext_resource type="Resource" uid="uid://bjxiebpm28uv" path="res://addons/godot_jrpg/demo/items/kinds/plant.tres" id="plant"]
+[ext_resource type="Resource" uid="uid://bncm4ggwark7" path="res://addons/godot_jrpg/demo/items/kinds/water.tres" id="water"]
+[ext_resource type="Resource" uid="uid://bdishsoupab" path="res://addons/godot_jrpg/demo/items/fisher_soup.tres" id="fisher_soup"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="recipe_result"]
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("recipe_part")
+kind = ExtResource("fish")
+amount = 2
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("recipe_part")
+kind = ExtResource("plant")
+amount = 1
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("recipe_part")
+kind = ExtResource("water")
+amount = 1
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("recipe_result")
+stuff = ExtResource("fisher_soup")
+amount = 1
+quality = 0
+
+[resource]
+script = ExtResource("recipe")
+display_name = "Fisher's Soup"
+description = "Oda says that the second fish is for the taste, and the first one for the cat."
+icon = ExtResource("icon")
+work = 2
+parts = Array[ExtResource("recipe_part")]([SubResource("p0"), SubResource("p1"), SubResource("p2")])
+results = Array[ExtResource("recipe_result")]([SubResource("o0")])

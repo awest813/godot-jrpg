@@ -307,6 +307,23 @@ Select a person, and the panel **Event** has three tabs.
   commands and choose the same *Bond* in the inspector.
 - The condition *Bond* opens something for close friends or for a couple: a talk, a chest, a shop.
 
+## Dates and other outings
+
+- In a bond, *Going out together* has the places. Choose the map and write the name of a marker of it: they stand there and look
+  where the marker looks. The pencil next to *Scene* opens what happens.
+- In the scene, use *Ask with choices*, and in each answer *Change the mood of a date*. The numbers of *What happens* say how
+  much mood a nice or a wonderful time needs.
+- To see one at once, put the command *Go out with someone* in any event.
+
+## Crafting, cooking and fishing
+
+- Database > **Recipes** > *How it is made*: mixed in a cauldron, forged on an anvil, or cooked over a fire. *Add event* has the
+  *Cauldron* and the *Anvil*, and a *Campfire* cooks.
+- Database > **Meals**: what a meal gives, for how many battles, and the same in words for the player. A recipe of cooking makes it.
+- Database > **Fish** and **Fish book**. *Add event* > *Fishing place* goes at the edge of the water: move its marker *Water* to
+  where the bobber falls, and fill *What bites*.
+- A fishing rod is an item: *New* > *Fishing rod*. Give it with the command *Give*, or sell it.
+
 ## Difficulty
 
 - Database > **Difficulties**: traits for all the enemies, and how much XP and money they leave. *Difficulties of the game*

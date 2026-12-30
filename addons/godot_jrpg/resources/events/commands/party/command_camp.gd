@@ -17,6 +17,7 @@ const FADE_TIME := 0.5
 ## What they say here, before what they say on the map and anywhere.
 @export var talks: PartyTalkList
 @export var can_mix: bool = true
+@export var can_cook: bool = true
 ## Only these can be made here, once they are known. Empty is every one that the party knows.
 @export var recipes: Array[Recipe] = []
 
@@ -67,11 +68,13 @@ func get_options(context: CommandContext, scene: CampScene3D, last: PartyTalk) -
 	var next := PartyTalkList.find_next(get_talks(), last)
 	if next:
 		options.append(Option.new(tr("Talk (something new)") if next.is_new() else tr("Talk"), talk.bind(next, context)))
-	if can_mix and GameManager.party.recipes:
-		options.append(Option.new(tr("Mix ingredients"), mix.bind(context)))
+	if can_cook and knows(Recipe.Work.COOKING):
+		options.append(Option.new(tr("Cook"), make.bind(Recipe.Work.COOKING, context)))
+	if can_mix and knows(Recipe.Work.MIXING):
+		options.append(Option.new(tr("Mix ingredients"), make.bind(Recipe.Work.MIXING, context)))
 	if GameManager.bonds.get_known().any(is_here):
 		options.append(Option.new(tr("Sit with someone (they have something to say)") if GameManager.bonds.get_known().filter(is_here).any(GameManager.bonds.is_ready)
-				else tr("Sit with someone"), sit_with_someone.bind(context)))
+				else tr("Sit with someone"), sit_with_someone.bind(context, scene)))
 	options.append(Option.new(tr("Leave"), func(): return true))
 	return options
 
@@ -102,16 +105,29 @@ func talk(next: PartyTalk, context: CommandContext) -> PartyTalk:
 func is_here(bond: Bond) -> bool:
 	return bond.player != null and GameManager.party.find_member(bond.player) != null
 
-func sit_with_someone(context: CommandContext) -> bool:
+## Going somewhere with them ends the camp.
+func sit_with_someone(context: CommandContext, scene: CampScene3D) -> bool:
 	var bonds: Array[Bond] = GameManager.bonds.get_known().filter(is_here)
 	var names := bonds.map(func(bond: Bond): return tr(bond.get_person()) + (" (!)" if GameManager.bonds.is_ready(bond) else ""))
 	var answer := await CommandShowChoices.ask(tr("Who will you sit with?"), names + [tr("Nobody")])
 	if answer >= 0 and answer < bonds.size():
-		await CommandSpendTime.create(bonds[answer]).execute(context)
+		var command := CommandSpendTime.create(bonds[answer])
+		command.waits_to_go = true
+		await command.execute(context)
+		if command.outing:
+			await Fade.fade_out(FADE_TIME).finished
+			if scene:
+				scene.free()
+			await CommandGoOut.create(bonds[answer], command.outing).execute(context)
+			return true
 	return false
 
-func mix(context: CommandContext) -> bool:
+func knows(work: Recipe.Work) -> bool:
+	return GameManager.party.recipes.any(func(recipe: Recipe): return recipe.work == work and (recipes.is_empty() or recipes.has(recipe)))
+
+func make(work: Recipe.Work, context: CommandContext) -> bool:
 	var command := CommandOpenMixing.new()
+	command.work = work
 	command.title = "Campfire"
 	command.recipes = recipes
 	await command.execute(context)

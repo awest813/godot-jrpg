@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://bkeeplettera"]
+
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="accessory"]
+[ext_resource type="Texture2D" uid="uid://bvo70t2t1svvp" path="res://addons/godot_jrpg/demo/items/icons/thirteenth_letter.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bm2mnyfo2sqo" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/charm.tres" id="charm"]
+[ext_resource type="Resource" uid="uid://byogchqadd1y" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/evasion.tres" id="evasion"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="gives_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("evasion")
+sum = 4
+
+[sub_resource type="Resource" id="gives"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_t0")])
+
+[resource]
+script = ExtResource("accessory")
+display_name = "Thirteenth Letter"
+description = "It says: \"Open when you are lost.\" You aren't. Harder to hit."
+icon = ExtResource("icon")
+price = 0
+is_key = true
+accessory_type = ExtResource("charm")
+traits = SubResource("gives")

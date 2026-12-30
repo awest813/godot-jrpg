@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Fish" format=3 uid="uid://bfishcarpab"]
+
+[ext_resource type="Script" uid="uid://bhcto42chc2p8" path="res://addons/godot_jrpg/resources/fishing/fish.gd" id="fish"]
+[ext_resource type="Texture2D" uid="uid://bg5t8k4o3k6ka" path="res://addons/godot_jrpg/demo/items/icons/moon_carp.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bkindfishab" path="res://addons/godot_jrpg/demo/items/kinds/fish.tres" id="kind_fish"]
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="ingredient_kind"]
+[resource]
+script = ExtResource("fish")
+display_name = "Moon Carp"
+description = "Its scales keep the moonlight. The old army used them to read maps at night."
+icon = ExtResource("icon")
+price = 45
+shortest = 35
+longest = 70
+strength = 3
+hint = "In the lake, when it is dark."
+ingredient_kinds = Array[ExtResource("ingredient_kind")]([ExtResource("kind_fish")])
+quality = 8

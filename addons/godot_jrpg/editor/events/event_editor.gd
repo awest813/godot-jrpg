@@ -501,10 +501,13 @@ func get_command_entries() -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	for type in JRPGLibrary.get_concrete_classes(&"Command"):
 		var script := JRPGLibrary.get_script_of(type)
-		var path: String = JRPGLibrary.get_constant(script, "EDITOR_MENU", "")
-		if path == "":
+		var path: Variant = JRPGLibrary.get_constant(script, "EDITOR_MENU")
+		# An empty one is for a command that the game runs by itself.
+		if path is String and path == "":
+			continue
+		if path == null:
 			path = "Other/" + JRPGLibrary.humanize(String(type).trim_prefix("Command"))
-		var group := path.get_slice("/", 0)
+		var group: String = path.get_slice("/", 0)
 		var order := MENU_GROUPS.find(group)
 		entries.append({title = path.get_slice("/", 1), group = group, value = type, tooltip = JRPGCatalog.get_about(script),
 				icon = JRPGCatalog.load_icon(JRPGCatalog.COMMAND_ICONS.get(group, "event")), order = order if order >= 0 else MENU_GROUPS.size()})

@@ -16,11 +16,19 @@ signal members_changed
 @export var money: int
 ## What they can make. See [CommandOpenMixing].
 @export var recipes: Array[Recipe] = []
+## How many things they forged. A smith learns with each one: see [ForgeWork].
+@export var works: int = 0
 ## What the player can call and ride on the maps. Empty if they have none.
 @export var mount: Mount
 
 ## Who left during the game. They keep their level and equipment for when they are back.
 var away: Array[Player] = []
+## What everybody ate, or null. See [Dish].
+var meal: Dish
+## How many battles it still helps in.
+var meal_battles: int = 0
+## The day of the last one that they enjoyed together.
+var meal_day: int = 0
 ## The player is on the [member mount], so they also are on the next map.
 var is_riding: bool = false
 
@@ -44,6 +52,7 @@ func create_runtime_copy() -> Party:
 		copy.inventory.equippables = inventory.equippables.duplicate()
 	copy.money = money
 	copy.recipes = recipes.duplicate()
+	copy.works = works
 	copy.mount = mount
 	return copy
 
@@ -53,6 +62,27 @@ func learn_recipe(recipe: Recipe) -> bool:
 		return false
 	recipes.append(recipe)
 	return true
+
+# --- Meals ---
+## Everybody eats, and forgets the taste of the last meal. [param extra] is how many more battles it lasts.
+func eat(dish: Dish, extra: int = 0) -> void:
+	meal = dish
+	meal_battles = maxi(dish.lasts + extra, 1)
+	for player in get_members():
+		if player.is_alive():
+			dish.apply_effects(player, player)
+
+## After a battle.
+func digest() -> void:
+	meal_battles = maxi(meal_battles - 1, 0)
+	if meal_battles == 0:
+		meal = null
+
+func get_meal_traits() -> Array[TraitList]:
+	var traits: Array[TraitList] = []
+	if meal and meal.meal_traits:
+		traits.append(meal.meal_traits)
+	return traits
 
 # --- Members ---
 ## The ones who fight and the ones who wait.

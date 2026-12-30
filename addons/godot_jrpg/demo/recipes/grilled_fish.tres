@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://brecgrilled"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="recipe"]
+[ext_resource type="Texture2D" uid="uid://l3e8vwnko6t2" path="res://addons/godot_jrpg/demo/items/icons/grilled_fish.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bkindfishab" path="res://addons/godot_jrpg/demo/items/kinds/fish.tres" id="fish"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="recipe_part"]
+[ext_resource type="Resource" uid="uid://bdishgrille" path="res://addons/godot_jrpg/demo/items/grilled_fish.tres" id="grilled_fish"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="recipe_result"]
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("recipe_part")
+kind = ExtResource("fish")
+amount = 1
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("recipe_result")
+stuff = ExtResource("grilled_fish")
+amount = 1
+quality = 0
+
+[resource]
+script = ExtResource("recipe")
+display_name = "Grilled Fish"
+description = "Any fish, a stick, and somebody who watches the fire."
+icon = ExtResource("icon")
+work = 2
+parts = Array[ExtResource("recipe_part")]([SubResource("p0")])
+results = Array[ExtResource("recipe_result")]([SubResource("o0")])

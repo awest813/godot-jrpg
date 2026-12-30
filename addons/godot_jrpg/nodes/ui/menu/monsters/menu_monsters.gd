@@ -5,6 +5,7 @@ class_name MenuMonsters extends Control
 const DIM := Color(1, 1, 1, 0.6)
 const TITLE_COLOR := Color(1.0, 0.86, 0.45)
 const UNKNOWN := "???"
+const FISH_MENU := "res://addons/godot_jrpg/nodes/ui/menu/fish/menu_fish.tscn"
 const CELL_PADDING := Rect2(0, 0, 8, 0)
 
 @export var row_scene: PackedScene
@@ -27,7 +28,7 @@ static func is_available() -> bool:
 func _ready() -> void:
 	MenuManager.register_menu(self)
 	var known := book.get_known(monsters)
-	title.text = tr(book.display_name)
+	title.text = tr(book.display_name) + ("  <>" if MenuFish.is_available() else "")
 	count.text = "%d/%d" % [known.size(), book.enemies.size()]
 	for i in book.enemies.size():
 		var enemy := book.enemies[i]
@@ -48,6 +49,12 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	MenuManager.unregister_menu(self)
+
+## The [FishBook] is next to it.
+func _input(event: InputEvent) -> void:
+	if not UI.is_locked and MenuFish.is_available() and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+		get_viewport().set_input_as_handled()
+		MenuManager.switch_to(self, FISH_MENU)
 
 ## A long page moves with the buttons that change the page elsewhere.
 func _unhandled_input(event: InputEvent) -> void:

@@ -32,6 +32,7 @@ quality = 11
 
 [resource]
 script = ExtResource("r")
+work = 2
 display_name = "Grandma's Stew"
 description = "The secret is that there is no secret. Just more leaves."
 icon = ExtResource("icon")

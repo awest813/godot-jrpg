@@ -37,6 +37,14 @@ func unregister_menu(menu: Control):
 		if is_instance_valid(last_focus):
 			last_focus.grab_focus.call_deferred()
 
+## Closes a menu and opens another one in its place.
+func switch_to(menu: Control, path: String) -> void:
+	menu.tree_exited.connect(open.bind(path), CONNECT_DEFERRED)
+	menu.queue_free()
+
+func open(path: String) -> void:
+	get_tree().root.add_child((load(path) as PackedScene).instantiate())
+
 ## All of them, like before going to another map.
 func close_all() -> void:
 	focus_history.clear()

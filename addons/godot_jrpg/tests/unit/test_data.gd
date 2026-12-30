@@ -34,7 +34,9 @@ func test_every_item_and_skill_can_be_used_in_battle() -> void:
 			gifts.append_array(resource.loved + resource.liked + resource.disliked)
 	for resource in load_all("tres"):
 		if resource is Item or resource is Skill:
-			# Something to mix a key and a gift do nothing by themselves.
+			# Something to mix, a key, a gift, a fishing rod and a meal do nothing in a battle.
+			if resource is FishingRod or resource is Fish or resource is Dish:
+				continue
 			if resource is Item and resource.effects == null and (resource.ingredient_kinds or resource.is_key or gifts.has(resource)):
 				continue
 			count += 1

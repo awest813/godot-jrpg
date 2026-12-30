@@ -71,6 +71,9 @@
 [ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
 [ext_resource type="Resource" uid="uid://bbondneighb" path="res://addons/godot_jrpg/demo/bonds/neighbour.tres" id="bond_nb"]
 [ext_resource type="Script" uid="uid://cvp8u3hnjhl5j" path="res://addons/godot_jrpg/resources/events/commands/party/command_spend_time.gd" id="command_spend_time"]
+[ext_resource type="Resource" uid="uid://brecembersw" path="res://addons/godot_jrpg/demo/recipes/ember_sword.tres" id="rec_ember_sword"]
+[ext_resource type="Resource" uid="uid://breciaxeabc" path="res://addons/godot_jrpg/demo/recipes/iron_axe.tres" id="rec_iron_axe"]
+[ext_resource type="PackedScene" uid="uid://banvileventa" path="res://addons/godot_jrpg/nodes/events/anvil_3d.tscn" id="anvil_3d"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -509,6 +512,76 @@ script = ExtResource("loot")
 item = ExtResource("fire_flask")
 chance = 0.2
 
+[sub_resource type="Resource" id="smith_hello_0"]
+script = ExtResource("s_line")
+speaker = "Hilda"
+text = "You're the warden. That sword has seen better owners. No offence."
+emote = &"idea"
+
+[sub_resource type="Resource" id="smith_hello_1"]
+script = ExtResource("s_line")
+speaker = "Hilda"
+text = "The anvil is free, when I'm not swearing at it. Hit every part until it's in the green, and stop. Metal doesn't forgive one blow too many."
+
+[sub_resource type="Resource" id="smith_hello_2"]
+script = ExtResource("s_line")
+speaker = "Hilda"
+text = "Here, two things that my father taught me. The rest you'll learn with your arm."
+
+[sub_resource type="Resource" id="smith_hello_talk"]
+script = ExtResource("s_talk")
+lines = Array[ExtResource("s_line")]([SubResource("smith_hello_0"), SubResource("smith_hello_1"), SubResource("smith_hello_2")])
+
+[sub_resource type="Resource" id="smith_r1"]
+script = ExtResource("learn")
+recipe = ExtResource("rec_ember_sword")
+
+[sub_resource type="Resource" id="smith_r2"]
+script = ExtResource("learn")
+recipe = ExtResource("rec_iron_axe")
+
+[sub_resource type="Resource" id="smith_sw"]
+script = ExtResource("e9")
+switch_name = "smith_told"
+
+[sub_resource type="Resource" id="smith_first"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("smith_hello_talk"), SubResource("smith_r1"), SubResource("smith_r2"), SubResource("smith_sw")])
+
+[sub_resource type="Resource" id="smith_new"]
+script = ExtResource("ifswitch")
+switch_name = "smith_told"
+value = false
+
+[sub_resource type="Resource" id="smith_tip_0"]
+script = ExtResource("s_line")
+speaker = "Hilda"
+text = "Cold metal is stubborn. Use the bellows before the last blows, not after."
+animation = &"item"
+
+[sub_resource type="Resource" id="smith_tip_1"]
+script = ExtResource("s_line")
+speaker = "Hilda"
+text = "And bring me what you carry. For a few coins you can work on that too."
+
+[sub_resource type="Resource" id="smith_tip_talk"]
+script = ExtResource("s_talk")
+lines = Array[ExtResource("s_line")]([SubResource("smith_tip_0"), SubResource("smith_tip_1")])
+
+[sub_resource type="Resource" id="smith_other"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("smith_tip_talk")])
+
+[sub_resource type="Resource" id="smith_if"]
+script = ExtResource("if")
+condition = SubResource("smith_new")
+then = SubResource("smith_first")
+otherwise = SubResource("smith_other")
+
+[sub_resource type="Resource" id="smith_list"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("smith_if")])
+
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
 allows_mount = false
@@ -552,6 +625,10 @@ rotation_degrees = Vector3(-26, 28, 0)
 [node name="Arrival" type="Marker3D" parent="Spawns"]
 position = Vector3(2.6, 2, 13.4)
 rotation_degrees = Vector3(-10, 32, 0)
+
+[node name="LampWalk" type="Marker3D" parent="Spawns"]
+position = Vector3(-1.5, 0, -2)
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Places" type="Node3D" parent="."]
 
@@ -743,6 +820,20 @@ amount_min = 2
 amount_max = 3
 regrow_distance = 60
 finds = Array[ExtResource("loot")]([SubResource("water_well_water")])
+
+[node name="Anvil" parent="Events" instance=ExtResource("anvil_3d")]
+position = Vector3(12.2, 0, -7.2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Hilda" parent="Events" instance=ExtResource("e10")]
+position = Vector3(10.4, 0, -8.6)
+commands = SubResource("smith_list")
+gestures = Array[StringName]([&"attack"])
+gesture_pause = 6.0
+remarks = PackedStringArray("In the green, not past it.")
+news = SubResource("smith_new")
+
+[node name="Visual" parent="Events/Hilda" instance=ExtResource("e15")]
 
 [node name="Bram" parent="Events" instance=ExtResource("e10")]
 position = Vector3(-4.1, 0, -11.9)

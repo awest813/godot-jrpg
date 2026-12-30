@@ -25,7 +25,7 @@ func execute(context: CommandContext) -> void:
 static func ask(question: String, answers: Array) -> int:
 	var lines: PackedStringArray = ["~ start", question]
 	for i in answers.size():
-		lines.append("- %s\n\tset choice = %d" % [answers[i], i])
+		lines.append("- %s\n\tset choice = %d" % [TalkLine.keep_words(answers[i]), i])
 	lines.append("=> END")
 	var answer := Answer.new()
 	await CommandStartDialogue.show_dialogue(DialogueManager.create_resource_from_text("\n".join(lines)), "start", [answer])

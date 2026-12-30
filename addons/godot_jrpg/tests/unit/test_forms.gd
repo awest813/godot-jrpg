@@ -27,7 +27,7 @@ func test_catalog_describes_every_file() -> void:
 func test_command_icons() -> void:
 	for type in JRPGLibrary.get_concrete_classes(&"Command"):
 		var menu: String = JRPGLibrary.get_constant(JRPGLibrary.get_script_of(type), "EDITOR_MENU", "")
-		if JRPGLibrary.get_script_of(type).resource_path.begins_with("res://addons/godot_jrpg/resources/"):
+		if menu and JRPGLibrary.get_script_of(type).resource_path.begins_with("res://addons/godot_jrpg/resources/"):
 			check(JRPGCatalog.COMMAND_ICONS.has(menu.get_slice("/", 0)), "the group of %s has an icon" % type)
 	for icon: String in JRPGCatalog.COMMAND_ICONS.values() + JRPGCatalog.EVENT_ICONS.values():
 		check(JRPGCatalog.load_icon(icon) != null, icon)

@@ -91,6 +91,10 @@
   - [14.11. The Book of the Monsters](#1411-the-book-of-the-monsters)
   - [14.12. Thieves](#1412-thieves)
   - [14.13. Bonds and Romance](#1413-bonds-and-romance)
+  - [14.14. Going Out Together](#1414-going-out-together)
+  - [14.15. The Forge](#1415-the-forge)
+  - [14.16. Cooking](#1416-cooking)
+  - [14.17. Fishing](#1417-fishing)
 
 ---
 
@@ -856,6 +860,8 @@ it reacts.
 | `chest_3d.tscn` | Gives `contents` or `money`, once |
 | `save_point_3d.tscn` | Heals the party and opens the save menu |
 | `campfire_3d.tscn` | A place to camp. See 14.10 |
+| `cauldron_3d.tscn`, `anvil_3d.tscn` | To mix things, and to forge them. See 14.5 and 14.15 |
+| `nodes/fishing/fishing_spot_3d.tscn` | A place to fish, at the edge of the water. See 14.17 |
 | `statue_3d.tscn` | Saves the game and gives skill points back |
 
 #### 14.3. Graphics
@@ -927,7 +933,7 @@ As in Dragon Quest XI, the party can rest at a fire on the way. `campfire_3d.tsc
 
 - **Resting:** They sleep until the hour `morning` or `evening`, and wake up healed. -1 takes one of them away.
 - **Talking:** `talks` is a `PartyTalkList` for this fire. Then come the ones of the map and of the game, as in 14.9.
-- **Mixing:** It is there once the party knows a recipe. `can_mix` turns it off, and `recipes` limits it.
+- **Cooking and mixing:** Each one is there once the party knows a recipe for it. `can_cook` turns the first one off. `can_mix` turns it off, and `recipes` limits it.
 - **Who sits where:** `CampScene3D` puts each member on a marker of the node *Seats*, looking to the fire, and the camera on the marker *View*. Without them, it makes a circle around the event. The model needs an animation `sit`; without it, they stand.
 - **Danger:** A fire doesn't stop the enemies. Put it away from them, or in an `EncounterZone3D` without a table.
 - **The statue** (`statue_3d.tscn`) is made of common commands, so it can be changed in the panel *Event*. "Give the spent skill points back" with `asks` lets the player choose who.
@@ -962,6 +968,43 @@ The hero gets closer to the members of the party and to the people of the towns.
 - **Romance** needs `can_romance` and a number of hearts (`romance_level`). The player says it first, and only if there is nobody else, unless `BondBook.allows_many`. Turn it on only for adults. Its `romance_traits` are for both.
 - **In the story:** `ConditionBond` asks for a level or for a couple, in events, party talks and dialogues.
 - **`BondBook`** has the hero, the bonds of the game and what each thing is worth, in the project setting *Godot Jrpg > Game > Bonds*.
+
+#### 14.14. Going Out Together
+
+An `Outing` is a place where the hero and someone go together, and what happens there: a date, or a walk of two friends. It belongs to `Bond.outings`, and `CommandSpendTime` offers it with "Shall we go somewhere?", also at a camp. They go out once each day.
+
+- **Where:** `map` and `place`, a `Marker3D`. They stand there and look to its -Z, and the camera sees them from the front, or from the marker `view`. The player has to know the map already. The map that they leave waits outside of the tree (`SceneFlow.start_visit()` and `end_visit()`), so they come back to the same moment of it.
+- **When:** `hour` lets the time pass until then, and `condition` can ask for anything else.
+- **What happens:** `scene` is a list of commands, where "partner" is who came along. Ask with `CommandShowChoices`, and put a `CommandDateMood` in the answers. They change `context.mood`.
+- **How it went:** From `nice_mood` and `wonderful_mood`, an outing is awkward, nice or wonderful. Each one gives its points, and the first wonderful time gives the `keepsake`.
+- **Friends** can go too: turn off `needs_romance`. Someone who isn't in the party needs `Bond.visual`.
+
+#### 14.15. The Forge
+
+`Recipe.work` says how a recipe is made, and `CommandOpenMixing.work` which ones are possible there. With *Forging*, what is worn goes to the anvil (`MenuForge`) and can turn out +1, +2 or +3.
+
+- **The work:** Each part of the thing has a bar, which has to end in the green and not past it. A blow costs focus, and cold metal takes less. The light part of the bar shows where the next blow can get. `ForgeWork` has the rules, without a screen.
+- **The smith learns:** `Party.works` counts what they made. It gives more focus, the heavy blow after 2 things and the wide blow after 4.
+- **Better equipment:** `ItemEquippable.get_improved(2)` is the "+2" of a thing: 10% more of each stat for each one, and 1 at least. It isn't a file. There is only one of each, so they stack, and a save remembers the file and the number.
+- **Old equipment** in the bag can go to the anvil too, for a part of its price (`improve_rate`). It never gets worse.
+
+#### 14.16. Cooking
+
+A `Dish` is the result of a recipe with the work *Cooking*. Nobody carries it: the party eats it at once, everybody together (`Party.eat()`).
+
+- **What it gives:** `meal_traits` for `lasts` battles, and `effects` when they eat it. Only the last meal counts. The main menu shows it, with the battles that are left.
+- **The pan:** The player takes it off the fire at the right moment (`CookTiming`). A perfect meal lasts two battles more, and a burnt one two less. Of anything else, a perfect one gives one more.
+- **Tastes:** A `Dish` in the gifts that somebody loves or likes brings them closer, with the first meal of each day.
+
+#### 14.17. Fishing
+
+Put a `FishingSpot3D` at the edge of the water, and its marker *Water* where the bobber falls. The party needs a `FishingRod`, and uses its best one.
+
+- **What bites:** `catches` is a list of `FishCatch`: a `Fish` or anything else, how often, and a `condition`, like some hours of the day. After `fish_count` of them the others hide, until the player walked `regrow_distance` metres.
+- **The fish:** It touches the bobber, and then takes it: press the button. Hold it to pull while the fish is calm, and let go while it runs, or the line breaks. `Fish.strength` against `FishingRod.power` says how hard it is. The rules are in `FishingFight`.
+- **The book:** `FishBook` has the fish of the game, in the project setting *Godot Jrpg > Game > Fish Book*. `GameManager.fish` is the `FishLog`, with how many were caught and the longest one. In the menu, left and right go from the monsters to the fish.
+- **In a dialogue:** `if GameManager.fish.get_longest("old_king") >= 100`
+- **What they are for:** A `Fish` is an `Item`: an ingredient, something to sell, or a gift.
 
 ### 15. Skill Boards
 

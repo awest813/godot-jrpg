@@ -102,16 +102,21 @@ func test_what_a_camp_offers() -> void:
 	GameManager.party.recipes.clear()
 	check_eq(get_texts.call().slice(0, 2), ["Rest until morning", "Rest until evening"], "two hours")
 	check(not get_texts.call().has("Mix ingredients"), "nothing to mix")
-	GameManager.party.recipes.append(load("res://addons/godot_jrpg/demo/recipes/camp_stew.tres"))
+	GameManager.party.recipes.append(load("res://addons/godot_jrpg/demo/recipes/tonic.tres"))
 	check(get_texts.call().has("Mix ingredients"), "a recipe")
 	command.can_mix = false
 	command.morning = -1
 	command.evening = -1
 	check_eq(get_texts.call().front(), "Rest", "the time stays")
 	check(not get_texts.call().has("Mix ingredients"), "not here")
+	check(not get_texts.call().has("Cook"), "nothing to cook")
+	GameManager.party.recipes.append(load("res://addons/godot_jrpg/demo/recipes/grilled_fish.tres"))
+	check(get_texts.call().has("Cook"), "a meal")
+	command.can_cook = false
+	check(not get_texts.call().has("Cook"), "no pan")
 
 func test_mixing_at_the_camp() -> void:
-	GameManager.party.recipes.assign([load("res://addons/godot_jrpg/demo/recipes/camp_stew.tres")])
+	GameManager.party.recipes.assign([load("res://addons/godot_jrpg/demo/recipes/tonic.tres")])
 	run_event("Campfire")
 	await answer("Mix ingredients")
 	check(await wait_until(func(): return MenuManager.stack and MenuManager.stack.back() is MenuMixing), "the menu opens")

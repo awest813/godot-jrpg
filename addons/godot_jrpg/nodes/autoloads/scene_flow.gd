@@ -24,6 +24,8 @@ var arrival_transform: Transform3D
 var arrival_spawn_point: StringName = &""
 ## The place for whoever comes from the last map, when the change didn't ask for one.
 var way_back: StringName = &""
+## The map that waits during a visit to another one.
+var visited_from: Node
 
 func get_active_scene() -> Node:
 	return Director.instance.current_scene if Director.instance else get_tree().current_scene
@@ -99,6 +101,7 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	if result == BattleEngine.Result.VICTORY:
 		GameManager.quests.count_defeated(enemies)
 		GameManager.bonds.add_battle(battle.engine.fought)
+	GameManager.party.digest()
 	begin_transition()
 	await Fade.fade_out(BATTLE_END_TIME).finished
 	Audio.restore_music(music)
@@ -110,6 +113,41 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	await Fade.fade_in(BATTLE_END_TIME).finished
 	end_transition()
 	return result
+
+## Opens another map for a moment, like for an [Outing], and returns it. The one before waits outside of the tree, with
+## everything as it was, until [method end_visit]. The screen has to be dark. [param spawn_point] is where the player appears.
+func start_visit(path: String, spawn_point: StringName) -> Map3D:
+	var parent: Node = Director.instance if Director.instance else get_tree().root
+	visited_from = get_active_scene()
+	parent.remove_child(visited_from)
+	set_arrival(spawn_point)
+	var map := (load(path) as PackedScene).instantiate() as Map3D
+	set_active_scene(map)
+	if Director.instance:
+		Director.instance.waiting_scene = visited_from
+	parent.add_child(map)
+	if not Director.instance:
+		get_tree().current_scene = map
+	# Nothing of that map starts by itself.
+	GameManager.change_game_state(GameManager.GameStates.MAP_ACT)
+	return map
+
+func end_visit() -> void:
+	var parent: Node = Director.instance if Director.instance else get_tree().root
+	var map := get_active_scene()
+	parent.remove_child(map)
+	map.queue_free()
+	parent.add_child(visited_from)
+	set_active_scene(visited_from)
+	if Director.instance:
+		Director.instance.waiting_scene = null
+	else:
+		get_tree().current_scene = visited_from
+	visited_from = null
+
+func set_active_scene(scene: Node) -> void:
+	if Director.instance:
+		Director.instance.current_scene = scene
 
 ## The region of the map where the player is, or else the map.
 func get_place_name(scene: Node) -> String:

@@ -26,6 +26,7 @@ quality = 0
 
 [resource]
 script = ExtResource("r")
+work = 1
 display_name = "Garrison Shield"
 description = "How the old army made its shields: a plain one, and the bones of those who fell."
 icon = ExtResource("icon")

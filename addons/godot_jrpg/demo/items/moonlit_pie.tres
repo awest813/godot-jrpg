@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Dish" format=3 uid="uid://bdishpieabc"]
+
+[ext_resource type="Script" uid="uid://cbkaw061hk7dg" path="res://addons/godot_jrpg/resources/cooking/dish.gd" id="dish"]
+[ext_resource type="Texture2D" uid="uid://bkjjr6tm2pbpw" path="res://addons/godot_jrpg/demo/items/icons/moonlit_pie.png" id="icon"]
+[ext_resource type="Script" uid="uid://lg7nrp7c2odj" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_effect_damage_dealt.gd" id="trait_effect_damage_dealt"]
+[ext_resource type="Resource" uid="uid://di3rno4wx76xc" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/mp_regen.tres" id="mp_regen"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="meal_t0"]
+script = ExtResource("trait_effect_damage_dealt")
+multiplier = 1.15
+
+[sub_resource type="Resource" id="meal_t1"]
+script = ExtResource("trait_stat")
+stat = ExtResource("mp_regen")
+sum = 3
+
+[sub_resource type="Resource" id="meal"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("meal_t0"), SubResource("meal_t1")])
+
+[resource]
+script = ExtResource("dish")
+display_name = "Moonlit Pie"
+description = "It glows a little when you cut it. That is how you know that it is ready."
+icon = ExtResource("icon")
+price = 90
+meal_traits = SubResource("meal")
+lasts = 6
+meal_description = "Spells do more, and everybody gets back 3 MP in each turn."

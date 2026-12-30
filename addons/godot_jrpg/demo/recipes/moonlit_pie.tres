@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://brecmoonpie"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="recipe"]
+[ext_resource type="Texture2D" uid="uid://bkjjr6tm2pbpw" path="res://addons/godot_jrpg/demo/items/icons/moonlit_pie.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bfishcarpab" path="res://addons/godot_jrpg/demo/items/moon_carp.tres" id="moon_carp"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="recipe_part"]
+[ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="moonleaf"]
+[ext_resource type="Resource" uid="uid://bdishpieabc" path="res://addons/godot_jrpg/demo/items/moonlit_pie.tres" id="moonlit_pie"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="recipe_result"]
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("recipe_part")
+stuff = ExtResource("moon_carp")
+amount = 1
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("recipe_part")
+stuff = ExtResource("moonleaf")
+amount = 1
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("recipe_result")
+stuff = ExtResource("moonlit_pie")
+amount = 1
+quality = 0
+
+[resource]
+script = ExtResource("recipe")
+display_name = "Moonlit Pie"
+description = "Only the carp of the lake will do, and only the ones that were caught in the dark."
+icon = ExtResource("icon")
+work = 2
+parts = Array[ExtResource("recipe_part")]([SubResource("p0"), SubResource("p1")])
+results = Array[ExtResource("recipe_result")]([SubResource("o0")])

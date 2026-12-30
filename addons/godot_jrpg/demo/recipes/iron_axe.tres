@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://breciaxeabc"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="recipe"]
+[ext_resource type="Texture2D" uid="uid://o208mvfdswc" path="res://addons/godot_jrpg/demo/items/icons/axe_1handed.png" id="icon"]
+[ext_resource type="Resource" uid="uid://biofripvyvhb" path="res://addons/godot_jrpg/demo/items/copper_axe.tres" id="copper_axe"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="recipe_part"]
+[ext_resource type="Resource" uid="uid://bitwhetston" path="res://addons/godot_jrpg/demo/items/whetstone.tres" id="whetstone"]
+[ext_resource type="Resource" uid="uid://biue5te4rtc6" path="res://addons/godot_jrpg/demo/items/iron_axe.tres" id="iron_axe"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="recipe_result"]
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("recipe_part")
+stuff = ExtResource("copper_axe")
+amount = 1
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("recipe_part")
+stuff = ExtResource("whetstone")
+amount = 2
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("recipe_result")
+stuff = ExtResource("iron_axe")
+amount = 1
+quality = 0
+
+[resource]
+script = ExtResource("recipe")
+display_name = "Iron Axe"
+description = "Melt the old one, and keep the edge honest."
+icon = ExtResource("icon")
+work = 1
+parts = Array[ExtResource("recipe_part")]([SubResource("p0"), SubResource("p1")])
+results = Array[ExtResource("recipe_result")]([SubResource("o0")])

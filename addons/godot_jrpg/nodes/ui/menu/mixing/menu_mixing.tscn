@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://bmpk0v6jy5f37" path="res://addons/godot_jrpg/nodes/ui/menu/mixing/menu_mixing.gd" id="main"]
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="button"]
 [ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+[ext_resource type="PackedScene" uid="uid://bmenuforgeab" path="res://addons/godot_jrpg/nodes/ui/menu/forge/menu_forge.tscn" id="forge"]
+[ext_resource type="PackedScene" uid="uid://bmenucookabc" path="res://addons/godot_jrpg/nodes/ui/menu/cooking/menu_cook.tscn" id="cook"]
 
 [sub_resource type="StyleBoxFlat" id="box"]
 content_margin_left = 8.0
@@ -28,6 +30,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("main")
 row_scene = ExtResource("row")
+forge_menu = ExtResource("forge")
+cook_menu = ExtResource("cook")
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 0

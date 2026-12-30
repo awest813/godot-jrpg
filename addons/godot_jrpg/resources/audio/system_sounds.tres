@@ -41,9 +41,21 @@
 [ext_resource type="Resource" uid="uid://bsfxunlockab" path="res://addons/godot_jrpg/resources/audio/sfx/map/unlock.tres" id="sfx_map_unlock"]
 [ext_resource type="Resource" uid="uid://bsfxstolenab" path="res://addons/godot_jrpg/resources/audio/sfx/battle/stolen.tres" id="sfx_battle_stolen"]
 [ext_resource type="Resource" uid="uid://bsfxgiftab" path="res://addons/godot_jrpg/resources/audio/sfx/map/gift.tres" id="sfx_map_gift"]
+[ext_resource type="Resource" uid="uid://bsfxhammerab" path="res://addons/godot_jrpg/resources/audio/sfx/map/hammer.tres" id="sfx_map_hammer"]
+[ext_resource type="Resource" uid="uid://bsfxhammerpeab" path="res://addons/godot_jrpg/resources/audio/sfx/map/hammer_perfect.tres" id="sfx_map_hammer_perfect"]
+[ext_resource type="Resource" uid="uid://bsfxsplashab" path="res://addons/godot_jrpg/resources/audio/sfx/map/splash.tres" id="sfx_map_splash"]
+[ext_resource type="Resource" uid="uid://bsfxbiteab" path="res://addons/godot_jrpg/resources/audio/sfx/map/bite.tres" id="sfx_map_bite"]
+[ext_resource type="Resource" uid="uid://bsfxreelab" path="res://addons/godot_jrpg/resources/audio/sfx/map/reel.tres" id="sfx_map_reel"]
+[ext_resource type="Resource" uid="uid://bsfxsizzleab" path="res://addons/godot_jrpg/resources/audio/sfx/map/sizzle.tres" id="sfx_map_sizzle"]
 
 [resource]
 script = ExtResource("main")
+sizzle = ExtResource("sfx_map_sizzle")
+reel = ExtResource("sfx_map_reel")
+bite = ExtResource("sfx_map_bite")
+splash = ExtResource("sfx_map_splash")
+hammer_perfect = ExtResource("sfx_map_hammer_perfect")
+hammer = ExtResource("sfx_map_hammer")
 gift = ExtResource("sfx_map_gift")
 unlock = ExtResource("sfx_map_unlock")
 stolen = ExtResource("sfx_battle_stolen")

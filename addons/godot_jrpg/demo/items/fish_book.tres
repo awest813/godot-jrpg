@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FishBook" format=3 uid="uid://bfishbookab"]
+
+[ext_resource type="Script" uid="uid://dyj6f7kq85llc" path="res://addons/godot_jrpg/resources/fishing/fish_book.gd" id="fish_book"]
+[ext_resource type="Resource" uid="uid://bfishminnow" path="res://addons/godot_jrpg/demo/items/minnow.tres" id="minnow"]
+[ext_resource type="Resource" uid="uid://bfishtroutb" path="res://addons/godot_jrpg/demo/items/silver_trout.tres" id="silver_trout"]
+[ext_resource type="Resource" uid="uid://bfishcarpab" path="res://addons/godot_jrpg/demo/items/moon_carp.tres" id="moon_carp"]
+[ext_resource type="Resource" uid="uid://bfishkingab" path="res://addons/godot_jrpg/demo/items/old_king.tres" id="old_king"]
+[ext_resource type="Script" uid="uid://bhcto42chc2p8" path="res://addons/godot_jrpg/resources/fishing/fish.gd" id="fish"]
+[resource]
+script = ExtResource("fish_book")
+display_name = "Fish"
+fish = Array[ExtResource("fish")]([ExtResource("minnow"), ExtResource("silver_trout"), ExtResource("moon_carp"), ExtResource("old_king")])

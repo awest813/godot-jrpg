@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="IngredientKind" format=3 uid="uid://bkindfishab"]
+
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="ingredient_kind"]
+[resource]
+script = ExtResource("ingredient_kind")
+name = "Fish"

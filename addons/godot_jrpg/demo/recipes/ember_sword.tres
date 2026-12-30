@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Recipe" format=3 uid="uid://brecembersw"]
+
+[ext_resource type="Script" uid="uid://5arjjdpjfl8x" path="res://addons/godot_jrpg/resources/mixing/recipe.gd" id="recipe"]
+[ext_resource type="Texture2D" uid="uid://drnwqwibyqbpk" path="res://addons/godot_jrpg/demo/items/icons/sword_1handed.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bnksm1dnqw6o" path="res://addons/godot_jrpg/demo/items/road_sword.tres" id="road_sword"]
+[ext_resource type="Script" uid="uid://drt3grdlilr76" path="res://addons/godot_jrpg/resources/mixing/recipe_part.gd" id="recipe_part"]
+[ext_resource type="Resource" uid="uid://bhnj4pflt6e3" path="res://addons/godot_jrpg/demo/items/kinds/fire.tres" id="fire"]
+[ext_resource type="Resource" uid="uid://bitemberswd" path="res://addons/godot_jrpg/demo/items/ember_sword.tres" id="ember_sword"]
+[ext_resource type="Script" uid="uid://cpl4b33lm752f" path="res://addons/godot_jrpg/resources/mixing/recipe_result.gd" id="recipe_result"]
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("recipe_part")
+stuff = ExtResource("road_sword")
+amount = 1
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("recipe_part")
+kind = ExtResource("fire")
+amount = 3
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("recipe_result")
+stuff = ExtResource("ember_sword")
+amount = 1
+quality = 0
+
+[resource]
+script = ExtResource("recipe")
+display_name = "Ember Sword"
+description = "A warden's sword, and three embers that never went out."
+icon = ExtResource("icon")
+work = 1
+parts = Array[ExtResource("recipe_part")]([SubResource("p0"), SubResource("p1")])
+results = Array[ExtResource("recipe_result")]([SubResource("o0")])

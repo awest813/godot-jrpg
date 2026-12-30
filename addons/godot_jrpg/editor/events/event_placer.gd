@@ -32,6 +32,9 @@ func get_entries() -> Array[Dictionary]:
 		{title = "Save point", scene = EVENTS + "save_point_3d.tscn", icon = "quest"},
 		{title = "Campfire", scene = EVENTS + "campfire_3d.tscn", icon = "element", tooltip = "The party rests and talks around it."},
 		{title = "Cauldron", scene = EVENTS + "cauldron_3d.tscn", icon = "recipe", tooltip = "To mix ingredients."},
+		{title = "Anvil", scene = EVENTS + "anvil_3d.tscn", icon = "equipment", tooltip = "To forge equipment and make it better."},
+		{title = "Fishing place", scene = "res://addons/godot_jrpg/nodes/fishing/fishing_spot_3d.tscn", node_name = "Fishing", icon = "fish",
+				is_editable = true, tooltip = "Put it at the edge of the water, and its marker \"Water\" where the bobber falls."},
 		{title = "Statue", scene = EVENTS + "statue_3d.tscn", icon = "player_class"},
 		{title = "Street lamp", scene = "res://addons/godot_jrpg/nodes/time/lamp_post_3d.tscn", node_name = "Lamp", parent = "Lights", icon = "home", tooltip = "It lights up in the evening."},
 	]:

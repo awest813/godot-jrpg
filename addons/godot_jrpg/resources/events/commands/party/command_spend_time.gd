@@ -10,6 +10,11 @@ const EMOTES: Dictionary[Bond.Taste, StringName] = {Bond.Taste.LOVES: &"love", B
 
 @export var bond: Bond
 
+## Where they decided to go, or null.
+var outing: Outing
+## Whoever runs this takes them there.
+var waits_to_go: bool = false
+
 static func create(_bond: Bond) -> CommandSpendTime:
 	var cmd := CommandSpendTime.new()
 	cmd.bond = _bond
@@ -27,6 +32,8 @@ func execute(context: CommandContext) -> void:
 			options[tr("There's something I want to tell you.")] = confess
 		if get_gifts():
 			options[tr("I have something for you.") if bonds.can_give(bond, GameManager.clock.day) else tr("(Another gift can wait until tomorrow.)")] = give
+		if bonds.get_outings(bond):
+			options[tr("Shall we go somewhere?") if bonds.can_go_out(bond, GameManager.clock.day) else tr("(You were out together today.)")] = choose_outing
 		options[tr("See you later.")] = Callable()
 		var question := TalkLine.create(bond.get_person(), tr(bond.greeting)).to_script_line()
 		var answer := await CommandShowChoices.ask(question, options.keys())
@@ -34,6 +41,20 @@ func execute(context: CommandContext) -> void:
 		if not action.is_valid():
 			return
 		await action.call(context)
+		if outing:
+			if not waits_to_go:
+				await CommandGoOut.create(bond, outing).execute(context)
+			return
+
+func choose_outing(_context: CommandContext) -> void:
+	var bonds: BondLog = GameManager.bonds
+	if not bonds.can_go_out(bond, GameManager.clock.day):
+		return
+	var outings := bonds.get_outings(bond)
+	var texts := outings.map(func(place: Outing): return tr(place.display_name) + ("" if bonds.has_gone(bond, place) else tr(" (new)")))
+	var answer := await CommandShowChoices.ask(tr("Where will you go?"), texts + [tr("Not today")])
+	if answer >= 0 and answer < outings.size():
+		outing = outings[answer]
 
 ## What the party carries that someone likes or not.
 func get_gifts() -> Array[Stuff]:

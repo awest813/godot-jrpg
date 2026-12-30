@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Fish" format=3 uid="uid://bfishminnow"]
+
+[ext_resource type="Script" uid="uid://bhcto42chc2p8" path="res://addons/godot_jrpg/resources/fishing/fish.gd" id="fish"]
+[ext_resource type="Texture2D" uid="uid://85ae31kd4mem" path="res://addons/godot_jrpg/demo/items/icons/minnow.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bkindfishab" path="res://addons/godot_jrpg/demo/items/kinds/fish.tres" id="kind_fish"]
+[ext_resource type="Script" uid="uid://i8ghkt6ocbcp" path="res://addons/godot_jrpg/resources/mixing/ingredient_kind.gd" id="ingredient_kind"]
+[resource]
+script = ExtResource("fish")
+display_name = "Minnow"
+description = "Small, quick, and never alone for long."
+icon = ExtResource("icon")
+price = 6
+shortest = 6
+longest = 14
+strength = 1
+hint = "Everywhere, at any hour."
+ingredient_kinds = Array[ExtResource("ingredient_kind")]([ExtResource("kind_fish")])
+quality = 2

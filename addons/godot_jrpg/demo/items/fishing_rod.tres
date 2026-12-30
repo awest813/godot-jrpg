@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FishingRod" format=3 uid="uid://bfishrodabc"]
+
+[ext_resource type="Script" uid="uid://cqmrsters6tv6" path="res://addons/godot_jrpg/resources/fishing/fishing_rod.gd" id="fishing_rod"]
+[ext_resource type="Texture2D" uid="uid://crfitq7t00m6g" path="res://addons/godot_jrpg/demo/items/icons/fishing_rod.png" id="icon"]
+[resource]
+script = ExtResource("fishing_rod")
+display_name = "Fishing Rod"
+description = "Oda's second best. The best one is at the bottom of the lake."
+icon = ExtResource("icon")
+price = 40
+is_key = true
+power = 2

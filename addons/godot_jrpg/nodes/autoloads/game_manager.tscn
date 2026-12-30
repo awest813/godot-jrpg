@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://bkingdommapab" path="res://addons/godot_jrpg/demo/maps/kingdom_map.tres" id="6_world"]
 [ext_resource type="Resource" uid="uid://bmonsterbook0" path="res://addons/godot_jrpg/demo/battle/monster_book.tres" id="7_monsters"]
 [ext_resource type="Resource" uid="uid://bbondbookab" path="res://addons/godot_jrpg/demo/bonds/bonds.tres" id="bonds"]
+[ext_resource type="Resource" uid="uid://bfishbookab" path="res://addons/godot_jrpg/demo/items/fish_book.tres" id="fish_book"]
 
 [node name="GameManager" type="Node" unique_id=525089218]
 script = ExtResource("1_ulwfa")
@@ -18,4 +19,5 @@ cast = ExtResource("4_cast")
 party_talks = ExtResource("5_talks")
 world_map = ExtResource("6_world")
 monster_book = ExtResource("7_monsters")
+fish_book = ExtResource("fish_book")
 bond_book = ExtResource("bonds")

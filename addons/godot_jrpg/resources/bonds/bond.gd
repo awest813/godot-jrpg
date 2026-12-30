@@ -35,6 +35,15 @@ enum Taste {DISLIKES = -1, DOESN_T_MIND = 0, LIKES = 1, LOVES = 2}
 @export var romance_traits: TraitList
 @export_multiline var romance_description: String
 
+@export_group("Going out")
+## Where the two can go together. See [Outing].
+@export var outings: Array[Outing] = []
+## Their body, for someone who isn't in the party.
+@export var visual: PackedScene
+
+func get_visual() -> PackedScene:
+	return player.visual if player else visual
+
 func get_person() -> String:
 	return player.name if player else person
 

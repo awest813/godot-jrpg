@@ -39,7 +39,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -132,6 +132,10 @@ func check_resource(resource: Resource) -> void:
 			return
 		if resource.get("effects") == null and is_gift(resource):
 			return
+		# Like an old boot from the lake.
+		if resource.get("effects") == null and resource.get("targets") == null and JRPGLibrary.get_class_of(resource) == &"Item":
+			add(Severity.WARNING, "It has no effects and nobody wants it as a gift, so it can only be sold")
+			return
 		if resource.get("is_strong") and resource.get("used_on") != 1:
 			add(Severity.WARNING, "A strong move only charges in battle, so it should only be used there")
 		var effects: Resource = resource.get("effects")
@@ -160,6 +164,24 @@ func check_resource(resource: Resource) -> void:
 		for i in enemies.size():
 			if enemies[i] and enemies.find(enemies[i]) < i:
 				add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(enemies[i]))
+	elif JRPGLibrary.is_a(resource, &"Dish"):
+		check_traits(resource.get("meal_traits"))
+		var meal: Resource = resource.get("meal_traits")
+		var heals: Resource = resource.get("effects")
+		if (meal == null or meal.get("entries").is_empty()) and (heals == null or heals.get("entries").is_empty()):
+			add(Severity.WARNING, "The meal gives nothing")
+		elif resource.get("meal_description") == "":
+			add(Severity.WARNING, "The player can't read what the meal does")
+	elif JRPGLibrary.is_a(resource, &"Fish"):
+		if resource.get("shortest") > resource.get("longest"):
+			add(Severity.ERROR, "The shortest one is longer than the longest one")
+	elif JRPGLibrary.is_a(resource, &"FishBook"):
+		var fish: Array = resource.get("fish")
+		if fish.has(null):
+			add(Severity.WARNING, "The book has an empty page")
+		for i in fish.size():
+			if fish[i] and fish.find(fish[i]) < i:
+				add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(fish[i]))
 	elif JRPGLibrary.is_a(resource, &"Bond"):
 		check_bond(resource)
 	elif JRPGLibrary.is_a(resource, &"BondBook"):
@@ -214,14 +236,47 @@ func check_bond(bond: Resource) -> void:
 			add(Severity.ERROR, "The romance needs %d hearts, and there are only %d" % [bond.get("romance_level"), levels.size()])
 		check_traits(bond.get("romance_traits"))
 		check_commands(bond.get("romance_scene"))
+	for outing: Resource in bond.get("outings"):
+		check_outing(outing, bond)
 	var things: Array = bond.get("loved") + bond.get("liked") + bond.get("disliked")
 	for gift: Resource in things:
 		if gift == null:
 			add(Severity.WARNING, "There is an empty gift")
 		elif things.count(gift) > 1:
 			add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(gift))
+		elif JRPGLibrary.is_a(gift, &"Dish"):
+			continue # They eat it, and don't get it.
 		elif gift.get("is_key"):
 			add(Severity.WARNING, "%s is a key, so nobody can give it away" % JRPGLibrary.get_title(gift))
+
+func check_outing(outing: Resource, bond: Resource) -> void:
+	if outing == null:
+		add(Severity.WARNING, "There is an empty outing")
+		return
+	var title: String = outing.get("display_name")
+	if title == "":
+		add(Severity.ERROR, "An outing has no name, so the player can't choose it")
+	if outing.get("needs_romance") and not bond.get("can_romance"):
+		add(Severity.ERROR, "\"%s\" is only for sweethearts, and they can't be together" % title)
+	if outing.get("level") > (bond.get("levels") as Array).size():
+		add(Severity.ERROR, "\"%s\" needs more hearts than there are" % title)
+	if outing.get("wonderful_mood") < outing.get("nice_mood"):
+		add(Severity.WARNING, "\"%s\" is wonderful before it is nice" % title)
+	var map: String = outing.get("map")
+	if map and not ResourceLoader.exists(map):
+		add(Severity.ERROR, "The map of \"%s\" doesn't exist" % title)
+	elif map:
+		var markers := find_spawns(ResourceUID.ensure_path(map))
+		for marker: String in [outing.get("place"), outing.get("view")]:
+			if marker and not markers.has(marker):
+				add(Severity.ERROR, "The map of \"%s\" has no marker called \"%s\"" % [title, marker])
+	if outing.get("scene") == null:
+		add(Severity.WARNING, "Nothing happens in \"%s\"" % title)
+	if outing.get("condition"):
+		check_parts(outing.get("condition"))
+	check_commands(outing.get("scene"))
+	if bond.get("player") == null and bond.get("visual") == null:
+		add(Severity.WARNING, "Nobody is seen in \"%s\": the bond needs a visual" % title)
 
 func check_required(object: Object) -> void:
 	for property: String in JRPGLibrary.get_constant(object.get_script(), "EDITOR_REQUIRED", PackedStringArray()):
@@ -553,6 +608,12 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 			var finds: Array = node.get("finds")
 			if finds.is_empty() or finds.any(func(find: Resource): return find == null or find.get("item") == null):
 				add(Severity.ERROR, "There is nothing to gather, or an empty place in \"Finds\"")
+		elif JRPGLibrary.is_a(node, &"FishingSpot3D"):
+			var catches: Array = node.get("catches")
+			if catches.is_empty() or catches.any(func(entry: Resource): return entry == null or entry.get("item") == null):
+				add(Severity.ERROR, "Nothing bites here, or there is an empty place in \"Catches\"")
+			elif not catches.any(func(entry: Resource): return entry.get("condition") == null and entry.get("weight") > 0.0):
+				add(Severity.WARNING, "At some hours nothing bites here")
 		check_commands(commands, reached)
 		for visual in node.get_children():
 			if JRPGLibrary.is_a(visual, &"CharacterVisual3D"):

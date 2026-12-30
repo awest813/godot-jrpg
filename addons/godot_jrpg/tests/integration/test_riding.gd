@@ -238,7 +238,7 @@ func test_the_stable_gives_it() -> void:
 	await EventRunner.run(CommandList.new().add_command(gift))
 	gift.shows_message = true
 	check_eq(GameManager.party.mount, MOUNT, "it is theirs")
-	check(CommandSetMount.get_button() != "?", "there is a button for it")
+	check(ButtonNames.get_for(&"mount") != "?", "there is a button for it")
 
 func test_it_climbs_stairs() -> void:
 	ride()

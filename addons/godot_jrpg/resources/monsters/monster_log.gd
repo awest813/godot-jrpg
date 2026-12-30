@@ -15,6 +15,8 @@ class Entry:
 	var immunities: Array[String] = []
 	## The files of the [Stuff] that it left.
 	var found: Array[String] = []
+	## And the ones that someone stole from it.
+	var stolen: Array[String] = []
 	## The player already saw its page.
 	var is_read: bool = false
 
@@ -53,6 +55,10 @@ func has_found(enemy: Enemy, stuff: Stuff) -> bool:
 	var entry := find(enemy)
 	return entry != null and entry.found.has(get_file(stuff))
 
+func has_stolen(enemy: Enemy, stuff: Stuff) -> bool:
+	var entry := find(enemy)
+	return entry != null and entry.stolen.has(get_file(stuff))
+
 # --- Changes ---
 ## The page of an enemy, which is new if they didn't know it. One that has no file has none, so it is forgotten.
 func meet(enemy: Enemy) -> Entry:
@@ -77,6 +83,9 @@ func learn_immunity(enemy: Enemy, status: Status) -> void:
 
 func learn_loot(enemy: Enemy, stuff: Stuff) -> void:
 	add_once(meet(enemy).found, get_file(stuff))
+
+func learn_stolen(enemy: Enemy, stuff: Stuff) -> void:
+	add_once(meet(enemy).stolen, get_file(stuff))
 
 func add_once(list: Array[String], path: String) -> void:
 	if path and not list.has(path):

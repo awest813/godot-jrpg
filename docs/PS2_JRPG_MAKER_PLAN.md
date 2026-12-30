@@ -308,7 +308,7 @@ animated characters, escaping from battles. Missing: the rest of the second line
 conditions, party swap in battle, and livelier battles: skill animations, projectiles, elemental effects, weapon
 trails, hit stop, recoil, dodge, block, entrances and close-ups. Classes with levels, a second class and mastery,
 weapons that are seen, with elements, skills and status, new equipment, class and item menus, fixed and scene
-cameras, and dialogues with faces, moods, animations, a log and text settings. Random battles by map and by area, and quests with a log. Gathering and recipes. Music, battle and map sounds, ambience, short tunes, footsteps and voices. Weak points that are seen and remembered, status seen on the body, sleep, confusion and paralysis, and emotes in dialogues. A book of the monsters. **Left:** followers,
+cameras, and dialogues with faces, moods, animations, a log and text settings. Random battles by map and by area, and quests with a log. Gathering and recipes. Music, battle and map sounds, ambience, short tunes, footsteps and voices. Weak points that are seen and remembered, status seen on the body, sleep, confusion and paralysis, and emotes in dialogues. A book of the monsters. Stealing in battle, locks and pockets. **Left:** followers,
 localisation, and the rest of section 2.3.
 
 - Section 2.3 features, enemy skill AI with conditions, escape, revive, random encounters, chests, quest log,

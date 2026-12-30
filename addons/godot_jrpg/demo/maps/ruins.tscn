@@ -41,6 +41,9 @@
 [ext_resource type="Script" uid="uid://1kqm4i21jyap" path="res://addons/godot_jrpg/resources/events/commands/party/command_learn_recipe.gd" id="learn"]
 [ext_resource type="Resource" uid="uid://bgvn0ea4del6" path="res://addons/godot_jrpg/demo/recipes/garrison_shield.tres" id="recipe"]
 [ext_resource type="Resource" uid="uid://bpartytalkrui" path="res://addons/godot_jrpg/demo/dialogues/party_talks_ruins.tres" id="ptalks"]
+[ext_resource type="Resource" uid="uid://bitcryptkey" path="res://addons/godot_jrpg/demo/items/crypt_key.tres" id="crypt_key"]
+[ext_resource type="Script" uid="uid://drcbjp6xaqcfo" path="res://addons/godot_jrpg/resources/field/lock.gd" id="lock"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
 
 [sub_resource type="BoxShape3D" id="zonebox"]
 size = Vector3(9, 4, 9)
@@ -123,6 +126,12 @@ recipe = ExtResource("recipe")
 [sub_resource type="Resource" id="chest_list"]
 script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("teach")])
+
+[sub_resource type="Resource" id="lock_iron"]
+script = ExtResource("lock")
+level = 3
+key = ExtResource("crypt_key")
+text = "An iron chest. The lock is older than the road."
 
 [node name="Ruins" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 allows_mount = false
@@ -271,3 +280,11 @@ position = Vector3(-7.6, 0, -11)
 color = Color(0.95, 0.42, 0.12, 1)
 amount_max = 1
 finds = Array[ExtResource("loot")]([SubResource("ember_ember_shard"), SubResource("ember_bone_chip")])
+
+[node name="IronChest" parent="Events" instance=ExtResource("e16")]
+position = Vector3(-8.1, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
+lock = SubResource("lock_iron")
+money = 250
+amount = 2
+contents = ExtResource("strong_tonic")

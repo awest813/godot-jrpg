@@ -59,6 +59,15 @@ const MARK_COLOR := Color(1.0, 0.82, 0.25)
 ## While it is true, a mark over the head tells that there is something new to hear.
 @export var news: Condition
 
+@export_group("Pockets")
+## What a thief of the party can take, each one once in the whole game. The chance is the one from the front and by day.
+## See [Pickpocket].
+@export var pockets: Array[Loot] = []
+## What they say when they notice it.
+@export_multiline var caught_text: String = "Hey! Get your hand out of there!"
+## What happens after that, if something does.
+@export var caught_commands: CommandList
+
 var home: Vector3
 ## Where the person stands in the map.
 var own_place: Transform3D
@@ -230,7 +239,7 @@ func can_go(direction: Vector3) -> bool:
 # --- The day ---
 ## The last one that started. Before the first one of the day, it is still the last one of the day before.
 func get_routine() -> NPCRoutine:
-	var hour := GameManager.clock.get_hour()
+	var hour: int = GameManager.clock.get_hour()
 	var found: NPCRoutine = null
 	var last: NPCRoutine = null
 	for candidate in routines:
@@ -308,7 +317,7 @@ func wait_for_gesture(delta: float) -> void:
 # --- Over the head ---
 func update_texts(far: float, delta: float) -> void:
 	remark_wait -= delta
-	var is_free := GameManager.can_act and not SceneFlow.is_changing
+	var is_free: bool = GameManager.can_act and not SceneFlow.is_changing
 	if far > remark_distance:
 		is_player_near = false
 	elif is_free and not is_player_near and remarks and remark_wait <= 0.0:
@@ -318,6 +327,41 @@ func update_texts(far: float, delta: float) -> void:
 		remark_wait = REMARK_TIME + REMARK_PAUSE
 	remark.visible = is_free and not is_pointed and remark_wait > REMARK_PAUSE
 	mark.visible = is_free and not is_pointed and not remark.visible and news != null and news.is_met()
+
+# --- Pockets ---
+## What nobody took yet.
+func get_pockets() -> Array[Loot]:
+	return pockets.filter(func(loot: Loot): return loot and loot.item and not GameManager.get_switch(get_pocket_switch(loot)))
+
+func get_pocket_switch(loot: Loot) -> String:
+	return "%s/pocket_%d" % [get_self_switch(), pockets.find(loot)]
+
+func empty_pocket(loot: Loot) -> void:
+	GameManager.set_switch(get_pocket_switch(loot))
+
+## The variable has the day when they stop being careful.
+func notice_thief() -> void:
+	GameManager.set_variable(get_self_switch() + "/careful_until", GameManager.clock.day + 1)
+
+func can_be_robbed() -> bool:
+	return can_start() and not get_pockets().is_empty() and GameManager.party.find_thief() != null \
+			and GameManager.clock.day >= GameManager.get_variable(get_self_switch() + "/careful_until")
+
+## Someone of the party puts their hand in the pockets.
+func rob(player: Node3D) -> void:
+	if can_be_robbed():
+		var attempt := Pickpocket.new(self, GameManager.party.find_thief(), player)
+		EventRunner.run_event(self, attempt.run)
+
+## Their name, if the dialogues know them by the one of their node.
+func get_speaker_name() -> String:
+	return String(name) if GameManager.cast and GameManager.cast.find(name) else ""
+
+func get_prompt() -> String:
+	var text := super()
+	if text and can_be_robbed():
+		text += "\n%s: %s" % [ButtonNames.get_for(Pickpocket.ACTION), tr("Steal")]
+	return text
 
 func finish(is_canceled: bool) -> void:
 	super(is_canceled)

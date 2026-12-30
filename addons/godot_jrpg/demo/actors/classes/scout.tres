@@ -19,6 +19,7 @@
 [ext_resource type="Resource" uid="uid://b4tqq685lli0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/knife.tres" id="17_ug15w"]
 [ext_resource type="Resource" uid="uid://b35c1muj5re2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/sword.tres" id="18_2ftir"]
 [ext_resource type="Resource" uid="uid://cdustskillab" path="res://addons/godot_jrpg/demo/skills/dust.tres" id="dust"]
+[ext_resource type="Script" uid="uid://bjrjrsprwjn3g" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_thievery.gd" id="trait_thievery"]
 
 [sub_resource type="Resource" id="Resource_w77oq"]
 script = ExtResource("1_w77oq")
@@ -80,13 +81,18 @@ per_level = 3.0
 script = ExtResource("1_w77oq")
 per_level = 0.6
 
+[sub_resource type="Resource" id="thievery"]
+script = ExtResource("trait_thievery")
+
 [sub_resource type="Resource" id="Resource_vqlin"]
 script = ExtResource("4_bsdvm")
+entries = Array[ExtResource("3_bf3qj")]([SubResource("thievery")])
+
 
 [resource]
 script = ExtResource("2_igjmh")
 name = "Scout"
-description = "Acts often, and helps others to."
+description = "Acts often, helps others to, and no lock stays closed for long."
 traits = SubResource("Resource_vqlin")
 levels = Array[ExtResource("6_jrl73")]([SubResource("Resource_lkmbl"), SubResource("Resource_qv5oo")])
 mastery_traits = SubResource("Resource_ryav0")

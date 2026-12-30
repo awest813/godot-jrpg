@@ -91,6 +91,7 @@ func create_enemy(entry: EnemySettings) -> Enemy:
 	enemy.fill_up()
 	for status in enemy.status:
 		status.roll_duration(rng)
+	enemy.fill_pockets(entry.enemy.stealable)
 	files[enemy] = entry.enemy
 	return enemy
 
@@ -470,6 +471,11 @@ func kill(battler: Battler, dead_status: Status = null) -> void:
 				last_words.append(add_event(BattleEvent.Type.MOMENT, battler))
 				last_words.back().moment = moment
 	add_event(BattleEvent.Type.DIED, battler)
+	if battler is Enemy:
+		for stuff: Stuff in battler.stolen:
+			party.inventory.add_item(stuff)
+			add_event(BattleEvent.Type.GIVEN_BACK, battler).stuff = stuff
+		battler.stolen.clear()
 
 ## A blow wakes up who sleeps. [param percentage] is the part of the HP that it took.
 func end_status_by_damage(battler: Battler, percentage: float) -> void:
@@ -530,6 +536,41 @@ func try_to_escape() -> void:
 	else:
 		failed_escapes += 1
 		add_event(BattleEvent.Type.ESCAPE_FAILED)
+
+## Tries to take something from the other side. [param rate] multiplies the chances.
+func steal(thief: Battler, target: Battler, rate: float = 1.0) -> void:
+	if thief == null or is_ally(thief, target) or not target.is_alive():
+		return
+	rate *= thief.trait_aggregator.get_steal_rate() * (rules.helpless_steal_rate if target.is_stunned() else 1.0)
+	var taken := take_from_enemy(target as Enemy, rate) if target is Enemy else take_from_party(rate)
+	if taken:
+		if thief is Player:
+			party.inventory.add_item(taken)
+		else:
+			(thief as Enemy).stolen.append(taken)
+	var event := add_event(BattleEvent.Type.STOLEN if taken else BattleEvent.Type.STEAL_FAILED, target)
+	event.other = thief
+	event.stuff = taken
+	event.amount = (target as Enemy).pockets.size() if target is Enemy else get_things_to_lose().size()
+
+func take_from_enemy(enemy: Enemy, rate: float) -> Stuff:
+	for loot: Loot in enemy.pockets:
+		if roll(loot.chance * rate):
+			enemy.pockets.erase(loot)
+			return loot.item
+	return null
+
+func take_from_party(rate: float) -> Stuff:
+	var things := get_things_to_lose()
+	if things.is_empty() or not roll(rules.enemy_steal_chance * rate):
+		return null
+	var item := things[rng.randi_range(0, things.size() - 1)]
+	party.inventory.remove_item(item)
+	return item
+
+## Nobody loses what the story needs, or what doesn't run out.
+func get_things_to_lose() -> Array[Item]:
+	return party.inventory.items.keys().filter(func(item: Item): return not item.is_key and item.is_consumable)
 
 ## Moves the battler's next turn by a number of ranks. See [method TurnScheduler.push_back].
 func delay_turn(target: Battler, ranks: float) -> void:

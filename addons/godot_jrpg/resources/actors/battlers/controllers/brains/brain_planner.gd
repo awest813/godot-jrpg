@@ -23,6 +23,8 @@ const WAKE_COST := 0.5
 @export_range(0.0, 3.0, 0.05) var care: float = 1.0
 ## How much it wants to make the party stronger and the enemies weaker.
 @export_range(0.0, 3.0, 0.05) var support: float = 1.0
+## How much it wants to steal, while an enemy has something left. 0 never steals, because it doesn't help to win.
+@export_range(0.0, 5.0, 0.1) var greed: float = 0.0
 ## Allies with this part of their HP or less need a cure.
 @export_range(0.0, 1.0, 0.05) var heals_below: float = 0.5
 @export_group("Costs")
@@ -75,6 +77,8 @@ func get_score(request: BattleRequest, option: Dictionary, best_harm: float, len
 	var effects: EffectList = action.get_data().effects if action.get_data() else null
 	for effect in effects.entries if effects else []:
 		if effect:
+			if effect is EffectSteal and option.targets.any(func(target: Battler): return target in request.foes and effect.is_useful(target)):
+				score += greed
 			score += care * get_care(request, effect, option.targets)
 			if not action is BattleActionItem:
 				score += support * length * get_support(request, action, effect, option.targets)

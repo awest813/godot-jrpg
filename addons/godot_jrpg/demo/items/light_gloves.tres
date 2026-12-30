@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://bitgloves"]
+
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="accessory"]
+[ext_resource type="Script" uid="uid://uopytyulorc7" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_steal_rate.gd" id="trait_steal_rate"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[ext_resource type="Resource" uid="uid://bm2mnyfo2sqo" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/charm.tres" id="charm"]
+[ext_resource type="Texture2D" uid="uid://45buxabrfeex" path="res://addons/godot_jrpg/demo/items/icons/light_gloves.png" id="light_gloves"]
+[sub_resource type="Resource" id="t0"]
+script = ExtResource("trait_steal_rate")
+multiplier = 1.5
+
+[sub_resource type="Resource" id="traits"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("t0")])
+
+[resource]
+script = ExtResource("accessory")
+accessory_type = ExtResource("charm")
+traits = SubResource("traits")
+display_name = "Light Gloves"
+description = "So thin that you feel what is in a pocket before you touch it. Stealing works more often."
+icon = ExtResource("light_gloves")
+price = 160

@@ -135,7 +135,12 @@ func test_finds_mistakes_in_traits_effects_and_loot() -> void:
 	enemy.loot = [null]
 	validator.problems.clear()
 	validator.check_resource(enemy)
-	check_eq(find(validator.problems, "Loot").size(), 1, "an empty loot")
+	check_eq(find(validator.problems, "Things it can leave").size(), 1, "an empty loot")
+	enemy.loot = []
+	enemy.stealable = [null]
+	validator.problems.clear()
+	validator.check_resource(enemy)
+	check_eq(find(validator.problems, "Things to steal").size(), 1, "an empty pocket")
 
 func test_finds_mistakes_in_people() -> void:
 	var npc := (load("res://addons/godot_jrpg/nodes/events/npc_3d.tscn") as PackedScene).instantiate() as NPC3D
@@ -191,3 +196,18 @@ func test_finds_mistakes_with_monsters_and_emotes() -> void:
 	for text in ["empty page", "more than once", "99 different monsters", "\"surprize\"", "\"thinking\""]:
 		check_eq(find(validator.problems, text).size(), 1, text)
 	check_eq(find(validator.problems, "no emote").size(), 2, "the right one is fine")
+
+func test_finds_locks_that_nobody_opens() -> void:
+	var validator := JRPGValidator.new()
+	var lock := Lock.new()
+	lock.level = 3
+	validator.check_lock(lock)
+	validator.check_lock(null)
+	check_eq(validator.problems, [], "someone learns it")
+	lock.level = 5
+	validator.check_lock(lock)
+	check_eq(find(validator.problems, "Nobody can open").size(), 1, "too hard for everybody")
+	lock.key = Item.new()
+	validator.problems.clear()
+	validator.check_lock(lock)
+	check_eq(validator.problems, [], "with a key")

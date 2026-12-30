@@ -35,6 +35,9 @@ enum Type {
 	SKILL_POINTS_EARNED, ## [member amount] is how many, for the skill board.
 	CLASS_LEVELED_UP, ## [member amount] is the new level of [member player_class], which taught [member skills].
 	ITEM_FOUND, ## See [member stuff]. [member other] left it.
+	STOLEN, ## [member other] took [member stuff] from the battler, who has [member amount] more things to steal.
+	STEAL_FAILED, ## [member other] took nothing. [member amount] is 0 when there was nothing to take.
+	GIVEN_BACK, ## The battler fell, and the party has its [member stuff] again.
 }
 
 var type: Type

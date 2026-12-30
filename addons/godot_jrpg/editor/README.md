@@ -284,6 +284,18 @@ Select a person, and the panel **Event** has three tabs.
 - *Add event > Cauldron*, or the command *Party > Mix ingredients*, opens the menu. With *Recipes* in the command, only those
   can be made there, like in a forge.
 
+## Thieves
+
+- An enemy has *Things to steal*, below what it leaves. The *Chance* of each one is for a normal thief. An effect *Steal*
+  makes any skill take them, and an enemy with that skill takes things from the party until it falls.
+- Who has the trait *Thievery* opens locks and picks pockets up to a level. Give it to a class, a panel or a thing to wear.
+  *Steal rate* makes stealing work more often.
+- *Lock*, in any event of a map, closes it: with a *Key*, a *Level* or both. A chest behind a house, a door, a person who
+  only talks to who has the letter.
+- *Pockets*, in a person, are what a thief can take from them. *Caught Text* is what they say when they notice, and *Caught
+  Commands* can do more: call a guard, close a shop, turn on a switch.
+- *Check the project* finds locks that nobody could ever open.
+
 ## Camping
 
 - *Add event > Campfire* puts a fire with a tent. The party can rest until morning or evening, talk and mix. *Make camp* has

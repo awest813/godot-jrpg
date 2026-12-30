@@ -34,15 +34,25 @@ func show_menu(menu: Control) -> void:
 	# Closing a menu lets the player walk, but the event goes on.
 	GameManager.change_game_state(GameManager.GameStates.MAP_ACT)
 
-## Runs what a map event does. The player can't move until it ends.
-func run_event(event: MapEvent3D) -> void:
+## Runs what a map event does. The player can't move until it ends. [param action] is something else to do with it, like
+## a [Pickpocket], which gets the context.
+func run_event(event: MapEvent3D, action: Callable = Callable()) -> void:
 	event.is_running = true
 	current_event = event
 	if not event.keeps_mount:
 		for player: FieldPlayer3D in get_tree().get_nodes_in_group("player"):
 			player.riding.stop_now()
 	GameManager.change_game_state(GameManager.GameStates.MAP_ACT)
-	var context := await run(event.get_commands(), event)
+	var context := CommandContext.new(event, SceneFlow.get_active_scene())
+	if action.is_valid():
+		await action.call(context)
+		# What it does itself hasn't happened.
+		context.cancel()
+	elif event.is_locked() and not await event.unlock(context):
+		context.cancel()
+	else:
+		event.begin()
+		await run_in(event.get_commands(), context)
 	current_event = null
 	finish_view()
 	# The commands can change the map, which frees the event.

@@ -64,6 +64,11 @@
 [ext_resource type="Script" uid="uid://d3sv0nmxwouoe" path="res://addons/godot_jrpg/resources/events/commands/system/command_set_switch.gd" id="s_setswitch"]
 [ext_resource type="Script" uid="uid://b04drun4qqih" path="res://addons/godot_jrpg/resources/events/commands/camera/command_fade.gd" id="s_fade"]
 [ext_resource type="Script" uid="uid://dismxg2fngjbm" path="res://addons/godot_jrpg/nodes/events/map_event_3d.gd" id="s_mapevent"]
+[ext_resource type="Script" uid="uid://drcbjp6xaqcfo" path="res://addons/godot_jrpg/resources/field/lock.gd" id="lock"]
+[ext_resource type="Resource" uid="uid://bitgloves" path="res://addons/godot_jrpg/demo/items/light_gloves.tres" id="light_gloves"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
+[ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="camp_stew"]
+[ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -469,6 +474,35 @@ commands = Array[ExtResource("e7")]([SubResource("cl_t")])
 [sub_resource type="SphereShape3D" id="cl_place"]
 radius = 1.2
 
+[sub_resource type="Resource" id="lock_box"]
+script = ExtResource("lock")
+text = "It's locked, and somebody painted \"NOT YOURS\" on the lid."
+
+[sub_resource type="Resource" id="pocket_Merchant_0"]
+script = ExtResource("loot")
+item = ExtResource("e16")
+chance = 0.6
+
+[sub_resource type="Resource" id="pocket_Merchant_1"]
+script = ExtResource("loot")
+item = ExtResource("strong_tonic")
+chance = 0.25
+
+[sub_resource type="Resource" id="pocket_Innkeeper_0"]
+script = ExtResource("loot")
+item = ExtResource("camp_stew")
+chance = 0.5
+
+[sub_resource type="Resource" id="pocket_Hunter_0"]
+script = ExtResource("loot")
+item = ExtResource("g_moonleaf")
+chance = 0.45
+
+[sub_resource type="Resource" id="pocket_Hunter_1"]
+script = ExtResource("loot")
+item = ExtResource("fire_flask")
+chance = 0.2
+
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
 allows_mount = false
@@ -613,6 +647,8 @@ switch_name = "mission"
 rotation_degrees = Vector3(0, 40, 0)
 
 [node name="Innkeeper" parent="Events" instance=ExtResource("e10")]
+pockets = Array[ExtResource("loot")]([SubResource("pocket_Innkeeper_0")])
+caught_text = "That spoon stays where it is, dear."
 position = Vector3(1.8, 0, 13.4)
 commands = SubResource("r14")
 gestures = Array[StringName]([&"item"])
@@ -622,6 +658,8 @@ remarks = PackedStringArray("Beds! Dry ones!", "Soup's on.")
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Hunter" parent="Events" instance=ExtResource("e10")]
+pockets = Array[ExtResource("loot")]([SubResource("pocket_Hunter_0"), SubResource("pocket_Hunter_1")])
+caught_text = "I set traps for a living. You walked into this one."
 position = Vector3(-6.6, 0, 2.6)
 commands = SubResource("r16")
 gestures = Array[StringName]([&"defend"])
@@ -648,6 +686,8 @@ routines = Array[ExtResource("routine")]([SubResource("day_c1"), SubResource("da
 rotation_degrees = Vector3(0, -60, 0)
 
 [node name="Merchant" parent="Events" instance=ExtResource("e10")]
+pockets = Array[ExtResource("loot")]([SubResource("pocket_Merchant_0"), SubResource("pocket_Merchant_1")])
+caught_text = "Thief! Well, a customer first. Pay for it next time!"
 position = Vector3(-4.4, 0, 8.7)
 commands = SubResource("r21")
 gestures = Array[StringName]([&"item"])
@@ -731,3 +771,9 @@ collision_mask = 0
 [node name="Collision" type="CollisionShape3D" parent="Events/Clover/Body"]
 transform = Transform3D(0.5, -0.8660254, 0, 0, 0, -1, 0.8660254, 0.5, 0, 0, 0.9, 0)
 shape = SubResource("st_shape")
+
+[node name="LockedChest" parent="Events" instance=ExtResource("e17")]
+position = Vector3(-10.4, 0, -5.4)
+rotation_degrees = Vector3(0, 180, 0)
+lock = SubResource("lock_box")
+contents = ExtResource("light_gloves")

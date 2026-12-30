@@ -27,4 +27,4 @@ func point_at(new_event: MapEvent3D) -> void:
 	visible = event != null and event.prompt != ""
 	if visible:
 		event.is_pointed = true
-		text = event.prompt
+		text = event.get_prompt()

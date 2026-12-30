@@ -23,6 +23,8 @@ class_name SystemSounds extends Resource
 ## Steps in shallow water. Without it, they sound as on the ground.
 @export var wade: SFX
 @export var chest: SFX
+## A [Lock] opens.
+@export var unlock: SFX
 ## Picking something up.
 @export var gather: SFX
 ## A battle starts.
@@ -56,6 +58,8 @@ class_name SystemSounds extends Resource
 @export var swap: SFX
 @export var escape: SFX
 @export var money: SFX
+## Something was stolen.
+@export var stolen: SFX
 @export var level_up: Music
 
 @export_group("Music")

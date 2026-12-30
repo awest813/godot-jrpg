@@ -6,7 +6,8 @@
 [ext_resource type="Resource" uid="uid://bordralloutab" path="res://addons/godot_jrpg/resources/battle/orders/all_out.tres" id="all_out"]
 [ext_resource type="Resource" uid="uid://bordrsavempab" path="res://addons/godot_jrpg/resources/battle/orders/save_mp.tres" id="save_mp"]
 [ext_resource type="Resource" uid="uid://bordrhealstab" path="res://addons/godot_jrpg/resources/battle/orders/heal_first.tres" id="heal_first"]
+[ext_resource type="Resource" uid="uid://bordrstealsab" path="res://addons/godot_jrpg/resources/battle/orders/steal_first.tres" id="steal_first"]
 
 [resource]
 script = ExtResource("list")
-orders = Array[ExtResource("order")]([ExtResource("fight_wisely"), ExtResource("all_out"), ExtResource("save_mp"), ExtResource("heal_first")])
+orders = Array[ExtResource("order")]([ExtResource("fight_wisely"), ExtResource("all_out"), ExtResource("save_mp"), ExtResource("heal_first"), ExtResource("steal_first")])

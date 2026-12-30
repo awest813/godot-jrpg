@@ -18,6 +18,7 @@
 [ext_resource type="Resource" uid="uid://b43h8xkbam5u" path="res://addons/godot_jrpg/demo/items/crest_bone.tres" id="crest_bone"]
 [ext_resource type="Script" uid="uid://bd1ndh1xh45ta" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_effect_element_damage_received.gd" id="affinity"]
 [ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="element_fire"]
+[ext_resource type="Resource" uid="uid://bitcryptkey" path="res://addons/godot_jrpg/demo/items/crypt_key.tres" id="crypt_key"]
 
 [sub_resource type="Resource" id="tactic_0"]
 script = ExtResource("tactic")
@@ -164,9 +165,25 @@ script = ExtResource("5_xphot")
 item = ExtResource("crest_bone")
 chance = 0.5
 
+[sub_resource type="Resource" id="steal_0"]
+script = ExtResource("5_xphot")
+item = ExtResource("crest_bone")
+chance = 0.5
+
+[sub_resource type="Resource" id="steal_1"]
+script = ExtResource("5_xphot")
+item = ExtResource("crypt_key")
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_key"]
+script = ExtResource("5_xphot")
+item = ExtResource("crypt_key")
+chance = 0.35
+
 [resource]
 script = ExtResource("7_vnttk")
-loot = Array[ExtResource("5_xphot")]([SubResource("Resource_oxk0i"), SubResource("loot_crest_bone")])
+stealable = Array[ExtResource("5_xphot")]([SubResource("steal_0"), SubResource("steal_1")])
+loot = Array[ExtResource("5_xphot")]([SubResource("Resource_oxk0i"), SubResource("loot_crest_bone"), SubResource("loot_key")])
 money = 20
 xp = 34
 stats = SubResource("Resource_exhea")

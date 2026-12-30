@@ -83,6 +83,12 @@
   - [14.4. Shops, Inns and the Party](#144-shops-inns-and-the-party)
   - [14.5. Gathering and Recipes](#145-gathering-and-recipes)
   - [14.6. Scenes with Characters](#146-scenes-with-characters)
+  - [14.7. People](#147-people)
+  - [14.8. Day and Night](#148-day-and-night)
+  - [14.9. Conversations and Party Chat](#149-conversations-and-party-chat)
+  - [14.10. Camping](#1410-camping)
+  - [14.11. The Book of the Monsters](#1411-the-book-of-the-monsters)
+  - [14.12. Thieves](#1412-thieves)
 
 ---
 
@@ -924,6 +930,16 @@ The menu "Monsters" has a page for each enemy: its body, where it was seen, how 
 - **`GameManager.monsters`** is the `MonsterLog`, with what the player knows. Meeting an enemy opens its page. Beating it once shows its strength and how many things it can leave. A weak point or an immunity is written when the player sees it, and a thing it leaves is "???" until they find it.
 - **In the menu:** A yellow name is new. Left and right, or the mouse, turn the body, and the action button makes it move. *Previous* and *next* move a long page.
 - **In the story:** `ConditionBeaten` asks how many of an enemy the party beat since the start, or how many different monsters of the book. In a dialogue: `if GameManager.monsters.get_beaten("skeleton") >= 5`.
+
+#### 14.12. Thieves
+
+A thief steals from enemies, opens what is locked, and picks the pockets of the people in a town.
+
+- **In battle:** `EffectSteal` takes one of the `stealable` things of an `Enemy`, each only once in a battle. The rarest is tried first, with its own `chance`. `TraitStealRate` multiplies the chance, and so does an enemy that can't act (`BattleRules.helpless_steal_rate`). With a damage effect after it, a skill does both, like the *Mug* of the demo.
+- **Enemies steal too:** the same effect on the party takes something that can be used up, never a key. Whoever falls gives it back, so the party has a reason to hurry.
+- **Locks:** any `MapEvent3D` can have a `Lock`, with a `key`, a `level` or both. Someone in the party with a `TraitThievery` of that level opens it. It stays open.
+- **Pockets:** an `NPC3D` with `pockets` can be robbed with the action `steal`, if someone in the party has a `TraitThievery`. The player chooses what to take and sees the chance, which is better from behind and at night. Who notices says `caught_text`, runs `caught_commands`, and is careful until the next day.
+- **In the book:** the page of an enemy has what can be stolen, and each thing is "???" until someone steals it. The order *Steal first* makes a member do it alone (`BrainPlanner.greed`).
 
 ### 15. Skill Boards
 

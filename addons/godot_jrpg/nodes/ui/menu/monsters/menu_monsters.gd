@@ -115,12 +115,16 @@ func show_elements(entry: MonsterLog.Entry) -> void:
 
 ## What it can leave. A thing that nobody found yet is a question.
 func show_loot(enemy: Enemy) -> void:
+	add_things(tr("Leaves"), enemy.loot, func(stuff: Stuff): return monsters.has_found(enemy, stuff))
+	add_things(tr("Can be stolen"), enemy.stealable, func(stuff: Stuff): return monsters.has_stolen(enemy, stuff))
+
+func add_things(label: String, things: Array[Loot], is_known: Callable) -> void:
 	var names: Array[String] = []
-	for loot in enemy.loot:
+	for loot in things:
 		if loot and loot.item:
-			names.append(tr(loot.item.display_name) if monsters.has_found(enemy, loot.item) else UNKNOWN)
+			names.append(tr(loot.item.display_name) if is_known.call(loot.item) else UNKNOWN)
 	if names:
-		add_line(tr("Leaves"), ", ".join(names))
+		add_line(label, ", ".join(names))
 
 func get_name_of(path: String) -> String:
 	return tr((load(path) as Resource).get("name"))

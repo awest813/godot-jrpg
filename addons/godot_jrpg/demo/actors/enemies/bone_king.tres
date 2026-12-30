@@ -22,6 +22,8 @@
 [ext_resource type="Resource" uid="uid://casleepstatus" path="res://addons/godot_jrpg/resources/status/asleep.tres" id="asleep"]
 [ext_resource type="Resource" uid="uid://cconfusedstat" path="res://addons/godot_jrpg/resources/status/confused.tres" id="confused"]
 [ext_resource type="Resource" uid="uid://cparalysedst" path="res://addons/godot_jrpg/resources/status/paralysed.tres" id="paralysed"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
+[ext_resource type="Resource" uid="uid://bitsignet" path="res://addons/godot_jrpg/demo/items/cold_signet.tres" id="cold_signet"]
 
 [sub_resource type="Resource" id="tactic_wrath"]
 script = ExtResource("tactic")
@@ -201,8 +203,19 @@ status = ExtResource("paralysed")
 script = ExtResource("14_nd4xr")
 entries = Array[ExtResource("13_5loks")]([SubResource("NoPoison"), SubResource("No_asleep"), SubResource("No_confused"), SubResource("No_paralysed")])
 
+[sub_resource type="Resource" id="steal_0"]
+script = ExtResource("5_6lve1")
+item = ExtResource("strong_tonic")
+chance = 0.6
+
+[sub_resource type="Resource" id="steal_1"]
+script = ExtResource("5_6lve1")
+item = ExtResource("cold_signet")
+chance = 0.15
+
 [resource]
 script = ExtResource("6_fcwf1")
+stealable = Array[ExtResource("5_6lve1")]([SubResource("steal_0"), SubResource("steal_1")])
 money = 300
 stats = SubResource("Resource_01jmo")
 controller = SubResource("Resource_0wgi8")

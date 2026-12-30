@@ -19,6 +19,7 @@
 [ext_resource type="Resource" uid="uid://be4an1ph6ljx" path="res://addons/godot_jrpg/demo/skills/knit_bones.tres" id="new_skill"]
 [ext_resource type="Resource" uid="uid://bplyhwwxgxq1" path="res://addons/godot_jrpg/demo/items/ember_shard.tres" id="ember_shard"]
 [ext_resource type="Resource" uid="uid://cgravesongsk" path="res://addons/godot_jrpg/demo/skills/grave_song.tres" id="grave_song"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
 
 [sub_resource type="Resource" id="tactic_0"]
 script = ExtResource("tactic")
@@ -177,8 +178,19 @@ script = ExtResource("5_5wm6t")
 item = ExtResource("ember_shard")
 chance = 0.4
 
+[sub_resource type="Resource" id="steal_0"]
+script = ExtResource("5_5wm6t")
+item = ExtResource("ember_shard")
+chance = 0.55
+
+[sub_resource type="Resource" id="steal_1"]
+script = ExtResource("5_5wm6t")
+item = ExtResource("strong_tonic")
+chance = 0.2
+
 [resource]
 script = ExtResource("7_mqvrf")
+stealable = Array[ExtResource("5_5wm6t")]([SubResource("steal_0"), SubResource("steal_1")])
 loot = Array[ExtResource("5_5wm6t")]([SubResource("Resource_q62er"), SubResource("loot_ember_shard")])
 money = 12
 xp = 20

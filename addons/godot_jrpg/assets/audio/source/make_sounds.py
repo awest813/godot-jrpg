@@ -180,6 +180,14 @@ def door():
     return echo(mix(0.7, (0, 0.8, metal(0.1, 620, 8)), (0.06, 0.5, band(noise(0.4), sweep(0.4, 250, 500, 300), sweep(0.4, 900, 1600, 800)) * arch(0.4)), (0.45, 1, tone(0.2, 95, 48) * fall(0.2)), (0.45, 0.5, band(noise(0.1), 200, 1800) * fall(0.1))), 0.5, 0.25)
 
 
+def unlock():
+    return echo(mix(0.6, (0, 0.5, metal(0.06, 1900, 8)), (0.09, 0.5, metal(0.06, 2200, 8)), (0.2, 0.6, metal(0.07, 1700, 8)), (0.32, 1, metal(0.18, 760, 7)), (0.32, 0.9, tone(0.08, 170, 90) * fall(0.08))), 0.3, 0.2)
+
+
+def stolen():
+    return mix(0.45, (0, 0.8, swing(0.13, 1500, 7500)), (0.1, 0.6, band(noise(0.07), 500, 3500) * fall(0.07)), (0.15, 0.5, bell(0.26, 1568, 6)), (0.2, 0.5, bell(0.24, 2093, 6)))
+
+
 def encounter():
     seconds = 0.95
     whirl = band(noise(seconds), sweep(seconds, 300, 1200, 5000), sweep(seconds, 900, 3200, 9000)) * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(sweep(seconds, 6, 26)) / RATE))
@@ -328,9 +336,9 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
-                      cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break]),
+                      cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break, stolen]),
     "ambience": (0.5, [birds, cave, torch, crickets]),
 }
 NAMES = {step_grass: "step_grass", step_dirt: "step_dirt", step_stone: "step_stone"}

@@ -61,6 +61,7 @@ func test_the_save_keeps_everything() -> void:
 	monsters.learn_affinity(SKELETON, FIRE, -1)
 	monsters.learn_immunity(SKELETON, ASLEEP)
 	monsters.learn_loot(SKELETON, TONIC)
+	monsters.learn_stolen(SKELETON, TONIC)
 	monsters.find(SKELETON).is_read = true
 	var save := SaveState.new()
 	save.store_monsters(monsters)
@@ -74,6 +75,7 @@ func test_the_save_keeps_everything() -> void:
 	check_eq(restored.get_affinity(SKELETON, FIRE), -1, "elements")
 	check_eq(entry.immunities, monsters.find(SKELETON).immunities, "status")
 	check(restored.has_found(SKELETON, TONIC), "loot")
+	check(restored.has_stolen(SKELETON, TONIC), "what was stolen")
 
 func test_an_older_save_has_an_empty_book() -> void:
 	var save := SaveState.new()

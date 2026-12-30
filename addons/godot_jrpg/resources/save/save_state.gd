@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 14
+const CURRENT_VERSION := 15
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -103,6 +103,11 @@ func migrate() -> void:
 	if version == 13:
 		# Version 14 has the book of the monsters. It is empty until the next battle.
 		version = 14
+	if version == 14:
+		# Version 15 has what was stolen from each enemy.
+		for page: Dictionary in monster_data.values():
+			page["stolen"] = []
+		version = 15
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -341,6 +346,7 @@ func store_monsters(monsters: MonsterLog) -> void:
 			"affinities": affinities,
 			"immunities": entry.immunities.map(path_to_id),
 			"found": entry.found.map(path_to_id),
+			"stolen": entry.stolen.map(path_to_id),
 			"is_read": entry.is_read,
 		}
 
@@ -362,6 +368,7 @@ func restore_monsters() -> MonsterLog:
 				entry.affinities[element.resource_path] = data.affinities[element_id]
 		entry.immunities.assign(restore_paths(data.immunities))
 		entry.found.assign(restore_paths(data.found))
+		entry.stolen.assign(restore_paths(data.stolen))
 	return monsters
 
 func restore_paths(ids: Array) -> Array:

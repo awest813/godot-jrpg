@@ -163,16 +163,27 @@ func get_turn_delay_modified(base_delay: int) -> int:
 	return roundi(base_delay * mult)
 
 func get_encounter_rate() -> float:
-	var mult: float = 1.0
-	for _trait in all_traits.entries:
-		if _trait is TraitEncounterRate:
-			mult *= _trait.multiplier
-	return mult
+	return multiply(TraitEncounterRate)
 
 func get_charge_rate() -> float:
+	return multiply(TraitChargeRate)
+
+func get_steal_rate() -> float:
+	return multiply(TraitStealRate)
+
+## The level of the locks that they can pick, or 0 for someone who is no thief.
+func get_thievery() -> int:
+	var level: int = 0
+	for _trait in all_traits.entries:
+		if _trait is TraitThievery:
+			level = maxi(level, _trait.level)
+	return level
+
+## All the multipliers of a kind of trait together.
+func multiply(type: Script) -> float:
 	var mult: float = 1.0
 	for _trait in all_traits.entries:
-		if _trait is TraitChargeRate:
+		if is_instance_of(_trait, type):
 			mult *= _trait.multiplier
 	return mult
 

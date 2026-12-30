@@ -254,6 +254,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif can_strike():
 			get_viewport().set_input_as_handled()
 			strike()
+	elif InputMap.has_action(Pickpocket.ACTION) and event.is_action_pressed(Pickpocket.ACTION) and GameManager.can_act and not SceneFlow.is_changing \
+			and not riding.is_on() and not riding.is_busy():
+		var person := find_event() as NPC3D
+		if person and person.can_be_robbed():
+			get_viewport().set_input_as_handled()
+			person.rob(self)
 
 ## Only where there are enemies to hit.
 func can_strike() -> bool:

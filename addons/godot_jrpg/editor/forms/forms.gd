@@ -18,7 +18,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["Who it is", ["name", "description", "visual"]],
 		["Stats", ["stats", "elements", "traits"]],
 		["How it fights", ["skills", "controller"]],
-		["What it leaves", ["xp", "money", "class_points", "loot"]],
+		["What it leaves", ["xp", "money", "class_points", "loot", "stealable"]],
 		["More", ["grimoire", "status", "dead_status"]],
 	],
 	&"PlayerClass": [
@@ -74,6 +74,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"WorldMap": [["What it shows", ["display_name", "map", "picture"]], ["Going to a place from far", ["allows_travel", "travel_condition"]]],
 	&"WorldPlace": [["What it is", ["display_name", "description", "kind", "map"]], ["Travel", ["can_travel_here", "arrival"]],
 			["Secret", ["is_secret", "condition"]]],
+	&"Lock": [["What opens it", ["level", "key", "uses_up_key"]], ["What the player reads", ["text"]]],
 	&"Shop": [["What it sells", ["display_name", "stock"]], ["Prices", ["buy_rate", "sell_rate"]]],
 }
 ## Better names than the ones of the code.
@@ -87,7 +88,7 @@ const LABELS: Dictionary[String, String] = {
 	"party_first_chance": "The party goes first", "enemies_first_chance": "The enemies go first",
 	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
 	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",
-	"loot": "Things it can leave", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
+	"loot": "Things it can leave", "stealable": "Things to steal", "uses_up_key": "The key is used up", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
 	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
 	"look_color": "Colour", "look_body": "Pose", "look_speed": "Speed of its movements", "look_mark": "Over the head", "look_particles": "Particles",

@@ -38,6 +38,9 @@ const TURN_TIME := 0.25
 @export var switch_value: bool = true
 ## The same with anything else, like a quest or a member of the party. Both have to be true.
 @export var condition: Condition
+@export_group("Lock")
+## Closed until the party opens it. What it does goes after that.
+@export var lock: Lock
 @export_group("Look")
 ## What the action button does, shown when the player is in front of it: Talk, Open, Read...
 @export var prompt: String
@@ -102,13 +105,52 @@ func can_start() -> bool:
 func start(player: Node3D = null) -> void:
 	if can_start():
 		if visual and turns_to_player and player:
-			var way := player.global_position - global_position
-			turn_visual(atan2(way.x, way.z) - global_rotation.y)
+			turn_to(player)
 		EventRunner.run_event(self)
 
 ## What it does. Override it to decide in code.
 func get_commands() -> CommandList:
 	return commands if commands else CommandList.new()
+
+## Called by [code]EventRunner[/code] when it really starts, after its lock.
+func begin() -> void:
+	pass
+
+# --- Lock ---
+func is_locked() -> bool:
+	return lock != null and not GameManager.get_switch(get_lock_switch())
+
+func get_lock_switch() -> String:
+	return get_self_switch() + "/unlocked"
+
+## Opens the lock, or tells why it can't be opened. Returns whether it is open.
+func unlock(context: CommandContext) -> bool:
+	var way := lock.get_way(GameManager.party)
+	var text := ""
+	var thief: Player = GameManager.party.find_thief()
+	match way:
+		Lock.Way.KEY:
+			text = tr("Opened with: %s.") % tr(lock.key.display_name)
+			if lock.uses_up_key:
+				GameManager.party.inventory.remove_item(lock.key)
+		Lock.Way.PICK:
+			text = tr("%s picks the lock.") % tr(thief.name)
+		_:
+			text = tr(lock.text)
+			if lock.level > 0:
+				text += "\n" + (tr("It is too hard for %s.") % tr(thief.name) if thief else tr("Quick fingers could open it."))
+	var is_open := way != Lock.Way.NONE
+	Audio.play_sfx(Audio.sounds.unlock if is_open else Audio.sounds.denied)
+	if is_open:
+		GameManager.set_switch(get_lock_switch())
+	await CommandShowMessage.create(text).execute(context)
+	return is_open
+
+## What the [ActionPrompt3D] says.
+func get_prompt() -> String:
+	if not is_locked() or prompt == "":
+		return tr(prompt)
+	return tr("Unlock") if lock.get_way(GameManager.party) != Lock.Way.NONE else tr("Locked")
 
 ## Called by [code]EventRunner[/code]. [param is_canceled] is true when the list stopped halfway, like after a defeat.
 func finish(is_canceled: bool) -> void:
@@ -126,6 +168,10 @@ func turn_visual(angle: float) -> void:
 	var from := visual.rotation.y
 	turning = create_tween()
 	turning.tween_method(func(weight: float): visual.rotation.y = lerp_angle(from, angle, weight), 0.0, 1.0, TURN_TIME)
+
+func turn_to(node: Node3D) -> void:
+	var way := node.global_position - global_position
+	turn_visual(atan2(way.x, way.z) - global_rotation.y)
 
 ## Whoever turns the character in another way calls it before.
 func stop_turning() -> void:

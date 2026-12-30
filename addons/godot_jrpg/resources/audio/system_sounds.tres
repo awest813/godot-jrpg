@@ -38,9 +38,13 @@
 
 [ext_resource type="Resource" uid="uid://c0focu5sndx1a" path="res://addons/godot_jrpg/resources/audio/sfx/battle/focus.tres" id="sfx_battle_focus"]
 [ext_resource type="Resource" uid="uid://c0strn8sndx2b" path="res://addons/godot_jrpg/resources/audio/sfx/battle/strong_move.tres" id="sfx_battle_strong_move"]
+[ext_resource type="Resource" uid="uid://bsfxunlockab" path="res://addons/godot_jrpg/resources/audio/sfx/map/unlock.tres" id="sfx_map_unlock"]
+[ext_resource type="Resource" uid="uid://bsfxstolenab" path="res://addons/godot_jrpg/resources/audio/sfx/battle/stolen.tres" id="sfx_battle_stolen"]
 
 [resource]
 script = ExtResource("main")
+unlock = ExtResource("sfx_map_unlock")
+stolen = ExtResource("sfx_battle_stolen")
 cursor = ExtResource("sfx_ui_cursor")
 select = ExtResource("sfx_ui_select")
 cancel = ExtResource("sfx_ui_cancel")

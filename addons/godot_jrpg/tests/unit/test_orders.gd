@@ -157,3 +157,15 @@ func test_the_order_is_saved() -> void:
 	check_eq(save.store_player(player).order, save.get_id(player.order), "its file")
 	var data := save.store_player(player)
 	check_eq(save.restore_player(data, party).order, player.order, "and it comes back")
+
+func test_only_the_greedy_steal() -> void:
+	var steal := "res://addons/godot_jrpg/demo/skills/steal.tres"
+	var loot := Loot.new()
+	loot.item = load(TONIC)
+	engine.enemies[1].fill_pockets([loot])
+	check(not is_skill(think("fight_wisely", [steal]), steal), "it doesn't help to win")
+	var action := think("steal_first", [steal])
+	check(is_skill(action, steal), "it steals")
+	check_eq(action.targets, [engine.enemies[1]] as Array[Battler], "from who has something")
+	engine.enemies[1].pockets.clear()
+	check(not is_skill(think("steal_first", [steal]), steal), "and then it fights")

@@ -9,6 +9,9 @@
 [ext_resource type="Script" uid="uid://dfck85v6aerpq" path="res://addons/godot_jrpg/resources/traits/chance_traits/trait_status_chance_attack.gd" id="t_venom"]
 [ext_resource type="Resource" uid="uid://dpg6cw7dmte3r" path="res://addons/godot_jrpg/resources/status/poisoned.tres" id="poison"]
 [ext_resource type="Script" uid="uid://b78sx7iljpxfq" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_charge_rate.gd" id="t_ardor"]
+[ext_resource type="Script" uid="uid://bjrjrsprwjn3g" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_thievery.gd" id="trait_thievery"]
+[ext_resource type="Script" uid="uid://uopytyulorc7" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_steal_rate.gd" id="trait_steal_rate"]
+[ext_resource type="Resource" uid="uid://bskmugabcd" path="res://addons/godot_jrpg/demo/skills/mug.tres" id="mug"]
 
 [sub_resource type="Resource" id="p1"]
 script = ExtResource("panel")
@@ -139,9 +142,37 @@ traits = SubResource("l14")
 name = "Ardor"
 description = "The strong move charges faster."
 
+[sub_resource type="Resource" id="e15"]
+script = ExtResource("trait_thievery")
+level = 3
+
+[sub_resource type="Resource" id="e15b"]
+script = ExtResource("trait_steal_rate")
+multiplier = 1.25
+
+[sub_resource type="Resource" id="l15"]
+script = ExtResource("list")
+entries = Array[ExtResource("trait")]([SubResource("e15"), SubResource("e15b")])
+
+[sub_resource type="Resource" id="p15"]
+script = ExtResource("panel")
+id = 15
+place = Vector2i(-1, 1)
+cost = 4
+traits = SubResource("l15")
+name = "Light Fingers"
+description = "Opens harder locks, and steals more often."
+
+[sub_resource type="Resource" id="p16"]
+script = ExtResource("panel")
+id = 16
+place = Vector2i(-1, 2)
+cost = 4
+skill = ExtResource("mug")
+
 [resource]
 script = ExtResource("board")
 name = "The Scout"
-panels = Array[ExtResource("panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11"), SubResource("p12"), SubResource("p13"), SubResource("p14")])
+panels = Array[ExtResource("panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11"), SubResource("p12"), SubResource("p13"), SubResource("p14"), SubResource("p15"), SubResource("p16")])
 starting_points = 3
-last_id = 14
+last_id = 16

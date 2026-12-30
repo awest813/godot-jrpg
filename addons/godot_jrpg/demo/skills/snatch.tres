@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bsksnatchab"]
+
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="skill"]
+[ext_resource type="Script" uid="uid://c23nenlw3noit" path="res://addons/godot_jrpg/resources/effects/effect_steal.gd" id="effect_steal"]
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="effect_list"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="target"]
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("effect_steal")
+
+
+[sub_resource type="Resource" id="effects"]
+script = ExtResource("effect_list")
+entries = Array[ExtResource("effect")]([SubResource("e0")])
+
+[sub_resource type="Resource" id="target"]
+script = ExtResource("target")
+
+
+[resource]
+script = ExtResource("skill")
+display_name = "Snatch"
+description = "Takes something out of the bags of the party."
+used_on = 1
+effects = SubResource("effects")
+targets = SubResource("target")
+message = "Snatch"
+mp_cost = 0
+rank = 2
+animation = &"attack"
+is_melee = true

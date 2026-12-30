@@ -31,6 +31,12 @@ class_name BattleRules extends Resource
 ## For losing all the HP. A blow gives the part of it that it took.
 @export_range(0, 500) var charge_on_damage: int = 80
 
+@export_group("Stealing")
+## The chance of an enemy that steals from the party. The other way around, each thing has its own.
+@export_range(0.0, 1.0, 0.05) var enemy_steal_chance: float = 0.6
+## Stealing from someone who can't act, like one asleep, is this many times easier.
+@export_range(1.0, 5.0, 0.1) var helpless_steal_rate: float = 2.0
+
 @export_group("End")
 ## Players who fell get up with 1 HP after a victory, or when the others escaped.
 @export var fallen_recover: bool = true

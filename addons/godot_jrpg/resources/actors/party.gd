@@ -142,3 +142,12 @@ func get_encounter_rate() -> float:
 		lowest = minf(lowest, rate)
 		highest = maxf(highest, rate)
 	return lowest * highest
+
+## The one who picks the locks and the pockets, or null if nobody can. See [TraitThievery].
+func find_thief() -> Player:
+	var best: Player = null
+	for player in get_members():
+		var level := player.trait_aggregator.get_thievery()
+		if player.is_alive() and level > (best.trait_aggregator.get_thievery() if best else 0):
+			best = player
+	return best

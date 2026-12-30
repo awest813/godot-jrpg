@@ -28,6 +28,8 @@ var map_names: Dictionary[String, bool] = {}
 var quests: Dictionary[String, Dictionary] = {}
 ## Whether the party starts with each recipe or an event teaches it.
 var recipes: Dictionary[String, bool] = {}
+## Not known yet while it is negative. See [method get_best_thievery].
+var best_thievery: int = -1
 ## Where the check is now.
 var path: String = ""
 var place: String = ""
@@ -120,7 +122,9 @@ func check_resource(resource: Resource) -> void:
 		for recipe: Resource in resource.get("recipes"):
 			learn(recipe)
 	elif JRPGLibrary.is_a(resource, &"Skill") or JRPGLibrary.get_class_of(resource) == &"Item":
-		# Something to mix doesn't have to do anything.
+		# Something to mix, a key or a gift doesn't have to do anything.
+		if JRPGLibrary.has_property(resource, "is_key") and resource.get("is_key") and resource.get("effects") == null:
+			return
 		if JRPGLibrary.has_property(resource, "ingredient_kinds") and resource.get("ingredient_kinds") and resource.get("effects") == null:
 			return
 		if resource.get("is_strong") and resource.get("used_on") != 1:
@@ -234,9 +238,8 @@ func check_battler(battler: Resource) -> void:
 	if (battler.get("skills") as Array).has(null):
 		add(Severity.WARNING, "There is an empty skill")
 	if JRPGLibrary.is_a(battler, &"Enemy"):
-		for loot: Resource in battler.get("loot"):
-			if loot == null or loot.get("item") == null:
-				add(Severity.ERROR, "There is an empty place in its \"Loot\"")
+		for property: String in ["loot", "stealable"]:
+			check_loot(battler.get(property), JRPGForms.get_label(property))
 	if JRPGLibrary.is_a(battler, &"Player") and battler.get("player_class") == null:
 		add(Severity.WARNING, "Without a class, levels don't make this character stronger")
 	if JRPGLibrary.is_a(battler, &"Player"):
@@ -246,6 +249,10 @@ func check_battler(battler: Resource) -> void:
 		add(Severity.WARNING, "It has no \"Visual\", so battles show a stand-in")
 	else:
 		check_visual(visual.resource_path)
+
+func check_loot(things: Array, title: String) -> void:
+	if things.any(func(loot: Resource): return loot == null or loot.get("item") == null):
+		add(Severity.ERROR, "There is an empty place in \"%s\"" % title)
 
 func check_class(player_class: Resource) -> void:
 	for level: Resource in player_class.get("levels"):
@@ -471,6 +478,7 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 			continue
 		place = String(map.get_path_to(node))
 		check_parts(node)
+		check_lock(node.get("lock"))
 		var commands: Resource = node.get("commands")
 		if JRPGLibrary.is_a(node, &"MapExit3D"):
 			check_way(node.get("target_map"), node.get("spawn_point"), reached)
@@ -495,6 +503,10 @@ func check_person(node: Node, commands: Resource) -> void:
 		add(Severity.WARNING, "This person has nothing to say")
 	if node.get("news"):
 		check_parts(node.get("news"))
+	check_loot(node.get("pockets"), "Pockets")
+	if node.get("pockets") and get_best_thievery() == 0:
+		add(Severity.WARNING, "Nobody can pick these \"Pockets\": no class, panel or thing has the trait Thievery")
+	check_commands(node.get("caught_commands"))
 	var moves: Array = [node.get("movement")]
 	var hours: Array[int] = []
 	for routine: Resource in node.get("routines"):
@@ -518,6 +530,31 @@ func check_person(node: Node, commands: Resource) -> void:
 			for gesture: StringName in node.get("gestures"):
 				if player == null or not player.has_animation(visual.get("animation_names").get(gesture, gesture)):
 					add(Severity.WARNING, "The model has no animation called %s" % gesture)
+
+## Something that nobody could ever open.
+func check_lock(lock: Resource) -> void:
+	if lock == null or lock.get("key"):
+		return
+	if lock.get("level") == 0:
+		add(Severity.ERROR, "Nobody can open the \"Lock\": it has no key and no level")
+	elif lock.get("level") > get_best_thievery():
+		add(Severity.ERROR, "Nobody can open the \"Lock\": it has no key, and the best thief of the game has the level %d" % get_best_thievery())
+
+## The highest [TraitThievery] that someone can have.
+func get_best_thievery() -> int:
+	if best_thievery >= 0:
+		return best_thievery
+	best_thievery = 0
+	for type: StringName in [&"Player", &"PlayerClass", &"SkillBoard", &"ItemEquippable"]:
+		for file in JRPGLibrary.find_resources(type):
+			var resource := load(file) as Resource
+			var parts: Array = resource.get("panels") if type == &"SkillBoard" else [resource]
+			for part: Resource in parts:
+				for list: Resource in [part.get("traits"), part.get("mastery_traits")] if part else []:
+					for entry: Resource in list.get("entries") if list else []:
+						if entry and JRPGLibrary.is_a(entry, &"TraitThievery"):
+							best_thievery = maxi(best_thievery, entry.get("level"))
+	return best_thievery
 
 ## An empty target was already found by [method check_required].
 func check_way(target: String, spawn: String, reached: Dictionary[String, bool]) -> void:

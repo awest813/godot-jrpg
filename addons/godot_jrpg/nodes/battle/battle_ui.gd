@@ -73,6 +73,8 @@ var played_actions: Array[BattleAction] = []
 var struck: Array[Battler] = []
 ## How many blows followed the first one.
 var next_blows: int = 0
+## The enemies that the player saw have nothing left to steal.
+var empty_pockets: Dictionary[Battler, bool] = {}
 
 ## Emitted when the player chose something in the current step: a [enum Step], a [BattleAction] or an
 ## array of targets. It is null when the player went back.
@@ -315,6 +317,28 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 				GameManager.monsters.learn_loot(event.other, event.stuff)
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
 
+		BattleEvent.Type.STOLEN:
+			Audio.play_sfx(Audio.sounds.stolen)
+			show_text(tr(event.stuff.display_name), view)
+			if event.battler is Enemy:
+				GameManager.monsters.learn_stolen(event.battler, event.stuff)
+				remember_pockets(event)
+				await show_message(tr("%s stole: %s!") % [event.other.name, tr(event.stuff.display_name)], 1.2)
+			else:
+				await show_message(tr("%s took %s from the party!") % [event.other.name, tr(event.stuff.display_name)], 1.4)
+		BattleEvent.Type.STEAL_FAILED:
+			remember_pockets(event)
+			Audio.play_sfx(Audio.sounds.miss)
+			await show_message(tr("%s couldn't steal anything.") % event.other.name if event.amount > 0 \
+					else tr("%s has nothing to steal.") % battler_name if event.battler is Enemy else tr("There was nothing to take."), 1.0)
+		BattleEvent.Type.GIVEN_BACK:
+			await show_message(tr("The party has %s back!") % tr(event.stuff.display_name), 1.0)
+
+## The player doesn't have to try again with one that has nothing left.
+func remember_pockets(event: BattleEvent) -> void:
+	if event.battler is Enemy and event.amount == 0:
+		empty_pockets[event.battler] = true
+
 # --- Elements ---
 func get_affinity_text(event: BattleEvent) -> String:
 	var affinity := event.get_affinity()
@@ -327,6 +351,11 @@ func remember_affinities(event: BattleEvent) -> void:
 			var difference: float = event.affinities[element] - 1.0
 			if absf(difference) > AFFINITY:
 				GameManager.monsters.learn_affinity(event.battler, element, int(signf(difference)))
+
+## Whether the player knows that this action would steal from someone with nothing left.
+func is_empty_for(action: BattleAction, battler: Battler) -> bool:
+	var effects: EffectList = action.get_data().effects if action.get_data() else null
+	return empty_pockets.has(battler) and effects != null and effects.entries.any(func(effect: Effect): return effect is EffectSteal)
 
 ## What the player knows about the elements of an action against this enemy, or an empty text.
 func get_known_affinity(action: BattleAction, battler: Battler) -> String:
@@ -465,6 +494,8 @@ func get_targets_label(action: BattleAction) -> String:
 		var affinity := get_known_affinity(action, target)
 		if affinity:
 			names.append(affinity)
+		if is_empty_for(action, target):
+			names.append(tr("nothing left to steal"))
 		return "%s (%s)" % [target.name, ", ".join(names)] if names else target.name
 	var has_enemies := action.targets.any(func(battler: Battler): return battler is Enemy)
 	var has_players := action.targets.any(func(battler: Battler): return battler is Player)

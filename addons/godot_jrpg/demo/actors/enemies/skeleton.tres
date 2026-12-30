@@ -151,8 +151,19 @@ script = ExtResource("5_eh17k")
 item = ExtResource("bone_chip")
 chance = 0.5
 
+[sub_resource type="Resource" id="steal_0"]
+script = ExtResource("5_eh17k")
+item = ExtResource("bone_chip")
+chance = 0.65
+
+[sub_resource type="Resource" id="steal_1"]
+script = ExtResource("5_eh17k")
+item = ExtResource("6_nf8ym")
+chance = 0.3
+
 [resource]
 script = ExtResource("7_3m5ie")
+stealable = Array[ExtResource("5_eh17k")]([SubResource("steal_0"), SubResource("steal_1")])
 loot = Array[ExtResource("5_eh17k")]([SubResource("Resource_hlhpl"), SubResource("loot_bone_chip")])
 money = 6
 xp = 14

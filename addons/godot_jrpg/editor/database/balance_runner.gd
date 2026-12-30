@@ -66,7 +66,7 @@ func _on_timer_timeout() -> void:
 	var has_ended := not OS.is_process_running(process)
 	var before := done
 	results = JRPGBalance.read_results()
-	done = asked.filter(func(request: Dictionary): return int(results.get(request.path, {}).get("time", 0)) >= started).size()
+	done = asked.filter(func(request: Dictionary): return int(results.get(request.key, {}).get("time", 0)) >= started).size()
 	waited = 0.0 if done > before else waited + INTERVAL
 	if has_ended or waited > PATIENCE:
 		stop()
@@ -76,6 +76,6 @@ func _on_timer_timeout() -> void:
 	elif done > before:
 		changed.emit()
 
-## The result of a battle, or an empty one.
-func get_result(path: String) -> Dictionary:
-	return results.get(path, {})
+## The result of a battle, by [method JRPGBalance.get_key], or an empty one.
+func get_result(key: String) -> Dictionary:
+	return results.get(key, {})

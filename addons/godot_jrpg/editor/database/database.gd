@@ -1062,24 +1062,29 @@ func _on_test_battle_pressed(is_simulation: bool) -> void:
 
 ## Plays the battles in the background. [param is_wide] tries other levels too.
 func try_battles(battles: PackedStringArray, is_wide: bool) -> void:
+	var requests: Array = []
+	for path in battles:
+		requests.append(JRPGBalance.make_request(get_resource(path), get_resource(path).get("expected_level")))
+	try_requests(requests, is_wide)
+
+## [param requests] are of [method JRPGBalance.make_request].
+func try_requests(requests: Array, is_wide: bool) -> void:
 	if runner.is_running():
 		show_message("Can't start yet: other battles are being tried.")
 		return
 	# They read the files, not what is here.
 	save_all()
-	var requests: Array = []
-	for path in battles:
-		if JRPGBalance.get_problem(get_resource(path)) == "":
-			requests.append({path = path, level = get_resource(path).get("expected_level")})
+	var possible := requests.filter(func(request: Dictionary): return JRPGBalance.get_problem(get_resource(request.path)) == "")
 	var team_skills := classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], &"TeamSkill"))
-	runner.start(requests, is_wide, PackedStringArray(team_skills))
+	runner.start(possible, is_wide, PackedStringArray(team_skills))
 
+## [param battle] can be a list of random battles too.
 func set_expected_level(battle: Resource, level: int) -> void:
 	if battle == null or battle.get("expected_level") == level:
 		return
 	read_saved_text(battle.resource_path)
 	var undo_redo := EditorInterface.get_editor_undo_redo()
-	undo_redo.create_action("Change the level of a battle", UndoRedo.MERGE_ENDS, battle)
+	undo_redo.create_action("Change the level of the party", UndoRedo.MERGE_ENDS, battle)
 	undo_redo.add_do_property(battle, "expected_level", level)
 	undo_redo.add_undo_property(battle, "expected_level", battle.get("expected_level"))
 	undo_redo.commit_action()

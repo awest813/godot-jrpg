@@ -45,6 +45,13 @@ static func start(requests: Array, is_wide: bool, team_skills: PackedStringArray
 static func get_arguments() -> PackedStringArray:
 	return ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--scene", SCENE, "--", ARGUMENT]
 
+## The place of a result: a battle can be tried at the level of an area with random battles too.
+static func get_key(battle: Resource, level: int) -> String:
+	return battle.resource_path if battle.get("expected_level") == level else "%s@%d" % [battle.resource_path, level]
+
+static func make_request(battle: Resource, level: int) -> Dictionary:
+	return {key = get_key(battle, level), path = battle.resource_path, level = level}
+
 ## Why a battle can't be tried, or empty.
 static func get_problem(settings: Resource) -> String:
 	var enemies: Array = settings.get("enemies") if settings else []
@@ -55,13 +62,13 @@ static func get_problem(settings: Resource) -> String:
 	return ""
 
 # --- Files ---
-## By the path of the battle.
+## By [method get_key].
 static func read_results() -> Dictionary:
 	return read_json(RESULTS_PATH)
 
-static func store_result(path: String, result: Dictionary) -> void:
+static func store_result(key: String, result: Dictionary) -> void:
 	var results := read_results()
-	results[path] = result
+	results[key] = result
 	write_json(RESULTS_PATH, results)
 
 static func read_json(path: String) -> Dictionary:
@@ -133,6 +140,50 @@ static func get_verdict(result: Dictionary) -> String:
 static func is_quick(result: Dictionary) -> bool:
 	var rows := get_rows(result)
 	return not rows.is_empty() and rows[Style.CHARGED].get("quick", 0.0) >= MANY_QUICK
+
+## What the page shows of a battle, or an empty dictionary if it wasn't tried.
+static func get_numbers(result: Dictionary) -> Dictionary:
+	var rows := get_rows(result)
+	if rows.is_empty():
+		return {}
+	var charged: Dictionary = rows[Style.CHARGED]
+	return {verdict = get_verdict(result), attacking = get_win_rate(rows[Style.ATTACKING]), playing_well = get_win_rate(rows[Style.PLAYING_WELL]),
+			turns = rows[Style.PLAYING_WELL].turns, charged = charged.turns, worst_hp = rows[Style.PLAYING_WELL].worst_hp,
+			xp = result.get("xp", 0), needed_xp = result.get("needed_xp", 0), finisher = charged.get("finisher", "") if is_quick(result) else ""}
+
+# --- Random battles ---
+## The battles of an [EncounterTable] that can be tried, with how often each one comes out, from 0 to 1, when all of
+## them can happen.
+static func get_area_battles(table: Resource) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var total := 0.0
+	for entry: Resource in table.get("entries"):
+		var battle: Resource = entry.get("battle") if entry else null
+		if battle == null or entry.get("weight") <= 0.0 or battle.resource_path.contains("::") or get_problem(battle):
+			continue
+		total += entry.get("weight")
+		found.append({battle = battle, share = entry.get("weight"), condition = entry.get("condition")})
+	for part in found:
+		part.share /= total
+	return found
+
+## An area is as hard as its hardest battle, and the rest is what happens there on average. [param numbers] are the ones
+## of its battles, in their order, from [method get_numbers]. Empty if one of them wasn't tried.
+static func sum_up(battles: Array[Dictionary], numbers: Array[Dictionary]) -> Dictionary:
+	if battles.is_empty() or numbers.any(func(one: Dictionary): return one.is_empty()):
+		return {}
+	var sum := {verdict = "easy", hardest = 0, attacking = 0.0, playing_well = 0.0, turns = 0.0, charged = 0.0, worst_hp = 1.0, xp = 0.0,
+			needed_xp = numbers[0].needed_xp, finisher = ""}
+	var order := VERDICTS.keys()
+	for i in numbers.size():
+		for value: String in ["attacking", "playing_well", "turns", "charged", "xp"]:
+			sum[value] += battles[i].share * numbers[i][value]
+		sum.worst_hp = minf(sum.worst_hp, numbers[i].worst_hp)
+		var harder: int = order.find(numbers[i].verdict) - order.find(numbers[sum.hardest].verdict)
+		if harder > 0 or harder == 0 and numbers[i].attacking + numbers[i].worst_hp < numbers[sum.hardest].attacking + numbers[sum.hardest].worst_hp:
+			sum.hardest = i
+	sum.verdict = numbers[sum.hardest].verdict
+	return sum
 
 ## What to look at, in whole sentences.
 static func get_advice(result: Dictionary) -> PackedStringArray:

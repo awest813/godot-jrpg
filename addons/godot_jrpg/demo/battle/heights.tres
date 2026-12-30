@@ -31,5 +31,6 @@ condition = SubResource("night")
 [resource]
 script = ExtResource("t")
 entries = Array[ExtResource("e")]([SubResource("s_road_2"), SubResource("s_road_3"), SubResource("s_road_5")])
+expected_level = 3
 is_visible = true
 visible_count = 4

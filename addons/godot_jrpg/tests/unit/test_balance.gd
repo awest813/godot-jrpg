@@ -74,6 +74,32 @@ func test_results_are_kept_and_get_old() -> void:
 	result.time = skeleton - 1
 	check(JRPGBalance.is_old(RUINS, 5, result), "an enemy changed")
 
+func test_random_battles() -> void:
+	var battle: BattleSettings = load(RUINS)
+	check_eq(JRPGBalance.get_key(battle, battle.expected_level), RUINS, "its own level")
+	check_eq(JRPGBalance.make_request(battle, 9), {key = RUINS + "@9", path = RUINS, level = 9}, "the one of an area")
+	var table := EncounterTable.new()
+	for entry: Array in [[battle, 30.0], [null, 5.0], [BattleSettings.new(), 5.0], [battle, 0.0], [battle, 10.0]]:
+		var part := EncounterEntry.new()
+		part.battle = entry[0]
+		part.weight = entry[1]
+		table.entries.append(part)
+	table.entries.append(null)
+	var battles := JRPGBalance.get_area_battles(table)
+	check_eq(battles.map(func(part: Dictionary): return part.share), [0.75, 0.25], "only what can be tried")
+	check(JRPGBalance.get_area_battles(EncounterTable.new()).is_empty() and JRPGBalance.sum_up([], []).is_empty(), "nothing there")
+	var numbers: Array[Dictionary] = [JRPGBalance.get_numbers(make_result(10, 10)), JRPGBalance.get_numbers(make_result(4, 10))]
+	var sum := JRPGBalance.sum_up(battles, numbers)
+	check_eq([sum.verdict, sum.hardest], ["fair", 1], "as hard as the hardest one")
+	check_near(sum.attacking, 85.0, "and the average of the rest", 0.001)
+	check_near(sum.turns, 8.0, "the turns", 0.001)
+	numbers[0] = JRPGBalance.get_numbers({})
+	check(JRPGBalance.sum_up(battles, numbers).is_empty(), "one wasn't tried")
+
+func test_equal_enemies_are_counted() -> void:
+	check_eq(JRPGCatalog.count_equal(["Mage", "King", "Mage"]), "Mage ×2, King", "in their order")
+	check_eq(JRPGCatalog.count_equal([]), "", "nobody")
+
 func test_what_cant_be_tried() -> void:
 	check(JRPGBalance.get_problem(BattleSettings.new()) != "", "nobody is there")
 	var settings := BattleSettings.new()

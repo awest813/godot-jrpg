@@ -5,6 +5,8 @@ class_name EncounterTable extends Resource
 const SHORTEST := 0.5
 
 @export var entries: Array[EncounterEntry] = []
+## The level that the party will probably have there. Only the editor uses it, to tell how hard these battles are.
+@export_range(1, 99) var expected_level: int = 1
 ## The enemies walk around the player on the map, who can avoid them or strike first. Otherwise nobody sees them, and
 ## the battles start alone. See [RoamingEnemies].
 @export var is_visible: bool = false

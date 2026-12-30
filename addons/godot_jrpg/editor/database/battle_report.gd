@@ -71,7 +71,7 @@ func refresh() -> void:
 	var result := runner.get_result(path)
 	var verdict := JRPGBalance.get_verdict(result)
 	var problem := JRPGBalance.get_problem(settings)
-	var is_trying := runner.is_running() and runner.asked.any(func(request: Dictionary): return request.path == path)
+	var is_trying := runner.is_running() and runner.asked.any(func(request: Dictionary): return request.key == path)
 	var has_result := verdict != "" and problem == ""
 	for part: Control in [table, advice, note]:
 		part.visible = has_result

@@ -65,6 +65,8 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
   many like it give a level. Write the *Level* that the party will have there, and press **Try**: the computer plays them
   in the background, a hundred times in each way. When you change an enemy, a skill or the party, the battles that have it
   become *Changed*, and *Try* repeats only those.
+  Below are the **random battles**: each list is an area with a *Level* of its own, and its battles are tried at that level, with
+  how often each one comes out. An area is as hard as its hardest battle, and its numbers are the average.
 
   ![The page Balance](../assets/screenshots/editor_balance.png)
 

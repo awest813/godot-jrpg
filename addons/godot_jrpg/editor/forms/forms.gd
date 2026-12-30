@@ -52,6 +52,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"DifficultyList": [["From the easiest one", ["difficulties"]], ["The one marked at the start", ["normal"]]],
 	&"EncounterTable": [
 		["Which battles", ["entries"]],
+		["How hard they are, in Balance", ["expected_level"]],
 		["How they start", ["is_visible", "visible_count", "average_distance", "condition"]],
 		["Surprises", ["party_first_chance", "enemies_first_chance"]],
 	],
@@ -140,7 +141,7 @@ const LABELS: Dictionary[String, String] = {
 	"awkward_points": "If it was awkward", "nice_points": "If it was nice", "wonderful_points": "If it was wonderful",
 	"catches": "What bites", "fish_count": "How many before they hide", "regrow_distance": "Metres until they are back",
 	"enemy_traits": "What every enemy has", "money_rate": "Money", "uses_up_key": "The key is used up", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
-	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
+	"expected_level": "Level of the party", "is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
 	"look_color": "Colour", "look_body": "Pose", "look_speed": "Speed of its movements", "look_mark": "Over the head", "look_particles": "Particles",
 	"team_skill": "Team attack", "team_skills": "Team attacks", "mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "xp_rate": "XP for knocking over", "encounter_rate": "Random battles",

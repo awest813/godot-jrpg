@@ -50,7 +50,7 @@ func try_all(request: Dictionary) -> void:
 			GameManager.start_new_game()
 			var result := await examine(settings, GameManager.party, int(entry.level), SIMULATIONS, request.get("is_wide", false), team_skills)
 			result.time = time
-			JRPGBalance.store_result(entry.path, result)
+			JRPGBalance.store_result(entry.key, result)
 
 func play(settings: BattleSettings) -> void:
 	label.hide()

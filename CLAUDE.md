@@ -227,7 +227,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
   editor, and `database/table_page.gd` shows them. A new number that is worth comparing goes in `COLUMNS`.
 - `editor/battle_test/`: how hard a battle is. `JRPGBalance` starts the game without a window, which plays the battles
   (`test_battle.gd`) and leaves the results in `.godot/`; it also explains them, without the editor. The Database shows them
-  (`balance_page.gd`, `battle_report.gd`), and `BattleSettings.expected_level` is the level they are tried at.
+  (`balance_page.gd`, `battle_report.gd`), and `expected_level` is the level they are tried at: the one of an `EncounterTable` is for all of
+  its battles, so a result is kept by `JRPGBalance.get_key(battle, level)`.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
 - `Battler.create_runtime_copy()` keeps levels, HP and MP: previews and simulations depend on it.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.

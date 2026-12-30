@@ -153,7 +153,7 @@ static func get_note(resource: Resource) -> String:
 		&"Party":
 			return count(resource.get("players"), "member")
 		&"BattleSettings":
-			return ", ".join(resource.get("enemies").map(func(entry: Resource):
+			return count_equal(resource.get("enemies").map(func(entry: Resource):
 				return JRPGLibrary.get_title(entry.get("enemy")) if entry and entry.get("enemy") else "?"))
 		&"MonsterBook":
 			return count(resource.get("enemies"), "monster")
@@ -192,6 +192,14 @@ static func get_note(resource: Resource) -> String:
 		&"CommandList":
 			return count(resource.get("commands"), "command")
 	return ""
+
+## "Skeleton ×2, Thief", in the order in which they come.
+static func count_equal(names: Array) -> String:
+	var found: Array = []
+	for text: String in names:
+		if not found.has(text):
+			found.append(text)
+	return ", ".join(found.map(func(text: String): return text if names.count(text) == 1 else "%s ×%d" % [text, names.count(text)]))
 
 ## A battle has no name, so it takes the one of its file: "road_1" is "Road 1".
 static func get_title(resource: Resource) -> String:

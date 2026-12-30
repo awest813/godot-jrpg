@@ -37,4 +37,5 @@ condition = SubResource("night")
 [resource]
 script = ExtResource("t")
 entries = Array[ExtResource("e")]([SubResource("s_grass_1"), SubResource("s_road_1"), SubResource("s_road_2"), SubResource("s_night")])
+expected_level = 2
 average_distance = 16.0

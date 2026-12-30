@@ -189,7 +189,7 @@ static func get_title(value: Variant) -> String:
 	if value is bool:
 		return "on" if value else "off"
 	if value is float:
-		return String.num(value, 2)
+		return String.num(value, 2).trim_suffix(".0")
 	if value is String and (value.begins_with("res://") or value.begins_with("uid://")):
 		return ResourceUID.ensure_path(value).get_file().get_basename()
 	return str(value)

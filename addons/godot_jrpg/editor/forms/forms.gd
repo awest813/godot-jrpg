@@ -138,6 +138,19 @@ static func get_choices(object: Object, property: String) -> String:
 static func get_label(property: String) -> String:
 	return LABELS.get(property, to_sentence(property.capitalize()))
 
+## A part of a list in words. The battles of an [EncounterTable] say how often each one comes out.
+static func get_item_title(items: Array, index: int) -> String:
+	var item: Resource = items[index]
+	if not JRPGLibrary.is_a(item, &"EncounterEntry"):
+		return JRPGLibrary.describe(item)
+	var battle := item.get("battle") as Resource
+	if battle == null:
+		return "(no battle yet)"
+	var total: float = items.reduce(func(sum: float, other: Resource):
+		return sum + (maxf(other.get("weight"), 0.0) if other and other.get("battle") else 0.0), 0.0)
+	var text := "%d%%  %s: %s" % [roundi(100.0 * maxf(item.get("weight"), 0.0) / maxf(total, 0.001)), JRPGCatalog.get_title(battle), JRPGCatalog.get_note(battle)]
+	return text + (", if %s" % JRPGLibrary.describe(item.get("condition")) if item.get("condition") else "")
+
 ## "Heals Below" is "Heals below", and "Hp Regen" is "HP regen".
 static func to_sentence(title: String) -> String:
 	var words := title.split(" ", false)

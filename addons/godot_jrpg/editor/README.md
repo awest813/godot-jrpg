@@ -38,6 +38,12 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
 
 ![A character in the Database](../assets/screenshots/editor_form.png)
 
+- **Table**, next to the search of the enemies, players, equipment, items and skills, shows all of them side by side. Higher numbers
+  have more colour, and a click on a title sorts by it. Double-click a number to write another. To change many, choose them
+  with Shift or Ctrl, or a whole column with the right button on its title, and write below `25`, `+5`, `x1.2` or `+10%`.
+
+  ![The equipment as a table](../assets/screenshots/editor_table.png)
+
 - **New**, **Duplicate** and **Delete** work on files. Deleting says first who uses the file, and moves it to the trash
   of the computer.
 - `(*)` marks what is not saved. **Save**, or Ctrl+S, saves everything. Ctrl+Z works.

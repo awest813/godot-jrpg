@@ -16,6 +16,7 @@ const Home := preload("res://addons/godot_jrpg/editor/database/home.gd")
 const BalancePage := preload("res://addons/godot_jrpg/editor/database/balance_page.gd")
 const BalanceRunner := preload("res://addons/godot_jrpg/editor/database/balance_runner.gd")
 const BattleReport := preload("res://addons/godot_jrpg/editor/database/battle_report.gd")
+const TablePage := preload("res://addons/godot_jrpg/editor/database/table_page.gd")
 const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 ## Where the new files go when there is nothing of that type yet.
 const GAME_FOLDER := "res://game"
@@ -37,8 +38,11 @@ var home: Home
 ## The page with all the battles.
 var balance: BalancePage
 var runner: BalanceRunner
-## Everything but [member home] and [member balance].
+## The list of a category and the form of what is chosen in it.
 var pages: HSplitContainer
+## A category with all its numbers side by side.
+var table: TablePage
+var table_button: Button
 var about_label: Label
 var icon_rect: TextureRect
 var name_label: Label
@@ -73,8 +77,6 @@ var menu: PopupMenu
 
 var tabs: Array[Dictionary] = JRPGCatalog.get_tabs()
 var tab: Dictionary = tabs[0]
-var is_home: bool = true
-var is_balance: bool = false
 ## The files of the current tab, in the order of the list.
 var paths: PackedStringArray = []
 ## What goes after their names.
@@ -130,6 +132,10 @@ func build() -> void:
 	balance.runner = runner
 	balance.hide()
 	right.add_child(balance)
+	table = TablePage.new()
+	table.database = self
+	table.hide()
+	right.add_child(table)
 	pages = HSplitContainer.new()
 	pages.hide()
 	right.add_child(pages)
@@ -213,7 +219,11 @@ func build_list() -> void:
 	search.right_icon = get_theme_icon("Search", "EditorIcons")
 	search.tooltip_text = "Ctrl+F. To look in every category, use Ctrl+P."
 	search.text_changed.connect(func(_text: String): fill_list())
-	middle.add_child(search)
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var search_bar := HBoxContainer.new()
+	middle.add_child(search_bar)
+	search_bar.add_child(search)
+	table_button = Tools.make_button(search_bar, "Table", "GridContainer", open_table, "All of them side by side, to compare and change their numbers.")
 	about_label = Tools.make_note(middle, "")
 	resource_list = Tree.new()
 	resource_list.columns = 2
@@ -358,24 +368,21 @@ func add_recent(path: String) -> void:
 	keep("recent", PackedStringArray(recent.slice(0, MAX_RECENT)))
 
 # --- Categories ---
+## Only one of them is seen at a time.
+func show_page(page: Control) -> void:
+	for other: Control in [home, balance, table, pages]:
+		other.visible = other == page
+
 func open_home() -> void:
-	is_home = true
-	is_balance = false
-	balance.hide()
 	tab_tree.get_root().get_first_child().select(0)
-	home.show()
-	pages.hide()
+	show_page(home)
 	home.refresh()
 
 func open_balance() -> void:
-	is_home = false
-	is_balance = true
 	is_filling = true
 	tab_tree.get_root().get_child(1).select(0)
 	is_filling = false
-	home.hide()
-	pages.hide()
-	balance.show()
+	show_page(balance)
 	if classes.is_empty():
 		read_files()
 	balance.refresh()
@@ -385,13 +392,16 @@ func open_report(path: String) -> void:
 	open_path(path)
 	battle_tabs.current_tab = REPORT_TAB
 
+## The current category as a table.
+func open_table() -> void:
+	show_page(table)
+	select_tab_row()
+	table.open(tab)
+
 func open_tab(index: int) -> void:
-	is_home = false
-	is_balance = false
-	balance.hide()
 	tab = tabs[index]
-	home.hide()
-	pages.show()
+	show_page(pages)
+	table_button.visible = JRPGTables.has_table(tab.type)
 	select_tab_row()
 	new_button.text = "New %s" % tab.one
 	about_label.text = tab.about
@@ -450,12 +460,13 @@ func get_paths() -> PackedStringArray:
 	return PackedStringArray(classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], tab.type)))
 
 # --- List ---
-func fill_list() -> void:
+## What the current category has with this text in its name, in order.
+func get_entries(text: String) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	for path in get_paths():
 		var resource := get_resource(path) if not tab.has("is_scene") else null
 		var title := JRPGCatalog.get_title(resource) if resource else path.get_file().get_basename().capitalize()
-		if search.text == "" or title.containsn(search.text) or path.get_file().containsn(search.text):
+		if text == "" or title.containsn(text) or path.get_file().containsn(text):
 			entries.append({path = path, title = title, resource = resource})
 	# Things with the same name are told apart by their folders.
 	var titles := entries.map(func(entry: Dictionary): return entry.title)
@@ -463,6 +474,10 @@ func fill_list() -> void:
 		if titles.count(entry.title) > 1:
 			entry.note = " - " + entry.path.get_base_dir().get_base_dir().get_file()
 	entries.sort_custom(func(a: Dictionary, b: Dictionary): return JRPGLibrary.is_before(a.path, a.title, b.path, b.title))
+	return entries
+
+func fill_list() -> void:
+	var entries := get_entries(search.text)
 	var has_own := entries.any(func(entry: Dictionary): return not is_framework(entry.path))
 	paths.clear()
 	notes.clear()
@@ -643,6 +658,8 @@ func save_all() -> void:
 	for resource in get_edited():
 		save(resource)
 	update_state()
+	if table.visible:
+		table.update_values()
 
 func save(resource: Resource) -> void:
 	var error := ResourceSaver.save(resource)
@@ -726,7 +743,10 @@ func _on_tab_selected() -> void:
 	elif entry == BALANCE:
 		open_balance()
 	else:
+		var is_table := table.visible and JRPGTables.has_table(entry.type)
 		open_tab(tabs.find(entry))
+		if is_table:
+			open_table()
 
 func _on_resource_selected() -> void:
 	if not is_filling:
@@ -805,9 +825,10 @@ func _shortcut_input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_P:
 		find_anything()
-	elif event.keycode == KEY_F and pages.visible:
-		search.grab_focus()
-		search.select_all()
+	elif event.keycode == KEY_F and (pages.visible or table.visible):
+		var line := search if pages.visible else table.search
+		line.grab_focus()
+		line.select_all()
 	elif event.keycode == KEY_N and pages.visible:
 		_on_new_pressed()
 	else:
@@ -1016,10 +1037,12 @@ func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
 		return
 	read_files()
-	if is_home:
+	if home.visible:
 		home.refresh()
-	elif is_balance:
+	elif balance.visible:
 		balance.refresh()
+	elif table.visible:
+		table.fill()
 	else:
 		fill_list()
 
@@ -1038,7 +1061,11 @@ func _on_history_changed() -> void:
 	for object: Object in [current, EditorInterface.get_inspector().get_edited_object()]:
 		if object is Resource:
 			JRPGLibrary.name_parts(object)
-	if is_visible_in_tree() and is_balance:
+	if not is_visible_in_tree() or home.visible:
+		return
+	if balance.visible:
 		balance.refresh.call_deferred()
-	elif is_visible_in_tree() and not is_home:
+	elif table.visible:
+		table.update_values()
+	else:
 		update_state()

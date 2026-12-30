@@ -37,7 +37,7 @@ func _update_property() -> void:
 		shown = items.duplicate()
 		build_rows()
 	for i in items.size():
-		var title := JRPGLibrary.describe(items[i]) if not is_files or items[i] == null else JRPGCatalog.get_title(items[i])
+		var title := JRPGForms.get_item_title(items, i) if not is_files or items[i] == null else JRPGCatalog.get_title(items[i])
 		if buttons[i].text != title:
 			buttons[i].text = title
 			buttons[i].tooltip_text = title
@@ -47,6 +47,8 @@ func build_rows() -> void:
 		rows.remove_child(child)
 		child.queue_free()
 	buttons.clear()
+	if item_type == &"EncounterEntry" and shown:
+		Tools.make_note(rows, "How often each battle comes out, when all of them can happen. A higher weight is more often.")
 	for i in shown.size():
 		var item := shown[i] as Resource
 		var bar := HBoxContainer.new()

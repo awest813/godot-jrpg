@@ -43,6 +43,8 @@ var pages: HSplitContainer
 ## A category with all its numbers side by side.
 var table: TablePage
 var table_button: Button
+## Shows the files of the framework in the current category.
+var framework_check: CheckBox
 var about_label: Label
 var icon_rect: TextureRect
 var name_label: Label
@@ -79,6 +81,10 @@ var tabs: Array[Dictionary] = JRPGCatalog.get_tabs()
 var tab: Dictionary = tabs[0]
 ## The files of the current tab, in the order of the list.
 var paths: PackedStringArray = []
+## How many files of the framework the current category doesn't show.
+var hidden_count: int = 0
+## A hidden file that was opened from somewhere else, so it is in the list too.
+var revealed: String = ""
 ## What goes after their names.
 var notes: PackedStringArray = []
 ## The file that is chosen. A map has no [member current], because its scene is edited in the 3D screen.
@@ -239,6 +245,16 @@ func build_list() -> void:
 	resource_list.item_mouse_selected.connect(_on_list_clicked)
 	resource_list.gui_input.connect(_on_list_gui_input)
 	middle.add_child(resource_list)
+	framework_check = make_framework_check(middle)
+
+func make_framework_check(parent: Control) -> CheckBox:
+	var check := CheckBox.new()
+	check.tooltip_text = "The things that come with the framework, for every game. They can be chosen everywhere, also while they are hidden here."
+	check.clip_text = true
+	check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	check.toggled.connect(show_framework)
+	parent.add_child(check)
+	return check
 
 func build_form() -> void:
 	var scale := EditorInterface.get_editor_scale()
@@ -357,6 +373,26 @@ func remember(key: String, default: Variant) -> Variant:
 func keep(key: String, value: Variant) -> void:
 	EditorInterface.get_editor_settings().set_project_metadata(MEMORY, key, value)
 
+## Whether the category shows the files of the framework. Each one remembers it.
+func shows_framework(entry: Dictionary) -> bool:
+	return remember("shows_framework", {}).get(entry.title, false)
+
+func show_framework(is_shown: bool) -> void:
+	var shown: Dictionary = remember("shows_framework", {}).duplicate()
+	shown[tab.title] = is_shown
+	keep("shows_framework", shown)
+	revealed = ""
+	read_files()
+	if table.visible:
+		table.fill()
+		return
+	fill_list()
+	if not paths.has(chosen):
+		select(paths[0] if paths else "")
+
+func is_shown(path: String, entry: Dictionary) -> bool:
+	return path == revealed or not JRPGLibrary.is_from_framework(path) or shows_framework(entry)
+
 ## The files that were opened last, without the ones that were deleted.
 func get_recent() -> PackedStringArray:
 	return Array(remember("recent", PackedStringArray())).filter(func(path: String): return FileAccess.file_exists(path))
@@ -398,7 +434,9 @@ func open_table() -> void:
 	select_tab_row()
 	table.open(tab)
 
-func open_tab(index: int) -> void:
+## [param path] is a file that has to be in the list, also when it is of the framework.
+func open_tab(index: int, path: String = "") -> void:
+	revealed = path
 	tab = tabs[index]
 	show_page(pages)
 	table_button.visible = JRPGTables.has_table(tab.type)
@@ -430,7 +468,7 @@ func get_tab_index(type: StringName) -> int:
 func open_path(path: String) -> void:
 	var index := get_tab_index(JRPGLibrary.get_class_of_scene(path) if path.get_extension() == "tscn" else JRPGLibrary.get_class_of_file(path))
 	if index >= 0:
-		open_tab(index)
+		open_tab(index, path)
 		select(path)
 		add_recent(path)
 	elif ResourceLoader.exists(path) and path.get_extension() == "tres":
@@ -445,7 +483,8 @@ func read_files() -> void:
 	var counts: Dictionary[int, int] = {}
 	for path in classes:
 		var index := get_tab_index(classes[path])
-		counts[index] = counts.get(index, 0) + 1
+		if index >= 0 and is_shown(path, tabs[index]):
+			counts[index] = counts.get(index, 0) + 1
 	var item := tab_tree.get_root().get_first_child()
 	while item:
 		if item.get_metadata(0) and item.get_metadata(0) != BALANCE:
@@ -455,9 +494,19 @@ func read_files() -> void:
 		item = item.get_next_visible()
 
 func get_paths() -> PackedStringArray:
+	hidden_count = 0
 	if tab.has("is_scene"):
 		return maps
-	return PackedStringArray(classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], tab.type)))
+	var found := classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], tab.type))
+	var shown := found.filter(func(path: String): return is_shown(path, tab))
+	hidden_count = found.size() - shown.size()
+	return PackedStringArray(shown)
+
+func update_framework_check(check: CheckBox) -> void:
+	var is_on := shows_framework(tab) and not tab.has("is_scene")
+	check.visible = is_on or hidden_count > 0
+	check.set_pressed_no_signal(is_on)
+	check.text = "Show the framework's" + (" (%d)" % hidden_count if hidden_count else "")
 
 # --- List ---
 ## What the current category has with this text in its name, in order.
@@ -499,6 +548,7 @@ func fill_list() -> void:
 		item.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
 	select_row(chosen)
 	is_filling = false
+	update_framework_check(framework_check)
 	update_state()
 
 func select_row(path: String) -> void:
@@ -600,7 +650,10 @@ func show_hint() -> void:
 	elif paths:
 		hint_label.text = "Choose something from the list."
 	else:
-		hint_label.text = "%s\n\n%s" % [tab.about, "Nothing has that name." if search.text else "There are none yet."]
+		var nothing := "Nothing has that name." if search.text else "Your game has none of its own yet."
+		if hidden_count:
+			nothing += "\nThe framework brings %s, which you can use already. The box below the list shows them." % JRPGCatalog.count(range(hidden_count), "file")
+		hint_label.text = "%s\n\n%s" % [tab.about, nothing]
 		hint_button.text = "New %s" % tab.one
 	hint_button.visible = chosen != "" or paths.is_empty() and search.text == ""
 
@@ -682,6 +735,7 @@ func add(resource: Resource, path: String) -> void:
 	saved_texts[path] = get_text(resource)
 	EditorInterface.get_resource_filesystem().scan()
 	search.text = ""
+	revealed = path
 	read_files()
 	fill_list()
 	select(path)

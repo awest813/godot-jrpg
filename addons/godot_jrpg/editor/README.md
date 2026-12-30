@@ -44,6 +44,9 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
 
   ![The equipment as a table](../assets/screenshots/editor_table.png)
 
+- What comes with the framework for every game, like its status, sounds and weapon types, is hidden. **Show the framework's**,
+  below each list, shows it, and each category remembers it. You can choose those things anywhere anyway, and
+  *Find anything* finds them.
 - **New**, **Duplicate** and **Delete** work on files. Deleting says first who uses the file, and moves it to the trash
   of the computer.
 - `(*)` marks what is not saved. **Save**, or Ctrl+S, saves everything. Ctrl+Z works.

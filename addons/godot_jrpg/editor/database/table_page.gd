@@ -14,6 +14,7 @@ var numbers: LineEdit
 var apply_button: Button
 var save_button: Button
 var table: Tree
+var framework_check: CheckBox
 var tab: Dictionary = {}
 var columns: Array[Dictionary] = []
 ## The column that gives the order, or -1 for the one of the list, and whether it goes the other way.
@@ -51,6 +52,7 @@ func _ready() -> void:
 	table.column_title_clicked.connect(_on_column_title_clicked)
 	table.multi_selected.connect(func(_item: TreeItem, _column: int, _is_selected: bool): show_chosen.call_deferred())
 	page.add_child(table)
+	framework_check = database.make_framework_check(page)
 	var bottom := HBoxContainer.new()
 	page.add_child(bottom)
 	numbers = LineEdit.new()
@@ -124,6 +126,7 @@ func fill() -> void:
 			item.set_text_alignment(i + 1, HORIZONTAL_ALIGNMENT_RIGHT)
 			item.set_editable(i + 1, true)
 	is_filling = false
+	database.update_framework_check(framework_check)
 	update_values()
 	table.set_column_expand(0, false)
 	table.set_column_custom_minimum_width(0, int(minf(longest + 70 * scale, 260 * scale)))

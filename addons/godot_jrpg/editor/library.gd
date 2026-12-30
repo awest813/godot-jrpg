@@ -8,6 +8,9 @@
 class_name JRPGLibrary extends RefCounted
 
 ## Folders that the tools don't look into, besides the hidden ones and those with a .gdignore.
+const DEMO := "res://addons/godot_jrpg/demo/"
+## Empty things from before the demo was a game.
+const OLD_THINGS := "res://addons/godot_jrpg/demo/stuff/"
 const IGNORED_FOLDERS_SETTING := "godot_jrpg/editor/ignored_folders"
 const DEFAULT_IGNORED_FOLDERS: PackedStringArray = ["res://addons/godot_jrpg/tests"]
 const TEXT_FILES: PackedStringArray = ["tscn", "tres", "gd", "dialogue", "godot", "cfg"]
@@ -301,6 +304,10 @@ static func name_parts_in(value: Variant, path: String, seen: Array[Resource]) -
 ## Whether a file came with the addon, the demo included, instead of being of this game.
 static func is_from_addon(path: String) -> bool:
 	return path.begins_with("res://addons/")
+
+## What the framework brings for every game, which is not the game nor its demo.
+static func is_from_framework(path: String) -> bool:
+	return is_from_addon(path) and (not path.begins_with(DEMO) or path.begins_with(OLD_THINGS))
 
 ## The files of this game go first, and then the ones that came with the addon.
 static func is_before(path: String, title: String, other_path: String, other_title: String) -> bool:

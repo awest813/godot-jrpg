@@ -49,6 +49,12 @@ func test_the_files_of_the_game_go_first() -> void:
 	check(not JRPGLibrary.is_before("res://addons/godot_jrpg/demo/a.tres", "A", "res://game/z.tres", "Z"), "and then the demo")
 	check(JRPGLibrary.is_before("res://game/b.tres", "Item 2", "res://game/a.tres", "Item 10"), "by their names")
 
+func test_what_the_framework_brings() -> void:
+	for path: String in ["resources/skills/heal.tres", "resources/status/dead.tres", "demo/stuff/equippable/weapons/weapon.tres"]:
+		check(JRPGLibrary.is_from_framework("res://addons/godot_jrpg/" + path), path)
+	for path: String in ["res://game/skills/heal.tres", "res://addons/godot_jrpg/demo/skills/fire.tres"]:
+		check(not JRPGLibrary.is_from_framework(path), path)
+
 func test_a_new_enemy_is_an_easy_fight() -> void:
 	var player: Player = JRPGLibrary.create_filled(&"Player", "Test")
 	player.player_class = JRPGLibrary.create_filled(&"PlayerClass", "Test")

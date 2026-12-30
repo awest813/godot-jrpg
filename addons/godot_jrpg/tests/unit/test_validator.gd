@@ -148,3 +148,21 @@ func test_finds_mistakes_in_people() -> void:
 	for text in ["nothing to say", "two markers", "called juggle", "\"Switch Name\" is empty"]:
 		check_eq(find(validator.problems, text).size(), 1, text)
 	npc.free()
+
+func test_finds_a_star_that_leads_nowhere() -> void:
+	var quest := Quest.new()
+	var step := QuestStep.new()
+	step.text = "Find them."
+	step.map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+	step.goal = "Nobody"
+	quest.steps = [step]
+	var validator := JRPGValidator.new()
+	validator.check_resource(quest)
+	check_eq(find(validator.problems, "nobody and nothing").size(), 1, "a wrong name")
+	step.goal = "Hunter"
+	validator = JRPGValidator.new()
+	validator.check_resource(quest)
+	check(validator.problems.is_empty(), "someone of the map")
+	step.map = "res://missing.tscn"
+	validator.check_resource(quest)
+	check_eq(find(validator.problems, "doesn't exist").size(), 1, "a missing map")

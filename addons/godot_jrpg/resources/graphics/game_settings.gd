@@ -14,11 +14,14 @@ const TEXT_SPEED_NAMES: Array[String] = ["Slow", "Normal", "Fast", "At once"]
 ## How many times faster the battles are.
 const BATTLE_SPEEDS: Array[float] = [1.0, 1.5, 2.2]
 const BATTLE_SPEED_NAMES: Array[String] = ["Normal", "Fast", "Very fast"]
+## In the order of [enum CornerMap.Mode].
+const CORNER_MAP_NAMES: Array[String] = ["Off", "North is up", "Turns with you"]
 ## What is kept in the file apart from the graphics and the volumes, by section.
 const OPTIONS: Dictionary[String, Array] = {
 	"camera": ["camera_speed", "camera_invert_x", "camera_invert_y", "camera_auto_center"],
 	"text": ["text_speed", "auto_text"],
 	"battle": ["battle_speed"],
+	"map": ["corner_map"],
 }
 
 static var graphics: int = DEFAULT_GRAPHICS
@@ -35,6 +38,8 @@ static var text_speed: int = 1
 static var auto_text: bool = false
 ## The place in [constant BATTLE_SPEEDS].
 static var battle_speed: int = 0
+## One of [enum CornerMap.Mode].
+static var corner_map: int = 1
 static var is_loaded: bool = false
 
 static func get_graphics_preset() -> GraphicsPreset:
@@ -56,6 +61,7 @@ static func load_file() -> void:
 			if typeof(value) == typeof(script.get(option)):
 				script.set(option, value)
 	camera_speed = clampf(camera_speed, 0.2, 3.0)
+	corner_map = clampi(corner_map, 0, CORNER_MAP_NAMES.size() - 1)
 	for bus in volumes:
 		set_volume(bus, file.get_value("audio", bus, 1.0))
 

@@ -153,6 +153,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
   goes to a place that was visited (the switch `<map file>/visited`, set by `Map3D`). `Map3D` refers to `MenuMap` only by its path, or the scripts load in a circle.
 - An `EncounterTable` with `is_visible` is for `RoamingEnemies` (`Map3D.roaming`), which puts `Encounter3D`s around the player; `RandomEncounters` skips it.
   `RandomEncounters.get_table_at()` says what a region has.
+- `CornerMap` (`nodes/ui/corner_map/`, in `map_3d.tscn`): `MapCamera` takes a picture of the map from above, once, of what has the render
+  layer 20 (`mark_scenery()`: no events and no characters). `find_goal()` is where a `QuestStep` leads. `Map3D` starts it with `call()`, or the scripts load in a circle.
 - `PieceBatches` draws equal `.glb` pieces with a `MultiMesh` for each 32 m, and hides what is behind the fog when it is dense. The bodies stay in the pieces.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 

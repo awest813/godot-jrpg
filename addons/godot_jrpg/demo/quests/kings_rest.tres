@@ -8,6 +8,7 @@
 script = ExtResource("s")
 text = "Cross the bridge and follow the old road north, to the ruins."
 map = "res://addons/godot_jrpg/demo/maps/road.tscn"
+goal = "ToRuins"
 
 [sub_resource type="Resource" id="c"]
 script = ExtResource("c")
@@ -18,6 +19,7 @@ script = ExtResource("s")
 text = "Find the king below the ruins, and put him back to rest."
 condition = SubResource("c")
 map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
+goal = "King"
 
 [resource]
 script = ExtResource("q")

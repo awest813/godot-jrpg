@@ -6,6 +6,7 @@ class_name MenuSettings extends Control
 @onready var camera_slider: HSlider = %CameraSpeed
 @onready var text_button: Button = %TextSpeed
 @onready var battle_button: Button = %BattleSpeed
+@onready var map_button: Button = %CornerMap
 ## Each switch and its property of [GameSettings].
 @onready var switches: Dictionary[CheckButton, String] = {
 	%InvertX: "camera_invert_x", %InvertY: "camera_invert_y", %AutoCenter: "camera_auto_center", %AutoText: "auto_text",
@@ -23,12 +24,14 @@ func _ready() -> void:
 	camera_slider.value_changed.connect(_on_camera_speed_changed)
 	text_button.pressed.connect(_on_text_speed_pressed)
 	battle_button.pressed.connect(_on_battle_speed_pressed)
+	map_button.pressed.connect(_on_corner_map_pressed)
 	for button in switches:
 		button.button_pressed = (GameSettings as Script).get(switches[button])
 		button.toggled.connect(_on_switch_toggled.bind(switches[button]))
 	show_graphics()
 	show_text_speed()
 	show_battle_speed()
+	show_corner_map()
 	graphics_button.grab_focus()
 
 func _exit_tree() -> void:
@@ -43,6 +46,13 @@ func show_text_speed() -> void:
 
 func show_battle_speed() -> void:
 	battle_button.text = tr(GameSettings.BATTLE_SPEED_NAMES[GameSettings.battle_speed])
+
+func show_corner_map() -> void:
+	map_button.text = tr(GameSettings.CORNER_MAP_NAMES[GameSettings.corner_map])
+
+func _on_corner_map_pressed() -> void:
+	GameSettings.corner_map = (GameSettings.corner_map + 1) % GameSettings.CORNER_MAP_NAMES.size()
+	show_corner_map()
 
 func _on_battle_speed_pressed() -> void:
 	GameSettings.battle_speed = (GameSettings.battle_speed + 1) % GameSettings.BATTLE_SPEEDS.size()

@@ -156,6 +156,18 @@ Your own pieces are too, if they are models (`.glb`) and not scenes.
 
 `demo/maps/kingdom.tscn` is the one of the demo. A script made its ground and its trees (`demo/world/source/make_kingdom.gd`).
 
+### The corner map
+
+While the player walks, a small round map in the corner shows what is around: the exits, the people (with a "!" if their *News*
+say so), and a star where the quests go on. It needs no work: the game takes its picture from above when the player arrives, and in the
+land of *World map* it uses that one. The player chooses in the settings whether the north is up, it turns with them, or it is off.
+
+- *Map* of a step of a quest is where the star leads: to the exit, or to the right place if the player is there and *Who or what is there* has the
+  name of a node of that map, like `Hunter` or a marker.
+- *Corner map* of a map has your own picture (with what it shows, in metres) and a switch to do without it, like in a labyrinth.
+- For a cave or a house with a roof, write in *Map Ceiling* a height below the roof, in metres.
+- The leaves of the demo's trees are too thin to be seen from above, so only what is below them is in the picture.
+
 ## Horses
 
 *Database > Characters > Horses* has what the party can ride: how fast it is, how it turns and how it sounds. A new one looks

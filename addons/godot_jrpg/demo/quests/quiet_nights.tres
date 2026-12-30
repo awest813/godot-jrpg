@@ -11,10 +11,13 @@ script = ExtResource("s")
 text = "Defeat skeletons on the old road."
 enemy = ExtResource("k")
 amount = 5
+map = "res://addons/godot_jrpg/demo/maps/road.tscn"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("s")
 text = "Tell the hunter in Brackenford."
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "Hunter"
 
 [resource]
 script = ExtResource("q")

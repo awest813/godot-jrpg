@@ -13,6 +13,8 @@ const EDITOR_TEXT := "{text}"
 @export var condition: Condition
 ## The map where the player has to go. The [WorldMap] shows a star on its place.
 @export_file_path("*.tscn") var map: String
+## Who or what to look for there: the name of a node of the map, like a person or a marker. The [CornerMap] shows it.
+@export var goal: String
 
 func ends_alone() -> bool:
 	return enemy != null or condition != null

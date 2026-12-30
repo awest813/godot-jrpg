@@ -68,7 +68,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	],
 	&"Recipe": [["What it is", ["display_name", "description", "icon"]], ["How it is made", ["parts", "results"]]],
 	&"Quest": [["What the player reads", ["display_name", "description", "giver", "is_main"]], ["What to do", ["steps"]]],
-	&"QuestStep": [["What the player reads", ["text", "map"]], ["When it ends", ["enemy", "amount", "condition"]]],
+	&"QuestStep": [["What the player reads", ["text", "map", "goal"]], ["When it ends", ["enemy", "amount", "condition"]]],
 	&"WorldMap": [["What it shows", ["display_name", "map", "picture"]], ["Going to a place from far", ["allows_travel", "travel_condition"]]],
 	&"WorldPlace": [["What it is", ["display_name", "description", "kind", "map"]], ["Travel", ["can_travel_here", "arrival"]],
 			["Secret", ["is_secret", "condition"]]],
@@ -88,7 +88,7 @@ const LABELS: Dictionary[String, String] = {
 	"loot": "Things it can leave", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
 	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
-	"mount": "Horse", "knocks_below": "Knocks over below", "encounter_rate": "Random battles",
+	"mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "encounter_rate": "Random battles",
 }
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]

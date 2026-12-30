@@ -269,6 +269,18 @@ func check_quest(quest: Resource) -> void:
 			add(Severity.ERROR, "A step of the quest has no text")
 		if step and step.get("condition"):
 			check_parts(step.get("condition"))
+		if step and step.get("map"):
+			check_goal(ResourceUID.ensure_path(step.get("map")), step.get("goal"))
+
+## Where the star of a step leads.
+func check_goal(file: String, goal: String) -> void:
+	if not ResourceLoader.exists(file):
+		add(Severity.ERROR, "A step leads to %s, which doesn't exist" % file)
+	elif goal:
+		var map := load_scene(file).instantiate()
+		if map.find_child(goal, true, false) == null:
+			add(Severity.WARNING, "A step leads to \"%s\", but %s has nobody and nothing with that name" % [goal, file.get_file()])
+		map.free()
 
 func check_recipe(recipe: Resource) -> void:
 	recipes[recipe.resource_path] = false

@@ -37,6 +37,16 @@ const MAP_MENU := "res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn"
 ## Where the player appears when nothing else was asked. The player looks where the marker looks (-Z).
 @export var default_spawn: Marker3D
 
+@export_group("Corner map")
+## The small map in a corner of the screen, if the player wants it. See [CornerMap].
+@export var shows_corner_map: bool = true
+## Your own picture for it. Without one, the game takes it from above when the player arrives.
+@export var map_picture: Texture2D
+## What your picture shows, in metres: X and Z.
+@export var map_picture_area: Rect2 = Rect2(-32, -32, 64, 64)
+## For a place with a roof: the picture shows only what is lower than this, in metres. 0 shows all.
+@export_range(0.0, 50.0, 0.1) var map_ceiling: float = 0.0
+
 @onready var player_camera: PhantomCamera3D = $PlayerCamera
 @onready var follow_camera: FollowCamera3D = $FollowCamera
 @onready var name_label: Label = %MapName
@@ -64,6 +74,10 @@ func _ready() -> void:
 	add_player()
 	if day_look:
 		add_child(DayLight3D.new(day_look, self))
+	# Without its type: it knows the people, and they need the GameManager.
+	var corner_map := get_node_or_null("UI/CornerMap")
+	if corner_map and player and shows_corner_map:
+		corner_map.call("start", self)
 	Audio.play_music(music)
 	show_name(display_name)
 	for zone: EncounterZone3D in get_tree().get_nodes_in_group("encounter_zone"):

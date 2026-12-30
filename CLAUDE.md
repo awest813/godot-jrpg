@@ -148,6 +148,9 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `CommandCamp` (`campfire_3d.tscn`): `CampScene3D` sits copies of the party on the markers `Seats`, and `Map3D.stand_ins` tells the dialogues who they are. `CharacterVisual3D.rest` is the pose after a gesture.
 - `GatherPoint3D` draws from its `finds`, and grows again after `regrow_distance` metres. The variable with its `<map file>/<node path>` remembers when.
 - `GameManager.quests` is the `QuestLog`: `Quest` files are data and never change, and the state is in the log. `CommandQuest` starts and advances them, `ConditionQuest` asks. A `QuestStep` with an `enemy` or a `condition` ends alone; a new condition that counts something overrides `get_progress()`.
+- A `QuestStep` with a `delivery` never ends alone: `QuestLog.hand_in()` takes the things, for a `QuestBoard` or `CommandQuest`.
+  `QuestBoard` (`resources/quests/`) is a list of `BoardRequest`s, and has all the rules of the board: `MenuBoard` and `NoticeBoard3D` only show it.
+  A quest that comes back starts with `quests.start(quest, true)`. `CommandOpenMixing.pack()` keeps a `Dish` that somebody wants.
 - `GameManager.monsters` is the `MonsterLog` (`resources/monsters/`): what the player knows about each enemy, by the path of its file, because battles use copies. `SceneFlow` counts the battles and `BattleUI` what was seen in them. `MonsterBook` is only the list and the order, and `MenuMonsters` shows both.
 - Thieves: `EffectSteal` takes from `Enemy.pockets` (a runtime copy of `stealable`) with `engine.steal()`. A `Lock` on a `MapEvent3D` and
   `NPC3D.pockets` ask `Party.find_thief()` (`TraitThievery`). What an event does at once when it is used, like the lid of a chest, goes in

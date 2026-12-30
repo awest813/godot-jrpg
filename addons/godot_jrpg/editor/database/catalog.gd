@@ -75,6 +75,8 @@ const GROUPS: Array[Dictionary] = [
 				about = "What the player opens to see where they are and to travel."},
 		{title = "Quests", one = "quest", type = &"Quest", folder = "quests", icon = "quest",
 				about = "What people ask for, in steps, and the reward."},
+		{title = "Notice boards", one = "notice board", type = &"QuestBoard", folder = "quests", icon = "quest_board",
+				about = "Requests that hang in a town. Each paper is a quest."},
 		{title = "Speakers", one = "list of speakers", type = &"SpeakerCast", folder = "dialogues", icon = "speaker_cast",
 				about = "The faces, colours and voices of who talks."},
 		{title = "Party talks", one = "list of talks", type = &"PartyTalkList", folder = "dialogues", icon = "party_talk",
@@ -185,6 +187,8 @@ static func get_note(resource: Resource) -> String:
 			return count(resource.get("places"), "place")
 		&"Quest":
 			return "main story" if resource.get("is_main") else count(resource.get("steps"), "step")
+		&"QuestBoard":
+			return count(resource.get("requests"), "request")
 		&"SpeakerCast":
 			return count(resource.get("speakers"), "speaker")
 		&"PartyTalkList":

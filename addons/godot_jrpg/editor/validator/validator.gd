@@ -26,6 +26,8 @@ var visuals: Dictionary[String, bool] = {}
 var map_names: Dictionary[String, bool] = {}
 ## What the events do to each quest: the values of [enum CommandQuest.Action].
 var quests: Dictionary[String, Dictionary] = {}
+## The quests that hang on a [QuestBoard].
+var on_boards: Array[String] = []
 ## Whether the party starts with each recipe or an event teaches it.
 var recipes: Dictionary[String, bool] = {}
 ## The same for what the party does together. A bond can also teach it.
@@ -41,7 +43,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
+	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -114,6 +116,8 @@ func check_resource(resource: Resource) -> void:
 		check_board(resource)
 	elif JRPGLibrary.is_a(resource, &"Quest"):
 		check_quest(resource)
+	elif JRPGLibrary.is_a(resource, &"QuestBoard"):
+		check_quest_board(resource)
 	elif JRPGLibrary.is_a(resource, &"Recipe"):
 		check_recipe(resource)
 	elif JRPGLibrary.is_a(resource, &"EncounterTable"):
@@ -443,10 +447,28 @@ func check_quest(quest: Resource) -> void:
 	for step: Resource in quest.get("steps"):
 		if step == null or step.get("text") == "":
 			add(Severity.ERROR, "A step of the quest has no text")
+		if step and step.get("delivery") and (step.get("enemy") or step.get("condition")):
+			add(Severity.ERROR, "The step \"%s\" asks to bring something and for something else: make two steps" % step.get("text"))
 		if step and step.get("condition"):
 			check_parts(step.get("condition"))
 		if step and step.get("map"):
 			check_goal(ResourceUID.ensure_path(step.get("map")), step.get("goal"))
+
+func check_quest_board(board: Resource) -> void:
+	if (board.get("requests") as Array).is_empty():
+		add(Severity.WARNING, "Nothing hangs on the board")
+	var found: Array[Resource] = []
+	for request: Resource in board.get("requests"):
+		var quest: Resource = request.get("quest") if request else null
+		if quest == null:
+			add(Severity.ERROR, "A paper of the board has no quest")
+			continue
+		if found.has(quest):
+			add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(quest))
+		found.append(quest)
+		on_boards.append(quest.resource_path)
+		if request.get("condition"):
+			check_parts(request.get("condition"))
 
 ## Where the star of a step leads.
 func check_goal(file: String, goal: String) -> void:
@@ -502,11 +524,16 @@ func check_quest_flow() -> void:
 		path = file
 		place = ""
 		var actions := quests[file]
-		if not actions.has(0):
+		var is_on_board := on_boards.has(file)
+		if not actions.has(0) and not is_on_board:
 			add(Severity.WARNING, "No event starts this quest")
-		if actions.has(1) or actions.has(2):
+		if actions.has(1) or actions.has(2) or actions.has(4):
 			continue
-		for step: Resource in load(file).get("steps"):
+		var steps: Array = load(file).get("steps")
+		for step: Resource in steps:
+			# Something is handed over at the board, and the last step can end there.
+			if is_on_board and step and (step.get("delivery") or step == steps.back()):
+				continue
 			if step and step.get("enemy") == null and step.get("condition") == null:
 				add(Severity.ERROR, "Nothing ends the step \"%s\": it has no condition, and no event goes to the next one" % step.get("text"))
 
@@ -635,6 +662,9 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 			check_way(node.get("target_map"), node.get("spawn_point"), reached)
 		elif JRPGLibrary.get_class_of(node) == &"MapEvent3D" and (commands == null or (commands.get("commands") as Array).is_empty()):
 			add(Severity.WARNING, "The event does nothing")
+		elif JRPGLibrary.is_a(node, &"NoticeBoard3D"):
+			if node.get("board") == null and (commands == null or (commands.get("commands") as Array).is_empty()):
+				add(Severity.ERROR, "The notice board has no \"Board\"")
 		elif JRPGLibrary.is_a(node, &"NPC3D"):
 			check_person(node, commands)
 		elif JRPGLibrary.is_a(node, &"GatherPoint3D"):

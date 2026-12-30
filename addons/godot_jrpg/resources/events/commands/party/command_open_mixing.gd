@@ -24,8 +24,20 @@ func execute(context: CommandContext) -> void:
 	instance.work = work
 	instance.improve_rate = improve_rate
 	await EventRunner.show_menu(instance)
+	if instance.meal and GameManager.quests.is_wanted(instance.meal) and await pack(instance.meal, context):
+		return
 	if instance.meal:
 		await eat(instance.meal, instance.meal_timing, context)
+
+## Somebody asked for it in a [Quest]. Returns whether the player keeps it for them.
+static func pack(dish: Dish, context: CommandContext) -> bool:
+	var question := String(TranslationServer.translate("Somebody asked for this: %s. What now?")) % TranslationServer.translate(dish.display_name)
+	if await MenuAsk.ask(question, ["Pack it", "Eat it"]) != 0:
+		return false
+	GameManager.party.inventory.add_item(dish)
+	GameManager.quests.check()
+	await CommandShowMessage.create(String(TranslationServer.translate("Packed, and still warm: %s.")) % TranslationServer.translate(dish.display_name)).execute(context)
+	return true
 
 ## Everybody eats, and says what they think of it. The first meal of a day brings them closer.
 static func eat(dish: Dish, timing: CookTiming.Result, context: CommandContext) -> void:

@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://bnoticeboard"]
+
+[ext_resource type="Script" uid="uid://djxookfgq265m" path="res://addons/godot_jrpg/nodes/events/notice_board_3d.gd" id="event"]
+[ext_resource type="Script" uid="uid://wv83yk37upg" path="res://addons/godot_jrpg/nodes/field/blob_shadow_3d.gd" id="shadow"]
+[ext_resource type="Shader" uid="uid://p38ir83ul1tc" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2.gdshader" id="ps2"]
+[ext_resource type="Material" uid="uid://b46a2g7i64uh" path="res://addons/godot_jrpg/demo/world/materials/wood.tres" id="wood"]
+[ext_resource type="Material" uid="uid://bcw1hkkuqdxi" path="res://addons/godot_jrpg/demo/world/materials/roof.tres" id="roof"]
+[ext_resource type="Texture2D" uid="uid://cjl1rgjs3wkhi" path="res://addons/godot_jrpg/resources/quests/paper.png" id="paper"]
+
+[sub_resource type="BoxShape3D" id="Place"]
+size = Vector3(2.0, 1.8, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(2.1, 2.2, 0.35)
+
+[sub_resource type="ShaderMaterial" id="Paper"]
+shader = ExtResource("ps2")
+shader_parameter/albedo_texture = ExtResource("paper")
+shader_parameter/glow_color = Color(0.36, 0.3, 0.2, 1)
+shader_parameter/glow_by_texture = 1.0
+
+[sub_resource type="BoxMesh" id="Post"]
+material = ExtResource("wood")
+size = Vector3(0.14, 2.1, 0.14)
+
+[sub_resource type="BoxMesh" id="Plank"]
+material = ExtResource("wood")
+size = Vector3(1.76, 0.36, 0.06)
+
+[sub_resource type="BoxMesh" id="Beam"]
+material = ExtResource("wood")
+size = Vector3(2.1, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Roof"]
+material = ExtResource("roof")
+size = Vector3(2.3, 0.06, 0.46)
+
+[sub_resource type="QuadMesh" id="Sheet"]
+material = SubResource("Paper")
+size = Vector2(0.36, 0.48)
+
+[node name="NoticeBoard" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+prompt = "Read"
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0.75)
+shape = SubResource("Place")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("Shape")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.95, 1.05, 0)
+mesh = SubResource("Post")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.95, 1.05, 0)
+mesh = SubResource("Post")
+
+[node name="Plank1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.83, 0)
+mesh = SubResource("Plank")
+
+[node name="Plank2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.21, 0)
+mesh = SubResource("Plank")
+
+[node name="Plank3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.5899999999999999, 0)
+mesh = SubResource("Plank")
+
+[node name="BeamLow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("Beam")
+
+[node name="BeamHigh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.82, 0)
+mesh = SubResource("Beam")
+
+[node name="RoofFront" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.13, 0.17)
+rotation_degrees = Vector3(30, 0, 0)
+mesh = SubResource("Roof")
+
+[node name="RoofBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.13, -0.17)
+rotation_degrees = Vector3(-30, 0, 0)
+mesh = SubResource("Roof")
+
+[node name="Papers" type="Node3D" parent="."]
+
+[node name="Paper1" type="MeshInstance3D" parent="Papers"]
+position = Vector3(-0.12, 1.4, 0.038)
+rotation_degrees = Vector3(0, 0, -4)
+mesh = SubResource("Sheet")
+
+[node name="Paper2" type="MeshInstance3D" parent="Papers"]
+position = Vector3(-0.6, 1.32, 0.041)
+rotation_degrees = Vector3(0, 0, -3)
+mesh = SubResource("Sheet")
+
+[node name="Paper3" type="MeshInstance3D" parent="Papers"]
+position = Vector3(0.42, 1.27, 0.044)
+rotation_degrees = Vector3(0, 0, -6)
+mesh = SubResource("Sheet")
+
+[node name="Paper4" type="MeshInstance3D" parent="Papers"]
+position = Vector3(-0.38, 0.86, 0.047)
+rotation_degrees = Vector3(0, 0, 4)
+mesh = SubResource("Sheet")
+
+[node name="Paper5" type="MeshInstance3D" parent="Papers"]
+position = Vector3(0.16, 0.83, 0.05)
+rotation_degrees = Vector3(0, 0, -1)
+mesh = SubResource("Sheet")
+
+[node name="Paper6" type="MeshInstance3D" parent="Papers"]
+position = Vector3(0.66, 0.88, 0.053)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Sheet")
+
+[node name="Paper7" type="MeshInstance3D" parent="Papers"]
+position = Vector3(0.72, 1.5, 0.056)
+rotation_degrees = Vector3(0, 0, -5)
+mesh = SubResource("Sheet")
+
+[node name="Paper8" type="MeshInstance3D" parent="Papers"]
+position = Vector3(-0.68, 0.94, 0.059)
+rotation_degrees = Vector3(0, 0, -6)
+mesh = SubResource("Sheet")
+
+[node name="BlobShadow" type="Node3D" parent="."]
+script = ExtResource("shadow")
+strength = 0.5

@@ -86,6 +86,7 @@ The project is structured in:
 - Gathering on the maps, and recipes where better ingredients give better results
 - Original music and sounds: themes for places and battles that fade and resume, footsteps, weapons, spells and voices
 - Quests with steps, hunts, rewards, a log, and news on the screen
+- Notice boards with requests: hunts, things to bring and dishes to cook
 - Events made of commands, switches, and dialogues with choices
 - Cutscenes on a timeline, with a preview in the editor: shots taken from the 3D view, and walks drawn on the map
 - Fixed cameras, camera movements in the scenes, and dialogues with faces, moods, animations and a log

@@ -194,3 +194,45 @@ func test_a_date() -> void:
 	check_eq(GameManager.bonds.find(lyra).outings.values(), [Outing.Success.WONDERFUL as int], "a wonderful evening")
 	check_eq(GameManager.party.inventory.get_amount(get_item("star_shell")), 1, "and something to remember it by")
 	check_eq(Audio.get_music_state().music, music.music, "with the music of the town")
+
+## Somebody in the town asked for it, so it isn't eaten.
+func test_a_dish_for_the_notice_board() -> void:
+	await open("town")
+	var party := GameManager.party
+	var dish := get_item("grilled_fish")
+	var event := map.get_node("Events/NoticeBoard") as NoticeBoard3D
+	check(event.has_news() and CornerMap.has_news(event), "there are new requests")
+	party.learn_recipe(load(DEMO + "recipes/grilled_fish.tres"))
+	party.inventory.add_item(get_item("minnow"))
+	run_event("NoticeBoard")
+	var menu := await get_menu(MenuBoard) as MenuBoard
+	var request: BoardRequest = event.board.requests.filter(func(paper: BoardRequest): return paper.quest.steps[0].delivery == dish)[0]
+	(menu.list.get_child(menu.requests.find(request)) as Button).pressed.emit()
+	check(GameManager.quests.is_active(request.quest), "it was taken")
+	menu.queue_free()
+	await wait_until(func(): return is_done)
+	check(GameManager.quests.news.is_empty(), "it isn't told twice")
+
+	var command := CommandOpenMixing.new()
+	command.work = Recipe.Work.COOKING
+	run_command(command)
+	var pot := await get_menu(MenuMixing) as MenuMixing
+	(pot.list.get_child(0) as Button).pressed.emit()
+	pot.mix_button.pressed.emit()
+	(await get_menu(MenuCook) as MenuCook).finish()
+	(await get_menu(MenuAsk) as MenuAsk).close(0)
+	await read(func(): return is_done)
+	check_eq([party.meal, party.inventory.get_amount(dish)], [null, 1], "packed, not eaten")
+
+	run_event("NoticeBoard")
+	menu = await get_menu(MenuBoard) as MenuBoard
+	check_eq(menu.requests[0], request, "what is ready goes first")
+	var money := party.money
+	(menu.list.get_child(0) as Button).pressed.emit()
+	(await get_menu(MenuAsk) as MenuAsk).close(0)
+	check(await wait_until(func(): return GameManager.quests.is_done(request.quest)), "handed over")
+	check_eq([party.inventory.get_amount(dish), party.money - money], [0, request.quest.money], "for the reward")
+	check(menu.message.text.contains(str(request.quest.money)), "which is told")
+	check(await wait_until(func(): return get_viewport().gui_get_focus_owner() != null), "something has the focus")
+	menu.queue_free()
+	check(await wait_until(func(): return is_done), "back in the town")

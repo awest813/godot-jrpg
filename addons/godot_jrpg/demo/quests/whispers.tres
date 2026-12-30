@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bqstwhisper"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Script" uid="uid://b4oeo7auqonvn" path="res://addons/godot_jrpg/resources/stuff/stuff.gd" id="st"]
+[ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="hollow_mage"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Defeat Hollow Mages. They walk in the northern ruins, and sometimes on the road."
+enemy = ExtResource("hollow_mage")
+amount = 3
+map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+text = "Go back to the notice board in Brackenford."
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "NoticeBoard"
+
+[resource]
+script = ExtResource("q")
+display_name = "Whispers Below"
+description = "Something in the ruins says my name. Make it stop, please. I didn't even tell it my name."
+giver = "Tam"
+money = 110
+items = Dictionary[ExtResource("st"), int]({
+ExtResource("strong_tonic"): 1
+})
+steps = Array[ExtResource("s")]([SubResource("s1"), SubResource("s2")])

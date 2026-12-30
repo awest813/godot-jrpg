@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bqstforgeab"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Script" uid="uid://b4oeo7auqonvn" path="res://addons/godot_jrpg/resources/stuff/stuff.gd" id="st"]
+[ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
+[ext_resource type="Resource" uid="uid://bitwhetston" path="res://addons/godot_jrpg/demo/items/whetstone.tres" id="whetstone"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Mix two Fire Flasks and bring them to the notice board."
+delivery = ExtResource("fire_flask")
+amount = 2
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "NoticeBoard"
+
+[resource]
+script = ExtResource("q")
+display_name = "Fire for the Forge"
+description = "Wet wood, cold forge. One good flask of fire and it will burn until winter."
+giver = "Hilda"
+money = 60
+items = Dictionary[ExtResource("st"), int]({
+ExtResource("whetstone"): 1
+})
+steps = Array[ExtResource("s")]([SubResource("s1")])

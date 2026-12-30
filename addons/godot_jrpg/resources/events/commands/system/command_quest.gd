@@ -12,6 +12,9 @@ enum Action {
 	## Ends it with its rewards, whatever is left.
 	COMPLETE,
 	FAIL,
+	## Takes what the step asks to bring, and ends the step. Nothing happens if something is missing: ask before with
+	## [ConditionQuest].
+	HAND_IN,
 }
 
 @export var quest: Quest
@@ -29,3 +32,4 @@ func execute(_context: CommandContext) -> void:
 		Action.NEXT_STEP: GameManager.quests.advance(quest)
 		Action.COMPLETE: GameManager.quests.complete(quest)
 		Action.FAIL: GameManager.quests.fail(quest)
+		Action.HAND_IN: GameManager.quests.hand_in(quest)

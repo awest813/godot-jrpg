@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bqstleaves"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Resource" uid="uid://bf3taoap3wpr" path="res://addons/godot_jrpg/demo/items/moonleaf.tres" id="moonleaf"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Bring Moonleaf to the notice board."
+delivery = ExtResource("moonleaf")
+amount = 3
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "NoticeBoard"
+
+[resource]
+script = ExtResource("q")
+display_name = "Leaves for the Sick"
+description = "There is always somebody with a fever. Moonleaf helps, if somebody goes and looks for it."
+giver = "Maro"
+money = 65
+steps = Array[ExtResource("s")]([SubResource("s1")])

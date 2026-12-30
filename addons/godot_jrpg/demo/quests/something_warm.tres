@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bqstwarmaby"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Script" uid="uid://b4oeo7auqonvn" path="res://addons/godot_jrpg/resources/stuff/stuff.gd" id="st"]
+[ext_resource type="Resource" uid="uid://bdishgrille" path="res://addons/godot_jrpg/demo/items/grilled_fish.tres" id="grilled_fish"]
+[ext_resource type="Resource" uid="uid://bjq4t6de44oe" path="res://addons/godot_jrpg/demo/items/red_herb.tres" id="red_herb"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Cook a Grilled Fish at a campfire, and pack it for the notice board."
+delivery = ExtResource("grilled_fish")
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "NoticeBoard"
+
+[resource]
+script = ExtResource("q")
+display_name = "Something Warm"
+description = "I keep an eye on the street all night, and all I get is cold bread. A fish from the fire would be a feast."
+giver = "Neighbour"
+money = 45
+items = Dictionary[ExtResource("st"), int]({
+ExtResource("red_herb"): 2
+})
+steps = Array[ExtResource("s")]([SubResource("s1")])

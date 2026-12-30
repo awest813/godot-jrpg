@@ -74,6 +74,8 @@
 [ext_resource type="Resource" uid="uid://brecembersw" path="res://addons/godot_jrpg/demo/recipes/ember_sword.tres" id="rec_ember_sword"]
 [ext_resource type="Resource" uid="uid://breciaxeabc" path="res://addons/godot_jrpg/demo/recipes/iron_axe.tres" id="rec_iron_axe"]
 [ext_resource type="PackedScene" uid="uid://banvileventa" path="res://addons/godot_jrpg/nodes/events/anvil_3d.tscn" id="anvil_3d"]
+[ext_resource type="PackedScene" uid="uid://bnoticeboard" path="res://addons/godot_jrpg/nodes/events/notice_board_3d.tscn" id="notice_board"]
+[ext_resource type="Resource" uid="uid://bqstboardab" path="res://addons/godot_jrpg/demo/quests/town_board.tres" id="town_board"]
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -824,6 +826,11 @@ finds = Array[ExtResource("loot")]([SubResource("water_well_water")])
 [node name="Anvil" parent="Events" instance=ExtResource("anvil_3d")]
 position = Vector3(12.2, 0, -7.2)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="NoticeBoard" parent="Events" instance=ExtResource("notice_board")]
+position = Vector3(-5, 0, 5.2)
+rotation_degrees = Vector3(0, 30, 0)
+board = ExtResource("town_board")
 
 [node name="Hilda" parent="Events" instance=ExtResource("e10")]
 position = Vector3(10.4, 0, -8.6)

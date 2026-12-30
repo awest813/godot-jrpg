@@ -91,7 +91,7 @@ func can_make(chosen: Array[Stuff], inventory: Inventory) -> bool:
 	return result != null and inventory.get_amount(result.stuff) - chosen.count(result.stuff) + result.amount <= Shop.MAX_AMOUNT
 
 ## Returns what was made, or null, changing nothing, if it can't be. [param plus] is how well a smith did it. A [Dish]
-## isn't added to the inventory, because [method Party.eat] is for that.
+## isn't added to the inventory, because [method Party.eat] is for that. See [method CommandOpenMixing.pack].
 func make(chosen: Array[Stuff], inventory: Inventory, plus: int = 0) -> RecipeResult:
 	if not can_make(chosen, inventory):
 		return null

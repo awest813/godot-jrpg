@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestBoard" format=3 uid="uid://bqstboardab"]
+
+[ext_resource type="Script" uid="uid://btx4p3xhfbno4" path="res://addons/godot_jrpg/resources/quests/quest_board.gd" id="b"]
+[ext_resource type="Script" uid="uid://duhts0kpg2mbq" path="res://addons/godot_jrpg/resources/quests/board_request.gd" id="r"]
+[ext_resource type="Script" uid="uid://bw4slpilay4c8" path="res://addons/godot_jrpg/resources/events/conditions/condition_quest.gd" id="c"]
+[ext_resource type="Resource" uid="uid://bw607uektdbj" path="res://addons/godot_jrpg/demo/quests/kings_rest.tres" id="kings_rest"]
+[ext_resource type="Resource" uid="uid://bqstfingers" path="res://addons/godot_jrpg/demo/quests/bone_fingers.tres" id="bone_fingers"]
+[ext_resource type="Resource" uid="uid://bqstsupper" path="res://addons/godot_jrpg/demo/quests/silver_supper.tres" id="silver_supper"]
+[ext_resource type="Resource" uid="uid://bqstwarmaby" path="res://addons/godot_jrpg/demo/quests/something_warm.tres" id="something_warm"]
+[ext_resource type="Resource" uid="uid://bqstleaves" path="res://addons/godot_jrpg/demo/quests/leaves_for_the_sick.tres" id="leaves_for_the_sick"]
+[ext_resource type="Resource" uid="uid://bqstforgeab" path="res://addons/godot_jrpg/demo/quests/fire_for_the_forge.tres" id="fire_for_the_forge"]
+[ext_resource type="Resource" uid="uid://bqstwhisper" path="res://addons/godot_jrpg/demo/quests/whispers.tres" id="whispers"]
+
+[sub_resource type="Resource" id="story"]
+script = ExtResource("c")
+quest = ExtResource("kings_rest")
+
+[sub_resource type="Resource" id="r_bone_fingers"]
+script = ExtResource("r")
+quest = ExtResource("bone_fingers")
+
+[sub_resource type="Resource" id="r_silver_supper"]
+script = ExtResource("r")
+quest = ExtResource("silver_supper")
+
+[sub_resource type="Resource" id="r_something_warm"]
+script = ExtResource("r")
+quest = ExtResource("something_warm")
+days_until_back = 1
+
+[sub_resource type="Resource" id="r_leaves_for_the_sick"]
+script = ExtResource("r")
+quest = ExtResource("leaves_for_the_sick")
+days_until_back = 2
+
+[sub_resource type="Resource" id="r_fire_for_the_forge"]
+script = ExtResource("r")
+quest = ExtResource("fire_for_the_forge")
+
+[sub_resource type="Resource" id="r_whispers"]
+script = ExtResource("r")
+quest = ExtResource("whispers")
+condition = SubResource("story")
+
+[resource]
+script = ExtResource("b")
+display_name = "Brackenford's board"
+requests = Array[ExtResource("r")]([SubResource("r_bone_fingers"), SubResource("r_silver_supper"), SubResource("r_something_warm"), SubResource("r_leaves_for_the_sick"), SubResource("r_fire_for_the_forge"), SubResource("r_whispers")])

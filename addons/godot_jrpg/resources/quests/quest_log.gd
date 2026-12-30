@@ -14,6 +14,8 @@ class Entry:
 	var step: int = 0
 	## The enemies of the step that were defeated.
 	var defeated: int = 0
+	## When it was done.
+	var day: int = 0
 
 var entries: Dictionary[Quest, Entry] = {}
 ## What the player wasn't told yet: the [code]quest[/code], and the [code]kind[/code] from [enum News].
@@ -52,10 +54,12 @@ func get_quests(active: bool) -> Array[Quest]:
 	return found
 
 # --- Changes ---
-## Returns false if it was already known.
-func start(quest: Quest) -> bool:
-	if entries.has(quest):
+## Returns false if it was already known. With [param again], one that was done can start from the beginning.
+func start(quest: Quest, again: bool = false) -> bool:
+	if entries.has(quest) and not (again and is_done(quest)):
 		return false
+	# The last one that was taken goes at the end of the list.
+	entries.erase(quest)
 	entries[quest] = Entry.new()
 	add_news(quest, News.STARTED)
 	check()
@@ -79,8 +83,30 @@ func complete(quest: Quest) -> void:
 	if not is_active(quest):
 		return
 	entries[quest].state = State.DONE
+	entries[quest].day = GameManager.clock.day
 	quest.give_rewards(GameManager.party)
 	add_news(quest, News.DONE)
+
+## Whether the player can hand over what the step asks for, or came back when that was all that was left.
+func can_hand_in(quest: Variant) -> bool:
+	var step := get_step(find(quest)) if is_active(quest) else null
+	return step != null and step.is_ready()
+
+## Takes what the step asks for, and ends it. Returns false if something is missing.
+func hand_in(quest: Quest) -> bool:
+	if not can_hand_in(quest):
+		return false
+	var step := get_step(quest)
+	if step.delivery:
+		GameManager.party.inventory.remove_item(step.delivery, step.amount)
+	advance(quest)
+	return true
+
+## Whether somebody asked for it, and there isn't enough yet.
+func is_wanted(stuff: Stuff) -> bool:
+	return get_quests(true).any(func(quest: Quest):
+		var step := get_step(quest)
+		return step != null and step.delivery == stuff and not step.is_ready())
 
 func fail(quest: Quest) -> void:
 	if is_active(quest):
@@ -114,6 +140,10 @@ func add_news(quest: Quest, kind: News) -> void:
 	# Only where the quest is now matters, not how it got there.
 	news = news.filter(func(old: Dictionary): return old.quest != quest or old.kind == News.STARTED)
 	news.append({quest = quest, kind = kind})
+
+## The player read it somewhere else.
+func forget_news(quest: Quest) -> void:
+	news = news.filter(func(old: Dictionary): return old.quest != quest)
 
 func get_step_text(quest: Quest) -> String:
 	var step := get_step(quest)

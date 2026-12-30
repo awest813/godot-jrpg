@@ -387,6 +387,8 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		resource.set("traits", create(&"TraitList"))
 	elif type == &"Quest":
 		resource.set("steps", Array([create(&"QuestStep")], TYPE_OBJECT, &"Resource", get_script_of(&"QuestStep")))
+	elif type == &"QuestBoard":
+		resource.set("requests", Array([create(&"BoardRequest")], TYPE_OBJECT, &"Resource", get_script_of(&"BoardRequest")))
 	elif type == &"EncounterTable":
 		resource.set("entries", Array([create(&"EncounterEntry")], TYPE_OBJECT, &"Resource", get_script_of(&"EncounterEntry")))
 	elif type == &"SkillBoard":

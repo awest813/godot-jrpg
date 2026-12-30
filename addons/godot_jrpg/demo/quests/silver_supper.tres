@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bqstsupper"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Script" uid="uid://b4oeo7auqonvn" path="res://addons/godot_jrpg/resources/stuff/stuff.gd" id="st"]
+[ext_resource type="Resource" uid="uid://bfishtroutb" path="res://addons/godot_jrpg/demo/items/silver_trout.tres" id="silver_trout"]
+[ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="tonic"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Bring a Silver Trout to the notice board. They bite in clear water, while the sun is up."
+delivery = ExtResource("silver_trout")
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "NoticeBoard"
+
+[resource]
+script = ExtResource("q")
+display_name = "A Silver Supper"
+description = "A guest who pays well asks for silver trout, and I have only told them that it is on its way."
+giver = "Innkeeper"
+money = 55
+items = Dictionary[ExtResource("st"), int]({
+ExtResource("tonic"): 1
+})
+steps = Array[ExtResource("s")]([SubResource("s1")])

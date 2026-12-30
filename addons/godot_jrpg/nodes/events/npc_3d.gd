@@ -331,6 +331,9 @@ func update_texts(far: float, delta: float) -> void:
 	remark.visible = is_free and not is_pointed and remark_wait > REMARK_PAUSE
 	mark.visible = is_free and not is_pointed and not remark.visible and (news != null and news.is_met() or bond != null and GameManager.bonds.is_ready(bond))
 
+func has_news() -> bool:
+	return news != null and news.is_met()
+
 # --- Pockets ---
 ## What nobody took yet.
 func get_pockets() -> Array[Loot]:

@@ -31,7 +31,8 @@ var turn: float = 0.0
 var time: float = 0.0
 var ground := ColorRect.new()
 var exits: Array[MapExit3D] = []
-var people: Array[NPC3D] = []
+## Who can be talked to, and the boards with requests.
+var people: Array[MapEvent3D] = []
 ## Of the [WorldMap], when the map is the one that it shows.
 var places: Array[WorldPlace] = []
 ## Where the next steps of the quests are, in metres.
@@ -129,7 +130,7 @@ func look_around() -> void:
 			continue
 		if event is MapExit3D:
 			exits.append(event)
-		elif event is NPC3D:
+		elif event is NPC3D or event is NoticeBoard3D:
 			people.append(event)
 	places.clear()
 	if is_land():
@@ -170,8 +171,8 @@ func get_exit_kind(way: MapExit3D) -> WorldPlace.Kind:
 	var place: WorldPlace = GameManager.world_map.find_place(ResourceUID.ensure_path(way.target_map)) if GameManager.world_map else null
 	return place.kind if place and place.is_known() else WorldPlace.Kind.GATE
 
-static func has_news(person: NPC3D) -> bool:
-	return person.news != null and person.news.is_met()
+static func has_news(person: MapEvent3D) -> bool:
+	return person.has_news()
 
 # --- Drawing ---
 func _draw() -> void:

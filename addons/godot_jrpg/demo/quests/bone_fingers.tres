@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Quest" format=3 uid="uid://bqstfingers"]
+
+[ext_resource type="Script" uid="uid://b81mnvyse04vn" path="res://addons/godot_jrpg/resources/quests/quest.gd" id="q"]
+[ext_resource type="Script" uid="uid://ufpu83cfykkm" path="res://addons/godot_jrpg/resources/quests/quest_step.gd" id="s"]
+[ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="bone_thief"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+text = "Defeat Bone Thieves on the old road."
+enemy = ExtResource("bone_thief")
+amount = 3
+map = "res://addons/godot_jrpg/demo/maps/road.tscn"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+text = "Go back to the notice board in Brackenford."
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+goal = "NoticeBoard"
+
+[resource]
+script = ExtResource("q")
+display_name = "Fingers of Bone"
+description = "Three spoons, a ladle and my good scales. They come at night, and they have no pockets, so where do they put it all?"
+giver = "Merchant"
+money = 70
+steps = Array[ExtResource("s")]([SubResource("s1"), SubResource("s2")])

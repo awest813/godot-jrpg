@@ -273,7 +273,21 @@ Select a person, and the panel **Event** has three tabs.
   *Condition* ends when it is true. A step without them ends with *Change a quest > Next step*, like when the player
   has to go back to someone.
 - *Change a quest* starts it, and *If* with *Quest* makes people talk about it. The hunter of the demo's town does both.
-- *Take items or money* is for the quests that ask for something.
+- *Something to bring*, in a step, asks for a thing and how many. Having it doesn't end the step: the player hands it over at a
+  notice board, or to someone with *Change a quest > Hand in*. *If* > *Quest* > *Is ready* is true when they have everything.
+- *Take items or money* is for the events that ask for something without a quest.
+
+## Notice boards
+
+- Database > **Notice boards** is a list of requests, like the ones that hang in the towns of Dragon Quest XI. Each paper is a
+  quest: a hunt, something to bring, or a dish to cook. *If* decides when it appears, and *Again after these days* makes it
+  come back, for the ones that people always need.
+- *Add event > Notice board* puts one on the map: choose its *Board*. It shows a paper for each request, and a "!" when one is new
+  or ready. *Open a notice board* does the same from any event, like for somebody behind a desk.
+- The board starts the quests, takes what they ask to bring and gives the reward. A hunt can end with a step without anything to do,
+  like "Go back to the board": it ends when the player comes back.
+- When the party cooks a dish that somebody asked for, the player can pack it instead of eating it.
+- To put a star on the corner map, give the step the *Map* of the town and the name of the board in *Who or what is there*.
 
 ## Gathering and recipes
 

@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 18
+const CURRENT_VERSION := 19
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works", "team_skills"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -17,7 +17,7 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 @export var party_data: Dictionary
 @export var switch_data: Dictionary[String, bool]
 @export var variable_data: Dictionary[String, int]
-## The state, the step and the count of each quest, by identifier.
+## The state, the step, the count and the last day of each quest, by identifier.
 @export var quest_data: Dictionary
 ## What the player knows about each enemy, by identifier.
 @export var monster_data: Dictionary
@@ -131,6 +131,11 @@ func migrate() -> void:
 		# Version 18 has what the party does together. The bonds teach theirs again.
 		party_data["team_skills"] = []
 		version = 18
+	if version == 18:
+		# Version 19 has the day when each quest was done.
+		for entry: Array in quest_data.values():
+			entry.append(0)
+		version = 19
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -414,7 +419,7 @@ func store_quests(quests: QuestLog) -> void:
 		var id := get_id(quest)
 		if id:
 			var entry := quests.entries[quest]
-			quest_data[id] = [entry.state, entry.step, entry.defeated]
+			quest_data[id] = [entry.state, entry.step, entry.defeated, entry.day]
 
 func restore_quests() -> QuestLog:
 	var quests := QuestLog.new()
@@ -426,6 +431,7 @@ func restore_quests() -> QuestLog:
 			# The game may have fewer steps now.
 			entry.step = clampi(quest_data[id][1], 0, maxi(quest.steps.size() - 1, 0))
 			entry.defeated = quest_data[id][2]
+			entry.day = quest_data[id][3]
 			quests.entries[quest] = entry
 	return quests
 

@@ -116,6 +116,10 @@ func get_commands() -> CommandList:
 func begin() -> void:
 	pass
 
+## The [CornerMap] shows it.
+func has_news() -> bool:
+	return false
+
 # --- Lock ---
 func is_locked() -> bool:
 	return lock != null and not GameManager.get_switch(get_lock_switch())

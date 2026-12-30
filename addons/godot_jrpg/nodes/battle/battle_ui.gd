@@ -220,6 +220,8 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 		BattleEvent.Type.REFLECTED:
 			await play_reflection(view, stage.get_view(event.other))
 		BattleEvent.Type.RESISTED:
+			if event.battler is Enemy and event.battler.is_immune_to(event.status):
+				GameManager.monsters.learn_immunity(event.battler, event.status)
 			show_text(tr("No effect"), view)
 			await wait(pause)
 		BattleEvent.Type.WEAKENED:
@@ -309,6 +311,8 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 			for skill in event.skills:
 				await show_message(tr("%s learned %s!") % [battler_name, tr(skill.display_name)], 1.5)
 		BattleEvent.Type.ITEM_FOUND:
+			if event.other is Enemy:
+				GameManager.monsters.learn_loot(event.other, event.stuff)
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
 
 # --- Elements ---
@@ -316,16 +320,13 @@ func get_affinity_text(event: BattleEvent) -> String:
 	var affinity := event.get_affinity()
 	return tr("Weak!") if affinity > 1.0 + AFFINITY else tr("Resists") if affinity < 1.0 - AFFINITY else ""
 
-## What the player saw is known in every other battle, and in the save: it is 1 for a weakness and -1 for a resistance.
+## What the player saw is known in every other battle, and in the [MonsterBook].
 func remember_affinities(event: BattleEvent) -> void:
 	if event.battler is Enemy:
 		for element in event.affinities:
 			var difference: float = event.affinities[element] - 1.0
 			if absf(difference) > AFFINITY:
-				GameManager.set_variable(get_affinity_variable(event.battler, element), int(signf(difference)))
-
-static func get_affinity_variable(battler: Battler, element: Element) -> String:
-	return "%s/%s" % [battler.definition_path, element.name]
+				GameManager.monsters.learn_affinity(event.battler, element, int(signf(difference)))
 
 ## What the player knows about the elements of an action against this enemy, or an empty text.
 func get_known_affinity(action: BattleAction, battler: Battler) -> String:
@@ -333,7 +334,7 @@ func get_known_affinity(action: BattleAction, battler: Battler) -> String:
 		return ""
 	var known := 0
 	for element in get_elements(action):
-		known += GameManager.get_variable(get_affinity_variable(battler, element))
+		known += GameManager.monsters.get_affinity(battler, element)
 	return tr("weak to it") if known > 0 else tr("resists it") if known < 0 else ""
 
 func get_elements(action: BattleAction) -> Array[Element]:

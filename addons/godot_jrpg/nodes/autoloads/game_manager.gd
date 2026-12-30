@@ -26,8 +26,11 @@ enum Difficulties {HARD, NIGHTMARE, HELL}
 @export var party_talks: PartyTalkList
 ## Where the player sees the way. See [ProjectOptions].
 @export var world_map: WorldMap
+## What the player can read about the enemies. See [ProjectOptions].
+@export var monster_book: MonsterBook
 
 var quests := QuestLog.new()
+var monsters := MonsterLog.new()
 ## Always the same object, so nodes can listen to it.
 var clock := GameClock.new()
 var steps_walked: int = 0
@@ -50,6 +53,7 @@ func _ready() -> void:
 	cast = ProjectOptions.get_resource(ProjectOptions.CAST, cast) as SpeakerCast
 	party_talks = ProjectOptions.get_resource(ProjectOptions.PARTY_TALKS, party_talks) as PartyTalkList
 	world_map = ProjectOptions.get_resource(ProjectOptions.WORLD_MAP, world_map) as WorldMap
+	monster_book = ProjectOptions.get_resource(ProjectOptions.MONSTER_BOOK, monster_book) as MonsterBook
 	starting_switches = switches
 	starting_variables = variables
 	start_new_game()
@@ -105,6 +109,7 @@ func start_new_game() -> void:
 	for switch_name in starting_switches:
 		switches[switch_name] = starting_switches[switch_name].duplicate()
 	quests = QuestLog.new()
+	monsters = MonsterLog.new()
 	clock.set_time(ProjectOptions.get_number(ProjectOptions.START_HOUR, 9.0))
 	steps_walked = 0
 	time_played = 0
@@ -141,6 +146,7 @@ func save_game(path: String):
 	save.store_switches(switches)
 	save.variable_data = variables.duplicate()
 	save.store_quests(quests)
+	save.store_monsters(monsters)
 	save.language = language
 	save.difficulty = difficulty
 	save.steps_walked = steps_walked
@@ -176,6 +182,7 @@ func load_game(path: String) -> bool:
 	switches = save.restore_switches(starting_switches)
 	variables = starting_variables.merged(save.variable_data, true)
 	quests = save.restore_quests()
+	monsters = save.restore_monsters()
 	language = save.language as Languages
 	difficulty = save.difficulty as Difficulties
 

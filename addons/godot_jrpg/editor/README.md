@@ -73,6 +73,9 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
   battles on the way, *Fair* for the ones that guard something, and *Hard* for a boss. After a defeat the player can try the
   same battle again, with the party as it was: *Can be tried again* turns that off. How different two equal blows can be is
   the *Damage Spread* of the rules.
+- **Monster book** is the list of enemies that the player can read about, by number. Drag them to change the order. When the
+  battles have enemies without a page, a button adds them; leave out the ones that are a secret. Choose the book of your
+  game in *Home*.
 - **Party orders** are what the player can tell the members to do alone, like *Heal first*. In their *Brain*, higher numbers of
   *Damage*, *Care* and *Support* make them prefer that. **Orders of the game** is the list to choose from, and the project
   setting *Godot Jrpg > Game > Orders* says which list the game uses.

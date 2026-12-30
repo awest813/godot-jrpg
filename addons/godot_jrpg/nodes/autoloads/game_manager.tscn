@@ -6,6 +6,7 @@
 [ext_resource type="Resource" uid="uid://bxisf0doi22p" path="res://addons/godot_jrpg/demo/dialogues/cast.tres" id="4_cast"]
 [ext_resource type="Resource" uid="uid://bpartytalksab" path="res://addons/godot_jrpg/demo/dialogues/party_talks.tres" id="5_talks"]
 [ext_resource type="Resource" uid="uid://bkingdommapab" path="res://addons/godot_jrpg/demo/maps/kingdom_map.tres" id="6_world"]
+[ext_resource type="Resource" uid="uid://bmonsterbook0" path="res://addons/godot_jrpg/demo/battle/monster_book.tres" id="7_monsters"]
 
 [node name="GameManager" type="Node" unique_id=525089218]
 script = ExtResource("1_ulwfa")
@@ -15,3 +16,4 @@ map_player = ExtResource("3_387cn")
 cast = ExtResource("4_cast")
 party_talks = ExtResource("5_talks")
 world_map = ExtResource("6_world")
+monster_book = ExtResource("7_monsters")

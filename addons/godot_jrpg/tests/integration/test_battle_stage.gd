@@ -230,7 +230,7 @@ func test_one_attack_with_many_blows() -> void:
 	check_eq(ui.get_pause(events, 3), 0.6, "and the last one is seen")
 	check_eq(ui.get_affinity_text(events[1]), "Weak!", "the word below the number")
 	await ui.play(events)
-	check_eq(GameManager.get_variable(BattleUI.get_affinity_variable(enemies[0], fire)), 1, "the player knows it from now on")
+	check_eq(GameManager.monsters.get_affinity(enemies[0], fire), 1, "the player knows it from now on")
 	players[0].elements = [fire]
 	check_eq(ui.get_targets_label(BattleActionAttack.new(players[0]).with_targets(targets)), "%s (weak to it)" % enemies[0].name, "and reads it")
 	check(stage.get_view(players[0]).global_position.distance_to(stage.get_view(players[0]).home) < 0.01, "back in its place")

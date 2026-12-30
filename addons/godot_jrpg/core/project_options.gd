@@ -17,6 +17,8 @@ const BATTLE_TRANSITION := "godot_jrpg/game/battle_transition"
 const ORDERS := "godot_jrpg/game/orders"
 ## A [WorldMap].
 const WORLD_MAP := "godot_jrpg/game/world_map"
+## A [MonsterBook].
+const MONSTER_BOOK := "godot_jrpg/game/monster_book"
 ## From 0 to 24. See [GameClock].
 const START_HOUR := "godot_jrpg/game/start_hour"
 

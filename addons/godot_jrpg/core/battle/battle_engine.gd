@@ -357,14 +357,16 @@ func give_rewards() -> void:
 	var xp: int = 0
 	var class_points: int = 0
 	var money: int = 0
-	var found: Array[Stuff] = []
+	var found: Array[Loot] = []
+	var owners: Array[Enemy] = []
 	for enemy in enemies:
 		xp += enemy.xp
 		class_points += enemy.class_points
 		money += enemy.money
 		for loot in enemy.loot:
 			if rng.randf() <= loot.chance:
-				found.append(loot.item)
+				found.append(loot)
+				owners.append(enemy)
 
 	if money > 0:
 		party.add_money(money)
@@ -384,9 +386,11 @@ func give_rewards() -> void:
 		if player not in fought and not player.trait_aggregator.has_trait_no_xp():
 			player.add_xp(roundi(xp * rules.reserve_xp_rate))
 	give_class_points(class_points)
-	for item in found:
-		party.inventory.add_item(item)
-		add_event(BattleEvent.Type.ITEM_FOUND).stuff = item
+	for i in found.size():
+		party.inventory.add_item(found[i].item)
+		var event := add_event(BattleEvent.Type.ITEM_FOUND)
+		event.stuff = found[i].item
+		event.other = owners[i]
 
 func give_class_points(amount: int) -> void:
 	for player in party.get_members():

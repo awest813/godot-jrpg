@@ -6,6 +6,7 @@ extends EditorInspectorPlugin
 const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const ListProperty := preload("res://addons/godot_jrpg/editor/forms/list_property.gd")
 const PartProperty := preload("res://addons/godot_jrpg/editor/forms/part_property.gd")
+const BookProperty := preload("res://addons/godot_jrpg/editor/forms/book_property.gd")
 const PickProperty := preload("res://addons/godot_jrpg/editor/forms/pick_property.gd")
 const StatsProperty := preload("res://addons/godot_jrpg/editor/forms/stats_property.gd")
 const SectionHider := preload("res://addons/godot_jrpg/editor/forms/section_hider.gd")
@@ -103,7 +104,7 @@ func shrink_text(editor_id: int) -> void:
 func make_editor(object: Object, entry: Dictionary) -> EditorProperty:
 	var type := JRPGForms.get_item_class(entry.hint_string)
 	if entry.type == TYPE_ARRAY and is_game_type(type):
-		return ListProperty.new(type)
+		return BookProperty.new(type) if JRPGLibrary.is_a(object, &"MonsterBook") else ListProperty.new(type)
 	if entry.type == TYPE_DICTIONARY and entry.hint_string.get_slice(";", 1).begins_with(str(TYPE_INT)):
 		var key := StringName(entry.hint_string.get_slice(";", 0).get_slice(":", 1))
 		return AmountsProperty.new(key) if is_game_type(key) else null

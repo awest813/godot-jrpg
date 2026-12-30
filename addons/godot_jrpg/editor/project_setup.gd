@@ -46,6 +46,7 @@ static func register_settings() -> void:
 		[ProjectOptions.BATTLE_TRANSITION, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.ORDERS, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.WORLD_MAP, "", PROPERTY_HINT_FILE, "*.tres"],
+		[ProjectOptions.MONSTER_BOOK, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.START_HOUR, 9.0, PROPERTY_HINT_RANGE, "0,24,0.5"],
 		[JRPGLibrary.IGNORED_FOLDERS_SETTING, JRPGLibrary.DEFAULT_IGNORED_FOLDERS, PROPERTY_HINT_NONE, ""],
 	]:

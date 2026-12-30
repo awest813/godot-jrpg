@@ -224,7 +224,7 @@ The Bone King of the demo talks when he is alone, and at half of his HP he calls
 ### 2.10. Weak Points
 
 - **Seen:** A blow with an element says *Weak!* or *Resists* below its number. The event has the values (`BattleEvent.affinities`, `get_affinity()`), which come from the traits of the target (`DamageCalculator.get_affinities()`).
-- **Remembered:** From then on, the name of the enemy says it when the player chooses a target for that element. It is a variable of `GameManager` (`BattleUI.get_affinity_variable()`), so it is saved with the game.
+- **Remembered:** From then on, the name of the enemy says it when the player chooses a target for that element. It goes to the book of the monsters: see 14.11.
 
 ### 2.11. How a Battle Moves
 
@@ -915,6 +915,15 @@ As in Dragon Quest XI, the party can rest at a fire on the way. `campfire_3d.tsc
 - **Who sits where:** `CampScene3D` puts each member on a marker of the node *Seats*, looking to the fire, and the camera on the marker *View*. Without them, it makes a circle around the event. The model needs an animation `sit`; without it, they stand.
 - **Danger:** A fire doesn't stop the enemies. Put it away from them, or in an `EncounterZone3D` without a table.
 - **The statue** (`statue_3d.tscn`) is made of common commands, so it can be changed in the panel *Event*. "Give the spent skill points back" with `asks` lets the player choose who.
+
+#### 14.11. The Book of the Monsters
+
+The menu "Monsters" has a page for each enemy: its body, where it was seen, how many were beaten, its strength, its weak points and what it leaves. It fills itself while the party fights.
+
+- **`MonsterBook`** is the list of enemies, in the order of their numbers. The one of the game is in the project setting *Godot Jrpg > Game > Monster Book*. An enemy that isn't there is a secret, and the player isn't told that it is missing.
+- **`GameManager.monsters`** is the `MonsterLog`, with what the player knows. Meeting an enemy opens its page. Beating it once shows its strength and how many things it can leave. A weak point or an immunity is written when the player sees it, and a thing it leaves is "???" until they find it.
+- **In the menu:** Left and right, or the mouse, turn the body, and the action button makes it move. *Previous* and *next* move a long page.
+- **In the story:** `ConditionBeaten` asks how many of an enemy the party beat since the start, or how many different monsters of the book. In a dialogue: `if GameManager.monsters.get_beaten("skeleton") >= 5`.
 
 ### 15. Skill Boards
 

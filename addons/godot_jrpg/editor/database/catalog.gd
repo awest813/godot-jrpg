@@ -29,6 +29,8 @@ const GROUPS: Array[Dictionary] = [
 				about = "Which enemies are together, where they stand and what happens in the middle."},
 		{title = "Random battles", one = "list of battles", type = &"EncounterTable", folder = "battle", icon = "encounter_table",
 				about = "The battles that can start while the player walks."},
+		{title = "Monster book", one = "monster book", type = &"MonsterBook", folder = "battle", icon = "monster_book",
+				about = "The enemies that the player can read about, by number. Its pages fill themselves as they fight."},
 		{title = "Skills", one = "skill", type = &"Skill", folder = "skills", icon = "skill",
 				about = "Attacks, spells and healing for players and enemies."},
 		{title = "Status", one = "status", type = &"Status", folder = "status", icon = "status",
@@ -137,6 +139,8 @@ static func get_note(resource: Resource) -> String:
 		&"BattleSettings":
 			return ", ".join(resource.get("enemies").map(func(entry: Resource):
 				return JRPGLibrary.get_title(entry.get("enemy")) if entry and entry.get("enemy") else "?"))
+		&"MonsterBook":
+			return count(resource.get("enemies"), "monster")
 		&"EncounterTable":
 			return count(resource.get("entries"), "battle")
 		&"Skill":

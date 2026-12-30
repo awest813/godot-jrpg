@@ -34,7 +34,7 @@ enum Type {
 	LEVELED_UP, ## [member amount] is the new level.
 	SKILL_POINTS_EARNED, ## [member amount] is how many, for the skill board.
 	CLASS_LEVELED_UP, ## [member amount] is the new level of [member player_class], which taught [member skills].
-	ITEM_FOUND, ## See [member stuff].
+	ITEM_FOUND, ## See [member stuff]. [member other] left it.
 }
 
 var type: Type

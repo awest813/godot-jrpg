@@ -391,3 +391,42 @@ func press_ui(action: String) -> void:
 		event.action = action
 		event.pressed = pressed
 		get_viewport().push_input(event)
+
+func test_the_monster_book() -> void:
+	check(not MenuMonsters.is_available(), "nothing to read before the first battle")
+	var book := GameManager.monster_book
+	var thief := book.enemies[1]
+	GameManager.monsters.add_battle([thief] as Array[Enemy], "The Old Road", false)
+	check(MenuMonsters.is_available(), "and then there is")
+	var menu := (load("res://addons/godot_jrpg/nodes/ui/menu/monsters/menu_monsters.tscn") as PackedScene).instantiate() as MenuMonsters
+	get_tree().root.add_child(menu)
+	check_eq(menu.list.get_child_count(), book.enemies.size(), "a row for each one")
+	check(menu.list.get_child(1).has_focus(), "it opens where there is something")
+	check(menu.list.get_child(0).text.ends_with("???") and menu.list.get_child(1).text.ends_with(thief.name), "names")
+	var text := menu.details.get_parsed_text()
+	check(text.contains("The Old Road") and not text.contains("Attack"), "it isn't beaten")
+	check(menu.view.visual != null, "its body")
+	menu.list.get_child(1).pressed.emit()
+	check(menu.view.gesture >= 0, "it moves")
+	menu.list.get_child(0).grab_focus()
+	check(menu.shown == null and menu.view.visual == null, "a page without anything")
+	GameManager.monsters.add_battle([thief] as Array[Enemy], "The Old Road", true)
+	GameManager.monsters.learn_affinity(thief, load("res://addons/godot_jrpg/resources/elements/fire.tres"), 1)
+	GameManager.monsters.learn_loot(thief, thief.loot[0].item)
+	menu.list.get_child(1).grab_focus()
+	text = menu.details.get_parsed_text()
+	for part: String in ["Attack  %d" % thief.get_attack(), "Weak to  Fire", thief.loot[0].item.display_name + ", ???"]:
+		check(text.contains(part), part)
+	await press_cancel()
+	check(not is_instance_valid(menu) or menu.is_queued_for_deletion(), "it closes")
+
+func test_the_menu_fits_with_every_button() -> void:
+	await open_map()
+	var menu := (load("res://addons/godot_jrpg/nodes/ui/menu/menu.tscn") as PackedScene).instantiate() as Menu
+	get_tree().root.add_child(menu)
+	for button: Control in menu.first_button.get_parent().get_children():
+		button.show()
+	menu.fit_buttons()
+	await get_tree().create_timer(0.2).timeout
+	var last := menu.first_button.get_parent().get_child(-1) as Control
+	check(last.get_global_rect().end.y <= 352.0, "the last one is on the screen: %.0f" % last.get_global_rect().end.y)

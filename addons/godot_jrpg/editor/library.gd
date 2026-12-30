@@ -100,6 +100,24 @@ static func get_file_classes() -> Dictionary[String, StringName]:
 			found[path] = type
 	return found
 
+## The enemies of the battles, in the order of their files, for the [MonsterBook] of a file. The battles of the demo only
+## matter to the book of the demo.
+static func find_enemies_of_battles(book_path: String) -> Array[Resource]:
+	var found: Array[Resource] = []
+	for path in find_resources(&"BattleSettings"):
+		if is_from_addon(path) != is_from_addon(book_path):
+			continue
+		var battle := load(path) as Resource
+		var entries: Array = battle.get("enemies").duplicate()
+		for moment: Resource in battle.get("moments"):
+			if moment:
+				entries.append_array(moment.get("arrivals"))
+		for entry: Resource in entries:
+			var enemy: Resource = entry.get("enemy") if entry else null
+			if enemy and enemy not in found:
+				found.append(enemy)
+	return found
+
 static func get_class_of_file(path: String) -> StringName:
 	var file := FileAccess.open(path, FileAccess.READ)
 	return StringName(file.get_line().get_slice("script_class=\"", 1).get_slice("\"", 0)) if file else &""

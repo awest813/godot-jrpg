@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 13
+const CURRENT_VERSION := 14
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -19,6 +19,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 @export var variable_data: Dictionary[String, int]
 ## The state, the step and the count of each quest, by identifier.
 @export var quest_data: Dictionary
+## What the player knows about each enemy, by identifier.
+@export var monster_data: Dictionary
 @export var current_scene_path: String
 @export var player_position: Vector3
 ## Where the player looks, in radians.
@@ -98,6 +100,9 @@ func migrate() -> void:
 		# Version 13 has the mount.
 		party_data["mount"] = ""
 		version = 13
+	if version == 13:
+		# Version 14 has the book of the monsters. It is empty until the next battle.
+		version = 14
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -321,6 +326,46 @@ func restore_quests() -> QuestLog:
 			entry.defeated = quest_data[id][2]
 			quests.entries[quest] = entry
 	return quests
+
+# --- Monsters ---
+func store_monsters(monsters: MonsterLog) -> void:
+	monster_data = {}
+	for path in monsters.entries:
+		var entry := monsters.entries[path]
+		var affinities := {}
+		for element in entry.affinities:
+			affinities[path_to_id(element)] = entry.affinities[element]
+		monster_data[path_to_id(path)] = {
+			"beaten": entry.beaten,
+			"places": entry.places.duplicate(),
+			"affinities": affinities,
+			"immunities": entry.immunities.map(path_to_id),
+			"found": entry.found.map(path_to_id),
+			"is_read": entry.is_read,
+		}
+
+## What doesn't exist anymore is forgotten.
+func restore_monsters() -> MonsterLog:
+	var monsters := MonsterLog.new()
+	for id: String in monster_data:
+		var data: Dictionary = monster_data[id]
+		var enemy := load_id(id) as Enemy
+		if enemy == null:
+			continue
+		var entry := monsters.meet(enemy)
+		entry.beaten = data.beaten
+		entry.places.assign(data.places)
+		entry.is_read = data.is_read
+		for element_id: String in data.affinities:
+			var element := load_id(element_id)
+			if element:
+				entry.affinities[element.resource_path] = data.affinities[element_id]
+		entry.immunities.assign(restore_paths(data.immunities))
+		entry.found.assign(restore_paths(data.found))
+	return monsters
+
+func restore_paths(ids: Array) -> Array:
+	return ids.map(load_id).filter(func(resource: Resource): return resource != null).map(MonsterLog.get_file)
 
 # --- Identifiers ---
 ## Returns the identifier written in the file for one of the project's resources, or an empty text when

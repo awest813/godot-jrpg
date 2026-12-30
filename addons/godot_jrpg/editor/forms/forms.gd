@@ -35,6 +35,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["How it looks and sounds", ["stage", "music", "transition"]],
 		["What can happen", ["can_escape", "allows_surprise", "can_retry", "rules"]],
 	],
+	&"MonsterBook": [["What the player opens", ["display_name"]], ["Its pages, by number", ["enemies"]]],
 	&"EncounterTable": [
 		["Which battles", ["entries"]],
 		["How they start", ["is_visible", "visible_count", "average_distance", "condition"]],

@@ -85,6 +85,7 @@ func play_battle(battle: Battle) -> void:
 func test_battle_uses_its_settings_and_returns_to_the_map() -> void:
 	if not await start_game(): return
 	var map := director.current_scene
+	var battle_enemy := make_settings(1).enemies[0].enemy
 	for i in 2:
 		var money := GameManager.party.money
 		var xp := GameManager.party.players[0].xp
@@ -99,6 +100,8 @@ func test_battle_uses_its_settings_and_returns_to_the_map() -> void:
 		check(GameManager.party.money >= money, "money was kept")
 		check(GameManager.party.players[0].xp > xp or GameManager.party.players[0].level > level, "XP was earned")
 		check(find_battle() == null, "the battle is gone")
+		check_eq(GameManager.monsters.get_beaten(battle_enemy), [1, 3][i], "the book counts them")
+		check_eq(GameManager.monsters.find(battle_enemy).places.size(), 1, "and says where")
 
 func test_running_away_returns_to_the_map() -> void:
 	if not await start_game(): return

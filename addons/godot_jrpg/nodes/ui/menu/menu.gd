@@ -6,6 +6,7 @@ class_name Menu extends Control
 @onready var class_button: Button = %Class
 @onready var panels_button: Button = %Panels
 @onready var quests_button: Button = %Quests
+@onready var monsters_button: Button = %Monsters
 @onready var orders_button: Button = %Orders
 @onready var map_button: Button = %Map
 @onready var time_label: Label = %Time
@@ -17,6 +18,7 @@ class_name Menu extends Control
 @export var menu_class_scene: PackedScene
 @export var menu_panels_scene: PackedScene
 @export var menu_quests_scene: PackedScene
+@export var menu_monsters_scene: PackedScene
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
 @export var menu_orders_scene: PackedScene
@@ -28,6 +30,10 @@ class_name Menu extends Control
 enum MENU_STATES {MENU, EQUIP, STATUS, SKILLS, CLASS, PANELS}
 var menu_state
 
+## More buttons than these need lower ones, or the last ones would be out of the screen.
+const MANY_BUTTONS := 11
+const LOW_MARGIN := 2.0
+
 var menu: Control
 
 # Called when the node enters the scene tree for the first time.
@@ -37,6 +43,7 @@ func _ready() -> void:
 	
 	menu_state = MENU_STATES.MENU
 	instantiate_players()
+	fit_buttons()
 	show_time()
 	show_panel_news()
 	first_button.grab_focus()
@@ -70,6 +77,8 @@ func connect_signals():
 	panels_button.button_up.connect(_on_panels_button_up)
 	quests_button.visible = not GameManager.quests.entries.is_empty()
 	quests_button.button_up.connect(_on_quests_button_up)
+	monsters_button.visible = MenuMonsters.is_available()
+	monsters_button.button_up.connect(_on_monsters_button_up)
 	map_button.visible = MenuMap.is_available()
 	map_button.button_up.connect(_on_map_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
@@ -88,6 +97,17 @@ func instantiate_players():
 		var player_button: MenuPlayerButton = player_instance.get_child(0)
 		player_button.player = player
 		players_container.add_child(player_instance)
+
+func fit_buttons() -> void:
+	var buttons := first_button.get_parent().get_children().filter(func(button: Control): return button.visible)
+	if buttons.size() <= MANY_BUTTONS:
+		return
+	for button: Button in buttons:
+		for style_name: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled", &"hover_pressed"]:
+			var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
+			style.content_margin_top = LOW_MARGIN
+			style.content_margin_bottom = LOW_MARGIN
+			button.add_theme_stylebox_override(style_name, style)
 
 ## Yellow when someone has points to spend.
 func show_panel_news() -> void:
@@ -135,6 +155,10 @@ func open_menu_panels(player: Player):
 
 func open_menu_quests():
 	menu = menu_quests_scene.instantiate()
+	get_tree().root.add_child(menu)
+
+func open_menu_monsters():
+	menu = menu_monsters_scene.instantiate()
 	get_tree().root.add_child(menu)
 
 func open_menu_save():
@@ -192,6 +216,9 @@ func _on_panels_button_up():
 
 func _on_quests_button_up():
 	open_menu_quests()
+
+func _on_monsters_button_up():
+	open_menu_monsters()
 
 func _on_map_button_up():
 	open_menu_map()

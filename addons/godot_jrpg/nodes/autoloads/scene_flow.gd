@@ -68,6 +68,7 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	var backup := BattleBackup.new(GameManager.party) if settings.can_retry else null
 	var parent: Node = Director.instance if Director.instance else get_tree().root
 	var map := get_active_scene()
+	var place := get_place_name(map)
 	var battle := await open_battle(settings, opening)
 	var result: BattleEngine.Result = await battle.run()
 	while result == BattleEngine.Result.DEFEAT:
@@ -92,10 +93,11 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 			Director.instance.waiting_scene = null
 		result = await battle.run()
 
+	var enemies: Array[Enemy] = []
+	enemies.assign(battle.engine.files.values())
+	GameManager.monsters.add_battle(enemies, place, result == BattleEngine.Result.VICTORY)
 	if result == BattleEngine.Result.VICTORY:
-		var defeated: Array[Enemy] = []
-		defeated.assign(battle.engine.files.values())
-		GameManager.quests.count_defeated(defeated)
+		GameManager.quests.count_defeated(enemies)
 	begin_transition()
 	await Fade.fade_out(BATTLE_END_TIME).finished
 	Audio.restore_music(music)
@@ -107,6 +109,11 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	await Fade.fade_in(BATTLE_END_TIME).finished
 	end_transition()
 	return result
+
+## The region of the map where the player is, or else the map.
+func get_place_name(scene: Node) -> String:
+	var map := scene as Map3D
+	return "" if map == null else map.region if map.region else map.display_name
 
 ## The next change of scene doesn't free it.
 func keep_waiting(map: Node) -> void:

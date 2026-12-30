@@ -32,7 +32,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -139,6 +139,13 @@ func check_resource(resource: Resource) -> void:
 				add(Severity.WARNING, "%s is free, because it has no price" % JRPGLibrary.get_title(stuff))
 	elif JRPGLibrary.is_a(resource, &"WorldMap"):
 		check_world(resource)
+	elif JRPGLibrary.is_a(resource, &"MonsterBook"):
+		var enemies: Array = resource.get("enemies")
+		if enemies.is_empty() or enemies.has(null):
+			add(Severity.WARNING, "The book is empty or has an empty page")
+		for i in enemies.size():
+			if enemies[i] and enemies.find(enemies[i]) < i:
+				add(Severity.WARNING, "%s is there more than once" % JRPGLibrary.get_title(enemies[i]))
 	elif JRPGLibrary.is_a(resource, &"Mount"):
 		check_mount(resource)
 	elif JRPGLibrary.is_a(resource, &"CommandList"):

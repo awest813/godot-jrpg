@@ -76,6 +76,11 @@
 [ext_resource type="PackedScene" uid="uid://banvileventa" path="res://addons/godot_jrpg/nodes/events/anvil_3d.tscn" id="anvil_3d"]
 [ext_resource type="PackedScene" uid="uid://bnoticeboard" path="res://addons/godot_jrpg/nodes/events/notice_board_3d.tscn" id="notice_board"]
 [ext_resource type="Resource" uid="uid://bqstboardab" path="res://addons/godot_jrpg/demo/quests/town_board.tres" id="town_board"]
+[ext_resource type="Resource" uid="uid://b382hks5wtnb" path="res://addons/godot_jrpg/resources/audio/sfx/map/door.tres" id="door_sound"]
+[ext_resource type="PackedScene" uid="uid://dev5tdettl1wd" path="res://addons/godot_jrpg/demo/world/pieces/things/token_sign.glb" id="token_sign"]
+
+[sub_resource type="BoxShape3D" id="doorway"]
+size = Vector3(1.2, 2.4, 0.8)
 
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
@@ -620,6 +625,10 @@ rotation_degrees = Vector3(0, 0, 0)
 position = Vector3(0, 0, -20)
 rotation_degrees = Vector3(0, 180, 0)
 
+[node name="FromHall" type="Marker3D" parent="Spawns"]
+position = Vector3(11, 0, 3.9)
+rotation_degrees = Vector3(0, 180, 0)
+
 [node name="Overview" type="Marker3D" parent="Spawns"]
 position = Vector3(9, 8, 17)
 rotation_degrees = Vector3(-26, 28, 0)
@@ -799,6 +808,24 @@ rotation_degrees = Vector3(0, -90, 0)
 amount = 2
 contents = ExtResource("e16")
 
+[node name="ToHall" parent="Events" instance=ExtResource("e18")]
+position = Vector3(11, 0, 2.15)
+target_map = "res://addons/godot_jrpg/demo/maps/hall.tscn"
+spawn_point = &"FromTown"
+sound = ExtResource("door_sound")
+
+[node name="Place" parent="Events/ToHall" index="0"]
+shape = SubResource("doorway")
+
+[node name="HallSign" parent="." instance=ExtResource("token_sign")]
+position = Vector3(12.05, 1.35, 1.83)
+
+[node name="HallLight" type="OmniLight3D" parent="Lights"]
+position = Vector3(11.6, 2.5, 3)
+light_color = Color(1, 0.68, 0.4, 1)
+light_energy = 1.2
+omni_range = 3.5
+
 [node name="ToRoad" parent="Events" instance=ExtResource("e18")]
 position = Vector3(0, 0, -25.5)
 target_map = "res://addons/godot_jrpg/demo/maps/kingdom.tscn"
@@ -882,3 +909,5 @@ position = Vector3(-10.4, 0, -5.4)
 rotation_degrees = Vector3(0, 180, 0)
 lock = SubResource("lock_box")
 contents = ExtResource("light_gloves")
+
+[editable path="Events/ToHall"]

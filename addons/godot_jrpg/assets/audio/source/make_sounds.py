@@ -201,6 +201,31 @@ def reel(): return mix(0.22, *[(i * 0.045, 0.8, metal(0.03, 2300 + 150 * (i % 2)
 def sizzle(): return mix(1.6, (0, 1, band(noise(1.5), 2500, 9000) * arch(1.5, 0.12) * 0.5), (0, 1.4, crackle(1.5, 60, 1500, 8000) * arch(1.5, 0.2)))
 
 
+def reels():
+    """The lever, and the wheels turn."""
+    ticks = [(0.12 + i * 0.055, 0.35 + 0.1 * (i % 3 == 0), metal(0.04, 1500 + 120 * (i % 4), 9)) for i in range(18)]
+    return echo(mix(1.3, (0, 0.8, metal(0.12, 420, 8)), (0.05, 0.6, tone(0.1, 180, 90) * fall(0.1)), (0.1, 0.3, band(noise(1.1), 400, 2200) * arch(1.1, 0.2)), *ticks), 0.2, 0.1)
+
+
+def reel_stop(): return echo(mix(0.3, (0, 1, metal(0.1, 620, 9)), (0, 0.9, tone(0.09, 190, 80) * fall(0.09)), (0, 0.3, band(noise(0.05), 1200, 6000) * fall(0.05))), 0.15, 0.1)
+
+
+def tokens():
+    """A handful falls on the others."""
+    coins = [(0.055 * i + 0.02 * rng.uniform(), rng.uniform(0.4, 0.8), metal(0.28, rng.uniform(2300, 4300), 6)) for i in range(9)]
+    return echo(mix(0.95, *coins), 0.3, 0.15)
+
+
+def jackpot():
+    """The bells, and then all the tokens."""
+    bells = [(0.11 * i, 0.8, bell(0.8, pitch, 4)) for i, pitch in enumerate((784, 988, 1175, 1568, 1175, 1568, 1976, 2349))]
+    coins = [(0.7 + 0.045 * i + 0.02 * rng.uniform(), rng.uniform(0.3, 0.6), metal(0.28, rng.uniform(2300, 4600), 6)) for i in range(26)]
+    return echo(mix(2.4, *bells, *coins), 0.5, 0.2)
+
+
+def card(): return mix(0.12, (0, 1, band(noise(0.07), 1800, 7500) * fall(0.07, 5)), (0.03, 0.6, tone(0.03, 900, 500) * fall(0.03)))
+
+
 def fly():
     """Bells that climb, and then the wind."""
     bells = [(0.09 * i, 0.4 + 0.05 * i, bell(0.6, pitch, 4)) for i, pitch in enumerate((784, 988, 1175, 1568, 1976, 2349))]
@@ -360,7 +385,7 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift, hammer, hammer_perfect, splash, bite, reel, sizzle, fly, land]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift, hammer, hammer_perfect, splash, bite, reel, sizzle, fly, land, reels, reel_stop, tokens, jackpot, card]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break, stolen]),
     "ambience": (0.5, [birds, cave, torch, crickets]),

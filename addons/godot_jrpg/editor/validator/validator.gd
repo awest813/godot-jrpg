@@ -43,7 +43,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
+	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"HallGame", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -160,6 +160,12 @@ func check_resource(resource: Resource) -> void:
 			add(Severity.WARNING, "It has no effects, so it does nothing")
 		else:
 			check_effects(effects.get("entries"), resource.get("used_on") == 1)
+	elif JRPGLibrary.is_a(resource, &"PrizeCounter"):
+		var prizes: Array = resource.get("prizes")
+		if prizes.is_empty() or prizes.any(func(prize: Resource): return prize == null or prize.get("stuff") == null):
+			add(Severity.ERROR, "The counter has no prizes, or there is an empty one")
+	elif JRPGLibrary.is_a(resource, &"HallGame"):
+		check_game(resource)
 	elif JRPGLibrary.is_a(resource, &"Shop"):
 		var stock: Array = resource.get("stock")
 		if stock.is_empty() or stock.has(null):
@@ -580,6 +586,37 @@ func check_mount(mount: Resource) -> void:
 		add(Severity.ERROR, "Its \"Visual\" needs a MountVisual3D as its root")
 	root.free()
 
+func check_game(game: Resource) -> void:
+	if JRPGLibrary.is_a(game, &"SlotMachine"):
+		var symbols: Array = game.get("symbols")
+		if symbols.is_empty() or symbols.has(null):
+			add(Severity.ERROR, "The machine has no symbols, or there is an empty one")
+			return
+		if symbols.any(func(symbol: Resource): return symbol.get("icon") == null):
+			add(Severity.WARNING, "A symbol has no picture, so nobody can see it")
+		var rate := get_slot_rate(symbols)
+		if rate > 1.0:
+			add(Severity.WARNING, "It gives back %d%% of the tokens: whoever goes on playing gets rich" % roundi(rate * 100.0))
+		elif rate < 0.6:
+			add(Severity.WARNING, "It gives back only %d%% of the tokens" % roundi(rate * 100.0))
+	elif JRPGLibrary.is_a(game, &"PokerTable"):
+		var bets: PackedInt32Array = game.get("bets")
+		if bets.is_empty() or Array(bets).min() < 1:
+			add(Severity.ERROR, "The player can't bet anything, or can bet nothing at all")
+		if (game.get("prizes") as Dictionary).is_empty():
+			add(Severity.ERROR, "No hand wins anything")
+
+## The same as SlotMachine.get_return_rate(), which can't be called from the editor.
+static func get_slot_rate(symbols: Array) -> float:
+	var total := 0.0
+	for symbol: Resource in symbols:
+		total += symbol.get("count")
+	var rate := 0.0
+	for symbol: Resource in symbols:
+		var chance: float = symbol.get("count") / total
+		rate += pow(chance, 3) * symbol.get("three") + chance * chance * (1.0 - chance) * symbol.get("two")
+	return rate
+
 ## The places that nobody could travel to, or that lead to nothing.
 func check_world(world: Resource) -> void:
 	var file: String = ResourceUID.ensure_path(world.get("map"))
@@ -664,6 +701,9 @@ func check_map(file: String, reached: Dictionary[String, bool]) -> void:
 			check_way(node.get("target_map"), node.get("spawn_point"), reached)
 		elif JRPGLibrary.get_class_of(node) == &"MapEvent3D" and (commands == null or (commands.get("commands") as Array).is_empty()):
 			add(Severity.WARNING, "The event does nothing")
+		elif JRPGLibrary.is_a(node, &"GameTable3D"):
+			if node.get("game") == null and (commands == null or (commands.get("commands") as Array).is_empty()):
+				add(Severity.ERROR, "There is no \"Game\" to play")
 		elif JRPGLibrary.is_a(node, &"NoticeBoard3D"):
 			if node.get("board") == null and (commands == null or (commands.get("commands") as Array).is_empty()):
 				add(Severity.ERROR, "The notice board has no \"Board\"")

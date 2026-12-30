@@ -1,0 +1,431 @@
+[gd_scene format=3 uid="uid://bmaphallabcd"]
+
+[ext_resource type="PackedScene" uid="uid://b0fxyjtket11" path="res://addons/godot_jrpg/nodes/maps/map_3d.tscn" id="map"]
+[ext_resource type="Environment" uid="uid://benvhallabcd" path="res://addons/godot_jrpg/demo/world/hall.tres" id="env"]
+[ext_resource type="Resource" uid="uid://bmusichallab" path="res://addons/godot_jrpg/resources/audio/music/hall.tres" id="music"]
+[ext_resource type="Resource" uid="uid://bcpopyhkpen8" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_stone.tres" id="steps"]
+[ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="exit"]
+[ext_resource type="Resource" uid="uid://b382hks5wtnb" path="res://addons/godot_jrpg/resources/audio/sfx/map/door.tres" id="door"]
+[ext_resource type="PackedScene" uid="uid://bnpcthreedxya" path="res://addons/godot_jrpg/nodes/events/npc_3d.tscn" id="npc"]
+[ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="villager"]
+[ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="traveler"]
+[ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="scholar"]
+[ext_resource type="PackedScene" uid="uid://bslotmachinea" path="res://addons/godot_jrpg/nodes/events/slot_machine_3d.tscn" id="slots"]
+[ext_resource type="PackedScene" uid="uid://bcardtablabc" path="res://addons/godot_jrpg/nodes/events/card_table_3d.tscn" id="cards"]
+[ext_resource type="Resource" uid="uid://bgameacorns" path="res://addons/godot_jrpg/demo/games/lucky_acorns.tres" id="lucky_acorns"]
+[ext_resource type="Resource" uid="uid://bgameransom" path="res://addons/godot_jrpg/demo/games/kings_ransom.tres" id="kings_ransom"]
+[ext_resource type="Resource" uid="uid://bgamepokera" path="res://addons/godot_jrpg/demo/games/poker.tres" id="poker"]
+[ext_resource type="Resource" uid="uid://bprizecount" path="res://addons/godot_jrpg/demo/shops/lucky_hare.tres" id="prizes"]
+[ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="cmd"]
+[ext_resource type="Script" uid="uid://d0vugyd3ji2ww" path="res://addons/godot_jrpg/resources/events/commands/system/command_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://b46iosmkyw4jn" path="res://addons/godot_jrpg/resources/events/commands/party/command_give.gd" id="give"]
+[ext_resource type="Script" uid="uid://3i5et4ryod4c" path="res://addons/godot_jrpg/resources/events/commands/party/command_buy_tokens.gd" id="buy"]
+[ext_resource type="Script" uid="uid://ckr3yl1me75fs" path="res://addons/godot_jrpg/resources/events/commands/party/command_open_shop.gd" id="shop"]
+[ext_resource type="Script" uid="uid://d3sv0nmxwouoe" path="res://addons/godot_jrpg/resources/events/commands/system/command_set_switch.gd" id="switch"]
+[ext_resource type="Script" uid="uid://dvammybfuloen" path="res://addons/godot_jrpg/resources/events/commands/flow/command_if.gd" id="iff"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="sw"]
+[ext_resource type="PackedScene" uid="uid://bv6l08je02lnt" path="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/wood_floor.glb" id="g_wood_floor"]
+[ext_resource type="PackedScene" uid="uid://7tlba4aelokt" path="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/small_wood_floor.glb" id="g_small_wood_floor"]
+[ext_resource type="PackedScene" uid="uid://c05a47w3xbamo" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/room_wall.glb" id="g_room_wall"]
+[ext_resource type="PackedScene" uid="uid://cb14rbcvduwo3" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/room_doorway.glb" id="g_room_doorway"]
+[ext_resource type="PackedScene" uid="uid://dedwui8rgbigc" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/room_window.glb" id="g_room_window"]
+[ext_resource type="PackedScene" uid="uid://blv6g1w7jy88u" path="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/rug.glb" id="g_rug"]
+[ext_resource type="PackedScene" uid="uid://c3ao40f857jak" path="res://addons/godot_jrpg/demo/world/pieces/things/counter.glb" id="g_counter"]
+[ext_resource type="PackedScene" uid="uid://dev5tdettl1wd" path="res://addons/godot_jrpg/demo/world/pieces/things/token_sign.glb" id="g_token_sign"]
+[ext_resource type="PackedScene" uid="uid://bn7r82k5bmit3" path="res://addons/godot_jrpg/demo/world/pieces/things/bookshelf.glb" id="g_bookshelf"]
+[ext_resource type="PackedScene" uid="uid://df1dxriigwjqf" path="res://addons/godot_jrpg/demo/world/pieces/things/barrel.glb" id="g_barrel"]
+[ext_resource type="PackedScene" uid="uid://cbcj5ybv4adbi" path="res://addons/godot_jrpg/demo/world/pieces/things/stool.glb" id="g_stool"]
+[ext_resource type="PackedScene" uid="uid://bo2u81to57o2w" path="res://addons/godot_jrpg/demo/world/pieces/things/table.glb" id="g_table"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("sw")
+switch_name = "hall_welcome"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("buy")
+price = 10
+speaker = "Nell"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("give")
+tokens = 20
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("switch")
+switch_name = "hall_welcome"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s2")])
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("line")
+speaker = "Nell"
+text = "New faces! Welcome to the Lucky Hare."
+animation = &"victory"
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("line")
+speaker = "Nell"
+text = "We play for tokens here. The first twenty are a present, and the next ones cost ten gold each."
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("line")
+speaker = "Nell"
+text = "I can't change them back into gold. Odo has nicer things for them."
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s6"), SubResource("s7"), SubResource("s8")])
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s9"), SubResource("s3"), SubResource("s4")])
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("iff")
+condition = SubResource("s1")
+then = SubResource("s5")
+otherwise = SubResource("s10")
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s11")])
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("line")
+speaker = "Odo"
+text = "Prizes for tokens. The knives belonged to a queen. She lost."
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s13")])
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("shop")
+shop = ExtResource("prizes")
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s14"), SubResource("s15")])
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("line")
+speaker = "Pip"
+text = "I have a system: I stop when I win."
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("line")
+speaker = "Pip"
+text = "I have been here since noon."
+emote = &"worry"
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s17"), SubResource("s18")])
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s19")])
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("line")
+speaker = ""
+text = "Keep a pair, change the rest. And never double when your hands shake."
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s21")])
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s22")])
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(20, 1, 14)
+
+[sub_resource type="BoxShape3D" id="closed"]
+size = Vector3(2, 3, 0.2)
+
+[sub_resource type="CylinderShape3D" id="desk"]
+radius = 1.35
+
+[sub_resource type="BoxShape3D" id="doorway"]
+size = Vector3(1.6, 2.4, 0.8)
+
+[node name="Hall" node_paths=PackedStringArray("default_spawn") instance=ExtResource("map")]
+display_name = "The Lucky Hare"
+allows_mount = false
+footstep = ExtResource("steps")
+music = ExtResource("music")
+default_spawn = NodePath("Spawns/FromTown")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-58, 28, 0)
+light_color = Color(1, 0.84, 0.66, 1)
+light_energy = 0.35
+directional_shadow_mode = 0
+directional_shadow_max_distance = 24.0
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="FromTown" type="Marker3D" parent="Spawns"]
+position = Vector3(1, 0, 1.4)
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor")
+
+[node name="Door" type="CollisionShape3D" parent="Floor"]
+position = Vector3(1, 2, 5.1)
+shape = SubResource("closed")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Events" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+position = Vector3(-4.6, 2.7, -1)
+light_color = Color(1, 0.7, 0.42, 1)
+light_energy = 2.6
+omni_range = 7.5
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+position = Vector3(3.6, 2.7, -2.4)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 2.4
+omni_range = 7.5
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+position = Vector3(1, 2.7, 2.6)
+light_color = Color(1, 0.74, 0.46, 1)
+light_energy = 1.6
+omni_range = 7.5
+
+[node name="WoodFloor1" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(-6, 0, -3)
+
+[node name="WoodFloor2" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(-6, 0, 1)
+
+[node name="WoodFloor3" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(-2, 0, -3)
+
+[node name="WoodFloor4" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(-2, 0, 1)
+
+[node name="WoodFloor5" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(2, 0, -3)
+
+[node name="WoodFloor6" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(2, 0, 1)
+
+[node name="WoodFloor7" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(6, 0, -3)
+
+[node name="WoodFloor8" parent="Pieces" instance=ExtResource("g_wood_floor")]
+position = Vector3(6, 0, 1)
+
+[node name="SmallWoodFloor1" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(-7, 0, 4)
+
+[node name="SmallWoodFloor2" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(-5, 0, 4)
+
+[node name="SmallWoodFloor3" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(-3, 0, 4)
+
+[node name="SmallWoodFloor4" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(-1, 0, 4)
+
+[node name="SmallWoodFloor5" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(1, 0, 4)
+
+[node name="SmallWoodFloor6" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(3, 0, 4)
+
+[node name="SmallWoodFloor7" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(5, 0, 4)
+
+[node name="SmallWoodFloor8" parent="Pieces" instance=ExtResource("g_small_wood_floor")]
+position = Vector3(7, 0, 4)
+
+[node name="RoomWall1" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(-6, 0, -5)
+
+[node name="RoomWall2" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(-2, 0, -5)
+
+[node name="RoomWall3" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(2, 0, -5)
+
+[node name="RoomWall4" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(6, 0, -5)
+
+[node name="RoomWall5" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(-6, 0, 5)
+
+[node name="RoomWall6" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(-2, 0, 5)
+
+[node name="RoomDoorway1" parent="Pieces" instance=ExtResource("g_room_doorway")]
+position = Vector3(1, 0, 5)
+
+[node name="RoomWindow1" parent="Pieces" instance=ExtResource("g_room_window")]
+position = Vector3(3, 0, 5)
+
+[node name="RoomWall7" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(6, 0, 5)
+
+[node name="RoomWall8" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(-8, 0, -3)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="RoomWall9" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(-8, 0, 1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="RoomWindow2" parent="Pieces" instance=ExtResource("g_room_window")]
+position = Vector3(-8, 0, 4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="RoomWall10" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(8, 0, -3)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="RoomWall11" parent="Pieces" instance=ExtResource("g_room_wall")]
+position = Vector3(8, 0, 1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="RoomWindow3" parent="Pieces" instance=ExtResource("g_room_window")]
+position = Vector3(8, 0, 4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Rug1" parent="Pieces" instance=ExtResource("g_rug")]
+position = Vector3(1, 0, 3)
+
+[node name="Rug2" parent="Pieces" instance=ExtResource("g_rug")]
+position = Vector3(1, 0, 1)
+
+[node name="Rug3" parent="Pieces" instance=ExtResource("g_rug")]
+position = Vector3(1, 0, -1)
+
+[node name="Counter1" parent="Pieces" instance=ExtResource("g_counter")]
+position = Vector3(-1.2, 0, -3.4)
+
+[node name="Counter2" parent="Pieces" instance=ExtResource("g_counter")]
+position = Vector3(3.2, 0, -3.4)
+
+[node name="TokenSign1" parent="Pieces" instance=ExtResource("g_token_sign")]
+position = Vector3(-1.2, 1.5, -4.88)
+
+[node name="TokenSign2" parent="Pieces" instance=ExtResource("g_token_sign")]
+position = Vector3(3.2, 1.5, -4.88)
+
+[node name="Bookshelf1" parent="Pieces" instance=ExtResource("g_bookshelf")]
+position = Vector3(5.6, 0, -4.65)
+
+[node name="Barrel1" parent="Pieces" instance=ExtResource("g_barrel")]
+position = Vector3(7.2, 0, -4.2)
+
+[node name="Barrel2" parent="Pieces" instance=ExtResource("g_barrel")]
+position = Vector3(-7.3, 0, 4.2)
+
+[node name="Stool1" parent="Pieces" instance=ExtResource("g_stool")]
+position = Vector3(4.2, 0, 1.1)
+
+[node name="Stool2" parent="Pieces" instance=ExtResource("g_stool")]
+position = Vector3(6.6, 0, 1.1)
+
+[node name="Table1" parent="Pieces" instance=ExtResource("g_table")]
+position = Vector3(-3.2, 0, 3.6)
+
+[node name="Stool3" parent="Pieces" instance=ExtResource("g_stool")]
+position = Vector3(-4.5, 0, 3.6)
+
+[node name="Stool4" parent="Pieces" instance=ExtResource("g_stool")]
+position = Vector3(-1.9, 0, 3.6)
+
+[node name="Machine1" parent="Events" instance=ExtResource("slots")]
+position = Vector3(-7.5, 0, -3)
+rotation_degrees = Vector3(0, 90, 0)
+game = ExtResource("lucky_acorns")
+
+[node name="Machine2" parent="Events" instance=ExtResource("slots")]
+position = Vector3(-7.5, 0, -1.6)
+rotation_degrees = Vector3(0, 90, 0)
+game = ExtResource("lucky_acorns")
+
+[node name="Machine3" parent="Events" instance=ExtResource("slots")]
+position = Vector3(-7.5, 0, -0.2)
+rotation_degrees = Vector3(0, 90, 0)
+game = ExtResource("lucky_acorns")
+
+[node name="Machine4" parent="Events" instance=ExtResource("slots")]
+position = Vector3(-7.5, 0, 1.2)
+rotation_degrees = Vector3(0, 90, 0)
+game = ExtResource("kings_ransom")
+
+[node name="PokerTable" parent="Events" instance=ExtResource("cards")]
+position = Vector3(5.4, 0, 0)
+game = ExtResource("poker")
+
+[node name="ToTown" parent="Events" instance=ExtResource("exit")]
+position = Vector3(1, 0, 4.7)
+target_map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+spawn_point = &"FromHall"
+sound = ExtResource("door")
+
+[node name="Place" parent="Events/ToTown" index="0"]
+shape = SubResource("doorway")
+
+[node name="Nell" parent="Events" instance=ExtResource("npc")]
+position = Vector3(-1.2, 0, -3.95)
+commands = SubResource("s12")
+remarks = PackedStringArray("Tokens! Ten gold each!", "Luck is on the house.")
+gestures = Array[StringName]([&"item"])
+
+[node name="Visual" parent="Events/Nell" instance=ExtResource("traveler")]
+
+[node name="Place" parent="Events/Nell" index="0"]
+shape = SubResource("desk")
+
+[node name="Odo" parent="Events" instance=ExtResource("npc")]
+position = Vector3(3.2, 0, -3.95)
+commands = SubResource("s16")
+remarks = PackedStringArray("Prizes! Honestly won!")
+
+[node name="Visual" parent="Events/Odo" instance=ExtResource("scholar")]
+
+[node name="Place" parent="Events/Odo" index="0"]
+shape = SubResource("desk")
+
+[node name="Pip" parent="Events" instance=ExtResource("npc")]
+position = Vector3(-6.1, 0, 2.5)
+commands = SubResource("s20")
+gestures = Array[StringName]([&"victory"])
+gesture_pause = 9.0
+remarks = PackedStringArray("One more. Just one.", "Crowns! Nearly crowns!")
+
+[node name="Visual" parent="Events/Pip" instance=ExtResource("villager")]
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="Guest" parent="Events" instance=ExtResource("npc")]
+position = Vector3(5.4, 0, -1.15)
+commands = SubResource("s23")
+remarks = PackedStringArray("Hm. Hm!")
+
+[node name="Visual" parent="Events/Guest" instance=ExtResource("villager")]
+
+[editable path="Events/ToTown"]
+[editable path="Events/Nell"]
+[editable path="Events/Odo"]

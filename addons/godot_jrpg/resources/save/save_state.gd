@@ -6,9 +6,9 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 19
+const CURRENT_VERSION := 20
 
-const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works", "team_skills"]
+const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works", "team_skills", "tokens"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
 	"class", "second_class", "classes", "class_points", "panels", "skill_points", "order"]
 
@@ -136,6 +136,10 @@ func migrate() -> void:
 		for entry: Array in quest_data.values():
 			entry.append(0)
 		version = 19
+	if version == 19:
+		# Version 20 has the tokens of the games.
+		party_data["tokens"] = 0
+		version = 20
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -169,6 +173,7 @@ func store_party(party: Party) -> void:
 	version = CURRENT_VERSION
 	party_data = {
 		"money": party.money,
+		"tokens": party.tokens,
 		"items": store_amounts(party.inventory.items),
 		"equippables": store_amounts(party.inventory.equippables),
 		"players": party.players.map(store_player),
@@ -186,6 +191,7 @@ func store_party(party: Party) -> void:
 func restore_party(starting_party: Party, bonds: BondLog = null) -> Party:
 	var party := Party.new()
 	party.money = party_data.money
+	party.tokens = party_data.tokens
 	party.inventory = Inventory.new()
 	restore_amounts(party_data.items, party.inventory)
 	restore_amounts(party_data.equippables, party.inventory)

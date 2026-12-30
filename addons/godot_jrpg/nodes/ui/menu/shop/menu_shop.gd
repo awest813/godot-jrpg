@@ -33,7 +33,7 @@ var amount: int = 1
 func _ready() -> void:
 	MenuManager.register_menu(self)
 	title.text = tr(shop.display_name)
-	sell_button.visible = shop.sell_rate > 0.0
+	sell_button.visible = shop.buys_things()
 	buy_button.pressed.connect(_on_mode_pressed.bind(false))
 	sell_button.pressed.connect(_on_mode_pressed.bind(true))
 	buy_button.focus_entered.connect(_on_mode_focused.bind(false))
@@ -89,7 +89,7 @@ func fill_list() -> void:
 		things.append_array(party.inventory.items.keys())
 		things.append_array(party.inventory.equippables.keys())
 	else:
-		things.append_array(shop.stock.filter(func(stuff: Stuff): return stuff != null))
+		things.append_array(shop.get_stock())
 	for stuff in things:
 		var row: Button = row_scene.instantiate()
 		row.text = tr(stuff.display_name)
@@ -110,7 +110,7 @@ func fill_list() -> void:
 
 ## The prices, and which things can't be bought or sold now.
 func update_rows() -> void:
-	money_label.text = "%d %s" % [party.money, tr(GameManager.money_name)]
+	money_label.text = "%d %s" % [shop.get_money(party), tr(shop.get_money_name())]
 	for i in things.size():
 		var stuff := things[i]
 		var row := list.get_child(i)
@@ -149,7 +149,7 @@ func clear_details() -> void:
 func change_amount(change: int) -> void:
 	amount = clampi(amount + change, 1, get_max_amount(chosen))
 	var price := shop.get_sell_price(chosen) if is_selling else shop.get_buy_price(chosen)
-	confirm_button.text = "%s %d: %d %s" % [tr("Sell") if is_selling else tr("Buy"), amount, price * amount, tr(GameManager.money_name)]
+	confirm_button.text = "%s %d: %d %s" % [tr("Sell") if is_selling else tr("Buy"), amount, price * amount, tr(shop.get_money_name())]
 
 # --- Signals ---
 func _on_mode_focused(sells: bool) -> void:
@@ -178,10 +178,12 @@ func _on_row_pressed(stuff: Stuff) -> void:
 	Audio.play_sfx(Audio.sounds.denied)
 	if is_selling:
 		description.text = tr("Nobody here wants this.")
+	elif shop.is_taken(party, stuff):
+		description.text = tr("There is only one, and you have it.")
 	elif party.inventory.get_amount(stuff) >= Shop.MAX_AMOUNT:
 		description.text = tr("You can't carry more.")
 	else:
-		description.text = tr("You don't have enough %s.") % tr(GameManager.money_name)
+		description.text = tr("You don't have enough %s.") % tr(shop.get_money_name())
 
 func _on_confirm_pressed() -> void:
 	Audio.play_sfx(Audio.sounds.buy)

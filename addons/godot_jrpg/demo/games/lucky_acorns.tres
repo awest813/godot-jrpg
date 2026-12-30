@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="SlotMachine" format=3 uid="uid://bgameacorns"]
+
+[ext_resource type="Script" uid="uid://d3vk0ko2b6cnp" path="res://addons/godot_jrpg/resources/games/slot_machine.gd" id="m"]
+[ext_resource type="Script" uid="uid://boayanbyg76bs" path="res://addons/godot_jrpg/resources/games/slot_symbol.gd" id="s"]
+[ext_resource type="Texture2D" uid="uid://ixejxn2vr0dn" path="res://addons/godot_jrpg/demo/games/icons/acorn.png" id="acorn"]
+[ext_resource type="Texture2D" uid="uid://cdvacw6cgc2at" path="res://addons/godot_jrpg/demo/games/icons/berries.png" id="berries"]
+[ext_resource type="Texture2D" uid="uid://oeckq4m6gka4" path="res://addons/godot_jrpg/demo/games/icons/bell.png" id="bell"]
+[ext_resource type="Texture2D" uid="uid://3mnxeosbnf3d" path="res://addons/godot_jrpg/demo/games/icons/crown.png" id="crown"]
+[ext_resource type="Texture2D" uid="uid://brpdltjhtv1qs" path="res://addons/godot_jrpg/demo/games/icons/bone_king.png" id="bone_king"]
+
+[sub_resource type="Resource" id="acorn_symbol"]
+script = ExtResource("s")
+display_name = "Acorns"
+icon = ExtResource("acorn")
+count = 6
+three = 5
+two = 1
+
+[sub_resource type="Resource" id="berries_symbol"]
+script = ExtResource("s")
+display_name = "Berries"
+icon = ExtResource("berries")
+count = 5
+three = 12
+
+[sub_resource type="Resource" id="bell_symbol"]
+script = ExtResource("s")
+display_name = "Bells"
+icon = ExtResource("bell")
+count = 4
+three = 30
+
+[sub_resource type="Resource" id="crown_symbol"]
+script = ExtResource("s")
+display_name = "Crowns"
+icon = ExtResource("crown")
+count = 3
+three = 50
+
+[sub_resource type="Resource" id="bone_king_symbol"]
+script = ExtResource("s")
+display_name = "The Bone King"
+icon = ExtResource("bone_king")
+count = 2
+three = 150
+
+[resource]
+script = ExtResource("m")
+display_name = "Lucky Acorns"
+line_bet = 1
+symbols = Array[ExtResource("s")]([SubResource("acorn_symbol"), SubResource("berries_symbol"), SubResource("bell_symbol"), SubResource("crown_symbol"), SubResource("bone_king_symbol")])

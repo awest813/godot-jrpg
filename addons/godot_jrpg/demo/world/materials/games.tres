@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bgamesmatera"]
+
+[ext_resource type="Shader" uid="uid://p38ir83ul1tc" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://bcoy3g0vjjsct" path="res://addons/godot_jrpg/demo/world/textures/games.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/glow_color = Color(1, 0.85, 0.6, 1)
+shader_parameter/glow_energy = 0.3
+shader_parameter/glow_by_texture = 1.0

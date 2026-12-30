@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bcardtablabc"]
+
+[ext_resource type="Script" uid="uid://cnefclnmyr6ly" path="res://addons/godot_jrpg/nodes/events/game_table_3d.gd" id="event"]
+[ext_resource type="PackedScene" uid="uid://rro82174egpk" path="res://addons/godot_jrpg/demo/world/pieces/things/card_table.glb" id="piece"]
+
+[sub_resource type="BoxShape3D" id="Place"]
+size = Vector3(2.0, 1.8, 1.2)
+
+[node name="CardTable" type="Area3D"]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("event")
+prompt = "Play"
+
+[node name="Place" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 1.1)
+shape = SubResource("Place")
+
+[node name="Piece" parent="." instance=ExtResource("piece")]

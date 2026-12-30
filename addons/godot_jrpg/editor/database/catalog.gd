@@ -65,8 +65,12 @@ const GROUPS: Array[Dictionary] = [
 				about = "What comes out of a cauldron, a forge or a pan."},
 		{title = "Ingredient kinds", one = "kind of ingredient", type = &"IngredientKind", folder = "items/kinds", icon = "ingredient",
 				about = "For the recipes that take any herb, any ore..."},
+		{title = "Prize counters", one = "prize counter", type = &"PrizeCounter", folder = "shops", icon = "prize_counter",
+				about = "What the tokens of the games are good for."},
 		{title = "Shops", one = "shop", type = &"Shop", folder = "shops", icon = "shop",
-				about = "What a shopkeeper sells and for how much."},
+				about = "What a shopkeeper sells and for how much.", is_exact = true},
+		{title = "Games", one = "game", type = &"HallGame", folder = "games", icon = "game",
+				about = "Slot machines and poker tables, to play for tokens."},
 	]},
 	{title = "Story", tabs = [
 		{title = "Maps", one = "map", type = &"Map3D", is_scene = true, folder = "maps", icon = "map",
@@ -183,6 +187,10 @@ static func get_note(resource: Resource) -> String:
 			return count(resource.get("parts"), "part")
 		&"Shop":
 			return count(resource.get("stock"), "thing")
+		&"PrizeCounter":
+			return count(resource.get("prizes"), "prize")
+		&"HallGame":
+			return count(resource.get("symbols"), "symbol") if resource.get("symbols") is Array else count(Array(resource.get("bets")), "bet")
 		&"WorldMap":
 			return count(resource.get("places"), "place")
 		&"Quest":

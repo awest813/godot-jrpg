@@ -173,6 +173,9 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
   `Encounter3D.be_trampled()` is for the weak ones, which give `Mount.xp_rate` of their XP once. Whoever sets the position or rotation of `FieldPlayer3D.model` has to leave it alone while `is_on()`.
 - `WorldMap` and `WorldPlace` (`resources/field/`): the map of the land, `GameManager.world_map`. `MenuMap` shows it and `SceneFlow.travel()`
   goes to a place that was visited (the switch `<map file>/visited`, set by `Map3D`). `Map3D` refers to `MenuMap` only by its path, or the scripts load in a circle.
+- `HallGame` (`resources/games/`): what is played for `Party.tokens`. The rules (`SlotMachine`, `PokerGame`, `PokerHand`) have no screen, and
+  `nodes/ui/menu/games/` shows them. `GameTable3D` is one on a map. `PrizeCounter` is a `Shop` paid with tokens: the menu of the shops asks
+  `shop.get_money()`, `pay()` and `get_stock()`, never `money` or `stock`. A constant of nested lists needs `Array[Array]`: with packed arrays it has wrong values.
 - `EffectTravel` (a skill or an item for the map) opens `MenuMap.open_to_fly()`, which pays when the party goes with `SceneFlow.fly()`.
   `PartyFlight3D` shows copies of the party meanwhile. `Map3D.allows_travel` is for the map alone, and `allows_flight` for this too.
 - An `EncounterTable` with `is_visible` is for `RoamingEnemies` (`Map3D.roaming`), which puts `Encounter3D`s around the player; `RandomEncounters` skips it.

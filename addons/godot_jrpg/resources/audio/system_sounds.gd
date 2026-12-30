@@ -45,6 +45,14 @@ class_name SystemSounds extends Resource
 @export var quest_news: SFX
 @export var fly: SFX
 @export var land: SFX
+## A slot machine starts, and one of its reels stops.
+@export var reels: SFX
+@export var reel_stop: SFX
+## The party gets tokens, and a lot of them.
+@export var tokens: SFX
+@export var jackpot: SFX
+## A playing card is turned.
+@export var card: SFX
 @export var item_found: Music
 @export var quest_done: Music
 @export var inn: Music

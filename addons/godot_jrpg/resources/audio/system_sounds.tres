@@ -49,6 +49,11 @@
 [ext_resource type="Resource" uid="uid://bsfxsizzleab" path="res://addons/godot_jrpg/resources/audio/sfx/map/sizzle.tres" id="sfx_map_sizzle"]
 [ext_resource type="Resource" uid="uid://bsfxflypartyab" path="res://addons/godot_jrpg/resources/audio/sfx/map/fly.tres" id="sfx_map_fly"]
 [ext_resource type="Resource" uid="uid://bsfxlandpartyab" path="res://addons/godot_jrpg/resources/audio/sfx/map/land.tres" id="sfx_map_land"]
+[ext_resource type="Resource" uid="uid://bsfxreelsab" path="res://addons/godot_jrpg/resources/audio/sfx/map/reels.tres" id="sfx_map_reels"]
+[ext_resource type="Resource" uid="uid://bsfxreelstopab" path="res://addons/godot_jrpg/resources/audio/sfx/map/reel_stop.tres" id="sfx_map_reel_stop"]
+[ext_resource type="Resource" uid="uid://bsfxtokensab" path="res://addons/godot_jrpg/resources/audio/sfx/map/tokens.tres" id="sfx_map_tokens"]
+[ext_resource type="Resource" uid="uid://bsfxjackpotab" path="res://addons/godot_jrpg/resources/audio/sfx/map/jackpot.tres" id="sfx_map_jackpot"]
+[ext_resource type="Resource" uid="uid://bsfxcardab" path="res://addons/godot_jrpg/resources/audio/sfx/map/card.tres" id="sfx_map_card"]
 
 [resource]
 script = ExtResource("main")
@@ -61,6 +66,11 @@ hammer = ExtResource("sfx_map_hammer")
 gift = ExtResource("sfx_map_gift")
 fly = ExtResource("sfx_map_fly")
 land = ExtResource("sfx_map_land")
+reels = ExtResource("sfx_map_reels")
+reel_stop = ExtResource("sfx_map_reel_stop")
+tokens = ExtResource("sfx_map_tokens")
+jackpot = ExtResource("sfx_map_jackpot")
+card = ExtResource("sfx_map_card")
 unlock = ExtResource("sfx_map_unlock")
 stolen = ExtResource("sfx_battle_stolen")
 cursor = ExtResource("sfx_ui_cursor")

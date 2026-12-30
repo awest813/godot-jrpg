@@ -120,6 +120,9 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"WorldPlace": [["What it is", ["display_name", "description", "kind", "map"]], ["Travel", ["can_travel_here", "arrival"]],
 			["Secret", ["is_secret", "condition"]]],
 	&"Lock": [["What opens it", ["level", "key", "uses_up_key"]], ["What the player reads", ["text"]]],
+	&"SlotMachine": [["What it is", ["display_name", "line_bet"]], ["The reels", ["symbols"]]],
+	&"PokerTable": [["What it is", ["display_name", "bets"]], ["What it gives", ["prizes", "max_doubles"]]],
+	&"PrizeCounter": [["What it gives", ["display_name", "prizes"]]],
 	&"Shop": [["What it sells", ["display_name", "stock"]], ["Prices", ["buy_rate", "sell_rate"]]],
 }
 ## Better names than the ones of the code.
@@ -145,13 +148,16 @@ const LABELS: Dictionary[String, String] = {
 	"enemy_traits": "What every enemy has", "money_rate": "Money", "uses_up_key": "The key is used up", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
 	"delivery": "Something to bring", "days_until_back": "Again after these days", "expected_level": "Level of the party", "is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel", "allows_flight": "They can fly away", "works_inside": "Also out of a dungeon",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
+	"line_bet": "Tokens for each line", "count": "How many on each reel", "three": "Three in a line give", "two": "The first two give", "bets": "What can be bet", "max_doubles": "How often it can be doubled",
+	"tokens": "Tokens", "only_one": "Only one of them",
 	"look_color": "Colour", "look_body": "Pose", "look_speed": "Speed of its movements", "look_mark": "Over the head", "look_particles": "Particles",
 	"team_skill": "Team attack", "team_skills": "Team attacks", "mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "xp_rate": "XP for knocking over", "encounter_rate": "Random battles",
 }
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
 ## What has a better place than the form.
-const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments", "expected_level"], &"BattleMoment": ["lines"], &"WorldMap": ["places"]}
+const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments", "expected_level"], &"BattleMoment": ["lines"], &"WorldMap": ["places"],
+		&"PrizeCounter": ["stock", "buy_rate", "sell_rate"]}
 ## Properties that only matter with some values of another one: which one, and its values.
 const ONLY_WITH: Dictionary[StringName, Dictionary] = {&"BattleMoment": {
 	"hp": ["when", [JRPGMoments.When.HP]], "turns": ["when", [JRPGMoments.When.TURNS]], "skill": ["when", [

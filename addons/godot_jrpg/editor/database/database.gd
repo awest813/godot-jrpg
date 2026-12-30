@@ -497,7 +497,7 @@ func get_paths() -> PackedStringArray:
 	hidden_count = 0
 	if tab.has("is_scene"):
 		return maps
-	var found := classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], tab.type))
+	var found := classes.keys().filter(func(path: String): return JRPGLibrary.is_subclass(classes[path], tab.type) and (classes[path] == tab.type or not tab.has("is_exact")))
 	var shown := found.filter(func(path: String): return is_shown(path, tab))
 	hidden_count = found.size() - shown.size()
 	return PackedStringArray(shown)

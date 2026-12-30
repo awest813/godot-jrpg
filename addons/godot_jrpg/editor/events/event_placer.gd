@@ -30,6 +30,8 @@ func get_entries() -> Array[Dictionary]:
 		{title = "Something to gather", scene = EVENTS + "gather_point_3d.tscn", node_name = "Herb", icon = "ingredient", tooltip = "It grows again after a while."},
 		{title = "Invisible event", scene = EVENTS + "character_event_3d.tscn", node_name = "Event", icon = "event", tooltip = "A place where something happens."},
 		{title = "Notice board", scene = EVENTS + "notice_board_3d.tscn", icon = "quest_board", tooltip = "Requests that the player can take. Choose its \"Board\" in the inspector."},
+		{title = "Slot machine", scene = EVENTS + "slot_machine_3d.tscn", icon = "game", tooltip = "Choose its \"Game\" in the inspector."},
+		{title = "Card table", scene = EVENTS + "card_table_3d.tscn", icon = "game", tooltip = "Choose its \"Game\" in the inspector."},
 		{title = "Save point", scene = EVENTS + "save_point_3d.tscn", icon = "quest"},
 		{title = "Campfire", scene = EVENTS + "campfire_3d.tscn", icon = "element", tooltip = "The party rests and talks around it."},
 		{title = "Cauldron", scene = EVENTS + "cauldron_3d.tscn", icon = "recipe", tooltip = "To mix ingredients."},

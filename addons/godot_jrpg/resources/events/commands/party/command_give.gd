@@ -2,11 +2,13 @@
 class_name CommandGive extends Command
 
 const EDITOR_MENU := "Party/Give items or money"
-const EDITOR_TEXT := "Give[ {stuff} x{amount}][ {money} money]"
+const EDITOR_TEXT := "Give[ {stuff} x{amount}][ {money} money][ {tokens} tokens]"
 
 @export var stuff: Stuff
 @export var amount: int = 1
 @export var money: int = 0
+## For the games of a hall.
+@export var tokens: int = 0
 
 static func create(_stuff: Stuff, _amount: int = 1, _money: int = 0) -> CommandGive:
 	var cmd := CommandGive.new()
@@ -23,6 +25,9 @@ func execute(context: CommandContext) -> void:
 	if money:
 		GameManager.party.add_money(money)
 		found.append("%d %s" % [money, GameManager.money_name])
+	if tokens:
+		GameManager.party.add_tokens(tokens)
+		found.append(Shop.name_tokens(tokens))
 	if found:
 		Audio.play_jingle(Audio.sounds.item_found)
 		await CommandShowMessage.create(tr("Found: %s!") % ", ".join(found)).execute(context)

@@ -110,6 +110,8 @@ func _ready() -> void:
 	mark.outline_size = 16
 	add_child(mark)
 	remark = FloatingText3D.new()
+	# Right in front of the camera it would fill the screen.
+	remark.visibility_range_begin = 3.0
 	add_child(remark)
 	for text: FloatingText3D in [mark, remark]:
 		text.position.y = get_text_height()

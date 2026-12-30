@@ -387,6 +387,10 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		resource.set("traits", create(&"TraitList"))
 	elif type == &"Quest":
 		resource.set("steps", Array([create(&"QuestStep")], TYPE_OBJECT, &"Resource", get_script_of(&"QuestStep")))
+	elif type == &"SlotMachine":
+		resource.set("symbols", make_slot_symbols())
+	elif type == &"PrizeCounter":
+		resource.set("prizes", Array([create(&"TokenPrize")], TYPE_OBJECT, &"Resource", get_script_of(&"TokenPrize")))
 	elif type == &"QuestBoard":
 		resource.set("requests", Array([create(&"BoardRequest")], TYPE_OBJECT, &"Resource", get_script_of(&"BoardRequest")))
 	elif type == &"EncounterTable":
@@ -420,3 +424,16 @@ static func create_stats(values: Array) -> Resource:
 ## A copy with its own parts. What has its own file is still shared.
 static func duplicate_resource(resource: Resource) -> Resource:
 	return resource.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+
+## The ones of the demo, which give back about 94% of the tokens.
+static func make_slot_symbols() -> Array:
+	var found: Array[Resource] = []
+	for values: Array in [["Acorns", "acorn", 6, 5, 1], ["Berries", "berries", 5, 12, 0], ["Bells", "bell", 4, 30, 0], ["Crowns", "crown", 3, 50, 0], ["Skulls", "bone_king", 2, 150, 0]]:
+		var symbol := create(&"SlotSymbol")
+		symbol.set("display_name", values[0])
+		symbol.set("icon", load("res://addons/godot_jrpg/demo/games/icons/%s.png" % values[1]))
+		symbol.set("count", values[2])
+		symbol.set("three", values[3])
+		symbol.set("two", values[4])
+		found.append(symbol)
+	return Array(found, TYPE_OBJECT, &"Resource", get_script_of(&"SlotSymbol"))

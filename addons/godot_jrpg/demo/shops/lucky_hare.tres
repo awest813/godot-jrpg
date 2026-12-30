@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PrizeCounter" format=3 uid="uid://bprizecount"]
+
+[ext_resource type="Script" uid="uid://cmqtbeexuxiw1" path="res://addons/godot_jrpg/resources/games/prize_counter.gd" id="c"]
+[ext_resource type="Script" uid="uid://b86phv8tuw7wy" path="res://addons/godot_jrpg/resources/games/token_prize.gd" id="p"]
+[ext_resource type="Resource" uid="uid://bitswallow" path="res://addons/godot_jrpg/demo/items/swallow_feather.tres" id="swallow_feather"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
+[ext_resource type="Resource" uid="uid://bplyhwwxgxq1" path="res://addons/godot_jrpg/demo/items/ember_shard.tres" id="ember_shard"]
+[ext_resource type="Resource" uid="uid://bitloadeddi" path="res://addons/godot_jrpg/demo/items/loaded_die.tres" id="loaded_die"]
+[ext_resource type="Resource" uid="uid://bitqueensab" path="res://addons/godot_jrpg/demo/items/queens_knives.tres" id="queens_knives"]
+
+[sub_resource type="Resource" id="p_swallow_feather"]
+script = ExtResource("p")
+stuff = ExtResource("swallow_feather")
+tokens = 15
+
+[sub_resource type="Resource" id="p_strong_tonic"]
+script = ExtResource("p")
+stuff = ExtResource("strong_tonic")
+tokens = 30
+
+[sub_resource type="Resource" id="p_ember_shard"]
+script = ExtResource("p")
+stuff = ExtResource("ember_shard")
+tokens = 40
+
+[sub_resource type="Resource" id="p_loaded_die"]
+script = ExtResource("p")
+stuff = ExtResource("loaded_die")
+tokens = 400
+only_one = true
+
+[sub_resource type="Resource" id="p_queens_knives"]
+script = ExtResource("p")
+stuff = ExtResource("queens_knives")
+tokens = 1500
+only_one = true
+
+[resource]
+script = ExtResource("c")
+display_name = "Prizes"
+prizes = Array[ExtResource("p")]([SubResource("p_swallow_feather"), SubResource("p_strong_tonic"), SubResource("p_ember_shard"), SubResource("p_loaded_die"), SubResource("p_queens_knives")])

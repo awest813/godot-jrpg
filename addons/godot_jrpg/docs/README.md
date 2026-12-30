@@ -1038,6 +1038,13 @@ Put a `FishingSpot3D` at the edge of the water, and its marker *Water* where the
 - `NoticeBoard3D` (`notice_board_3d.tscn`) shows a `QuestBoard`, a list of `BoardRequest`s: a `Quest`, a `condition` to appear, and `days_until_back` for the ones that come back.
 - A `QuestStep` with a `delivery` needs the things to be handed over: at the board, or with `CommandQuest` and *Hand in*.
 
+**Games for tokens:**
+
+- `HallGame` is a game that is played with `Party.tokens`. `SlotMachine` and `PokerTable` have the rules without a screen, and `MenuSlots` and `MenuPoker` show them. `CommandPlayGame` and `GameTable3D` open one.
+- Where the reels stop is known before they turn (`SlotMachine.spin()`), and `get_return_rate()` is exact. `PokerGame` is one hand: `deal()`, `change()`, then `collect()` or `start_double()`.
+- For a new game, extend `HallGame` and give its menu in `get_menu()`. The menu needs a property `game`.
+- `PrizeCounter` is a `Shop` that is paid with tokens. A shop with another kind of money overrides `get_money()`, `pay()` and `get_money_name()`.
+
 ### 15. Skill Boards
 
 As in Dragon Quest XI, a character has a board of hexagons (`Player.skill_board`), and spends skill points on the ones next to those already learned. Classes and boards work together, and a game can use one, both or none.

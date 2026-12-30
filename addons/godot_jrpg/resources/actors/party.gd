@@ -4,6 +4,8 @@ class_name Party extends Resource
 ## Someone joined, left or changed places.
 signal members_changed
 
+const MAX_TOKENS := 9999999
+
 ## The players who fight. The first one is the one seen on the map.
 @export var players: Array[Player]
 ## Members who wait. The player can swap them in the party menu.
@@ -33,6 +35,8 @@ var meal_battles: int = 0
 var meal_day: int = 0
 ## The player is on the [member mount], so they also are on the next map.
 var is_riding: bool = false
+## For the games of a hall. See [HallGame].
+var tokens: int = 0
 
 ## Adds money to the team.
 func add_money(amount: int):
@@ -41,6 +45,14 @@ func add_money(amount: int):
 ## Removes money from the team.
 func remove_money(amount: int):
 	money -= amount
+
+func add_tokens(amount: int) -> void:
+	tokens = clampi(tokens + amount, 0, MAX_TOKENS)
+
+## In the bag, or worn by anybody.
+func has_anywhere(stuff: Stuff) -> bool:
+	return inventory.get_amount(stuff) > 0 or (get_members() + away).any(func(player: Player):
+		return player.equip != null and player.equip.get_slots().any(func(slot: EquipmentSlot): return slot.item == stuff))
 
 ## Returns a copy that can change during the game without changing the original party.
 func create_runtime_copy() -> Party:
@@ -53,6 +65,7 @@ func create_runtime_copy() -> Party:
 		copy.inventory.items = inventory.items.duplicate()
 		copy.inventory.equippables = inventory.equippables.duplicate()
 	copy.money = money
+	copy.tokens = tokens
 	copy.recipes = recipes.duplicate()
 	copy.team_skills = team_skills.duplicate()
 	copy.works = works

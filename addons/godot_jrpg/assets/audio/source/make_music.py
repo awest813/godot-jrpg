@@ -231,6 +231,25 @@ def town():
     return song
 
 
+def hall():
+    """For the games: it swings, and nobody is in a hurry to leave."""
+    song = Song(132)
+    a, b = "C A7 Dm G7 C A7 Dm G7", "F Fm C A7 D7 D7 G7 G7"
+    whole = " ".join((a, a, b, a))
+    tune_a = ("g4:1.33 e5:.67 r:.33 g4:.67 e5:1 | c#5:1.33 e5:.67 a5:2 | f5:.67 e5:.33 d5:1 a4:1.33 d5:.67 | b4:1 d5:.67 f5:.33 g5:2 |"
+              "e5:1.33 g5:.67 r:.33 e5:.67 c5:1 | a4:1 c#5:.67 e5:.33 g5:2 | f5:.67 d5:.33 a4:1 b4:.67 d5:.33 f5:1 | e5:.67 d5:.33 b4:1 g4:2")
+    tune_b = ("a5:2 f5:.67 a5:.33 c6:1 | ab5:2 f5:1 c5:1 | g5:1.33 e5:.67 c5:1 e5:1 | c#5:1 e5:1 a5:2 | f#5:1.33 a5:.67 d5:2 | c5:.67 d5:.33 f#5:1 a5:2 |"
+              "g5:1 f5:1 d5:1 b4:1 | g4:.67 a4:.33 b4:.67 d5:.33 f5:1 r:1")
+    song.track(CLARINET, 92, 52, 50).melody(0, tune_a, 82).melody(16, tune_b, 84).melody(24, tune_a, 82)
+    song.track(ACCORDION, 66, 80, 50).melody(8, tune_a, 72)
+    song.track(PIZZICATO, 72, 90, 50).melody(24, tune_a, 60, 12)
+    song.track(PIANO, 84, 40, 40).strum(0, whole, [(1, .5, .9), (3, .5, 1)], 55, 58)
+    song.track(BASS, 96, 64, 25).bass(0, whole, [(0, .9, 0), (1, .9, 4), (2, .9, 7), (3, .6, 4)], 30, 82)
+    song.track(PIANO, 70, 92, 50).arpeggio(16, b, 67, 1, (0, 2, 3, 2), 50, 0.4)
+    song.track(DRUMS, 74, 64, 35).beat(0, 32, {RIDE: "x..x.xx..x.x", HAT: "...x.....x.."}, 46).beat(8, 24, {KICK: "x.....o....."}, 52).beat(16, 8, {RIM: "...x.....x.."}, 50).beat(15, 1, {SNARE: "......x.xx.x"}, 50)
+    return song
+
+
 def field():
     song = Song(126)
     a, b, c = "Am F C G Am F G Am", "F G Em Am F G C E", "Am G F G Am G F E"
@@ -414,7 +433,7 @@ def quest_done():
 
 # The function, the beats before the part that repeats (None if nothing does), and the beats until its end.
 TUNES = {
-    "title": (title, 0, 64), "town": (town, 0, 96), "field": (field, 0, 128), "ruins": (ruins, 0, 64),
+    "title": (title, 0, 64), "town": (town, 0, 96), "hall": (hall, 0, 128), "field": (field, 0, 128), "ruins": (ruins, 0, 64),
     "battle": (battle, 16, 144), "boss": (boss, 16, 112), "victory": (victory, 8, 40),
     "game_over": (game_over, None, 16), "ending": (ending, 0, 64),
     "inn": (inn, None, 8), "item_found": (item_found, None, 3.5), "level_up": (level_up, None, 4), "quest_done": (quest_done, None, 7),
@@ -476,7 +495,7 @@ def check():
     for text in re.findall(r'"((?:[a-gr][#b]?\d?:[\d.]+[ |]*)+)"', source):
         for bar in filter(str.strip, text.split("|")):
             beats = read(bar)[1]
-            if "|" in text and beats not in (3.0, 4.0):
+            if "|" in text and round(beats, 2) not in (3.0, 4.0):
                 raise SystemExit(f"{beats} beats in: {bar}")
 
 

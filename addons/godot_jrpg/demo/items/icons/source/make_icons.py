@@ -229,11 +229,19 @@ def boots():
     icon.polygon([(40, 40), (18, 30), (4, 34), (18, 40), (8, 46), (22, 48), (16, 56), (40, 54)], (240, 244, 255, 255)).save("swift_boots")
 
 
+def die():
+    white, side, dot = (246, 240, 224, 255), (206, 196, 180, 255), (196, 44, 62, 255)
+    icon = Icon().polygon([(48, 10), (84, 28), (48, 46), (12, 28)], (255, 252, 242, 255)).polygon([(12, 28), (48, 46), (48, 88), (12, 68)], white).polygon([(84, 28), (48, 46), (48, 88), (84, 68)], side)
+    for x, y in ((31, 27), (48, 19), (48, 36), (65, 28), (40, 23), (57, 32)):
+        icon.circle(x, y, 4, dot, 0.6)
+    icon.circle(30, 57, 5, dot).circle(58, 58, 4, dot).circle(74, 53, 4, dot).circle(66, 63, 4, dot).save("loaded_die")
+
+
 def feather():
     icon = Icon().polygon([(20, 82), (24, 52), (44, 26), (78, 8), (74, 40), (54, 64), (28, 78)], (70, 122, 206, 255)).polygon([(20, 82), (78, 8), (74, 40), (54, 64), (28, 78)], (112, 170, 240, 255))
     icon.line([(12, 90), (72, 16)], 4, (240, 246, 255, 255)).polygon([(66, 38), (74, 40), (54, 64), (50, 54)], (244, 200, 84, 255)).save("swallow_feather")
 
 
 if __name__ == "__main__":
-    for make in (feather, key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter, tonic, fire_flask, stew, armors, boots):
+    for make in (die, feather, key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter, tonic, fire_flask, stew, armors, boots):
         make()

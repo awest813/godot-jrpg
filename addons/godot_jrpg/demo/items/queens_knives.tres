@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bitqueensab"]
+
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="1_2f30v"]
+[ext_resource type="Texture2D" uid="uid://bnqjwms45qmux" path="res://addons/godot_jrpg/demo/items/icons/dagger.png" id="2_l6np0"]
+[ext_resource type="PackedScene" uid="uid://dan6j0s6vjsdr" path="res://addons/godot_jrpg/demo/weapons/dagger.glb" id="3_b2lv7"]
+[ext_resource type="Script" uid="uid://dc8xx5obav1ec" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/weapon.gd" id="4_dfmwv"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="5_f6hs2"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="6_nqjnl"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="7_yfnmb"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="10_q54h6"]
+[ext_resource type="Resource" uid="uid://b4tqq685lli0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/knife.tres" id="11_al046"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Resource" uid="uid://dvu3tvcnosppr" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/critical.tres" id="critical"]
+
+[sub_resource type="Resource" id="Resource_f4kmy"]
+script = ExtResource("5_f6hs2")
+display_name = "Accuracy"
+id = 6
+base_value = 4
+
+[sub_resource type="Resource" id="Resource_lqye4"]
+script = ExtResource("5_f6hs2")
+display_name = "Attack"
+id = 2
+base_value = 8
+
+[sub_resource type="Resource" id="Resource_engtg"]
+script = ExtResource("5_f6hs2")
+display_name = "Speed"
+id = 5
+base_value = 1
+
+[sub_resource type="Resource" id="Resource_vuko4"]
+script = ExtResource("6_nqjnl")
+attack = SubResource("Resource_lqye4")
+speed = SubResource("Resource_engtg")
+accuracy = SubResource("Resource_f4kmy")
+
+[sub_resource type="Resource" id="Resource_qi0hk"]
+script = ExtResource("trait_stat")
+stat = ExtResource("critical")
+sum = 10
+
+[sub_resource type="Resource" id="Resource_rm6bg"]
+script = ExtResource("10_q54h6")
+entries = Array[ExtResource("7_yfnmb")]([SubResource("Resource_qi0hk")])
+
+[resource]
+script = ExtResource("4_dfmwv")
+weapon_type = ExtResource("11_al046")
+is_two_handed = true
+other_hand_model = ExtResource("3_b2lv7")
+stats_modifiers = SubResource("Resource_vuko4")
+traits = SubResource("Resource_rm6bg")
+model = ExtResource("3_b2lv7")
+display_name = "Queen's Knives"
+description = "Won, never bought. They find the place where it hurts the most."
+icon = ExtResource("2_l6np0")
+price = 600

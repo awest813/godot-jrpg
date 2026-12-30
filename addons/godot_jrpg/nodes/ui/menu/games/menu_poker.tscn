@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://bmenupokerab"]
+
+[ext_resource type="Script" uid="uid://bjj0qb2btb37a" path="res://addons/godot_jrpg/nodes/ui/menu/games/menu_poker.gd" id="main"]
+[ext_resource type="PackedScene" uid="uid://bgamebuttona" path="res://addons/godot_jrpg/nodes/ui/menu/games/game_button.tscn" id="button"]
+[ext_resource type="Script" uid="uid://cila7fitwanoa" path="res://addons/godot_jrpg/nodes/ui/menu/games/card_view.gd" id="card"]
+
+[node name="MenuPoker" type="Control"]
+z_index = 99
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+button_scene = ExtResource("button")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 352.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Bar" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+
+[node name="Tokens" type="Label" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Table" type="CenterContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Cards" type="HBoxContainer" parent="Panel/Rows/Columns/Table"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Card1" type="Button" parent="Panel/Rows/Columns/Table/Cards"]
+custom_minimum_size = Vector2(76, 116)
+layout_mode = 2
+script = ExtResource("card")
+
+[node name="Card2" type="Button" parent="Panel/Rows/Columns/Table/Cards"]
+custom_minimum_size = Vector2(76, 116)
+layout_mode = 2
+script = ExtResource("card")
+
+[node name="Card3" type="Button" parent="Panel/Rows/Columns/Table/Cards"]
+custom_minimum_size = Vector2(76, 116)
+layout_mode = 2
+script = ExtResource("card")
+
+[node name="Card4" type="Button" parent="Panel/Rows/Columns/Table/Cards"]
+custom_minimum_size = Vector2(76, 116)
+layout_mode = 2
+script = ExtResource("card")
+
+[node name="Card5" type="Button" parent="Panel/Rows/Columns/Table/Cards"]
+custom_minimum_size = Vector2(76, 116)
+layout_mode = 2
+script = ExtResource("card")
+
+[node name="PrizesPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 0)
+theme_type_variation = &"Box"
+
+[node name="Prizes" type="GridContainer" parent="Panel/Rows/Columns/PrizesPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="Text" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 30)
+alignment = 1
+theme_override_constants/separation = 10

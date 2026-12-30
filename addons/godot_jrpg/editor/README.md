@@ -400,6 +400,16 @@ The button **Scene**, in the panel *Event*, shows the commands of an event in ti
   and menus take no time.
 - Deleting a shot leaves its marker in *Shots*, because another command could use it.
 
+## Games for tokens
+
+- Database > **Games** has the slot machines and the poker tables, like the ones of a casino in Dragon Quest. A slot machine is a
+  list of symbols: how many are on each reel, and what they give. The check warns when one gives back more than it takes.
+- *Add event > Slot machine* or *Card table* puts one on the map: choose its *Game*. *Play for tokens* does the same from any event.
+- *Sell tokens* lets somebody sell them for money, and *Give items or money* can give some. Nobody changes them back.
+- Database > **Prize counters** is what they are good for. *Open a shop* opens one. A prize with *Only one of them* isn't there while
+  the party has it.
+- The demo has them all in `demo/maps/hall.tscn`: the house in the town with a golden star at the door.
+
 ## Adding to the tools
 
 They are made from the classes of the project, so most things need no change here.

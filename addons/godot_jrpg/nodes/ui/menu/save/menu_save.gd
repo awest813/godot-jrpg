@@ -1,66 +1,29 @@
-# Menu Save
-class_name MenuSave extends Control
-
-@onready var options_list = %OptionsList
-
-@export var new_file_button: PackedScene = preload("uid://b51dcr5t6xm4b")
-@export var old_file_button: PackedScene = preload("uid://crap7j7473tk8")
-
-func _ready() -> void:
-	MenuManager.register_menu(self)
-	list_saves()
-
-func _exit_tree():
-	MenuManager.unregister_menu(self)
+## Saves the game in a new file or over another one.
+class_name MenuSave extends SaveList
 
 func list_saves() -> void:
-	# 1. Clear panel
-	for child in options_list.get_children():
-		child.queue_free()
-	
-	# 2. Get files data
-	var saves = SaveState.get_all_saves()
+	super()
+	var slot := add_slot()
+	slot.show_new()
+	slot.pressed.connect(_on_new_file_button_pressed)
+	options_list.move_child(slot, 0)
+	# An old file can be written over, although it can't be opened.
+	for old: SaveSlot in options_list.get_children():
+		old.disabled = false
+	focus_first()
 
-	# 3. Instantiate buttons
-	for i in range(saves.size()):
-		var instance = old_file_button.instantiate()
-		options_list.add_child(instance)
-		var btn = instance if instance is Button else instance.find_child("*Button*", true, false)
-		var date_str = format_save_date(saves[i]["time"])
-		
-		var btn_res = SaveState.read(saves[i]["path"])
-		var scene_name = btn_res.current_scene_path.get_file().get_basename() if btn_res and btn_res.current_scene_path != "" else "---"
-		btn.text = "%s [%s] - %s" % ["Save" + str(i + 1), date_str, scene_name]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		
-		btn.pressed.connect(func(): _on_save_selected(saves[i]["path"]))
-		
-	var new_file_button = new_file_button.instantiate()
-	new_file_button.get_child(0).button_up.connect(_on_new_file_button_pressed)
-	options_list.add_child(new_file_button)
-	
-	# 4. Grab focus
-	if options_list.get_child_count() > 0:
-		var button = options_list.get_child(0).get_child(0)
-		button.grab_focus()
+func choose(path: String) -> void:
+	if await MenuAsk.ask("Save over this file?", ["Save", "Don't save"]) == 0:
+		save(path)
 
-func format_save_date(t: Dictionary) -> String:
-	return "%02d/%02d/%04d %02d:%02d" % [t.day, t.month, t.year, t.hour, t.minute]
-
-func create_label(text: String) -> void:
-	var lbl = Label.new()
-	lbl.text = text
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	options_list.add_child(lbl)
-
-func _on_save_selected(path: String) -> void:
+func save(path: String) -> void:
 	GameManager.save_game(path)
 	Audio.play_sfx(Audio.sounds.save)
 	list_saves()
-	options_list.get_child(-1).get_child(0).grab_focus()
+	title_label.text = tr("The game is saved.")
+	# It is the newest one now.
+	if options_list.get_child_count() > 1:
+		(options_list.get_child(1) as Control).grab_focus()
 
-func _on_new_file_button_pressed():
-	GameManager.save_game("")
-	Audio.play_sfx(Audio.sounds.save)
-	list_saves()
-	options_list.get_child(-1).get_child(0).grab_focus()
+func _on_new_file_button_pressed() -> void:
+	save("")

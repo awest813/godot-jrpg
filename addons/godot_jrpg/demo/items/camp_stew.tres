@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_jd1wd"]
 [ext_resource type="Script" uid="uid://bqnn8fctbndnr" path="res://addons/godot_jrpg/resources/effects/effect_heal.gd" id="3_sjdtf"]
 [ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="4_ajho3"]
-[ext_resource type="Texture2D" uid="uid://bdv5tlbprtip0" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-magic-teapot.png" id="5_3j7o3"]
+[ext_resource type="Texture2D" uid="uid://qgw6tsqpt04i" path="res://addons/godot_jrpg/demo/items/icons/camp_stew.png" id="5_3j7o3"]
 [ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="6_krxys"]
 [ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_k55om"]
 [ext_resource type="Resource" uid="uid://bv2h6jk4bm5gq" path="res://addons/godot_jrpg/resources/vfx/vfx_heal.tres" id="8_efw7t"]

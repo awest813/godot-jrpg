@@ -116,6 +116,93 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
+[sub_resource type="StyleBoxFlat" id="Box"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.06, 0.16, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.52, 0.8, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Row"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+bg_color = Color(0.12, 0.18, 0.38, 0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="RowHover"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+bg_color = Color(0.2, 0.3, 0.6, 0.5)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="RowFocus"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 0.0
+bg_color = Color(0.32, 0.46, 0.85, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.86, 0.45, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="HP"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.36, 0.8, 0.42, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="MP"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.32, 0.58, 0.98, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="XP"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.8, 0.35, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [resource]
 default_font_size = 16
 Button/colors/font_color = Color(0.92, 0.95, 1, 1)
@@ -137,3 +224,25 @@ PanelContainer/styles/panel = SubResource("Panel")
 ProgressBar/styles/background = SubResource("BarBack")
 ProgressBar/styles/fill = SubResource("BarFill")
 RichTextLabel/colors/default_color = Color(0.92, 0.95, 1, 1)
+Box/base_type = &"PanelContainer"
+Box/styles/panel = SubResource("Box")
+DimLabel/base_type = &"Label"
+DimLabel/colors/font_color = Color(0.92, 0.95, 1, 0.6)
+HPBar/base_type = &"ProgressBar"
+HPBar/styles/fill = SubResource("HP")
+MPBar/base_type = &"ProgressBar"
+MPBar/styles/fill = SubResource("MP")
+MenuRow/base_type = &"Button"
+MenuRow/constants/h_separation = 6
+MenuRow/font_sizes/font_size = 13
+MenuRow/styles/disabled = SubResource("Row")
+MenuRow/styles/focus = SubResource("RowFocus")
+MenuRow/styles/hover = SubResource("RowHover")
+MenuRow/styles/normal = SubResource("Row")
+MenuRow/styles/pressed = SubResource("RowHover")
+SmallLabel/base_type = &"Label"
+SmallLabel/font_sizes/font_size = 12
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(1, 0.86, 0.45, 1)
+XPBar/base_type = &"ProgressBar"
+XPBar/styles/fill = SubResource("XP")

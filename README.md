@@ -99,7 +99,7 @@ The project is structured in:
 - Battles that run without a screen, for tests and balance
 - Traits, status, elements, equipment, items and skills
 - Formulas for damage, hit chance, criticals, levels and stats that can be swapped in the inspector
-- Menus, save and load, and settings with three graphics presets
+- Menus for keyboard and gamepad, save and load, a screen for the rewards of a battle, and settings with three graphics presets and the colour of the windows
 
 The [plan](docs/PS2_JRPG_MAKER_PLAN.md) has what is done and what is missing.
 

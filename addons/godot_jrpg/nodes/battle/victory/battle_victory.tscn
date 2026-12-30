@@ -1,0 +1,151 @@
+[gd_scene format=3 uid="uid://bbattlevictor"]
+
+[ext_resource type="Script" uid="uid://ddwjtuww1eqk5" path="res://addons/godot_jrpg/nodes/battle/victory/battle_victory.gd" id="main"]
+[ext_resource type="PackedScene" uid="uid://bvictorymembr" path="res://addons/godot_jrpg/nodes/battle/victory/victory_member.tscn" id="card"]
+[ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
+[ext_resource type="Script" uid="uid://cl45w4v11b75n" path="res://addons/godot_jrpg/nodes/ui/menu/stats_view.gd" id="stats"]
+[ext_resource type="Texture2D" uid="uid://bipel8y4dyw0u" path="res://addons/godot_jrpg/assets/sprites/ui/menu/money.png" id="money"]
+
+[node name="BattleVictory" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+layout_mode = 3
+mouse_filter = 2
+member_scene = ExtResource("card")
+row_scene = ExtResource("row")
+
+[node name="Banner" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 640.0
+offset_bottom = 70.0
+text = "Victory!"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.93, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.16, 0.95)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 36
+
+[node name="Results" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 168.0
+offset_right = 628.0
+offset_bottom = 340.0
+mouse_filter = 2
+grow_vertical = 0
+
+[node name="Columns" type="HBoxContainer" parent="Results"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Members" type="VBoxContainer" parent="Results/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Spoils" type="PanelContainer" parent="Results/Columns"]
+layout_mode = 2
+theme_type_variation = &"Box"
+custom_minimum_size = Vector2(210, 0)
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Results/Columns/Spoils"]
+layout_mode = 2
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Money" type="HBoxContainer" parent="Results/Columns/Spoils/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Results/Columns/Spoils/Rows/Money"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+texture = ExtResource("money")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyLabel" type="Label" parent="Results/Columns/Spoils/Rows/Money"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Results/Columns/Spoils/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Items" type="VBoxContainer" parent="Results/Columns/Spoils/Rows/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 1
+size_flags_horizontal = 3
+
+[node name="Next" type="Label" parent="Results/Columns/Spoils/Rows"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+script = ExtResource("hints")
+pattern = "{ui_accept}: go on"
+modulate = Color(1, 1, 1, 0.55)
+horizontal_alignment = 2
+
+[node name="News" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 110.0
+offset_top = 34.0
+offset_right = 530.0
+offset_bottom = 318.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="News"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Head" type="HBoxContainer" parent="News/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="Face" type="TextureRect" parent="News/Rows/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(48, 48)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="News/Rows/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 3
+autowrap_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="News/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 24
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Stats" type="GridContainer" parent="News/Rows/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("stats")
+
+[node name="Learned" type="RichTextLabel" parent="News/Rows/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 2

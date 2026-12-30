@@ -190,6 +190,45 @@ def letter():
     icon.turn(-10).save("thirteenth_letter")
 
 
+def tonic():
+    icon = Icon().box(40, 10, 56, 20, (150, 104, 66, 255), 3).box(41, 18, 55, 42, (206, 226, 240, 255), 3).circle(48, 60, 27, (206, 226, 240, 255))
+    icon.circle(48, 62, 22, (226, 74, 92, 255)).polygon([(27, 56), (69, 56), (62, 44), (34, 44)], (206, 226, 240, 255)).circle(39, 66, 5, (255, 170, 176, 255)).save("tonic")
+
+
+def fire_flask():
+    icon = Icon().circle(46, 60, 26, (70, 64, 84, 255)).circle(37, 51, 6, (128, 120, 150, 255)).box(38, 28, 54, 40, (110, 102, 130, 255), 3).line([(46, 30), (52, 18), (64, 16)], 4, (214, 190, 140, 255))
+    icon.polygon([(64, 4), (76, 16), (72, 28), (58, 26), (56, 14)], (255, 142, 40, 255)).circle(66, 19, 5, (255, 226, 110, 255)).polygon([(46, 48), (58, 64), (46, 76), (34, 64)], (255, 142, 40, 255)).save("fire_flask")
+
+
+def stew():
+    icon = Icon().circle(48, 58, 32, (92, 96, 116, 255), 0.85).box(12, 40, 84, 52, (120, 126, 148, 255), 5).circle(48, 43, 29, (176, 104, 52, 255), 0.32)
+    icon.circle(38, 42, 5, (240, 150, 60, 255), 0.7).circle(54, 45, 5, (150, 190, 90, 255), 0.7).circle(62, 41, 4, (240, 214, 150, 255), 0.7)
+    icon.line([(36, 28), (32, 20), (38, 12)], 4, (220, 226, 240, 255)).line([(56, 28), (52, 20), (58, 12)], 4, (220, 226, 240, 255)).save("camp_stew")
+
+
+def body_armor(name, main, light, dark, metal):
+    icon = Icon().polygon([(30, 14), (40, 20), (56, 20), (66, 14), (84, 28), (76, 44), (68, 40), (70, 82), (26, 82), (28, 40), (20, 44), (12, 28)], main)
+    icon.polygon([(40, 20), (56, 20), (48, 32)], dark).polygon([(30, 14), (12, 28), (20, 44), (28, 40)], light).polygon([(66, 14), (84, 28), (76, 44), (68, 40)], light)
+    icon.box(26, 58, 70, 66, dark, 1).box(43, 56, 53, 68, metal, 2)
+    if name == "warden_mail":
+        icon.polygon([(48, 34), (58, 40), (55, 52), (48, 57), (41, 52), (38, 40)], metal)
+    else:
+        icon.line([(48, 34), (48, 56)], 3, dark).line([(43, 40), (53, 44)], 2, metal).line([(43, 48), (53, 52)], 2, metal)
+    icon.save(name)
+
+
+def armors():
+    body_armor("leather_armor", (164, 108, 62, 255), (190, 134, 82, 255), (112, 70, 40, 255), (232, 206, 130, 255))
+    body_armor("warden_mail", (132, 146, 176, 255), (170, 184, 210, 255), (88, 98, 128, 255), (232, 196, 96, 255))
+
+
+def boots():
+    icon = Icon()
+    for x, color in ((0, (58, 126, 104, 255)), (22, (78, 158, 130, 255))):
+        icon.polygon([(20 + x, 20), (42 + x, 20), (42 + x, 54), (62 + x, 64), (62 + x, 76), (20 + x, 76)], color).box(17 + x, 17, 45 + x, 28, (232, 214, 170, 255), 4).box(19 + x, 73, 64 + x, 80, (96, 70, 50, 255), 2)
+    icon.polygon([(40, 40), (18, 30), (4, 34), (18, 40), (8, 46), (22, 48), (16, 56), (40, 54)], (240, 244, 255, 255)).save("swift_boots")
+
+
 if __name__ == "__main__":
-    for make in (key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter):
+    for make in (key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter, tonic, fire_flask, stew, armors, boots):
         make()

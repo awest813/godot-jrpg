@@ -57,6 +57,8 @@ var moment: BattleMoment
 var entry: EnemySettings
 var player_class: PlayerClass
 var skills: Array[Skill] = []
+## Of everybody who got XP.
+var growths: Array[BattleGrowth] = []
 ## A value of [enum BattleEngine.Result].
 var result: int = 0
 ## A value of [enum BattleEngine.Opening], when the battle starts.

@@ -2,142 +2,202 @@
 
 [ext_resource type="Script" uid="uid://dm73bwdsx4cry" path="res://addons/godot_jrpg/nodes/ui/settings/menu_settings.gd" id="menu"]
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="ui_button"]
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
 
 [node name="MenuSettings" type="Control"]
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("menu")
+z_index = 99
+layout_mode = 3
 
 [node name="Panel" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -140.0
-offset_top = -154.0
-offset_right = 140.0
-offset_bottom = 154.0
+layout_mode = 0
+offset_left = 8.0
+offset_top = 42.0
+offset_right = 632.0
+offset_bottom = 310.0
 
-[node name="Rows" type="GridContainer" parent="Panel"]
+[node name="Rows" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 1
+theme_override_constants/separation = 8
+
+[node name="Bar" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Rows/Bar"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 3
+text = "Settings"
+
+[node name="Hints" type="Label" parent="Panel/Rows/Bar"]
+layout_mode = 2
+script = ExtResource("hints")
+pattern = "{cancel}: back"
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 16
+size_flags_vertical = 3
+
+[node name="Left" type="GridContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
 columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
 
-[node name="GraphicsLabel" type="Label" parent="Panel/Rows"]
+[node name="GraphicsLabel" type="Label" parent="Panel/Rows/Columns/Left"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Graphics"
 
-[node name="Graphics" type="Button" parent="Panel/Rows"]
+[node name="Graphics" type="Button" parent="Panel/Rows/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 script = ExtResource("ui_button")
 
-[node name="MusicLabel" type="Label" parent="Panel/Rows"]
+[node name="MusicLabel" type="Label" parent="Panel/Rows/Columns/Left"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Music"
 
-[node name="Music" type="HSlider" parent="Panel/Rows"]
+[node name="Music" type="HSlider" parent="Panel/Rows/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 size_flags_vertical = 4
-max_value = 1.0
 step = 0.1
+max_value = 1.0
 
-[node name="SFXLabel" type="Label" parent="Panel/Rows"]
+[node name="SFXLabel" type="Label" parent="Panel/Rows/Columns/Left"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Sounds"
 
-[node name="SFX" type="HSlider" parent="Panel/Rows"]
+[node name="SFX" type="HSlider" parent="Panel/Rows/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 size_flags_vertical = 4
+step = 0.1
 max_value = 1.0
-step = 0.1
 
-[node name="CameraSpeedLabel" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-text = "Camera speed"
-
-[node name="CameraSpeed" type="HSlider" parent="Panel/Rows"]
-unique_name_in_owner = true
+[node name="TextSpeedLabel" type="Label" parent="Panel/Rows/Columns/Left"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-min_value = 0.4
-max_value = 2.0
-step = 0.1
-value = 1.0
-
-[node name="InvertXLabel" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-text = "Invert left and right"
-
-[node name="InvertX" type="CheckButton" parent="Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="InvertYLabel" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-text = "Invert up and down"
-
-[node name="InvertY" type="CheckButton" parent="Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="AutoCenterLabel" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-text = "Camera follows by itself"
-
-[node name="AutoCenter" type="CheckButton" parent="Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="TextSpeedLabel" type="Label" parent="Panel/Rows"]
-layout_mode = 2
 text = "Text speed"
 
-[node name="TextSpeed" type="Button" parent="Panel/Rows"]
+[node name="TextSpeed" type="Button" parent="Panel/Rows/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 script = ExtResource("ui_button")
 
-[node name="AutoTextLabel" type="Label" parent="Panel/Rows"]
+[node name="AutoTextLabel" type="Label" parent="Panel/Rows/Columns/Left"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Text goes on by itself"
 
-[node name="AutoText" type="CheckButton" parent="Panel/Rows"]
+[node name="AutoText" type="CheckButton" parent="Panel/Rows/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 
-[node name="BattleSpeedLabel" type="Label" parent="Panel/Rows"]
+[node name="BattleSpeedLabel" type="Label" parent="Panel/Rows/Columns/Left"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Battle speed"
 
-[node name="BattleSpeed" type="Button" parent="Panel/Rows"]
+[node name="BattleSpeed" type="Button" parent="Panel/Rows/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 script = ExtResource("ui_button")
 
-[node name="CornerMapLabel" type="Label" parent="Panel/Rows"]
+[node name="Right" type="GridContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+
+[node name="WindowColorLabel" type="Label" parent="Panel/Rows/Columns/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Windows"
+
+[node name="WindowColor" type="Button" parent="Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(100, 27)
+script = ExtResource("ui_button")
+
+[node name="CornerMapLabel" type="Label" parent="Panel/Rows/Columns/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Corner map"
 
-[node name="CornerMap" type="Button" parent="Panel/Rows"]
+[node name="CornerMap" type="Button" parent="Panel/Rows/Columns/Right"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 27)
 script = ExtResource("ui_button")
+
+[node name="CameraSpeedLabel" type="Label" parent="Panel/Rows/Columns/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Camera speed"
+
+[node name="CameraSpeed" type="HSlider" parent="Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(100, 27)
+size_flags_vertical = 4
+step = 0.1
+min_value = 0.4
+max_value = 2.0
+value = 1.0
+
+[node name="InvertXLabel" type="Label" parent="Panel/Rows/Columns/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Invert left and right"
+
+[node name="InvertX" type="CheckButton" parent="Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(100, 27)
+
+[node name="InvertYLabel" type="Label" parent="Panel/Rows/Columns/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Invert up and down"
+
+[node name="InvertY" type="CheckButton" parent="Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(100, 27)
+
+[node name="AutoCenterLabel" type="Label" parent="Panel/Rows/Columns/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Camera follows by itself"
+
+[node name="AutoCenter" type="CheckButton" parent="Panel/Rows/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(100, 27)
+
+[node name="Line" type="HSeparator" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+custom_minimum_size = Vector2(0, 22)

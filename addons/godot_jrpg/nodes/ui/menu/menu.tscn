@@ -1,260 +1,354 @@
 [gd_scene format=3 uid="uid://bnxih5di4foi1"]
 
-[ext_resource type="Script" uid="uid://rnbaibovmdwj" path="res://addons/godot_jrpg/nodes/ui/menu/status/menu_status_button.gd" id="1_hutda"]
-[ext_resource type="Script" uid="uid://8vipec8mno3o" path="res://addons/godot_jrpg/nodes/ui/menu/menu.gd" id="1_hvec1"]
-[ext_resource type="PackedScene" uid="uid://de6e343s07542" path="res://addons/godot_jrpg/nodes/ui/menu/status/menu_status.tscn" id="2_f3mx3"]
-[ext_resource type="PackedScene" uid="uid://c7cp17ambp815" path="res://addons/godot_jrpg/nodes/ui/menu/items/menu_items.tscn" id="2_jjnjm"]
-[ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="3_f3mx3"]
-[ext_resource type="PackedScene" uid="uid://b7rec6sbed7vs" path="res://addons/godot_jrpg/nodes/ui/menu/equip/menu_equip.tscn" id="3_wa1vw"]
-[ext_resource type="PackedScene" uid="uid://dtjni76nvmilg" path="res://addons/godot_jrpg/nodes/ui/menu/skills/menu_skills.tscn" id="3_wjwok"]
-[ext_resource type="Script" uid="uid://t7g0m11f0vq0" path="res://addons/godot_jrpg/nodes/ui/menu/save/menu_save_button.gd" id="5_0kbj6"]
-[ext_resource type="PackedScene" uid="uid://qjstunvul8a5" path="res://addons/godot_jrpg/nodes/ui/menu/save/menu_save.tscn" id="6_ksgt8"]
-[ext_resource type="PackedScene" uid="uid://c5etbfyw0wg85" path="res://addons/godot_jrpg/nodes/ui/menu/players/menu_player_button.tscn" id="7_ab2m6"]
-[ext_resource type="Script" uid="uid://c2rp6orbiomhx" path="res://addons/godot_jrpg/nodes/ui/menu/equip/menu_equip_button.gd" id="7_evij6"]
-[ext_resource type="Script" uid="uid://d3glja0myw5m0" path="res://addons/godot_jrpg/nodes/ui/menu/items/menu_items_button.gd" id="7_wa1vw"]
-[ext_resource type="Script" uid="uid://wwpu71oaxd0r" path="res://addons/godot_jrpg/nodes/ui/menu/skills/menu_skills_button.gd" id="8_32snh"]
-[ext_resource type="Script" uid="uid://dlbt5bgahjnx7" path="res://addons/godot_jrpg/nodes/ui/menu/exit/menu_exit.gd" id="12_32snh"]
-[ext_resource type="PackedScene" uid="uid://b4hcvb6i2v3h" path="res://addons/godot_jrpg/nodes/ui/menu/party/menu_party.tscn" id="party"]
-[ext_resource type="PackedScene" uid="uid://bf2h4f7idv1x" path="res://addons/godot_jrpg/nodes/ui/menu/class/menu_class.tscn" id="class"]
-[ext_resource type="PackedScene" uid="uid://bmenupanelsab" path="res://addons/godot_jrpg/nodes/ui/menu/panels/menu_panels.tscn" id="panels"]
+[ext_resource type="Script" uid="uid://8vipec8mno3o" path="res://addons/godot_jrpg/nodes/ui/menu/menu.gd" id="main"]
+[ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="signals"]
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="button"]
-[ext_resource type="PackedScene" uid="uid://b2jdgbptpe0f" path="res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn" id="quests"]
-[ext_resource type="PackedScene" uid="uid://bmenuordersab" path="res://addons/godot_jrpg/nodes/ui/menu/orders/menu_orders.tscn" id="orders"]
-[ext_resource type="PackedScene" uid="uid://bmenuworldmap" path="res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn" id="map"]
-[ext_resource type="PackedScene" uid="uid://bmenumonsters" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/menu_monsters.tscn" id="monsters"]
-[ext_resource type="PackedScene" uid="uid://bmenufishbok" path="res://addons/godot_jrpg/nodes/ui/menu/fish/menu_fish.tscn" id="fish"]
-[ext_resource type="PackedScene" uid="uid://bmenubonds0" path="res://addons/godot_jrpg/nodes/ui/menu/bonds/menu_bonds.tscn" id="bonds"]
+[ext_resource type="PackedScene" uid="uid://c5etbfyw0wg85" path="res://addons/godot_jrpg/nodes/ui/menu/players/menu_player_button.tscn" id="player"]
+[ext_resource type="Texture2D" uid="uid://bipel8y4dyw0u" path="res://addons/godot_jrpg/assets/sprites/ui/menu/money.png" id="money"]
+[ext_resource type="PackedScene" uid="uid://bo4md13rj6wq" path="res://addons/godot_jrpg/nodes/ui/settings/menu_settings.tscn" id="settings_scene"]
+[ext_resource type="PackedScene" uid="uid://c7cp17ambp815" path="res://addons/godot_jrpg/nodes/ui/menu/items/menu_items.tscn" id="scene_items"]
+[ext_resource type="PackedScene" uid="uid://dtjni76nvmilg" path="res://addons/godot_jrpg/nodes/ui/menu/skills/menu_skills.tscn" id="scene_skills"]
+[ext_resource type="PackedScene" uid="uid://b7rec6sbed7vs" path="res://addons/godot_jrpg/nodes/ui/menu/equip/menu_equip.tscn" id="scene_equip"]
+[ext_resource type="PackedScene" uid="uid://de6e343s07542" path="res://addons/godot_jrpg/nodes/ui/menu/status/menu_status.tscn" id="scene_status"]
+[ext_resource type="PackedScene" uid="uid://bf2h4f7idv1x" path="res://addons/godot_jrpg/nodes/ui/menu/class/menu_class.tscn" id="scene_class"]
+[ext_resource type="PackedScene" uid="uid://bmenupanelsab" path="res://addons/godot_jrpg/nodes/ui/menu/panels/menu_panels.tscn" id="scene_panels"]
+[ext_resource type="PackedScene" uid="uid://b2jdgbptpe0f" path="res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn" id="scene_quests"]
+[ext_resource type="PackedScene" uid="uid://bmenumonsters" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/menu_monsters.tscn" id="scene_monsters"]
+[ext_resource type="PackedScene" uid="uid://bmenufishbok" path="res://addons/godot_jrpg/nodes/ui/menu/fish/menu_fish.tscn" id="scene_fish"]
+[ext_resource type="PackedScene" uid="uid://bmenubonds0" path="res://addons/godot_jrpg/nodes/ui/menu/bonds/menu_bonds.tscn" id="scene_bonds"]
+[ext_resource type="PackedScene" uid="uid://qjstunvul8a5" path="res://addons/godot_jrpg/nodes/ui/menu/save/menu_save.tscn" id="scene_save"]
+[ext_resource type="PackedScene" uid="uid://b4hcvb6i2v3h" path="res://addons/godot_jrpg/nodes/ui/menu/party/menu_party.tscn" id="scene_party"]
+[ext_resource type="PackedScene" uid="uid://bmenuordersab" path="res://addons/godot_jrpg/nodes/ui/menu/orders/menu_orders.tscn" id="scene_orders"]
+[ext_resource type="PackedScene" uid="uid://bmenuworldmap" path="res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn" id="scene_map"]
+[ext_resource type="Texture2D" uid="uid://bhunxojbxy0y" path="res://addons/godot_jrpg/assets/sprites/ui/menu/items.png" id="icon_items"]
+[ext_resource type="Script" uid="uid://d3glja0myw5m0" path="res://addons/godot_jrpg/nodes/ui/menu/items/menu_items_button.gd" id="script_Items"]
+[ext_resource type="Texture2D" uid="uid://dgak7acx83cvg" path="res://addons/godot_jrpg/assets/sprites/ui/menu/skills.png" id="icon_skills"]
+[ext_resource type="Script" uid="uid://wwpu71oaxd0r" path="res://addons/godot_jrpg/nodes/ui/menu/skills/menu_skills_button.gd" id="script_Skills"]
+[ext_resource type="Texture2D" uid="uid://cykpqnw3m13fu" path="res://addons/godot_jrpg/assets/sprites/ui/menu/equip.png" id="icon_equip"]
+[ext_resource type="Script" uid="uid://c2rp6orbiomhx" path="res://addons/godot_jrpg/nodes/ui/menu/equip/menu_equip_button.gd" id="script_Equip"]
+[ext_resource type="Texture2D" uid="uid://onwpx3sn71lj" path="res://addons/godot_jrpg/assets/sprites/ui/menu/class.png" id="icon_class"]
+[ext_resource type="Texture2D" uid="uid://bf65kognibo0r" path="res://addons/godot_jrpg/assets/sprites/ui/menu/panels.png" id="icon_panels"]
+[ext_resource type="Texture2D" uid="uid://c70ptggux6emr" path="res://addons/godot_jrpg/assets/sprites/ui/menu/status.png" id="icon_status"]
+[ext_resource type="Script" uid="uid://rnbaibovmdwj" path="res://addons/godot_jrpg/nodes/ui/menu/status/menu_status_button.gd" id="script_Status"]
+[ext_resource type="Texture2D" uid="uid://bk5nmtdg6aidm" path="res://addons/godot_jrpg/assets/sprites/ui/menu/party.png" id="icon_party"]
+[ext_resource type="Texture2D" uid="uid://c6gns2nmktvmw" path="res://addons/godot_jrpg/assets/sprites/ui/menu/orders.png" id="icon_orders"]
+[ext_resource type="Texture2D" uid="uid://hblnwc5op0dh" path="res://addons/godot_jrpg/assets/sprites/ui/menu/quests.png" id="icon_quests"]
+[ext_resource type="Texture2D" uid="uid://by8ovnaq1e4lj" path="res://addons/godot_jrpg/assets/sprites/ui/menu/books.png" id="icon_books"]
+[ext_resource type="Texture2D" uid="uid://u0enjw8whvif" path="res://addons/godot_jrpg/assets/sprites/ui/menu/bonds.png" id="icon_bonds"]
+[ext_resource type="Texture2D" uid="uid://sjbh3j8m4cpv" path="res://addons/godot_jrpg/assets/sprites/ui/menu/map.png" id="icon_map"]
+[ext_resource type="Texture2D" uid="uid://copdrwjv48qcu" path="res://addons/godot_jrpg/assets/sprites/ui/menu/save.png" id="icon_save"]
+[ext_resource type="Script" uid="uid://t7g0m11f0vq0" path="res://addons/godot_jrpg/nodes/ui/menu/save/menu_save_button.gd" id="script_Save"]
+[ext_resource type="Texture2D" uid="uid://bk6dvwxox0p6f" path="res://addons/godot_jrpg/assets/sprites/ui/menu/settings.png" id="icon_settings"]
+[ext_resource type="Texture2D" uid="uid://ck6aegb664en4" path="res://addons/godot_jrpg/assets/sprites/ui/menu/quit.png" id="icon_quit"]
 
-[node name="Menu" type="Control" unique_id=652208107]
-z_index = 99
-layout_mode = 3
+[node name="Menu" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_hvec1")
-menu_items_scene = ExtResource("2_jjnjm")
-menu_skills_scene = ExtResource("3_wjwok")
-menu_equip_scene = ExtResource("3_wa1vw")
-menu_status_scene = ExtResource("2_f3mx3")
-menu_class_scene = ExtResource("class")
-menu_panels_scene = ExtResource("panels")
-menu_quests_scene = ExtResource("quests")
-menu_save_scene = ExtResource("6_ksgt8")
-menu_party_scene = ExtResource("party")
-menu_orders_scene = ExtResource("orders")
-menu_map_scene = ExtResource("map")
-menu_monsters_scene = ExtResource("monsters")
-menu_fish_scene = ExtResource("fish")
-menu_bonds_scene = ExtResource("bonds")
-menu_player_scene = ExtResource("7_ab2m6")
-menu_signals = ExtResource("3_f3mx3")
+script = ExtResource("main")
+z_index = 99
+layout_mode = 3
+menu_settings_scene = ExtResource("settings_scene")
+menu_player_scene = ExtResource("player")
+menu_signals = ExtResource("signals")
+menu_items_scene = ExtResource("scene_items")
+menu_skills_scene = ExtResource("scene_skills")
+menu_equip_scene = ExtResource("scene_equip")
+menu_status_scene = ExtResource("scene_status")
+menu_class_scene = ExtResource("scene_class")
+menu_panels_scene = ExtResource("scene_panels")
+menu_quests_scene = ExtResource("scene_quests")
+menu_monsters_scene = ExtResource("scene_monsters")
+menu_fish_scene = ExtResource("scene_fish")
+menu_bonds_scene = ExtResource("scene_bonds")
+menu_save_scene = ExtResource("scene_save")
+menu_party_scene = ExtResource("scene_party")
+menu_orders_scene = ExtResource("scene_orders")
+menu_map_scene = ExtResource("scene_map")
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1355958637]
-layout_mode = 0
-offset_right = 640.0
-offset_bottom = 352.0
-
-[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=678495828]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer" unique_id=863715493]
-layout_mode = 2
-
-[node name="LeftMenu" type="MarginContainer" parent="CenterContainer/PanelContainer/HBoxContainer" unique_id=580522819]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 4
-
-[node name="Options" type="VBoxContainer" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu" unique_id=2099767871]
-custom_minimum_size = Vector2(100, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 1
-alignment = 1
-
-[node name="Items" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=310509440]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath(".")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Skills")
-theme_override_font_sizes/font_size = 14
-text = "Items"
-script = ExtResource("7_wa1vw")
-menu_signals = ExtResource("3_f3mx3")
-
-[node name="Skills" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=1597931563]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Items")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Equip")
-theme_override_font_sizes/font_size = 14
-text = "Skills
-"
-script = ExtResource("8_32snh")
-menu_signals = ExtResource("3_f3mx3")
-
-[node name="Equip" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=1275821431]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Skills")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Class")
-theme_override_font_sizes/font_size = 14
-text = "Equip
-"
-script = ExtResource("7_evij6")
-menu_signals = ExtResource("3_f3mx3")
-
-[node name="Class" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Equip")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Panels")
-theme_override_font_sizes/font_size = 14
-text = "Class"
-
-[node name="Panels" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Class")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Status")
-theme_override_font_sizes/font_size = 14
-text = "Panels"
-
-[node name="Status" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=117994084]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Panels")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Party")
-theme_override_font_sizes/font_size = 14
-text = "Status"
-script = ExtResource("1_hutda")
-menu_signals = ExtResource("3_f3mx3")
-
-[node name="Party" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Status")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Orders")
-theme_override_font_sizes/font_size = 14
-text = "Party"
-
-[node name="Orders" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Party")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Quests")
-theme_override_font_sizes/font_size = 14
-text = "Orders"
-script = ExtResource("button")
-
-[node name="Quests" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Orders")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Monsters")
-theme_override_font_sizes/font_size = 14
-text = "Quests"
-script = ExtResource("button")
-
-[node name="Monsters" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Quests")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Bonds")
-theme_override_font_sizes/font_size = 14
-text = "Monsters"
-script = ExtResource("button")
-
-[node name="Bonds" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Monsters")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Map")
-theme_override_font_sizes/font_size = 14
-text = "Bonds"
-script = ExtResource("button")
-
-[node name="Map" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Bonds")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Save")
-theme_override_font_sizes/font_size = 14
-text = "Map"
-script = ExtResource("button")
-
-[node name="Save" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=1669263171]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Map")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Exit")
-theme_override_font_sizes/font_size = 14
-text = "Save"
-script = ExtResource("5_0kbj6")
-menu_signals = ExtResource("3_f3mx3")
-
-[node name="Exit" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=574676852]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Save")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath(".")
-theme_override_font_sizes/font_size = 14
-text = "Exit"
-script = ExtResource("12_32snh")
-
-[node name="RightMenu" type="MarginContainer" parent="CenterContainer/PanelContainer/HBoxContainer" unique_id=135680054]
-layout_mode = 2
-
-[node name="Players" type="VBoxContainer" parent="CenterContainer/PanelContainer/HBoxContainer/RightMenu" unique_id=1010908341]
-unique_name_in_owner = true
-layout_mode = 2
-alignment = 1
-
-[node name="Time" type="Label" parent="."]
-unique_name_in_owner = true
-visible = false
+[node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = -56.0
-offset_right = 114.0
-offset_bottom = -10.0
-grow_vertical = 0
-theme_override_constants/outline_size = 6
-theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.16, 1)
-vertical_alignment = 2
+color = Color(0.01, 0.02, 0.06, 0.45)
+
+[node name="Commands" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 150.0
+offset_bottom = 304.0
+
+[node name="Options" type="VBoxContainer" parent="Commands"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Items" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("script_Items")
+menu_signals = ExtResource("signals")
+text = "Items"
+icon = ExtResource("icon_items")
+alignment = 0
+expand_icon = true
+
+[node name="Skills" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("script_Skills")
+menu_signals = ExtResource("signals")
+text = "Skills"
+icon = ExtResource("icon_skills")
+alignment = 0
+expand_icon = true
+
+[node name="Equip" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("script_Equip")
+menu_signals = ExtResource("signals")
+text = "Equip"
+icon = ExtResource("icon_equip")
+alignment = 0
+expand_icon = true
+
+[node name="Class" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Class"
+icon = ExtResource("icon_class")
+alignment = 0
+expand_icon = true
+
+[node name="Panels" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Panels"
+icon = ExtResource("icon_panels")
+alignment = 0
+expand_icon = true
+
+[node name="Status" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("script_Status")
+menu_signals = ExtResource("signals")
+text = "Status"
+icon = ExtResource("icon_status")
+alignment = 0
+expand_icon = true
+
+[node name="Party" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Party"
+icon = ExtResource("icon_party")
+alignment = 0
+expand_icon = true
+
+[node name="Orders" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Orders"
+icon = ExtResource("icon_orders")
+alignment = 0
+expand_icon = true
+
+[node name="Quests" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Quests"
+icon = ExtResource("icon_quests")
+alignment = 0
+expand_icon = true
+
+[node name="Monsters" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Monsters"
+icon = ExtResource("icon_books")
+alignment = 0
+expand_icon = true
+
+[node name="Bonds" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Bonds"
+icon = ExtResource("icon_bonds")
+alignment = 0
+expand_icon = true
+
+[node name="Map" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Map"
+icon = ExtResource("icon_map")
+alignment = 0
+expand_icon = true
+
+[node name="Save" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("script_Save")
+menu_signals = ExtResource("signals")
+text = "Save"
+icon = ExtResource("icon_save")
+alignment = 0
+expand_icon = true
+
+[node name="Settings" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Settings"
+icon = ExtResource("icon_settings")
+alignment = 0
+expand_icon = true
+
+[node name="Exit" type="Button" parent="Commands/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuRow"
+custom_minimum_size = Vector2(0, 18)
+size_flags_vertical = 3
+script = ExtResource("button")
+text = "Quit"
+icon = ExtResource("icon_quit")
+alignment = 0
+expand_icon = true
+
+[node name="PartyPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 6.0
+offset_right = 632.0
+offset_bottom = 262.0
+
+[node name="Scroll" type="ScrollContainer" parent="PartyPanel"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Players" type="VBoxContainer" parent="PartyPanel/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+size_flags_horizontal = 3
+
+[node name="Info" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 266.0
+offset_right = 632.0
+offset_bottom = 304.0
+
+[node name="Row" type="HBoxContainer" parent="Info"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Place" type="Label" parent="Info/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Time" type="Label" parent="Info/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Played" type="Label" parent="Info/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="Money" type="HBoxContainer" parent="Info/Row"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="Info/Row/Money"]
+layout_mode = 2
+custom_minimum_size = Vector2(16, 16)
+texture = ExtResource("money")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyLabel" type="Label" parent="Info/Row/Money"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Help" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 308.0
+offset_right = 632.0
+offset_bottom = 346.0
+
+[node name="Row" type="HBoxContainer" parent="Help"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Help/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="Hints" type="Label" parent="Help/Row"]
+layout_mode = 2
+script = ExtResource("hints")
+pattern = "{cancel}: back"
+modulate = Color(1, 1, 1, 0.55)

@@ -166,6 +166,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			Audio.play_sfx(Audio.sounds.cancel)
 
 ## The name of the map goes first, when the player arrives.
+## The area where the player is, if it has a name, or the map.
+func get_place_name() -> String:
+	return region if region else display_name if display_name else scene_file_path.get_file().get_basename().capitalize()
+
 func _on_region_entered(body: Node3D, zone: EncounterZone3D) -> void:
 	if body != player or region == zone.display_name:
 		return

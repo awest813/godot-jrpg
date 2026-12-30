@@ -1,5 +1,8 @@
 extends Node
 
+## In seconds.
+const APPEAR_TIME := 0.1
+
 var stack: Array[Control] = []
 var focus_history: Array[Control] = []
 @export var menu_scene: PackedScene = preload("uid://bnxih5di4foi1")
@@ -14,10 +17,12 @@ func register_menu(menu: Control):
 	if not stack.is_empty():
 		var previous_menu = stack.back()
 		previous_menu.process_mode = Node.PROCESS_MODE_DISABLED
-		previous_menu.hide()
-		print("[MenuManager] Hiding last menu: ", previous_menu.name)
+		# A question is asked over what it is about.
+		if not menu is MenuAsk:
+			previous_menu.hide()
 	
 	stack.push_back(menu)
+	appear(menu)
 	print("[MenuManager] Stack: ", stack)
 
 func unregister_menu(menu: Control):
@@ -28,7 +33,6 @@ func unregister_menu(menu: Control):
 		var back_menu = stack.back()
 		back_menu.process_mode = Node.PROCESS_MODE_INHERIT
 		back_menu.show()
-		print("[MenuManager] Restoring menu: ", back_menu.name)
 	else:
 		GameManager.change_game_state(GameManager.GameStates.MAP)
 
@@ -36,6 +40,10 @@ func unregister_menu(menu: Control):
 		var last_focus = focus_history.pop_back()
 		if is_instance_valid(last_focus):
 			last_focus.grab_focus.call_deferred()
+
+## A menu comes at once, but softly.
+func appear(menu: Control) -> void:
+	menu.create_tween().tween_property(menu, "modulate:a", 1.0, APPEAR_TIME).from(0.0)
 
 ## Closes a menu and opens another one in its place.
 func switch_to(menu: Control, path: String) -> void:

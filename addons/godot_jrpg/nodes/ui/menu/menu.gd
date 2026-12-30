@@ -1,3 +1,4 @@
+## The main menu: what there is to do, the party, and where it is.
 class_name Menu extends Control
 
 @onready var players_container: VBoxContainer = %Players
@@ -10,7 +11,13 @@ class_name Menu extends Control
 @onready var bonds_button: Button = %Bonds
 @onready var orders_button: Button = %Orders
 @onready var map_button: Button = %Map
+@onready var settings_button: Button = %Settings
+@onready var exit_button: Button = %Exit
+@onready var place_label: Label = %Place
 @onready var time_label: Label = %Time
+@onready var played_label: Label = %Played
+@onready var money_label: Label = %MoneyLabel
+@onready var description: Label = %Description
 
 @export var menu_items_scene: PackedScene
 @export var menu_skills_scene: PackedScene
@@ -26,6 +33,7 @@ class_name Menu extends Control
 @export var menu_party_scene: PackedScene
 @export var menu_orders_scene: PackedScene
 @export var menu_map_scene: PackedScene
+@export var menu_settings_scene: PackedScene
 @export var menu_player_scene: PackedScene
 
 @export var menu_signals: MenuSignals
@@ -33,23 +41,43 @@ class_name Menu extends Control
 enum MENU_STATES {MENU, EQUIP, STATUS, SKILLS, CLASS, PANELS}
 var menu_state
 
-## More buttons than these need lower ones, or the last ones would be out of the screen.
-const MANY_BUTTONS := 11
-const LOW_MARGIN := 2.0
-## And with more than these, there is nothing between them.
-const TOO_MANY_BUTTONS := 13
+const TITLE := "res://addons/godot_jrpg/nodes/ui/title_menu/title_menu.tscn"
+const TITLE_FADE_TIME := 1.0
+## Something new waits there.
+const NEWS_COLOR := Color(1.0, 0.85, 0.35)
+## What each button does, by its name.
+const DESCRIPTIONS: Dictionary[String, String] = {
+	"Items": "Use what the party carries, or look at it.",
+	"Skills": "What each one can do. Some of it helps outside of a battle.",
+	"Equip": "Change weapons, armor and the rest.",
+	"Class": "Change what someone does in a battle.",
+	"Panels": "Spend skill points.",
+	"Status": "Look at someone closely.",
+	"Party": "Change who fights, who waits and who leads.",
+	"Orders": "Tell everybody how to fight by themselves.",
+	"Quests": "What there is to do, and what is done.",
+	"Monsters": "What the party knows about what it met.",
+	"Bonds": "The people who matter, and what they like.",
+	"Map": "See the land, and go back to a place.",
+	"Save": "Keep this moment.",
+	"Settings": "Sound, text, camera and windows.",
+	"Exit": "Go to the title, or stop playing.",
+}
 
 var menu: Control
+## Where going back from the members ends.
+var last_button: Button
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	connect_signals()
 	MenuManager.register_menu(self)
 	
 	menu_state = MENU_STATES.MENU
 	instantiate_players()
-	fit_buttons()
-	show_time()
+	for button: Button in first_button.get_parent().get_children():
+		button.focus_entered.connect(describe.bind(button))
+	MemberMenu.close_list(first_button.get_parent())
+	show_info()
 	show_panel_news()
 	first_button.grab_focus()
 
@@ -59,7 +87,7 @@ func _exit_tree():
 func handle_back() -> bool:
 	if menu_state != MENU_STATES.MENU:
 		menu_state = MENU_STATES.MENU
-		first_button.grab_focus()
+		last_button.grab_focus()
 		return true
 	return false
 
@@ -91,6 +119,8 @@ func connect_signals():
 	bonds_button.button_up.connect(_on_bonds_button_up)
 	map_button.visible = MenuMap.is_available()
 	map_button.button_up.connect(_on_map_button_up)
+	settings_button.button_up.connect(_on_settings_button_up)
+	exit_button.button_up.connect(_on_exit_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
 	visibility_changed.connect(_on_visibility_changed)
 
@@ -100,49 +130,39 @@ func instantiate_players():
 		child.queue_free()
 	# The ones who wait can change their equipment too.
 	for player in GameManager.party.get_members():
-		var player_instance = menu_player_scene.instantiate()
-		player_instance.modulate.a = 0.6 if GameManager.party.reserve.has(player) else 1.0
-		var player_face: TextureRect = player_instance.get_node("%Face")
-		player_face.texture = player.face
-		var player_button: MenuPlayerButton = player_instance.get_child(0)
-		player_button.player = player
-		players_container.add_child(player_instance)
-
-func fit_buttons() -> void:
-	var buttons := first_button.get_parent().get_children().filter(func(button: Control): return button.visible)
-	if buttons.size() <= MANY_BUTTONS:
-		return
-	var margin := LOW_MARGIN
-	if buttons.size() > TOO_MANY_BUTTONS:
-		margin = LOW_MARGIN / 2.0
-		first_button.get_parent().add_theme_constant_override("separation", 0)
-	for button: Button in buttons:
-		for style_name: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled", &"hover_pressed"]:
-			var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
-			style.content_margin_top = margin
-			style.content_margin_bottom = margin
-			button.add_theme_stylebox_override(style_name, style)
+		var card := menu_player_scene.instantiate() as MenuPlayerButton
+		card.player = player
+		card.is_waiting = GameManager.party.reserve.has(player)
+		players_container.add_child(card)
+	MemberMenu.close_list(players_container)
 
 ## Yellow when someone has points to spend, or something to say.
 func show_panel_news() -> void:
 	var has_news := GameManager.party.get_members().any(func(player: Player): return player.can_learn_something())
-	panels_button.self_modulate = Color(1.0, 0.85, 0.35) if has_news else Color.WHITE
-	bonds_button.self_modulate = Color(1.0, 0.85, 0.35) if GameManager.bonds.has_news() else Color.WHITE
+	panels_button.self_modulate = NEWS_COLOR if has_news else Color.WHITE
+	bonds_button.self_modulate = NEWS_COLOR if GameManager.bonds.has_news() else Color.WHITE
 
-## The time, only where it can be seen, and the last meal with the battles that it still helps in.
-func show_time() -> void:
+## Where and when it is, how long it was played and the money. The time of the day is only for the maps that show it.
+func show_info() -> void:
 	var map := SceneFlow.get_active_scene() as Map3D
-	var lines: PackedStringArray = []
-	if GameManager.party.meal:
-		lines.append("%s (%d)" % [tr(GameManager.party.meal.display_name), GameManager.party.meal_battles])
-	if map != null and map.day_look != null:
-		lines.append(tr("Day %d") % GameManager.clock.day)
-		lines.append(tr(GameManager.clock.get_name()))
-	time_label.visible = not lines.is_empty()
-	time_label.text = "\n".join(lines)
+	place_label.text = tr(map.get_place_name()) if map else ""
+	time_label.visible = map != null and map.day_look != null
+	time_label.text = "%s, %s" % [tr("Day %d") % GameManager.clock.day, tr(GameManager.clock.get_name())]
+	played_label.text = SaveSlot.format_time(GameManager.time_played)
+	money_label.text = str(GameManager.party.money)
+
+## With the last meal, while nothing else is said.
+func describe(button: Button) -> void:
+	description.text = tr(DESCRIPTIONS.get(String(button.name), ""))
+	last_button = button
+
+func describe_choice() -> void:
+	var meal: Dish = GameManager.party.meal
+	description.text = tr("Who?") if meal == null else tr("Who?   (%s helps for %d more battles)") % [tr(meal.display_name), GameManager.party.meal_battles]
 
 func go_to_players_menu():
-	players_container.get_child(0).get_child(0).grab_focus()
+	(players_container.get_child(0) as Control).grab_focus()
+	describe_choice()
 
 # --- Open functions ---
 func open_menu_items():
@@ -151,7 +171,7 @@ func open_menu_items():
 
 func open_menu_skills(player: Player):
 	menu = menu_skills_scene.instantiate()
-	menu.caster = player
+	menu.player = player
 	get_tree().root.add_child(menu)
 
 func open_menu_equip(player: Player):
@@ -206,8 +226,9 @@ func open_menu_map():
 ## Another menu closed, and it could have healed someone.
 func _on_visibility_changed():
 	if is_visible_in_tree():
-		for panel in players_container.get_children():
-			(panel.get_child(0) as MenuPlayerButton).refresh()
+		for card: MenuPlayerButton in players_container.get_children():
+			card.refresh()
+		show_info()
 		show_panel_news()
 
 func _on_party_button_up():
@@ -253,6 +274,18 @@ func _on_map_button_up():
 
 func _on_save_button_up():
 	open_menu_save()
+
+func _on_settings_button_up():
+	menu = menu_settings_scene.instantiate()
+	get_tree().root.add_child(menu)
+
+func _on_exit_button_up():
+	match await MenuAsk.ask("What isn't saved will be lost.", ["Keep playing", "Go to the title", "Close the game"]):
+		1:
+			MenuManager.close_all()
+			SceneFlow.change_scene(load(TITLE), TITLE_FADE_TIME)
+		2:
+			get_tree().quit()
 
 func _on_player_selected(player: Player):
 	if menu_state == MENU_STATES.EQUIP:

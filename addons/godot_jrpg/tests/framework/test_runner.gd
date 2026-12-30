@@ -17,6 +17,8 @@ var logger := TestErrorLogger.new()
 
 func _ready() -> void:
 	OS.add_logger(logger)
+	# Nobody presses anything after a victory.
+	BattleVictory.auto_time = 0.5
 	run_all.call_deferred()
 
 func run_all() -> void:

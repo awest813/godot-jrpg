@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Armor" format=3 uid="uid://b22lbbowb41c"]
 
 [ext_resource type="Resource" uid="uid://c1svqb81mysk5" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/heavy.tres" id="1_w427o"]
-[ext_resource type="Texture2D" uid="uid://bh70u30wnuddo" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/armor/armor-leather-armor.png" id="2_d8gk1"]
+[ext_resource type="Texture2D" uid="uid://b02avnljj570v" path="res://addons/godot_jrpg/demo/items/icons/warden_mail.png" id="2_d8gk1"]
 [ext_resource type="Script" uid="uid://dngvhngdndfxx" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/armor.gd" id="3_le8h4"]
 [ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="4_8mj4q"]
 [ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="5_vb5mv"]

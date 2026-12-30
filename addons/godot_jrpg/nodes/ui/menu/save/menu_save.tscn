@@ -1,49 +1,55 @@
 [gd_scene format=3 uid="uid://qjstunvul8a5"]
 
-[ext_resource type="Script" uid="uid://dd53k56tr5isn" path="res://addons/godot_jrpg/nodes/ui/menu/save/menu_save.gd" id="1_sanlb"]
+[ext_resource type="Script" uid="uid://dd53k56tr5isn" path="res://addons/godot_jrpg/nodes/ui/menu/save/menu_save.gd" id="main"]
+[ext_resource type="PackedScene" uid="uid://bsaveslotabcd" path="res://addons/godot_jrpg/nodes/ui/menu/save/save_slot.tscn" id="slot"]
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
 
-[node name="MenuSave" type="Control" unique_id=4742242]
-z_index = 99
-custom_minimum_size = Vector2(30.453, 0)
-layout_mode = 3
+[node name="MenuSave" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+script = ExtResource("main")
+z_index = 99
+layout_mode = 3
+slot_scene = ExtResource("slot")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
 offset_right = 640.0
 offset_bottom = 352.0
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(0.5, 0.5)
-script = ExtResource("1_sanlb")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=331161042]
-layout_mode = 0
-offset_right = 1280.0
-offset_bottom = 704.0
-
-[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer" unique_id=1712860312]
+[node name="Rows" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer2" unique_id=437918497]
+[node name="Bar" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_bottom = 15
 
-[node name="Label" type="Label" parent="VBoxContainer/PanelContainer2/MarginContainer" unique_id=1734919701]
+[node name="Title" type="Label" parent="Panel/Rows/Bar"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
-text = "Save Game"
+theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 3
+text = "Save the game"
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=750723485]
+[node name="Hints" type="Label" parent="Panel/Rows/Bar"]
 layout_mode = 2
+script = ExtResource("hints")
+pattern = "{ui_accept}: save here   {cancel}: back"
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="Box" type="PanelContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"Box"
 size_flags_vertical = 3
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/PanelContainer" unique_id=242630017]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Box"]
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="OptionsList" type="VBoxContainer" parent="VBoxContainer/PanelContainer/ScrollContainer" unique_id=457287599]
+[node name="OptionsList" type="VBoxContainer" parent="Panel/Rows/Box/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3

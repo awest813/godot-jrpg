@@ -172,6 +172,7 @@ func save_game(path: String):
 
 	var scene: Node = SceneFlow.get_active_scene()
 	save.current_scene_path = scene.scene_file_path
+	save.place = scene.get_place_name() if scene is Map3D else ""
 
 	for player in get_tree().get_nodes_in_group("player"):
 		if scene.is_ancestor_of(player):

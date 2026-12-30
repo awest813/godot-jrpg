@@ -1,182 +1,152 @@
-class_name MenuSkills extends Control
+## The skills of a member of the party. The ones that heal can be used here too.
+class_name MenuSkills extends MemberMenu
 
-@onready var skills_grid:= %SkillsGrid
-@onready var skill_description:= %SkillDescription
-@onready var players_v_box: = %Players
+enum States {LIST, MEMBER}
 
-@export var menu_signals: MenuSignals
-@export var skill_button: PackedScene
-@export var player_button: PackedScene
-@export var caster: Player
+@export var row_scene: PackedScene
+@export var member_scene: PackedScene
 
-var skill_to_use: Skill = null
+@onready var header: Label = %Header
+@onready var points_label: Label = %Points
+@onready var list: VBoxContainer = %List
+@onready var description: Label = %Description
+@onready var details: Label = %Details
+@onready var member_list: VBoxContainer = %Members
 
-enum States { 
-	SKILL_SELECTION,
-	PLAYER_SELECTION
-}
-var current_state = States.SKILL_SELECTION
+var state: States = States.LIST
+var skills: Array[Skill] = []
+## What is being used.
+var chosen: Skill
 
-func _ready() -> void:
-	menu_signals.skill_clicked.connect(_on_skill_clicked)
-	menu_signals.skill_changed.connect(_on_skill_changed)
-	menu_signals.menu_skills_player_selected.connect(_on_player_selected)
-	
-	MenuManager.register_menu(self)
-	
-	if caster.get_skills().is_empty(): return
-	
-	build_menu()
-	instantiate_players()
-	lock_focus_boundaries()
-	
-	skills_grid.get_child(0).grab_focus()
-	
-func _exit_tree():
-	MenuManager.unregister_menu(self)
-
-# ==========================================
-# BUILD AND UI
-# ==========================================
-func build_menu():
-	for current_skill in caster.get_skills():
-		var skill_button_instance = skill_button.instantiate()
-		skills_grid.add_child(skill_button_instance)
-		
-		skill_button_instance.skill = current_skill
-		var cost := "%d%%" % caster.charge if current_skill.is_strong else tr("%d MP") % current_skill.mp_cost
-		skill_button_instance.text = "%s (%s)" % [tr(current_skill.display_name), cost]
-		skill_button_instance.modulate.a = 0.6 if current_skill.used_on == Skill.USED_ON.BATTLE else 1.0
-
-func instantiate_players():
-	var players = GameManager.party.players
-	for player in players:
-		var player_instance = player_button.instantiate()
-		
-		var player_face: TextureRect = player_instance.get_node("%Face")
-		player_face.texture = player.face
-
-		var p_button: MenuSkillsPlayerButton = player_instance.get_node("Button")
-		p_button.player = player
-		
-		players_v_box.add_child(player_instance)
-
-func lock_focus_boundaries():
-	var total_items = skills_grid.get_child_count()
-	
-	for i in range(total_items):
-		var btn = skills_grid.get_child(i)
-		
-		btn.focus_neighbor_right = ""
-		btn.focus_neighbor_left = ""
-		btn.focus_neighbor_top = ""
-		btn.focus_neighbor_bottom = ""
-		
-		if i % 2 != 0 or i == total_items - 1:
-			btn.focus_neighbor_right = btn.get_path()
-			
-		if i < 2:
-			btn.focus_neighbor_top = btn.get_path()
-			
-		if i + 2 >= total_items:
-			btn.focus_neighbor_bottom = btn.get_path()
-	
-	for panel in players_v_box.get_children():
-		var btn = panel.get_node("Button")
-		btn.focus_neighbor_left = btn.get_path()
-
-func get_button_for_skill(target_skill: Skill) -> SkillButton:
-	for child in skills_grid.get_children():
-		if child is SkillButton and child.skill == target_skill:
-			return child
-	return null
-
-# ==========================================
-# SKILL USE FLOW
-# ==========================================
-func _on_skill_clicked(skill: Skill):
-	if skill.used_on == Skill.USED_ON.BATTLE:
-		print("[Skill] This skill can't be used in menu.")
-		Audio.play_sfx(Audio.sounds.cancel)
-		return
-		
-	if caster.current_mp < skill.mp_cost:
-		print("[Skill] You don't have necessary MP!")
-		Audio.play_sfx(Audio.sounds.cancel)
-		return
-
-	# Without a target, the caster uses it on themselves.
-	if skill.targets == null:
-		apply_skill_effect(skill, caster)
-		consume_mp_and_update_ui(skill)
-		return
-
-	match skill.targets.side:
-		Target.Side.ENEMIES:
-			print("[Skill] Invalid target.")
-			Audio.play_sfx(Audio.sounds.cancel)
-			return
-		Target.Side.SELF:
-			apply_skill_effect(skill, caster)
-			consume_mp_and_update_ui(skill)
-			return
-		_: # ALLIES or BOTH
-			if skill.targets.scope == Target.Scope.ALL:
-				use_skill_in_all_players(skill)
-				return
-			
-			skill_to_use = skill
-			current_state = States.PLAYER_SELECTION
-			var first_player_panel = players_v_box.get_child(0)
-			first_player_panel.get_node("Button").grab_focus()
-
-func _on_player_selected(target: Player):
-	if skill_to_use == null: return
-
-	apply_skill_effect(skill_to_use, target)
-	consume_mp_and_update_ui(skill_to_use)
-
-func use_skill_in_all_players(skill: Skill):
-	for player in GameManager.party.players:
-		apply_skill_effect(skill, player)
-	consume_mp_and_update_ui(skill)
-
-# ==========================================
-# CONSUME AND EFFECTS
-# ==========================================
-func apply_skill_effect(skill: Skill, target: Player):
-	skill.apply_effects(target, caster)
-
-func consume_mp_and_update_ui(skill: Skill):
-	current_state = States.SKILL_SELECTION
-	skill.pay_cost(caster)
-
-	var btn = get_button_for_skill(skill)
-	if btn: 
-		btn.grab_focus()
-	
-	skill_to_use = null
-
-# ==========================================
-# CANCEL ACTION
-# ==========================================
 func handle_back() -> bool:
-	if current_state == States.PLAYER_SELECTION:
-		cancel_player_selection()
+	if state == States.MEMBER:
+		go_to_list(chosen)
 		return true
-	
 	return false
 
-func cancel_player_selection():
-	current_state = States.SKILL_SELECTION
-	if skill_to_use != null:
-		var btn = get_button_for_skill(skill_to_use)
-		if btn: 
-			btn.grab_focus()
-		skill_to_use = null
+func change_member(step: int) -> void:
+	if state == States.LIST:
+		super(step)
 
-# ==========================================
-# CONNECTED METHODS
-# ==========================================
-func _on_skill_changed(skill: Skill):
-	skill_description.text = tr(skill.description)
+func refresh() -> void:
+	header.text = get_header()
+	description.text = ""
+	details.text = ""
+	skills.assign(player.get_skills())
+	fill_list()
+	fill_members()
+	go_to_list()
+
+# --- States ---
+## Focuses the row of [param skill], or the first one.
+func go_to_list(skill: Skill = null) -> void:
+	state = States.LIST
+	chosen = null
+	if skills.is_empty():
+		description.text = tr("%s has no skills yet.") % tr(player.name)
+		member_list.hide()
+		return
+	(list.get_child(maxi(skills.find(skill), 0)) as Control).grab_focus()
+
+func go_to_members(skill: Skill) -> void:
+	chosen = skill
+	state = States.MEMBER
+	(member_list.get_child(0) as Control).grab_focus()
+
+# --- Lists ---
+func fill_list() -> void:
+	clear(list)
+	points_label.text = "%s %d/%d" % [tr("MP"), player.current_mp, player.get_max_mp()]
+	for skill in skills:
+		var row: Button = row_scene.instantiate()
+		row.text = tr(skill.display_name)
+		row.icon = skill.icon
+		row.get_node("Price").text = "%s %d%%" % [tr("Charge"), player.charge] if skill.is_strong else tr("%d MP") % skill.mp_cost
+		row.modulate.a = 1.0 if can_use(skill) else 0.55
+		row.pressed.connect(_on_row_pressed.bind(skill))
+		row.focus_entered.connect(_on_row_focused.bind(skill))
+		list.add_child(row)
+	close_list(list)
+
+func fill_members() -> void:
+	clear(member_list)
+	for member in GameManager.party.get_members():
+		var row: Button = member_scene.instantiate()
+		row.custom_minimum_size.y = 40
+		row.icon = member.face
+		row.pressed.connect(_on_member_pressed.bind(member))
+		member_list.add_child(row)
+	close_list(member_list)
+	update_members()
+
+func update_members() -> void:
+	var members: Array[Player] = GameManager.party.get_members()
+	for i in members.size():
+		var member := members[i]
+		(member_list.get_child(i) as Button).text = "%s  %s\n%s %d/%d  %s %d/%d" % [tr(member.name),
+				", ".join(member.status.map(func(status: Status): return tr(status.name))),
+				tr("HP"), member.current_hp, member.get_max_hp(), tr("MP"), member.current_mp, member.get_max_mp()]
+
+# --- Use ---
+## Whether it works outside of a battle.
+static func is_for_menu(skill: Skill) -> bool:
+	return skill.used_on != Skill.USED_ON.BATTLE and not skill.is_strong and not (skill.targets and skill.targets.side == Target.Side.ENEMIES) \
+			and skill.effects != null and not skill.effects.entries.is_empty()
+
+func can_use(skill: Skill) -> bool:
+	return is_for_menu(skill) and player.is_alive() and player.current_mp >= skill.mp_cost
+
+## Who gets it without asking. Empty if the player has to choose.
+func get_fixed_targets(skill: Skill) -> Array[Player]:
+	if skill.targets == null or skill.targets.side == Target.Side.SELF:
+		return [player]
+	if skill.targets.scope == Target.Scope.ALL:
+		return GameManager.party.get_members()
+	return []
+
+## Returns false, spending nothing, if it would do nothing.
+func use(skill: Skill, targets: Array[Player]) -> bool:
+	var helped := targets.filter(func(target: Player): return is_useful(skill, target))
+	if helped.is_empty():
+		deny(tr("It would do nothing now."))
+		return false
+	for target: Player in helped:
+		skill.apply_effects(target, player)
+	skill.pay_cost(player)
+	Audio.play_sfx(skill.vfx.sound if skill.vfx and skill.vfx.sound else Audio.sounds.heal)
+	fill_list()
+	update_members()
+	return true
+
+func is_useful(skill: Skill, target: Player) -> bool:
+	return skill.effects.entries.any(func(effect: Effect): return effect and effect.is_useful(target))
+
+func deny(text: String) -> void:
+	details.text = text
+	Audio.play_sfx(Audio.sounds.denied)
+
+# --- Signals ---
+func _on_row_focused(skill: Skill) -> void:
+	state = States.LIST
+	description.text = tr(skill.description)
+	details.text = "" if is_for_menu(skill) else tr("Only in battle.")
+	member_list.visible = is_for_menu(skill)
+
+func _on_row_pressed(skill: Skill) -> void:
+	if not is_for_menu(skill):
+		deny(tr("Only in battle."))
+	elif not player.is_alive():
+		deny(tr("%s can't do anything now.") % tr(player.name))
+	elif player.current_mp < skill.mp_cost:
+		deny(tr("There isn't enough MP."))
+	elif get_fixed_targets(skill).is_empty():
+		go_to_members(skill)
+	elif use(skill, get_fixed_targets(skill)):
+		go_to_list(skill)
+
+func _on_member_pressed(member: Player) -> void:
+	if chosen == null or state != States.MEMBER or not use(chosen, [member]):
+		return
+	# Someone else may need it too.
+	if not can_use(chosen):
+		go_to_list(chosen)

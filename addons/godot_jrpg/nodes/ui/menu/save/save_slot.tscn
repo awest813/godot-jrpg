@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://bsaveslotabcd"]
+
+[ext_resource type="Script" uid="uid://d1fxrlilwfsvl" path="res://addons/godot_jrpg/nodes/ui/menu/save/save_slot.gd" id="main"]
+
+[node name="SaveSlot" type="Button"]
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+script = ExtResource("main")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 10
+mouse_filter = 2
+offset_left = 8.0
+offset_top = 3.0
+offset_right = -10.0
+offset_bottom = -3.0
+
+[node name="Number" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+custom_minimum_size = Vector2(24, 0)
+horizontal_alignment = 2
+text = "1"
+
+[node name="Texts" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+theme_override_constants/separation = -2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="Place" type="Label" parent="Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+text_overrun_behavior = 3
+text = "Place"
+
+[node name="Leader" type="Label" parent="Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+modulate = Color(1, 1, 1, 0.75)
+text = "Name"
+
+[node name="Faces" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Dates" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(118, 0)
+theme_override_constants/separation = -2
+mouse_filter = 2
+alignment = 1
+
+[node name="Played" type="Label" parent="Row/Dates"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0:00"
+
+[node name="Date" type="Label" parent="Row/Dates"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+modulate = Color(1, 1, 1, 0.55)
+horizontal_alignment = 2
+text = "Date"

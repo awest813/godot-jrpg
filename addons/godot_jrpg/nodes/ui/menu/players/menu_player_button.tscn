@@ -1,120 +1,139 @@
 [gd_scene format=3 uid="uid://c5etbfyw0wg85"]
 
-[ext_resource type="Script" uid="uid://cj6hjl8yqhy5m" path="res://addons/godot_jrpg/nodes/ui/menu/players/menu_player_button.gd" id="2_ixul6"]
-[ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="2_nb3bs"]
-[ext_resource type="Texture2D" uid="uid://bgsxxjqb5374h" path="res://addons/godot_jrpg/assets/sprites/actors/players/faces/face-player-1.png" id="3_lkeos"]
+[ext_resource type="Script" uid="uid://cj6hjl8yqhy5m" path="res://addons/godot_jrpg/nodes/ui/menu/players/menu_player_button.gd" id="main"]
+[ext_resource type="Resource" uid="uid://bjcik50rg61bm" path="res://addons/godot_jrpg/nodes/ui/menu/menu_signals.tres" id="signals"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ora5"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wa1vw"]
-bg_color = Color(0.36, 0.86, 0.46, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_32snh"]
-bg_color = Color(0.494118, 0.611765, 0.847059, 1)
-
-[node name="Player1" type="PanelContainer" unique_id=1857697736]
-custom_minimum_size = Vector2(200, 0)
-theme_override_styles/panel = SubResource("StyleBoxFlat_4ora5")
-
-[node name="Button" type="Button" parent="." unique_id=2043593775]
-layout_mode = 2
+[node name="PlayerCard" type="Button"]
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+script = ExtResource("main")
 focus_neighbor_left = NodePath(".")
-script = ExtResource("2_ixul6")
-menu_signals = ExtResource("2_nb3bs")
+menu_signals = ExtResource("signals")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=506419974]
-layout_mode = 2
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 10
 mouse_filter = 2
+offset_left = 4.0
+offset_top = 3.0
+offset_right = -12.0
+offset_bottom = -3.0
 
-[node name="Face" type="TextureRect" parent="HBoxContainer" unique_id=165385478]
+[node name="Face" type="TextureRect" parent="Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(74, 74)
 layout_mode = 2
+custom_minimum_size = Vector2(50, 50)
 mouse_filter = 2
-texture = ExtResource("3_lkeos")
 expand_mode = 1
+stretch_mode = 5
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer" unique_id=1443225155]
+[node name="Names" type="VBoxContainer" parent="Row"]
 layout_mode = 2
+theme_override_constants/separation = -2
+size_flags_horizontal = 3
 mouse_filter = 2
-
-[node name="Name" type="Label" parent="HBoxContainer/VBoxContainer2" unique_id=1446192157]
-layout_mode = 2
-text = "Player 1"
-
-[node name="Level" type="Label" parent="HBoxContainer/VBoxContainer2" unique_id=661443311]
-layout_mode = 2
-text = "Lv.1"
-
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=2068316109]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_right = 4
-
-[node name="Stats" type="VBoxContainer" parent="HBoxContainer" unique_id=1785504690]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="HP" type="BoxContainer" parent="HBoxContainer/Stats" unique_id=1170605351]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Stats/HP" unique_id=1381763902]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = -5
 alignment = 1
 
-[node name="Current HP" type="Label" parent="HBoxContainer/Stats/HP/VBoxContainer" unique_id=1472772934]
+[node name="Name" type="Label" parent="Row/Names"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "9999/9999"
+text = "Name"
 
-[node name="HP Bar" type="ProgressBar" parent="HBoxContainer/Stats/HP/VBoxContainer" unique_id=1305309761]
+[node name="Line" type="HBoxContainer" parent="Row/Names"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_wa1vw")
-value = 100.0
-show_percentage = false
 
-[node name="HP Label" type="Label" parent="HBoxContainer/Stats/HP" unique_id=2095112999]
+[node name="Level" type="Label" parent="Row/Names/Line"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.86, 0.46, 1)
+theme_type_variation = &"SmallLabel"
+text = "Lv. 1"
+
+[node name="Class" type="Label" parent="Row/Names/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+size_flags_horizontal = 3
+text = "Class"
+modulate = Color(1, 1, 1, 0.55)
+clip_text = true
+
+[node name="Status" type="HBoxContainer" parent="Row/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 14)
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Bars" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+theme_override_constants/separation = 1
+mouse_filter = 2
+alignment = 1
+
+[node name="HP" type="VBoxContainer" parent="Row/Bars"]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 0)
+theme_override_constants/separation = -2
+mouse_filter = 2
+
+[node name="Line" type="HBoxContainer" parent="Row/Bars/HP"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Row/Bars/HP/Line"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
 text = "HP"
+modulate = Color(0.55, 0.95, 0.6, 1)
 
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/Stats/HP" unique_id=2037161384]
+[node name="HPLabel" type="Label" parent="Row/Bars/HP/Line"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+text = "100/100"
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="HPBar" type="ProgressBar" parent="Row/Bars/HP"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HPBar"
+custom_minimum_size = Vector2(0, 5)
 mouse_filter = 2
-theme_override_constants/margin_left = 8
-
-[node name="MP" type="BoxContainer" parent="HBoxContainer/Stats" unique_id=1310755967]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Stats/MP" unique_id=1822018216]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = -5
-alignment = 1
-
-[node name="Current MP" type="Label" parent="HBoxContainer/Stats/MP/VBoxContainer" unique_id=1889259712]
-layout_mode = 2
-text = "9999/9999"
-
-[node name="MP Bar" type="ProgressBar" parent="HBoxContainer/Stats/MP/VBoxContainer" unique_id=1754572283]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_32snh")
-value = 100.0
 show_percentage = false
 
-[node name="MP Label" type="Label" parent="HBoxContainer/Stats/MP" unique_id=1333205538]
+[node name="MP" type="VBoxContainer" parent="Row/Bars"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.494118, 0.611765, 0.847059, 1)
-text = "MP"
+custom_minimum_size = Vector2(150, 0)
+theme_override_constants/separation = -2
+mouse_filter = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/Stats/MP" unique_id=1188196393]
+[node name="Line" type="HBoxContainer" parent="Row/Bars/MP"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 8
+
+[node name="Title" type="Label" parent="Row/Bars/MP/Line"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "MP"
+modulate = Color(0.6, 0.78, 1, 1)
+
+[node name="MPLabel" type="Label" parent="Row/Bars/MP/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "100/100"
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="MPBar" type="ProgressBar" parent="Row/Bars/MP"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MPBar"
+custom_minimum_size = Vector2(0, 5)
+mouse_filter = 2
+show_percentage = false

@@ -6,7 +6,7 @@
 [ext_resource type="Resource" uid="uid://bjxiebpm28uv" path="res://addons/godot_jrpg/demo/items/kinds/plant.tres" id="kinds_plant"]
 [ext_resource type="Resource" uid="uid://bncm4ggwark7" path="res://addons/godot_jrpg/demo/items/kinds/water.tres" id="kinds_water"]
 [ext_resource type="Resource" uid="uid://bn6cj3d4fld6" path="res://addons/godot_jrpg/demo/items/camp_stew.tres" id="camp_stew"]
-[ext_resource type="Texture2D" uid="uid://bdv5tlbprtip0" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-magic-teapot.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://qgw6tsqpt04i" path="res://addons/godot_jrpg/demo/items/icons/camp_stew.png" id="icon"]
 
 [sub_resource type="Resource" id="p0"]
 script = ExtResource("p")

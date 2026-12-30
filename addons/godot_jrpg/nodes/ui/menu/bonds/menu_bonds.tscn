@@ -5,22 +5,6 @@
 [ext_resource type="Script" uid="uid://b5wdjfyoji7pj" path="res://addons/godot_jrpg/nodes/ui/menu/bonds/heart_row.gd" id="hearts"]
 [ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
 
-[sub_resource type="StyleBoxFlat" id="box"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
-bg_color = Color(0.04, 0.06, 0.16, 0.55)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.52, 0.8, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [node name="MenuBonds" type="Control"]
 z_index = 99
 layout_mode = 3
@@ -53,7 +37,7 @@ size_flags_vertical = 3
 
 [node name="ListPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 custom_minimum_size = Vector2(180, 0)
 
 [node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Columns/ListPanel"]
@@ -69,7 +53,7 @@ size_flags_horizontal = 3
 
 [node name="DetailPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 size_flags_horizontal = 3
 
 [node name="Page" type="VBoxContainer" parent="Panel/Rows/Columns/DetailPanel"]

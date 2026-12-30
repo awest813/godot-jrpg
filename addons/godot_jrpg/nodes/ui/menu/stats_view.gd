@@ -9,6 +9,7 @@ const STATS: Dictionary[String, String] = {
 const BETTER := Color(0.45, 0.95, 0.5)
 const WORSE := Color(1.0, 0.45, 0.4)
 
+var titles: Dictionary[String, Label] = {}
 var values: Dictionary[String, Label] = {}
 var new_values: Dictionary[String, Label] = {}
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 		title.text = STATS[stat]
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		add_child(title)
+		titles[stat] = title
 		values[stat] = add_value()
 		new_values[stat] = add_value()
 
@@ -34,12 +36,21 @@ func add_value() -> Label:
 	return label
 
 func show_stats(player: Player, preview: Player = null) -> void:
+	var now := BattleGrowth.read_stats(player)
+	show_values(now, BattleGrowth.read_stats(preview) if preview else now)
+
+func show_values(before: Dictionary[String, int], after: Dictionary[String, int]) -> void:
 	for stat in STATS:
-		var value: int = player.call("get_" + stat)
-		var new_value: int = preview.call("get_" + stat) if preview else value
+		var value := before[stat]
+		var new_value := after[stat]
 		values[stat].text = str(value)
 		new_values[stat].text = str(new_value) if new_value != value else ""
 		new_values[stat].modulate = BETTER if new_value > value else WORSE
+
+## For a screen that shows it in another way.
+func hide_stat(stat: String) -> void:
+	for label: Label in [titles[stat], values[stat], new_values[stat]]:
+		label.hide()
 
 ## The differences in a line, or an empty text if there are none.
 static func compare(player: Player, preview: Player) -> String:

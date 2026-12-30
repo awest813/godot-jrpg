@@ -3,6 +3,9 @@ extends Control
 ## While true, the player can't press anything. Used during fades that end in another scene.
 var is_locked: bool = false
 
+func _ready() -> void:
+	GameSettings.load_file()
+
 func set_ui_lock(locked: bool) -> void:
 	is_locked = locked
 

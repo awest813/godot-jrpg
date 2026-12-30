@@ -22,9 +22,12 @@ const LABEL_TOP := 150.0
 const LABEL_SIDES: Array[float] = [0.0, 60.0, -60.0]
 ## Longer than any message, in seconds.
 const LONGEST := 100.0
+## The party celebrates for a moment before the rewards, in seconds.
+const VICTORY_PAUSE := 0.9
 
 @export var player_scene: PackedScene
 @export var damage_label_scene: PackedScene
+@export var victory_scene: PackedScene
 
 @onready var players_container: VBoxContainer = %Players
 @onready var party_panel: Control = $PartyPanel
@@ -146,8 +149,22 @@ func play(events: Array[BattleEvent]) -> void:
 		if is_next_blow(event):
 			await stage.get_view(current_action.actor).repeat_attack()
 		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]), get_pause(events, i))
+		if event.type == BattleEvent.Type.BATTLE_ENDED and event.result == BattleEngine.Result.VICTORY:
+			await show_rewards(events.slice(i + 1))
+			break
 	current_action = null
 	await finish_actions()
+
+func show_rewards(events: Array[BattleEvent]) -> void:
+	for event in events:
+		if event.type == BattleEvent.Type.ITEM_FOUND and event.other is Enemy:
+			GameManager.monsters.learn_loot(event.other, event.stuff)
+	messenger.hide()
+	party_panel.hide()
+	var victory := victory_scene.instantiate() as BattleVictory
+	add_sibling(victory)
+	await victory.play(events)
+	victory.queue_free()
 
 ## Everybody goes back to their place.
 func finish_actions() -> void:
@@ -289,7 +306,7 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 				party.assign(players)
 				stage.celebrate(party)
 				Audio.play_music(Audio.sounds.victory_music, 0.15)
-				await show_message(tr("Victory!"), 2.0)
+				await wait(VICTORY_PAUSE)
 			elif event.result == BattleEngine.Result.ESCAPED:
 				Audio.play_sfx(Audio.sounds.escape)
 				for player in players:
@@ -297,26 +314,6 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 				await show_message(tr("Got away!"), 1.0)
 			else:
 				await wait(1.5)
-		BattleEvent.Type.MONEY_EARNED:
-			Audio.play_sfx(Audio.sounds.money)
-			await show_message(tr("Earned %d %s.") % [event.amount, GameManager.money_name], 1.5)
-		BattleEvent.Type.XP_EARNED:
-			await show_message(tr("Party earned %d XP.") % event.amount, 1.5)
-		BattleEvent.Type.LEVELED_UP:
-			Audio.play_jingle(Audio.sounds.level_up)
-			await show_message(tr("%s reached level %d!") % [battler_name, event.amount], 1.5)
-		BattleEvent.Type.SKILL_POINTS_EARNED:
-			await show_message(tr("%s has %d more skill points!") % [battler_name, event.amount], 1.5)
-		BattleEvent.Type.CLASS_LEVELED_UP:
-			Audio.play_jingle(Audio.sounds.level_up)
-			await show_message(tr("%s: %s level %d!") % [battler_name, tr(event.player_class.name), event.amount], 1.5)
-			for skill in event.skills:
-				await show_message(tr("%s learned %s!") % [battler_name, tr(skill.display_name)], 1.5)
-		BattleEvent.Type.ITEM_FOUND:
-			if event.other is Enemy:
-				GameManager.monsters.learn_loot(event.other, event.stuff)
-			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
-
 		BattleEvent.Type.STOLEN:
 			Audio.play_sfx(Audio.sounds.stolen)
 			show_text(tr(event.stuff.display_name), view)

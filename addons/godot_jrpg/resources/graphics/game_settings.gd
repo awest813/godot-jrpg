@@ -22,6 +22,7 @@ const OPTIONS: Dictionary[String, Array] = {
 	"text": ["text_speed", "auto_text"],
 	"battle": ["battle_speed"],
 	"map": ["corner_map"],
+	"windows": ["window_color"],
 }
 
 static var graphics: int = DEFAULT_GRAPHICS
@@ -40,6 +41,8 @@ static var auto_text: bool = false
 static var battle_speed: int = 0
 ## One of [enum CornerMap.Mode].
 static var corner_map: int = 1
+## The place in [constant WindowColors.NAMES].
+static var window_color: int = 0
 static var is_loaded: bool = false
 
 static func get_graphics_preset() -> GraphicsPreset:
@@ -61,6 +64,8 @@ static func load_file() -> void:
 			if typeof(value) == typeof(script.get(option)):
 				script.set(option, value)
 	camera_speed = clampf(camera_speed, 0.2, 3.0)
+	window_color = clampi(window_color, 0, WindowColors.NAMES.size() - 1)
+	WindowColors.apply(window_color)
 	corner_map = clampi(corner_map, 0, CORNER_MAP_NAMES.size() - 1)
 	for bus in volumes:
 		set_volume(bus, file.get_value("audio", bus, 1.0))

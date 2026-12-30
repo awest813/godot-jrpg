@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Armor" format=3 uid="uid://blwl7dcdxbu1"]
 
 [ext_resource type="Resource" uid="uid://dw3id8v8odu8w" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/types/light.tres" id="1_pov8j"]
-[ext_resource type="Texture2D" uid="uid://bh70u30wnuddo" path="res://addons/godot_jrpg/assets/sprites/stuff/equippable/armor/armor-leather-armor.png" id="2_kxq0e"]
+[ext_resource type="Texture2D" uid="uid://bvr2rbhloaxrp" path="res://addons/godot_jrpg/demo/items/icons/leather_armor.png" id="2_kxq0e"]
 [ext_resource type="Script" uid="uid://dngvhngdndfxx" path="res://addons/godot_jrpg/resources/stuff/equippable/armors/armor.gd" id="3_y3dkk"]
 [ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="4_exuwf"]
 [ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="5_t01vx"]

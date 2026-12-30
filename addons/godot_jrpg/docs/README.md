@@ -172,7 +172,7 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 3. Otherwise its controller answers a `BattleRequest`. The engine refuses an action that is not legal, and defends instead.
 4. The action is performed, and the presenter plays its events.
 5. Its regeneration heals it, or poison hurts it. Then the durations of its status and buffs go down, and it goes back to the queue.
-6. The battle ends when one side is dead. A victory gives the rewards.
+6. The battle ends when one side is dead. A victory gives the rewards, and `BattleVictory` (`nodes/battle/victory/`) shows them: the XP of everybody with bars, the money and the things, and then a page for each one who reached a level or learned something. It reads only the events: `XP_EARNED` has a `BattleGrowth` per player, with the level and the stats before and after.
 
 ### 2.4. Running Away
 
@@ -439,6 +439,15 @@ Interface screen management (Inventory, Equipment, Options) uses the Stack Patte
     
 - **Auto Return:** If the stack becomes completely empty (the player closed the main menu), the `MenuManager` itself notifies the `GameManager` to force a return to the exploration state (`GameStates.MAP`).
     
+
+**Parts that every menu can use:**
+
+- `MenuAsk.ask("Save over this file?", ["Save", "Don't save"])` asks over the open menu. Use it with `await`: it returns the place of the answer, or -1 when the player goes back.
+- `KeyHints` is a label with the names of keys: `"{ui_accept}: save here"`. With a gamepad it says its buttons, as Xbox, PlayStation or Nintendo call them.
+- The theme (`resources/themes/game_theme.tres`) has looks to choose in *Theme Type Variation*: `Box` for an inner box, `MenuRow`, `TitleLabel`, `SmallLabel`, `DimLabel`, and `HPBar`, `MPBar` and `XPBar`.
+- `WindowColors` turns the blues of the theme into the colour that the player chose in the settings. Use the theme instead of colours of your own, or a menu stays blue. To add a colour, add its name, how far it turns and how strong it is.
+- A new button of the main menu needs an icon (`assets/sprites/ui/menu/source/make_menu_icons.py` draws them) and a line in `Menu.DESCRIPTIONS`. There is place for 15.
+- A saved game shows the name of the region or of the map (`Map3D.get_place_name()`), so give your maps a `display_name`.
 
 ### 6.3. Data Persistence (`SaveState` and Load)
 

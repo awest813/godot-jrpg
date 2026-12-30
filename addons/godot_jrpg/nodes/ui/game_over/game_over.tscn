@@ -1,31 +1,52 @@
 [gd_scene format=3 uid="uid://dt4asa3fn4vxc"]
 
-[ext_resource type="Texture2D" uid="uid://pfa0fjv78anb" path="res://addons/godot_jrpg/assets/sprites/game_over/game_over.jpg" id="1_emde0"]
 [ext_resource type="Script" uid="uid://djq6xvuoc4d66" path="res://addons/godot_jrpg/nodes/ui/game_over/game_over.gd" id="1_faq2p"]
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="ui_button"]
+
+[sub_resource type="Gradient" id="colors"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.34, 0.07, 0.1, 1, 0.12, 0.03, 0.07, 1, 0.02, 0.01, 0.03, 1)
+
+[sub_resource type="GradientTexture2D" id="glow"]
+gradient = SubResource("colors")
+width = 320
+height = 180
+fill = 1
+fill_from = Vector2(0.5, 1.1)
+fill_to = Vector2(1.2, 0.2)
 
 [node name="GameOver" type="Control" unique_id=62690076]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_faq2p")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1940523230]
+[node name="Glow" type="TextureRect" parent="."]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
-texture = ExtResource("1_emde0")
+texture = SubResource("glow")
 expand_mode = 1
 
-[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=695040418]
+[node name="Title" type="Label" parent="."]
 layout_mode = 0
-offset_left = 200.0
-offset_top = 112.0
-offset_right = 440.0
-offset_bottom = 176.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/normal_font_size = 42
+offset_top = 96.0
+offset_right = 640.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(0.93, 0.86, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.01, 0.02, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 42
 text = "Game Over"
+horizontal_alignment = 1
+
+[node name="Words" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 0
+offset_top = 152.0
+offset_right = 640.0
+offset_bottom = 176.0
+text = "But the story isn't over yet."
+horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 0

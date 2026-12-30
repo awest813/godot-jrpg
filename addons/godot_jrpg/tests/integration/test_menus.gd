@@ -343,7 +343,7 @@ func test_save_and_load_menus() -> void:
 	var load_menu := get_top_menu() as MenuLoad
 	check(load_menu != null, "the load menu opens")
 	if load_menu == null: return
-	load_menu._on_load_selected(path)
+	load_menu.choose(path)
 	await press_cancel()
 	check(await wait_until(func(): return director.current_scene is Map3D), "the map opens")
 	await get_tree().create_timer(6.0).timeout
@@ -435,7 +435,6 @@ func test_the_menu_fits_with_every_button() -> void:
 	get_tree().root.add_child(menu)
 	for button: Control in menu.first_button.get_parent().get_children():
 		button.show()
-	menu.fit_buttons()
 	await get_tree().create_timer(0.2).timeout
 	var last := menu.first_button.get_parent().get_child(-1) as Control
 	check(last.get_global_rect().end.y <= 352.0, "the last one is on the screen: %.0f" % last.get_global_rect().end.y)
@@ -457,3 +456,170 @@ func test_the_bonds() -> void:
 	check_eq(menu.name_label.text, "Brandt", "the next one")
 	await press_cancel()
 	check(not is_instance_valid(menu) or menu.is_queued_for_deletion(), "it closes")
+
+func test_the_main_menu_says_where_and_when() -> void:
+	await open_map()
+	GameManager.party.money = 77
+	GameManager.time_played = 3725
+	GameManager.party.players[0].current_hp = 1
+	await press_cancel()
+	var menu := get_top_menu() as Menu
+	check_eq([menu.place_label.text, menu.played_label.text, menu.money_label.text], ["Brackenford", "1:02", "77"], "the place, the time and the money")
+	check_eq(menu.description.text, Menu.DESCRIPTIONS.Items, "what the first one does")
+	menu.quests_button.grab_focus()
+	check_eq(menu.description.text, Menu.DESCRIPTIONS.Quests, "what another one does")
+	for button in menu.first_button.get_parent().get_children():
+		check(Menu.DESCRIPTIONS.has(String(button.name)) and (button as Button).icon != null, "%s has a description and an icon" % button.name)
+	var card := menu.players_container.get_child(0) as MenuPlayerButton
+	check_eq(card.hp_label.text, "1/%d" % card.player.get_max_hp(), "the HP")
+	check_eq(card.hp_label.modulate, MenuPlayerButton.LOW_COLOR, "low HP is easy to see")
+
+func test_the_settings_open_from_the_main_menu() -> void:
+	await open_map()
+	await press_cancel()
+	var menu := get_top_menu() as Menu
+	menu.settings_button.button_up.emit()
+	var settings := get_top_menu() as MenuSettings
+	if settings == null: return check(false, "the settings open")
+	for option in MenuSettings.DESCRIPTIONS:
+		(settings.get_node("%" + option) as Control).grab_focus()
+		check_eq(settings.description.text, MenuSettings.DESCRIPTIONS[option], option)
+	await press_cancel()
+	check(get_top_menu() == menu and menu.visible, "back in the main menu")
+
+func test_quitting_asks_first() -> void:
+	await open_map()
+	await press_cancel()
+	var menu := get_top_menu() as Menu
+	menu.exit_button.button_up.emit()
+	check(get_top_menu() is MenuAsk and menu.visible, "a question over the menu")
+	await press_cancel()
+	check(get_top_menu() == menu, "going back answers nothing")
+	menu.exit_button.button_up.emit()
+	((get_top_menu() as MenuAsk).list.get_child(1) as Button).pressed.emit()
+	check(await wait_until(func(): return director.current_scene is TitleMenu and not SceneFlow.is_changing), "the title opens")
+	check_eq(MenuManager.stack, [director.current_scene] as Array[Control], "no other menu is left")
+
+func test_saving_over_a_file_asks_first() -> void:
+	await open_map()
+	GameManager.save_game("")
+	var path: String = SaveState.get_all_saves()[0].path
+	check_eq(SaveState.read(path).get_place(), "Brackenford", "the place")
+	var menu := (load("uid://qjstunvul8a5") as PackedScene).instantiate() as MenuSave
+	get_tree().root.add_child(menu)
+	var slots := menu.options_list.get_children().filter(func(slot: SaveSlot): return slot.path == path)
+	check_eq(slots[0].place_label.text, "Brackenford", "the slot says where")
+	check_eq(slots[0].faces.get_child_count(), 3, "and who")
+	GameManager.party.money = 4321
+	menu.choose(path)
+	((get_top_menu() as MenuAsk).list.get_child(1) as Button).pressed.emit()
+	await get_tree().create_timer(0.5).timeout
+	check(SaveState.read(path).party_data.money != 4321, "nothing is saved after a no")
+	menu.choose(path)
+	((get_top_menu() as MenuAsk).list.get_child(0) as Button).pressed.emit()
+	await get_tree().create_timer(0.5).timeout
+	check_eq(SaveState.read(path).party_data.money, 4321, "saved after a yes")
+
+func test_the_title_continues_the_newest_game() -> void:
+	await open_map()
+	GameManager.party.money = 555
+	GameManager.save_game("")
+	director.queue_free()
+	await director.tree_exited
+	GameManager.start_new_game()
+	var title := await open_title()
+	check(title.continue_button.visible and title.continue_button.has_focus(), "it is the first one")
+	title.continue_button.pressed.emit()
+	check(await wait_until(func(): return director.current_scene is Map3D and not SceneFlow.is_changing), "the map opens")
+	check_eq(GameManager.party.money, 555, "the same game")
+
+func test_the_skills_menu_heals() -> void:
+	await open_map()
+	var lyra: Player = GameManager.party.get_members().filter(func(member: Player): return member.name == "Lyra")[0]
+	var hurt := GameManager.party.players[0]
+	var menu := (load("uid://dtjni76nvmilg") as PackedScene).instantiate() as MenuSkills
+	menu.player = lyra
+	get_tree().root.add_child(menu)
+	var names := menu.skills.map(func(skill: Skill): return skill.display_name)
+	var row := menu.list.get_child(names.find("Mend")) as Button
+	row.grab_focus()
+	row.pressed.emit()
+	check_eq(menu.state, MenuSkills.States.MEMBER, "it asks who")
+	var mp := lyra.current_mp
+	(menu.member_list.get_child(0) as Button).pressed.emit()
+	check_eq(lyra.current_mp, mp, "nobody is hurt, so nothing is spent")
+	hurt.current_hp = 1
+	(menu.member_list.get_child(0) as Button).pressed.emit()
+	check(hurt.current_hp > 1 and lyra.current_mp < mp, "it heals for its MP")
+	await press_cancel()
+	check(get_top_menu() == menu and menu.state == MenuSkills.States.LIST, "back in the list")
+	(menu.list.get_child(names.find("Fire")) as Button).pressed.emit()
+	check_eq([menu.state, menu.details.text], [MenuSkills.States.LIST, "Only in battle."], "not here")
+
+func test_the_status_menu_shows_everything() -> void:
+	await open_map()
+	var menu := (load("uid://de6e343s07542") as PackedScene).instantiate() as MenuStatus
+	menu.player = GameManager.party.players[0]
+	get_tree().root.add_child(menu)
+	check(menu.view.visual != null, "the body")
+	check_eq(menu.slot_list.get_child_count(), EquipmentSlots.SLOT_NAMES.size(), "the equipment")
+	check_eq(menu.xp_bar.max_value, float(menu.player.get_required_xp()), "the next level")
+	check(menu.details.get_parsed_text().contains(menu.player.get_skills()[0].display_name), "the skills")
+	menu.change_member(1)
+	check(menu.header.text.begins_with(GameManager.party.get_members()[1].name), "the next member")
+
+func test_window_colors() -> void:
+	var box := ThemeDB.get_project_theme().get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	var focus := ThemeDB.get_project_theme().get_stylebox("focus", "Button") as StyleBoxFlat
+	var normal := [box.bg_color, box.border_color, focus.border_color]
+	for i in range(1, WindowColors.NAMES.size()):
+		WindowColors.apply(i)
+		check(box.bg_color != normal[0], "%s is another colour" % WindowColors.NAMES[i])
+		check_eq(focus.border_color, normal[2], "the yellow stays")
+	WindowColors.apply(0)
+	check_eq([box.bg_color, box.border_color, focus.border_color], normal, "back to normal")
+
+func test_button_names() -> void:
+	check_eq(ButtonNames.get_button_name(JOY_BUTTON_A, "Xbox Series Controller"), "A", "Xbox")
+	check_eq(ButtonNames.get_button_name(JOY_BUTTON_A, "PS5 Controller"), "Cross", "PlayStation")
+	check_eq(ButtonNames.get_button_name(JOY_BUTTON_A, "Nintendo Switch Pro Controller"), "B", "Nintendo")
+	check_eq(ButtonNames.get_button_name(JOY_BUTTON_RIGHT_SHOULDER, "PS4 Controller"), "R1", "a shoulder")
+	var hint := KeyHints.new()
+	hint.pattern = "{ui_accept}: go on"
+	check_eq(hint.text, ButtonNames.get_for("ui_accept") + ": go on", "in a text")
+	hint.free()
+
+func test_the_victory_screen() -> void:
+	await open_map()
+	var player := GameManager.party.players[0]
+	var earned := BattleEvent.new(BattleEvent.Type.XP_EARNED)
+	earned.growths.append(BattleGrowth.give(player, player.get_required_xp()))
+	var gold := BattleEvent.new(BattleEvent.Type.MONEY_EARNED)
+	gold.amount = 12
+	var events: Array[BattleEvent] = [gold, earned]
+	for i in 2:
+		var found := BattleEvent.new(BattleEvent.Type.ITEM_FOUND)
+		found.stuff = load("res://addons/godot_jrpg/demo/items/tonic.tres")
+		events.append(found)
+	var screen := (load("res://addons/godot_jrpg/nodes/battle/victory/battle_victory.tscn") as PackedScene).instantiate() as BattleVictory
+	add_child(screen)
+	var ended := [false]
+	var play := func() -> void:
+		await screen.play(events)
+		ended[0] = true
+	BattleVictory.auto_time = 0.0
+	play.call()
+	check_eq([screen.item_list.get_child_count(), screen.item_list.get_child(0).get_node("Price").text], [1, "x2"], "equal things are together")
+	check(screen.money_label.text.begins_with("+12"), "the money")
+	var member := screen.member_list.get_child(0) as VictoryMember
+	screen.go_on()
+	check(not member.is_filling() and member.level_label.text.ends_with("2") and member.news_label.visible, "the first press only hurries")
+	check(screen.results.visible, "still the same page")
+	screen.go_on()
+	check(screen.news.visible and not screen.results.visible, "then who learned something")
+	check_eq(screen.stats_view.new_values["max_hp"].text, str(player.get_max_hp()), "the new HP")
+	check(not ended[0], "it waits")
+	screen.go_on()
+	check(ended[0], "and ends")
+	BattleVictory.auto_time = 0.5
+	screen.queue_free()

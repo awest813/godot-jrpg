@@ -1,4 +1,4 @@
-## The body of an enemy in a menu, in a small world of its own. Left and right, or the mouse, turn it.
+## The body of an enemy, or of a member of the party, in a menu, in a small world of its own. Left and right, or the mouse, turn it.
 class_name MonsterView extends SubViewportContainer
 
 ## In radians for each second, and for each pixel of the mouse.
@@ -18,14 +18,23 @@ var visual: CharacterVisual3D
 var gesture: int = -1
 
 func show_enemy(enemy: Enemy) -> void:
+	show_body(enemy.visual if enemy else null)
+
+## With what they wear.
+func show_player(player: Player) -> void:
+	show_body(player.visual)
+	if visual:
+		visual.show_equipment(player.equip)
+
+func show_body(scene: PackedScene) -> void:
 	if visual:
 		visual.queue_free()
 		visual = null
 	gesture = -1
 	stand.rotation.y = FIRST_ANGLE
-	if enemy == null or enemy.visual == null:
+	if scene == null:
 		return
-	visual = enemy.visual.instantiate() as CharacterVisual3D
+	visual = scene.instantiate() as CharacterVisual3D
 	stand.add_child(visual)
 	stand_up()
 	# The whole body, with its weapon and a bit of the floor.

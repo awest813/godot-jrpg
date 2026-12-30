@@ -79,7 +79,7 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - A `Status` shows itself with its group *Look*; `BattlerView3D.show_condition()` applies it, with the HP of the event. `turn_to()` can be stopped, so never await it.
 - `BattleStage3D.clear_sight()` fades who stands before the next shot. `camera.show_all()` goes before the return home.
 
-The engine calls `add_event()` for each change. The UI must read the values from the event, not from the battler, which may be ahead. Random choices use only `engine.rng` / `request.rng`, so a seed repeats a battle.
+The engine calls `add_event()` for each change. The UI must read the values from the event, not from the battler, which may be ahead. `BattleVictory` shows the rewards from the events too (`BattleGrowth` has the levels and stats before and after); its `auto_time` keeps tests from waiting for a press. Random choices use only `engine.rng` / `request.rng`, so a seed repeats a battle.
 
 ### Actor / Battler Hierarchy
 
@@ -198,6 +198,10 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 ### Menu System
 
 `MenuManager` maintains a stack of `Control` menus. Opening a menu: instantiate → add as child of scene root → `MenuManager.register_menu()`. Closing: `queue_free()` → `MenuManager.unregister_menu()` auto-restores the previous menu and focus. Cancel input at the map level opens the main menu. A menu about one character extends `MemberMenu`: `previous` and `next` change who.
+
+- `MenuAsk.ask()` asks a question over the open menu. `KeyHints` is a label with the names of keys or buttons (`{cancel}: back`): never write a key in a text.
+- The looks are type variations of `game_theme.tres` (`Box`, `MenuRow`, `TitleLabel`, `HPBar`...). `WindowColors` turns the blues of the theme, so don't put blue boxes in a scene.
+- A button of `Menu` needs an icon and a line in `Menu.DESCRIPTIONS`. `SaveList` is the base of `MenuSave` and `MenuLoad`.
 
 ### Editor tools
 

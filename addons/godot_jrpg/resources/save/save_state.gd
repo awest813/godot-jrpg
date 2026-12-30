@@ -26,6 +26,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 ## How many the player caught of each fish and the longest one, by identifier.
 @export var fish_data: Dictionary
 @export var current_scene_path: String
+## What the player reads. Older files don't have it.
+@export var place: String
 @export var player_position: Vector3
 ## Where the player looks, in radians.
 @export var player_rotation: float
@@ -48,6 +50,9 @@ static func read(path: String) -> SaveState:
 	if save:
 		save.migrate()
 	return save
+
+func get_place() -> String:
+	return place if place else current_scene_path.get_file().get_basename().capitalize()
 
 ## Whether this version of the game can load the save.
 func is_compatible() -> bool:
@@ -486,6 +491,10 @@ func path_to_id(path: String) -> String:
 func is_project_path(path: String) -> bool:
 	return (path.begins_with("res://") or path.begins_with("uid://")) and not path.contains("..")
 
+## Without the errors of the engine for something that the game doesn't have anymore.
+static func has_file(id: String) -> bool:
+	return ResourceUID.has_id(ResourceUID.text_to_id(id)) if id.begins_with("uid://") else ResourceLoader.exists(id)
+
 func load_id(id: String) -> Resource:
 	if id == "":
 		return null
@@ -494,7 +503,7 @@ func load_id(id: String) -> Resource:
 		return item.get_improved(id.get_slice("#", 1).to_int()) if item else null
 	var parts := id.split("::")
 	# An embedded resource is only available while the file around it is loaded.
-	var file: Resource = load(parts[0]) if is_project_path(parts[0]) and ResourceLoader.exists(parts[0]) else null
+	var file: Resource = load(parts[0]) if is_project_path(parts[0]) and has_file(parts[0]) else null
 	var resource := file
 	if file and parts.size() > 1:
 		var path := "%s::%s" % [file.resource_path, parts[1]]

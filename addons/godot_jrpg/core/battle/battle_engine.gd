@@ -366,6 +366,7 @@ func give_rewards() -> void:
 	var money: int = 0
 	var found: Array[Loot] = []
 	var owners: Array[Enemy] = []
+	var earned: BattleEvent = null
 	for enemy in enemies:
 		xp += enemy.xp
 		class_points += enemy.class_points
@@ -382,19 +383,22 @@ func give_rewards() -> void:
 		party.add_money(money)
 		add_event(BattleEvent.Type.MONEY_EARNED).amount = money
 	if xp > 0:
-		add_event(BattleEvent.Type.XP_EARNED).amount = xp
+		earned = add_event(BattleEvent.Type.XP_EARNED)
+		earned.amount = xp
 		for player in fought:
 			if player.trait_aggregator.has_trait_no_xp():
 				continue
 			var old_level := player.level
-			player.add_xp(xp)
+			earned.growths.append(BattleGrowth.give(player, xp))
 			if player.level > old_level:
 				add_event(BattleEvent.Type.LEVELED_UP, player).amount = player.level
 				if player.skill_board and player.skill_board.points_per_level and player.get_learned_panels().size() < player.skill_board.panels.size():
 					add_event(BattleEvent.Type.SKILL_POINTS_EARNED, player).amount = (player.level - old_level) * player.skill_board.points_per_level
 	for player in party.get_members():
 		if player not in fought and not player.trait_aggregator.has_trait_no_xp():
-			player.add_xp(roundi(xp * rules.reserve_xp_rate))
+			var share := roundi(xp * rules.reserve_xp_rate)
+			if share > 0:
+				earned.growths.append(BattleGrowth.give(player, share))
 	give_class_points(class_points)
 	for i in found.size():
 		party.inventory.add_item(found[i].item)

@@ -109,6 +109,17 @@ func test_who_waits_gets_part_of_the_xp() -> void:
 		engine.enemies[i].xp = 0
 	engine.give_rewards()
 	check_eq([party.players[0].xp, party.reserve[0].xp], [4, 2], "xp")
+	var growths := engine.events.filter(func(event: BattleEvent): return event.type == BattleEvent.Type.XP_EARNED)[0].growths as Array[BattleGrowth]
+	check_eq(growths.map(func(growth: BattleGrowth): return [growth.player, growth.xp]), [[party.players[0], 4], [party.reserve[0], 2]], "for the screen")
+
+func test_a_growth_remembers_how_it_was() -> void:
+	var player := make_party(["knight"]).players[0]
+	var old_hp := player.get_max_hp()
+	var needed := player.get_required_xp() - player.xp
+	var growth := BattleGrowth.give(player, needed)
+	check_eq([growth.level - growth.old_level, growth.progress], [1, 0.0], "a level, and an empty bar")
+	check_eq([growth.old_stats["max_hp"], growth.stats["max_hp"]], [old_hp, player.get_max_hp()], "the HP before and after")
+	check(growth.stats["max_hp"] > old_hp, "and it grew")
 
 func test_save_keeps_everybody() -> void:
 	var party := make_party(["knight", "barbarian", "mage", "rogue"], 2)

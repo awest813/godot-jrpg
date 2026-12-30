@@ -1,6 +1,7 @@
 class_name TitleMenu extends Control
 
 # Buttons
+@onready var continue_button: Button = %Continue
 @onready var new_game_button = %NewGame
 @onready var load_game_button = %LoadGame
 @onready var settings_button = %Settings
@@ -13,6 +14,8 @@ class_name TitleMenu extends Control
 @export var first_map: PackedScene
 
 var menu: Node
+## Empty if there is none that can be opened.
+var newest_save: String = ""
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.TITLE)
@@ -22,6 +25,9 @@ func _ready() -> void:
 	if SceneFlow.is_changing:
 		await SceneFlow.transition_finished
 	
+	newest_save = find_newest_save()
+	continue_button.visible = newest_save != ""
+	continue_button.pressed.connect(_on_continue_button_pressed)
 	new_game_button.pressed.connect(_on_new_game_button_pressed)
 	load_game_button.pressed.connect(_on_load_game_button_pressed)
 	settings_button.pressed.connect(_on_settings_button_pressed)
@@ -33,7 +39,7 @@ func _ready() -> void:
 
 	MenuManager.register_menu(self)
 	
-	new_game_button.grab_focus()
+	(continue_button if continue_button.visible else new_game_button).grab_focus()
 
 func _exit_tree() -> void:
 	MenuManager.unregister_menu(self)
@@ -41,6 +47,17 @@ func _exit_tree() -> void:
 ## There is nothing behind the title, so cancel does nothing here.
 func handle_back() -> bool:
 	return true
+
+func find_newest_save() -> String:
+	for entry in SaveState.get_all_saves():
+		var save := SaveState.read(entry.path)
+		if save and save.is_compatible():
+			return entry.path
+	return ""
+
+## The newest saved game, without the list.
+func _on_continue_button_pressed() -> void:
+	MenuLoad.open_game(newest_save)
 
 func _on_new_game_button_pressed():
 	if difficulty_scene == null or DifficultyList.get_for_game().get_options().size() < 2:

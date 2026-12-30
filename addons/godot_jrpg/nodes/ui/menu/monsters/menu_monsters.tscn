@@ -1,43 +1,8 @@
 [gd_scene format=3 uid="uid://bmenumonsters"]
 
 [ext_resource type="Script" uid="uid://gmjgc8f644vr" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/menu_monsters.gd" id="main"]
-[ext_resource type="Script" uid="uid://cc3vrvsqye45m" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/monster_view.gd" id="view"]
+[ext_resource type="PackedScene" uid="uid://bmonsterviewa" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/monster_view.tscn" id="view"]
 [ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
-
-[sub_resource type="StyleBoxFlat" id="box"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
-bg_color = Color(0.04, 0.06, 0.16, 0.55)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.52, 0.8, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="Environment" id="environment"]
-background_mode = 1
-background_color = Color(0.09, 0.12, 0.25, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.62, 0.68, 0.9, 1)
-ambient_light_energy = 0.8
-
-[sub_resource type="StandardMaterial3D" id="floor"]
-albedo_color = Color(0.2, 0.26, 0.48, 1)
-roughness = 1.0
-
-[sub_resource type="CylinderMesh" id="disc"]
-material = SubResource("floor")
-top_radius = 0.8
-bottom_radius = 0.9
-height = 0.06
-radial_segments = 24
-rings = 1
 
 [node name="MenuMonsters" type="Control"]
 z_index = 99
@@ -76,7 +41,7 @@ layout_mode = 2
 [node name="ListPanel" type="PanelContainer" parent="Panel/Columns/Side"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 
 [node name="Scroll" type="ScrollContainer" parent="Panel/Columns/Side/ListPanel"]
 layout_mode = 2
@@ -88,36 +53,9 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="View" type="SubViewportContainer" parent="Panel/Columns"]
+[node name="View" parent="Panel/Columns" instance=ExtResource("view")]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
-stretch = true
-script = ExtResource("view")
-
-[node name="Viewport" type="SubViewport" parent="Panel/Columns/View"]
-own_world_3d = true
-handle_input_locally = false
-size = Vector2i(170, 336)
-msaa_3d = 1
-render_target_update_mode = 4
-
-[node name="Environment" type="WorldEnvironment" parent="Panel/Columns/View/Viewport"]
-environment = SubResource("environment")
-
-[node name="Light" type="DirectionalLight3D" parent="Panel/Columns/View/Viewport"]
-transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 3, 3)
-light_color = Color(1, 0.95, 0.85, 1)
-
-[node name="Camera" type="Camera3D" parent="Panel/Columns/View/Viewport"]
-fov = 34.0
-current = true
-
-[node name="Stand" type="Node3D" parent="Panel/Columns/View/Viewport"]
-
-[node name="Floor" type="MeshInstance3D" parent="Panel/Columns/View/Viewport/Stand"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
-mesh = SubResource("disc")
 
 [node name="Page" type="VBoxContainer" parent="Panel/Columns"]
 layout_mode = 2
@@ -132,7 +70,7 @@ autowrap_mode = 2
 [node name="DetailPanel" type="PanelContainer" parent="Panel/Columns/Page"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 
 [node name="Details" type="RichTextLabel" parent="Panel/Columns/Page/DetailPanel"]
 unique_name_in_owner = true

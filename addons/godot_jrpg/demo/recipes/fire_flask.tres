@@ -6,7 +6,7 @@
 [ext_resource type="Resource" uid="uid://bhnj4pflt6e3" path="res://addons/godot_jrpg/demo/items/kinds/fire.tres" id="kinds_fire"]
 [ext_resource type="Resource" uid="uid://bwyxrrm7ax06" path="res://addons/godot_jrpg/demo/items/kinds/bone.tres" id="kinds_bone"]
 [ext_resource type="Resource" uid="uid://blm7w5yxnlqx" path="res://addons/godot_jrpg/demo/items/fire_flask.tres" id="fire_flask"]
-[ext_resource type="Texture2D" uid="uid://dyedqlvkrmck" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-bomb.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://dorljqkf8nbh1" path="res://addons/godot_jrpg/demo/items/icons/fire_flask.png" id="icon"]
 
 [sub_resource type="Resource" id="p0"]
 script = ExtResource("p")

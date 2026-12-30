@@ -3,22 +3,6 @@
 [ext_resource type="Script" uid="uid://dw5c7qqhj2qcv" path="res://addons/godot_jrpg/nodes/ui/menu/party/menu_party.gd" id="main"]
 [ext_resource type="PackedScene" uid="uid://b3din21f4osq" path="res://addons/godot_jrpg/nodes/ui/menu/party/party_row.tscn" id="row"]
 
-[sub_resource type="StyleBoxFlat" id="box"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
-bg_color = Color(0.04, 0.06, 0.16, 0.55)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.52, 0.8, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [node name="MenuParty" type="Control"]
 z_index = 99
 layout_mode = 3
@@ -48,7 +32,7 @@ size_flags_vertical = 3
 [node name="ActivePanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 size_flags_horizontal = 3
 layout_mode = 2
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 
 [node name="Rows" type="VBoxContainer" parent="Panel/Rows/Columns/ActivePanel"]
 layout_mode = 2
@@ -71,7 +55,7 @@ size_flags_horizontal = 3
 [node name="ReservePanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 size_flags_horizontal = 3
 layout_mode = 2
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 
 [node name="Rows" type="VBoxContainer" parent="Panel/Rows/Columns/ReservePanel"]
 layout_mode = 2

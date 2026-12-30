@@ -1,24 +1,9 @@
 [gd_scene format=3 uid="uid://bmenupanelsab"]
 
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
 [ext_resource type="Script" uid="uid://cfl35bb876txj" path="res://addons/godot_jrpg/nodes/ui/menu/panels/menu_panels.gd" id="main"]
 [ext_resource type="Script" uid="uid://cick2s1j1bcpe" path="res://addons/godot_jrpg/nodes/ui/menu/panels/skill_board_view.gd" id="view"]
 [ext_resource type="Script" uid="uid://cl45w4v11b75n" path="res://addons/godot_jrpg/nodes/ui/menu/stats_view.gd" id="stats"]
-
-[sub_resource type="StyleBoxFlat" id="box"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
-bg_color = Color(0.04, 0.06, 0.16, 0.55)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.52, 0.8, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [node name="MenuPanels" type="Control"]
 z_index = 99
@@ -51,7 +36,8 @@ modulate = Color(1, 0.88, 0.5, 1)
 
 [node name="Hint" type="Label" parent="Panel/Rows/Bar"]
 layout_mode = 2
-text = "< Q   E >"
+script = ExtResource("hints")
+pattern = "< {previous}   {next} >"
 modulate = Color(1, 1, 1, 0.55)
 
 [node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
@@ -60,7 +46,7 @@ size_flags_vertical = 3
 
 [node name="BoardPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 size_flags_horizontal = 3
 
 [node name="Board" type="Control" parent="Panel/Rows/Columns/BoardPanel"]
@@ -70,7 +56,7 @@ script = ExtResource("view")
 
 [node name="DetailPanel" type="PanelContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("box")
+theme_type_variation = &"Box"
 custom_minimum_size = Vector2(196, 0)
 
 [node name="Rows" type="VBoxContainer" parent="Panel/Rows/Columns/DetailPanel"]

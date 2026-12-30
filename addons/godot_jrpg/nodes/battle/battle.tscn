@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bgyg5l0h0l00g"]
 
+[ext_resource type="PackedScene" uid="uid://bbattlevictor" path="res://addons/godot_jrpg/nodes/battle/victory/battle_victory.tscn" id="victory"]
 [ext_resource type="Script" uid="uid://l4wan6e53aw0" path="res://addons/godot_jrpg/nodes/battle/battle.gd" id="battle"]
 [ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="settings"]
 [ext_resource type="PackedScene" uid="uid://bxyhpt281nd1" path="res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.tscn" id="stage"]
@@ -29,6 +30,7 @@ mouse_filter = 2
 script = ExtResource("ui")
 player_scene = ExtResource("player_ui")
 damage_label_scene = ExtResource("damage_label")
+victory_scene = ExtResource("victory")
 
 [node name="MenuFight" type="PanelContainer" parent="BattleUI"]
 unique_name_in_owner = true

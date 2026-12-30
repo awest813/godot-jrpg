@@ -7,7 +7,7 @@
 [ext_resource type="Resource" uid="uid://bncm4ggwark7" path="res://addons/godot_jrpg/demo/items/kinds/water.tres" id="kinds_water"]
 [ext_resource type="Resource" uid="uid://bhvt42yyftfh" path="res://addons/godot_jrpg/demo/items/tonic.tres" id="tonic"]
 [ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
-[ext_resource type="Texture2D" uid="uid://df2df35wr46s8" path="res://addons/godot_jrpg/assets/sprites/stuff/items/item-potion.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://bpfh4242ro86t" path="res://addons/godot_jrpg/demo/items/icons/tonic.png" id="icon"]
 
 [sub_resource type="Resource" id="p0"]
 script = ExtResource("p")

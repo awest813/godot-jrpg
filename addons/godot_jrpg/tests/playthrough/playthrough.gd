@@ -33,10 +33,14 @@ func _physics_process(delta: float) -> void:
 		fail("it takes too long")
 
 func _ready() -> void:
+	# The rewards go on by themselves.
+	BattleVictory.auto_time = 0.5
 	director = (load("res://addons/godot_jrpg/nodes/director/director.tscn") as PackedScene).instantiate()
 	add_child(director)
 	await wait_until(func(): return director.current_scene is TitleMenu and not SceneFlow.is_changing)
 	await wait(0.5)
+	# "Continue" is the first one when there is a saved game.
+	(director.current_scene as TitleMenu).new_game_button.grab_focus()
 	await press("ui_accept")
 	await wait_until(func(): return get_viewport().gui_get_focus_owner() is Button and MenuManager.stack and MenuManager.stack.back() is MenuDifficulty)
 	await press("ui_accept")

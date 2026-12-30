@@ -1,4 +1,21 @@
+## What the player can change for every game. See [GameSettings].
 class_name MenuSettings extends Control
+
+## What each option does, by the name of its node.
+const DESCRIPTIONS: Dictionary[String, String] = {
+	"Graphics": "Lower is faster, for older computers.",
+	"Music": "How loud the music is.",
+	"SFX": "How loud everything else is.",
+	"TextSpeed": "How fast the letters of a dialogue come.",
+	"AutoText": "Dialogues wait a moment and go on without a press.",
+	"BattleSpeed": "How fast everybody moves in a battle.",
+	"WindowColor": "The colour of the windows, like this one.",
+	"CornerMap": "The small map, and which way is up on it.",
+	"CameraSpeed": "How fast the camera turns.",
+	"InvertX": "The camera turns to the other side.",
+	"InvertY": "The camera goes up when you press down.",
+	"AutoCenter": "The camera goes behind you while you walk.",
+}
 
 @onready var graphics_button: Button = %Graphics
 @onready var music_slider: HSlider = %Music
@@ -7,6 +24,8 @@ class_name MenuSettings extends Control
 @onready var text_button: Button = %TextSpeed
 @onready var battle_button: Button = %BattleSpeed
 @onready var map_button: Button = %CornerMap
+@onready var window_button: Button = %WindowColor
+@onready var description: Label = %Description
 ## Each switch and its property of [GameSettings].
 @onready var switches: Dictionary[CheckButton, String] = {
 	%InvertX: "camera_invert_x", %InvertY: "camera_invert_y", %AutoCenter: "camera_auto_center", %AutoText: "auto_text",
@@ -24,6 +43,7 @@ func _ready() -> void:
 	camera_slider.value_changed.connect(_on_camera_speed_changed)
 	text_button.pressed.connect(_on_text_speed_pressed)
 	battle_button.pressed.connect(_on_battle_speed_pressed)
+	window_button.pressed.connect(_on_window_color_pressed)
 	map_button.pressed.connect(_on_corner_map_pressed)
 	for button in switches:
 		button.button_pressed = (GameSettings as Script).get(switches[button])
@@ -32,6 +52,9 @@ func _ready() -> void:
 	show_text_speed()
 	show_battle_speed()
 	show_corner_map()
+	show_window_color()
+	for option in DESCRIPTIONS:
+		(get_node("%" + option) as Control).focus_entered.connect(_on_option_focused.bind(option))
 	graphics_button.grab_focus()
 
 func _exit_tree() -> void:
@@ -46,6 +69,14 @@ func show_text_speed() -> void:
 
 func show_battle_speed() -> void:
 	battle_button.text = tr(GameSettings.BATTLE_SPEED_NAMES[GameSettings.battle_speed])
+
+func show_window_color() -> void:
+	window_button.text = tr(WindowColors.NAMES[GameSettings.window_color])
+
+func _on_window_color_pressed() -> void:
+	GameSettings.window_color = (GameSettings.window_color + 1) % WindowColors.NAMES.size()
+	WindowColors.apply(GameSettings.window_color)
+	show_window_color()
 
 func show_corner_map() -> void:
 	map_button.text = tr(GameSettings.CORNER_MAP_NAMES[GameSettings.corner_map])
@@ -76,3 +107,6 @@ func _on_graphics_pressed() -> void:
 
 func _on_volume_changed(value: float, bus: String) -> void:
 	GameSettings.set_volume(bus, value)
+
+func _on_option_focused(option: String) -> void:
+	description.text = tr(DESCRIPTIONS[option])

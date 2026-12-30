@@ -6,7 +6,8 @@
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("s")
-text = "Follow the old road north, to the ruins."
+text = "Cross the bridge and follow the old road north, to the ruins."
+map = "res://addons/godot_jrpg/demo/maps/road.tscn"
 
 [sub_resource type="Resource" id="c"]
 script = ExtResource("c")
@@ -16,6 +17,7 @@ switch_name = "king_defeated"
 script = ExtResource("s")
 text = "Find the king below the ruins, and put him back to rest."
 condition = SubResource("c")
+map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
 
 [resource]
 script = ExtResource("q")

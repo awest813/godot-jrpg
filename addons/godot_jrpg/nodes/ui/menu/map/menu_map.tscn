@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://bmenuworldmap"]
+
+[ext_resource type="Script" uid="uid://g6jtdgqjro27" path="res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.gd" id="main"]
+[ext_resource type="Script" uid="uid://ciigls6n18vum" path="res://addons/godot_jrpg/nodes/ui/menu/map/world_map_view.gd" id="view"]
+[ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+
+[sub_resource type="StyleBoxFlat" id="box"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.06, 0.16, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.52, 0.8, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="MenuMap" type="Control"]
+z_index = 99
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+focus_mode = 2
+script = ExtResource("main")
+row_scene = ExtResource("row")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 352.0
+
+[node name="Columns" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="View" type="Control" parent="Panel/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(330, 0)
+size_flags_vertical = 3
+clip_contents = true
+script = ExtResource("view")
+
+[node name="Side" type="VBoxContainer" parent="Panel/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Panel/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ListPanel" type="PanelContainer" parent="Panel/Columns/Side"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("box")
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Columns/Side/ListPanel"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Panel/Columns/Side/ListPanel/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="Panel/Columns/Side"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 118)
+theme_override_styles/panel = SubResource("box")
+
+[node name="Details" type="RichTextLabel" parent="Panel/Columns/Side/DetailPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0

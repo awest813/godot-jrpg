@@ -44,6 +44,7 @@ func _ready() -> void:
 		controller.brain = PlayerBrain.new()
 		player.controller = controller
 	await play_town()
+	await play_kingdom()
 	await play_road()
 	await play_ruins()
 	await wait_until(func(): return director.current_scene is TitleMenu)
@@ -59,7 +60,15 @@ func play_town() -> void:
 	await use(-4.1, -11.9)
 	expect(GameManager.party.mount != null, "the stable gives a horse")
 	await walk([[0, -10], [0, -26.5]])
-	expect(director.current_scene.name == "Road", "the gate leads to the road")
+	expect(director.current_scene.name == "Kingdom", "the gate leads to the land")
+
+func play_kingdom() -> void:
+	await press("map")
+	expect(GameManager.game_state == GameManager.GameStates.MENU, "the map of the land opens")
+	await press("map")
+	await wait_for_control()
+	await walk([[-27, 34], [-14, 22], [0, 13], [0, 4], [0, -7], [7, -22], [19, -40], [24, -60], [30, -78], [30, -93]], 1.0)
+	expect(director.current_scene.name == "Road", "the pass leads to the road")
 
 func play_road() -> void:
 	await walk([[0, 28], [-7, 18], [-8, 12.2], [-12, 11.6]])

@@ -37,7 +37,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	],
 	&"EncounterTable": [
 		["Which battles", ["entries"]],
-		["When", ["average_distance", "condition"]],
+		["How they start", ["is_visible", "visible_count", "average_distance", "condition"]],
 		["Surprises", ["party_first_chance", "enemies_first_chance"]],
 	],
 	&"Skill": [
@@ -68,6 +68,10 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	],
 	&"Recipe": [["What it is", ["display_name", "description", "icon"]], ["How it is made", ["parts", "results"]]],
 	&"Quest": [["What the player reads", ["display_name", "description", "giver", "is_main"]], ["What to do", ["steps"]]],
+	&"QuestStep": [["What the player reads", ["text", "map"]], ["When it ends", ["enemy", "amount", "condition"]]],
+	&"WorldMap": [["What it shows", ["display_name", "map", "picture"]], ["Going to a place from far", ["allows_travel", "travel_condition"]]],
+	&"WorldPlace": [["What it is", ["display_name", "description", "kind", "map"]], ["Travel", ["can_travel_here", "arrival"]],
+			["Secret", ["is_secret", "condition"]]],
 	&"Shop": [["What it sells", ["display_name", "stock"]], ["Prices", ["buy_rate", "sell_rate"]]],
 }
 ## Better names than the ones of the code.
@@ -82,17 +86,19 @@ const LABELS: Dictionary[String, String] = {
 	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
 	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",
 	"loot": "Things it can leave", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
+	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
+	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
 	"mount": "Horse", "knocks_below": "Knocks over below", "encounter_rate": "Random battles",
 }
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
 ## What has a better place than the form.
-const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments"], &"BattleMoment": ["lines"]}
+const ELSEWHERE: Dictionary[StringName, PackedStringArray] = {&"BattleSettings": ["moments"], &"BattleMoment": ["lines"], &"WorldMap": ["places"]}
 ## Properties that only matter with some values of another one: which one, and its values.
 const ONLY_WITH: Dictionary[StringName, Dictionary] = {&"BattleMoment": {
 	"hp": ["when", [JRPGMoments.When.HP]], "turns": ["when", [JRPGMoments.When.TURNS]], "skill": ["when", [
 			JRPGMoments.When.THERE, JRPGMoments.When.TURNS, JRPGMoments.When.HP, JRPGMoments.When.ALONE]],
-}}
+}, &"EncounterTable": {"visible_count": ["is_visible", [true]], "average_distance": ["is_visible", [false]]}}
 ## Better words for the values of an enum.
 const CHOICES: Dictionary[StringName, Dictionary] = {&"BattleMoment": {"when": JRPGMoments.NAMES}}
 const ACRONYMS: PackedStringArray = ["Hp", "Mp", "Xp", "Vfx", "Ai", "Id", "Npc"]

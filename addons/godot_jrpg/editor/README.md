@@ -130,6 +130,32 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
 - *Lake*, *Sea* and *Swamp* are looks. For your own, copy a file of `demo/world/waters/` to a folder called `waters` of your game.
 - *Lake and river* of *New map* has all of this to start from.
 
+## The world
+
+![The page World map](../assets/screenshots/editor_world.png)
+
+One large outdoor map can join the towns and the dungeons, with a map of it in the menu. *New map* has two to start from: *World with a
+coast* and *Huge empty meadow*, both of 256 metres. They have haze far away: what it hides isn't drawn, and that lets the game run.
+
+*Database > Story > World map* is what the player sees with **M** (or the Select button of a gamepad), or in the menu:
+
+- **Draw it** makes the picture from the ground, the water, the trees and the houses of the map. Draw it again after changing them.
+  It reads the saved scene. Your own picture works too: put it in *Picture*.
+- **Find places** adds the maps that the exits lead to, and the regions with a name. **Add place** makes any other. Drag them.
+- The player can **travel** to a town after being there once. They arrive at the marker `From<name of the town's map>` of the world, or
+  at the one in *Arrival*. Turn off *From far away* for a dungeon, and *Allows Travel* of a map that nobody may leave this way.
+- *Hidden until visited* is for secrets, and *Condition* for places that the story opens.
+- A step of a quest with a *Map* puts a star on the place of that map.
+
+**Regions** are nodes `EncounterZone3D`, with a shape and a list of battles. The one with a *Display Name* shows it when the party comes in.
+In the list, turn on *Seen on the map*: its enemies walk around the player instead of starting battles from nowhere. *Groups around* is
+how many. A region without a list is safe.
+
+Many equal trees, rocks and plants from *Build* are drawn together, so a world can have a thousand of them. Nothing has to be done for it.
+Your own pieces are too, if they are models (`.glb`) and not scenes.
+
+`demo/maps/kingdom.tscn` is the one of the demo. A script made its ground and its trees (`demo/world/source/make_kingdom.gd`).
+
 ## Horses
 
 *Database > Characters > Horses* has what the party can ride: how fast it is, how it turns and how it sounds. A new one looks

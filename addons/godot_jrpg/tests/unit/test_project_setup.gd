@@ -23,6 +23,7 @@ func test_a_new_map_can_look_like_the_ones_of_the_demo() -> void:
 	for i in JRPGProjectSetup.LOOKS.size():
 		var look := JRPGProjectSetup.LOOKS[i]
 		var path := JRPGProjectSetup.create_map(FOLDER, "Test look", i)
+		check(FileAccess.get_file_as_string(path).contains(JRPGProjectSetup.MAP_SCENE), "%s inherits the map of the addon" % look.title)
 		var map := (load(path) as PackedScene).instantiate() as Map3D
 		add_child(map)
 		check_eq(map.display_name, "Test look", "%s has its own name" % look.title)

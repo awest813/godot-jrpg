@@ -15,6 +15,8 @@ const SOUNDS := "godot_jrpg/game/sounds"
 const BATTLE_TRANSITION := "godot_jrpg/game/battle_transition"
 ## A [PartyOrderList].
 const ORDERS := "godot_jrpg/game/orders"
+## A [WorldMap].
+const WORLD_MAP := "godot_jrpg/game/world_map"
 ## From 0 to 24. See [GameClock].
 const START_HOUR := "godot_jrpg/game/start_hour"
 

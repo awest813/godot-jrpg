@@ -8,6 +8,7 @@ extends HSplitContainer
 const MomentEditor := preload("res://addons/godot_jrpg/editor/database/moment_editor.gd")
 const FormationEditor := preload("res://addons/godot_jrpg/editor/database/formation_editor.gd")
 const SkillBoardEditor := preload("res://addons/godot_jrpg/editor/skill_board/skill_board_editor.gd")
+const WorldEditor := preload("res://addons/godot_jrpg/editor/world/world_editor.gd")
 const PartyTalkEditor := preload("res://addons/godot_jrpg/editor/talk/party_talk_editor.gd")
 const TestBattle := preload("res://addons/godot_jrpg/editor/battle_test/test_battle.gd")
 const ModelView := preload("res://addons/godot_jrpg/editor/ui/model_view.gd")
@@ -48,6 +49,8 @@ var battle_inspector: EditorInspector
 var party_talks: PartyTalkEditor
 ## And this one of a [SkillBoard].
 var skill_board: SkillBoardEditor
+## And this one of a [WorldMap].
+var world_map: WorldEditor
 ## Who or what is being edited, next to its form.
 var model_view: ModelView
 var new_button: Button
@@ -283,6 +286,10 @@ func build_form() -> void:
 	skill_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skill_board.changed.connect(update_state)
 	body.add_child(skill_board)
+	world_map = WorldEditor.new()
+	world_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_map.changed.connect(update_state)
+	body.add_child(world_map)
 	hint = VBoxContainer.new()
 	hint.alignment = BoxContainer.ALIGNMENT_CENTER
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -457,12 +464,14 @@ func update_state() -> void:
 	party_talks.edit(current if has_talks else null)
 	var has_board := JRPGLibrary.is_a(current, &"SkillBoard")
 	skill_board.edit(current if has_board else null)
+	var has_world := JRPGLibrary.is_a(current, &"WorldMap")
+	world_map.edit(current if has_world else null)
 	var is_battle := JRPGLibrary.is_a(current, &"BattleSettings")
 	battle_buttons.visible = is_battle
 	battle_tabs.visible = is_battle
 	formation.edit(current if is_battle else null)
 	moments.edit(current if is_battle else null)
-	inspector.visible = current != null and not is_battle and not has_talks and not has_board
+	inspector.visible = current != null and not is_battle and not has_talks and not has_board and not has_world
 	show_model()
 	show_header()
 	show_hint()
@@ -802,7 +811,9 @@ func make_map_choice(look: int) -> OptionButton:
 func _on_new_map_pressed() -> void:
 	var look := make_map_choice(JRPGProjectSetup.MEADOW)
 	ask("New map", {"Name": "New map", "Folder": GAME_FOLDER.path_join("maps"), "Looks like": look}, func(title: String, folder: String):
-		open_scene(JRPGProjectSetup.create_map(folder, title, look.selected)))
+		var path := JRPGProjectSetup.create_map(folder, title, look.selected)
+		JRPGProjectSetup.use_world_of(path)
+		open_scene(path))
 
 func _on_new_game_pressed() -> void:
 	var visual := make_look_choice("knight")

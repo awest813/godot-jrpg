@@ -15,6 +15,7 @@ const BATTLE_TRANSITION := "uid://btrswirljrpg"
 ## To the map, and from there, in seconds.
 const BATTLE_END_TIME := 0.4
 const DEFEAT_FADE_TIME := 4.0
+const TRAVEL_FADE_TIME := 0.8
 
 ## True during a change of scene. The player can't press anything, and another change is refused.
 var is_changing: bool = false
@@ -41,6 +42,10 @@ func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: Strin
 	if fade_time > 0.0:
 		await Fade.fade_in(fade_time).finished
 	end_transition()
+
+## Goes to a place of the world map, wherever the party is.
+func travel(world: WorldMap, place: WorldPlace) -> void:
+	await change_scene(load(world.map), TRAVEL_FADE_TIME, place.get_arrival())
 
 ## Opens the map of a saved game at once, with the player in the saved position.
 func open_saved_map(path: String, player_position: Vector3, player_rotation: float = 0.0) -> void:

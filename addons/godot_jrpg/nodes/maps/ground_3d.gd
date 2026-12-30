@@ -109,6 +109,12 @@ func remake() -> void:
 	update_material()
 	update_heights()
 
+## Nothing of it is drawn further than this from the camera, in metres. 0 draws all of it.
+func set_view_distance(distance: float) -> void:
+	var end := distance + CHUNK if distance > 0.0 else 0.0
+	for mesh: MeshInstance3D in chunks.values() + waters.values():
+		mesh.visibility_range_end = end
+
 # --- Heights ---
 func get_corners() -> Vector2i:
 	return size + Vector2i.ONE
@@ -222,17 +228,21 @@ func update_material() -> void:
 func update_paint() -> void:
 	if not is_node_ready():
 		return
+	picture = read_paint()
+	picture_texture = ImageTexture.create_from_image(picture)
+	if own_material:
+		own_material.set_shader_parameter("paint_texture", picture_texture)
+	update_wetness()
+
+## The picture in [member paint].
+func read_paint() -> Image:
 	var pixels := size * DETAIL
 	var length := pixels.x * pixels.y * LAYERS
 	var data := paint.decompress(length, FileAccess.COMPRESSION_ZSTD) if paint else PackedByteArray()
 	if data.size() != length:
 		data.resize(length)
 		data.fill(0)
-	picture = Image.create_from_data(pixels.x, pixels.y, false, Image.FORMAT_RGB8, data)
-	picture_texture = ImageTexture.create_from_image(picture)
-	if own_material:
-		own_material.set_shader_parameter("paint_texture", picture_texture)
-	update_wetness()
+	return Image.create_from_data(pixels.x, pixels.y, false, Image.FORMAT_RGB8, data)
 
 ## Shows what was painted in [member picture].
 func show_picture() -> void:
@@ -260,6 +270,8 @@ func make_water(from: Vector2i) -> ArrayMesh:
 	if not has_water or not has_heights() and water_level <= 0.0:
 		return null
 	var to := (from + Vector2i.ONE * CHUNK).min(size)
+	if is_dry(from, to):
+		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_normal(Vector3.UP)
@@ -281,6 +293,13 @@ func make_water(from: Vector2i) -> ArrayMesh:
 	var mesh := tool.commit()
 	mesh.surface_set_material(0, water_material)
 	return mesh
+
+func is_dry(from: Vector2i, to: Vector2i) -> bool:
+	for z in range(from.y, to.y + 1):
+		for x in range(from.x, to.x + 1):
+			if get_depth(x, z) > 0.0:
+				return false
+	return true
 
 ## The water outside of the map, on each side where the water touches the border. It opens like a fan, so nobody sees its end.
 func make_sea() -> ArrayMesh:

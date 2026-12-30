@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://6ipgqdmpg3t3" path="res://addons/godot_jrpg/nodes/ui/ui_button.gd" id="button"]
 [ext_resource type="PackedScene" uid="uid://b2jdgbptpe0f" path="res://addons/godot_jrpg/nodes/ui/menu/quests/menu_quests.tscn" id="quests"]
 [ext_resource type="PackedScene" uid="uid://bmenuordersab" path="res://addons/godot_jrpg/nodes/ui/menu/orders/menu_orders.tscn" id="orders"]
+[ext_resource type="PackedScene" uid="uid://bmenuworldmap" path="res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn" id="map"]
 
 [node name="Menu" type="Control" unique_id=652208107]
 z_index = 99
@@ -40,6 +41,7 @@ menu_quests_scene = ExtResource("quests")
 menu_save_scene = ExtResource("6_ksgt8")
 menu_party_scene = ExtResource("party")
 menu_orders_scene = ExtResource("orders")
+menu_map_scene = ExtResource("map")
 menu_player_scene = ExtResource("7_ab2m6")
 menu_signals = ExtResource("3_f3mx3")
 
@@ -166,16 +168,27 @@ layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Orders")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Save")
+focus_neighbor_bottom = NodePath("../Map")
 theme_override_font_sizes/font_size = 14
 text = "Quests"
+script = ExtResource("button")
+
+[node name="Map" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Quests")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Save")
+theme_override_font_sizes/font_size = 14
+text = "Map"
 script = ExtResource("button")
 
 [node name="Save" type="Button" parent="CenterContainer/PanelContainer/HBoxContainer/LeftMenu/Options" unique_id=1669263171]
 unique_name_in_owner = true
 layout_mode = 2
 focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Quests")
+focus_neighbor_top = NodePath("../Map")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Exit")
 theme_override_font_sizes/font_size = 14

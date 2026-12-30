@@ -7,6 +7,7 @@ class_name Menu extends Control
 @onready var panels_button: Button = %Panels
 @onready var quests_button: Button = %Quests
 @onready var orders_button: Button = %Orders
+@onready var map_button: Button = %Map
 @onready var time_label: Label = %Time
 
 @export var menu_items_scene: PackedScene
@@ -19,6 +20,7 @@ class_name Menu extends Control
 @export var menu_save_scene: PackedScene
 @export var menu_party_scene: PackedScene
 @export var menu_orders_scene: PackedScene
+@export var menu_map_scene: PackedScene
 @export var menu_player_scene: PackedScene
 
 @export var menu_signals: MenuSignals
@@ -68,6 +70,8 @@ func connect_signals():
 	panels_button.button_up.connect(_on_panels_button_up)
 	quests_button.visible = not GameManager.quests.entries.is_empty()
 	quests_button.button_up.connect(_on_quests_button_up)
+	map_button.visible = MenuMap.is_available()
+	map_button.button_up.connect(_on_map_button_up)
 	GameManager.party.members_changed.connect(instantiate_players)
 	visibility_changed.connect(_on_visibility_changed)
 
@@ -145,6 +149,10 @@ func open_menu_orders():
 	menu = menu_orders_scene.instantiate()
 	get_tree().root.add_child(menu)
 
+func open_menu_map():
+	menu = menu_map_scene.instantiate()
+	get_tree().root.add_child(menu)
+
 # --- Connected functions ---
 ## Another menu closed, and it could have healed someone.
 func _on_visibility_changed():
@@ -184,6 +192,9 @@ func _on_panels_button_up():
 
 func _on_quests_button_up():
 	open_menu_quests()
+
+func _on_map_button_up():
+	open_menu_map()
 
 func _on_save_button_up():
 	open_menu_save()

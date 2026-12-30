@@ -49,6 +49,8 @@ func apply() -> void:
 		world_environment.environment.glow_enabled = preset.bloom
 	for node in owner.find_children("*", "GPUParticles3D", true, false):
 		node.amount_ratio = preset.particles
+	if is_inside_tree():
+		get_tree().call_group(PieceBatches.GROUP, &"set_detail", preset.detail_distance)
 
 func update_scale() -> void:
 	if preset:

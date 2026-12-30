@@ -8,6 +8,7 @@ const Tools := preload("res://addons/godot_jrpg/editor/ui/tools.gd")
 const OPTIONS: Array[Array] = [
 	["First map", ProjectOptions.FIRST_MAP, &"Map3D", "Where a new game starts."],
 	["Starting party", ProjectOptions.STARTING_PARTY, &"Party", "Who starts it, and what they carry."],
+	["World map", ProjectOptions.WORLD_MAP, &"WorldMap", "What the player opens to see where they are."],
 	["Speakers", ProjectOptions.CAST, &"SpeakerCast", "The faces and colours of the conversations."],
 	["Party talks", ProjectOptions.PARTY_TALKS, &"PartyTalkList", "What the party says anywhere in the game."],
 	["Party orders", ProjectOptions.ORDERS, &"PartyOrderList", "The orders that the player can give."],

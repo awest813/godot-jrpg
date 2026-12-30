@@ -11,6 +11,8 @@ const EDITOR_TEXT := "{text}"
 @export var amount: int = 1
 ## An amount in it, like the one of [ConditionHasStuff], is shown to the player.
 @export var condition: Condition
+## The map where the player has to go. The [WorldMap] shows a star on its place.
+@export_file_path("*.tscn") var map: String
 
 func ends_alone() -> bool:
 	return enemy != null or condition != null

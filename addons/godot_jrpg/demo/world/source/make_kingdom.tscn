@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b83owknk6v4s"]
+
+[ext_resource type="Script" path="res://addons/godot_jrpg/demo/world/source/make_kingdom.gd" id="1"]
+
+[node name="MakeKingdom" type="Node"]
+script = ExtResource("1")

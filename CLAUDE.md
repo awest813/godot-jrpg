@@ -149,6 +149,11 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `Mount` (`resources/field/`) is what `Party.mount` rides. `Riding3D` (`player.riding`) calls it, sits the player on it (`RiderPose3D`
   bends the legs over any animation) and steers. `EventRunner` puts the player on foot for every event without `keeps_mount`.
   `Encounter3D.be_trampled()` is for the weak ones. Whoever sets the position or rotation of `FieldPlayer3D.model` has to leave it alone while `is_on()`.
+- `WorldMap` and `WorldPlace` (`resources/field/`): the map of the land, `GameManager.world_map`. `MenuMap` shows it and `SceneFlow.travel()`
+  goes to a place that was visited (the switch `<map file>/visited`, set by `Map3D`). `Map3D` refers to `MenuMap` only by its path, or the scripts load in a circle.
+- An `EncounterTable` with `is_visible` is for `RoamingEnemies` (`Map3D.roaming`), which puts `Encounter3D`s around the player; `RandomEncounters` skips it.
+  `RandomEncounters.get_table_at()` says what a region has.
+- `PieceBatches` draws equal `.glb` pieces with a `MultiMesh` for each 32 m, and hides what is behind the fog when it is dense. The bodies stay in the pieces.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 
 ### 3D look
@@ -186,6 +191,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `Ground3D` (`nodes/maps/ground_3d.gd`) is a `@tool`, unlike other nodes: it makes its meshes (chunks of 16 m) and its collision from `heights` (one per metre) and `paint` (a compressed picture, 4 pixels per metre), without an owner, so scenes only save the numbers. `ps2_ground.gdshader` draws it: `cliff_end` is the slope that nobody can climb. A material in a folder `grounds/` is a look.
 - The water of `Ground3D` (`has_water`, `water_level`) is a mesh with the depth in its UV, for `ps2_water.gdshader` (looks in folders `waters/`). There are no walls: `is_deep_at()` says where nobody goes (not on a bridge above it), `keep_dry()` turns the player along the shore, and NPCs, enemies and followers ask too. Who moves in a new way has to ask. `JRPGPieces.WATER_GROUPS` are the pieces that float.
 - `editor/ground/`: the dock "Ground". `JRPGGround` has the brushes without the editor; `ground_painter.gd` changes the arrays of the node in place during a stroke, so it gives it copies first, for the undo. `find_standing()` says what goes up with the ground.
+- `editor/world/`: the page "World map". `JRPGWorld` has the logic without the editor: it draws the picture of a map and finds its places.
+  `demo/world/source/make_kingdom.tscn` makes the ground, the pieces and the picture of the land of the demo and keeps its events: change the script.
 - `editor/talk/`: `talk_editor.gd` takes the place of the inspector for `CommandTalk` and `CommandShowChoices`, and `party_talk_editor.gd` in the Database. `JRPGTalk` has their logic without the editor.
 - `Battler.create_runtime_copy()` keeps levels, HP and MP: previews and simulations depend on it.
 - An exported packed array needs a typed constant as its default, or the editor sees another type.
@@ -193,6 +200,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - A new `Command` or `Condition` declares `EDITOR_MENU`, `EDITOR_TEXT` and, if something can't be empty, `EDITOR_REQUIRED`.
 - The editor thinks that a new part without a path is of the open scene: `JRPGLibrary.name_parts()` gives it the one of its file. The Database does it after each change.
 - Changes go through `EditorUndoRedoManager`; listen to `history_changed` and `version_changed` (undo).
+- A scene made by a script inherits another only if its file already says it: `JRPGProjectSetup.inherit()`.
 - `JRPGProjectSetup` makes new games and maps; `LOOKS` are the maps of the demo that a new one can look like, copied without their story. Lists show the files of the game before the ones of the addon: sort with `JRPGLibrary.is_before()`.
 - `ProjectOptions` has the choices of a game (party, first map, title, cast). `tests/unit/test_validator.gd` fails if the demo has a problem.
 

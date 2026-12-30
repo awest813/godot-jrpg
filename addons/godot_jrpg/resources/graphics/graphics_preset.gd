@@ -12,6 +12,8 @@ class_name GraphicsPreset extends Resource
 @export var bloom: bool = false
 ## How many of the particles are drawn.
 @export_range(0.0, 1.0, 0.05) var particles: float = 1.0
+## How far the small things on the ground are seen, like the grass. See [PieceBatches].
+@export_range(0.2, 2.0, 0.05) var detail_distance: float = 1.0
 
 ## The scale of the 3D image in a window with [param window_height] lines. It never goes over 1.
 func get_scale(window_height: int) -> float:

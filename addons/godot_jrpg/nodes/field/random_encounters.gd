@@ -33,9 +33,17 @@ func get_table() -> EncounterTable:
 			best = zone
 	return best.encounters if best else map.encounters
 
+## The same for a place where the player isn't.
+func get_table_at(point: Vector3) -> EncounterTable:
+	var best: EncounterZone3D = null
+	for zone: EncounterZone3D in get_tree().get_nodes_in_group("encounter_zone"):
+		if map.is_ancestor_of(zone) and (best == null or zone.priority > best.priority) and zone.has_point(point):
+			best = zone
+	return best.encounters if best else map.encounters
+
 func _on_player_walked(distance: float) -> void:
 	var table := get_table()
-	if table == null or table.get_possible().is_empty():
+	if table == null or table.is_visible or table.get_possible().is_empty():
 		return
 	danger += distance / table.average_distance * GameManager.party.get_encounter_rate() * map.player.riding.get_encounter_rate()
 	if danger >= goal:

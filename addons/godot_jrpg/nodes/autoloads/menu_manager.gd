@@ -37,6 +37,12 @@ func unregister_menu(menu: Control):
 		if is_instance_valid(last_focus):
 			last_focus.grab_focus.call_deferred()
 
+## All of them, like before going to another map.
+func close_all() -> void:
+	focus_history.clear()
+	for menu: Control in stack.duplicate():
+		menu.queue_free()
+
 func open_main_menu():
 	#if !GameManager.can_open_menu: return
 	

@@ -1,0 +1,37 @@
+[gd_resource type="Environment" format=3 uid="uid://bopenlandskya"]
+
+[sub_resource type="Gradient" id="SkyColors"]
+offsets = PackedFloat32Array(0, 0.35, 0.5, 1)
+colors = PackedColorArray(0.2, 0.42, 0.72, 1, 0.5, 0.68, 0.84, 1, 0.86, 0.8, 0.7, 1, 0.86, 0.8, 0.7, 1)
+
+[sub_resource type="GradientTexture2D" id="SkyTexture"]
+gradient = SubResource("SkyColors")
+width = 32
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="PanoramaSkyMaterial" id="SkyMaterial"]
+panorama = SubResource("SkyTexture")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+radiance_size = 0
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.64, 0.86, 1)
+ambient_light_energy = 0.5
+reflected_light_source = 1
+glow_intensity = 0.8
+glow_bloom = 0.04
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.86, 0.8, 0.7, 1)
+fog_density = 1.0
+fog_sky_affect = 0.0
+fog_depth_begin = 40.0
+fog_depth_end = 170.0

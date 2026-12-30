@@ -2,6 +2,11 @@
 ## [MapEvent3D]s and one [Marker3D] for each place where the player can appear.
 class_name Map3D extends Node3D
 
+## Before the name of a place appears, in seconds.
+const NAME_DELAY := 1.0
+## A path, because the menus use the maps.
+const MAP_MENU := "res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn"
+
 ## Shown when the player arrives. Leave it empty to show nothing.
 @export var display_name: String
 ## Empty goes on with the one of the map before.
@@ -19,6 +24,8 @@ class_name Map3D extends Node3D
 ## How many minutes of the game pass in each second while the player can walk. 0 stops the time, and with 2 a day
 ## takes 12 minutes.
 @export_range(0.0, 60.0, 0.1) var time_speed: float = 0.0
+## From here the player can go to a place of the [WorldMap] that they know. Turn it off inside of a dungeon.
+@export var allows_travel: bool = true
 ## The rest of the party walks behind the player.
 @export var shows_party: bool = true
 ## The player can ride here. Turn it off inside of houses and caves.
@@ -38,6 +45,10 @@ var player: FieldPlayer3D
 ## Used by the events. See [CommandMoveCamera].
 var scene_camera: SceneCamera3D
 var random_encounters: RandomEncounters
+var roaming: RoamingEnemies
+var name_tween: Tween
+## The name of the [EncounterZone3D] where the player is.
+var region: String = ""
 ## Null if the map doesn't show them.
 var followers: PartyFollowers3D
 ## Who plays a member of the party in a scene, while the player and the followers are hidden. See [CampScene3D].
@@ -45,13 +56,20 @@ var stand_ins: Dictionary[Player, CharacterVisual3D] = {}
 
 func _ready() -> void:
 	GameManager.change_game_state(GameManager.GameStates.MAP)
+	if scene_file_path:
+		GameManager.set_switch(WorldPlace.get_visit_switch(scene_file_path))
+	add_child(PieceBatches.new(self))
 	scene_camera = SceneCamera3D.new()
 	add_child(scene_camera)
 	add_player()
 	if day_look:
 		add_child(DayLight3D.new(day_look, self))
 	Audio.play_music(music)
-	show_name()
+	show_name(display_name)
+	for zone: EncounterZone3D in get_tree().get_nodes_in_group("encounter_zone"):
+		if is_ancestor_of(zone) and zone.display_name:
+			zone.body_entered.connect(_on_region_entered.bind(zone))
+			zone.body_exited.connect(_on_region_exited.bind(zone))
 
 ## Also after a battle, which takes the map out of the tree.
 func _enter_tree() -> void:
@@ -99,6 +117,8 @@ func add_player() -> void:
 	random_encounters = RandomEncounters.new(self)
 	add_child(random_encounters)
 	player.walked.connect(random_encounters._on_player_walked)
+	roaming = RoamingEnemies.new(self)
+	add_child(roaming)
 
 ## What the party can say now: about the map, and then anywhere.
 func get_party_talks() -> Array[PartyTalk]:
@@ -108,13 +128,37 @@ func get_party_talks() -> Array[PartyTalk]:
 			talks.append_array(list.get_available())
 	return talks
 
-func show_name() -> void:
-	name_label.text = display_name
+## Writes the name of a place for a moment.
+func show_name(text: String) -> void:
+	if name_tween:
+		name_tween.kill()
+	name_label.text = text
 	name_label.modulate.a = 0.0
-	if display_name == "":
+	if text == "":
 		return
-	var tween := create_tween()
-	tween.tween_interval(1.0)
-	tween.tween_property(name_label, "modulate:a", 1.0, 0.5)
-	tween.tween_interval(2.0)
-	tween.tween_property(name_label, "modulate:a", 0.0, 0.8)
+	name_tween = create_tween()
+	name_tween.tween_interval(NAME_DELAY)
+	name_tween.tween_property(name_label, "modulate:a", 1.0, 0.5)
+	name_tween.tween_interval(2.0)
+	name_tween.tween_property(name_label, "modulate:a", 0.0, 0.8)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("map") and GameManager.can_open_menu and GameManager.can_act and not SceneFlow.is_changing and not UI.is_locked:
+		get_viewport().set_input_as_handled()
+		if GameManager.world_map and GameManager.world_map.shows(scene_file_path):
+			GameManager.change_game_state(GameManager.GameStates.MENU)
+			get_tree().root.add_child((load(MAP_MENU) as PackedScene).instantiate())
+		else:
+			Audio.play_sfx(Audio.sounds.cancel)
+
+## The name of the map goes first, when the player arrives.
+func _on_region_entered(body: Node3D, zone: EncounterZone3D) -> void:
+	if body != player or region == zone.display_name:
+		return
+	region = zone.display_name
+	if name_tween == null or not name_tween.is_running():
+		show_name(region)
+
+func _on_region_exited(body: Node3D, zone: EncounterZone3D) -> void:
+	if body == player and region == zone.display_name:
+		region = ""

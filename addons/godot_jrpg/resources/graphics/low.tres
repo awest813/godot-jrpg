@@ -10,3 +10,4 @@ antialiasing = 0
 sun_shadows = false
 bloom = false
 particles = 0.5
+detail_distance = 0.6

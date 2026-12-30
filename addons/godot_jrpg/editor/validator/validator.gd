@@ -32,7 +32,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX"]:
+	for type: StringName in [&"Quest", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -137,6 +137,8 @@ func check_resource(resource: Resource) -> void:
 		for stuff: Resource in stock:
 			if stuff and stuff.get("price") <= 0:
 				add(Severity.WARNING, "%s is free, because it has no price" % JRPGLibrary.get_title(stuff))
+	elif JRPGLibrary.is_a(resource, &"WorldMap"):
+		check_world(resource)
 	elif JRPGLibrary.is_a(resource, &"Mount"):
 		check_mount(resource)
 	elif JRPGLibrary.is_a(resource, &"CommandList"):
@@ -360,6 +362,28 @@ func check_mount(mount: Resource) -> void:
 	else:
 		add(Severity.ERROR, "Its \"Visual\" needs a MountVisual3D as its root")
 	root.free()
+
+## The places that nobody could travel to, or that lead to nothing.
+func check_world(world: Resource) -> void:
+	var file: String = ResourceUID.ensure_path(world.get("map"))
+	if file == "" or not ResourceLoader.exists(file):
+		return
+	var markers := spawns[file] if spawns.has(file) else find_spawns(file)
+	if world.get("travel_condition"):
+		check_parts(world.get("travel_condition"))
+	for place: Resource in world.get("places"):
+		if place == null:
+			add(Severity.WARNING, "There is an empty place")
+			continue
+		if place.get("condition"):
+			check_parts(place.get("condition"))
+		var target: String = ResourceUID.ensure_path(place.get("map"))
+		var title: String = place.get("display_name")
+		if target and not ResourceLoader.exists(target):
+			add(Severity.ERROR, "%s leads to %s, which doesn't exist" % [title, target])
+		var arrival: StringName = place.get("arrival") if place.get("arrival") else MapExit3D.get_arrival_name(target)
+		if target and world.get("allows_travel") and place.get("can_travel_here") and not markers.has(arrival):
+			add(Severity.ERROR, "The player can travel to %s, but %s has no place to arrive called \"%s\"" % [title, file.get_file(), arrival])
 
 func check_visual(file: String) -> void:
 	if visuals.has(file):

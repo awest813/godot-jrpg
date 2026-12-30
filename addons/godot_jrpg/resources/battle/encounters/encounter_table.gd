@@ -5,6 +5,11 @@ class_name EncounterTable extends Resource
 const SHORTEST := 0.5
 
 @export var entries: Array[EncounterEntry] = []
+## The enemies walk around the player on the map, who can avoid them or strike first. Otherwise nobody sees them, and
+## the battles start alone. See [RoamingEnemies].
+@export var is_visible: bool = false
+## How many groups there are around the player at the same time.
+@export_range(1, 12) var visible_count: int = 5
 ## How far the player walks from one battle to the next, in metres. Running does 4.6 in a second.
 @export_range(5.0, 300.0) var average_distance: float = 60.0
 ## There are no battles while this is false. Empty is always true.

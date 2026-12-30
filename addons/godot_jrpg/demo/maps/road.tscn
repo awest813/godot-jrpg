@@ -189,7 +189,7 @@ contents = ExtResource("e22")
 
 [node name="ToTown" parent="Events" instance=ExtResource("e23")]
 position = Vector3(0, 0, 42)
-target_map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+target_map = "res://addons/godot_jrpg/demo/maps/kingdom.tscn"
 spawn_point = &"FromRoad"
 
 [node name="ToRuins" parent="Events" instance=ExtResource("e23")]

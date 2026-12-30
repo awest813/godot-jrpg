@@ -7,7 +7,7 @@ Rowan: Elder Maro is by the well. We should hear what the old books say.
 
 ~ elder
 if GameManager.get_switch("mission")
-	Maro: Follow the old road north, to the ruins. Rest at the inn first, if you are tired.
+	Maro: Go north, over the bridge. The old road starts in the hills, and it leads to the ruins. Rest at the inn first, if you are tired.
 	=> END
 Maro: Rowan. Good. All four of you.
 Maro: There is a king below the northern ruins. We buried him with his army, so he would not be lonely.

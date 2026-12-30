@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EncounterTable" format=3 uid="uid://bwoodstableab"]
+
+[ext_resource type="Script" uid="uid://bfs5mfmdamdcv" path="res://addons/godot_jrpg/resources/battle/encounters/encounter_entry.gd" id="e"]
+[ext_resource type="Script" uid="uid://b1mk0gc827urc" path="res://addons/godot_jrpg/resources/battle/encounters/encounter_table.gd" id="t"]
+[ext_resource type="Script" uid="uid://bnarse8n5w3gk" path="res://addons/godot_jrpg/resources/events/conditions/condition_time.gd" id="iftime"]
+[ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="road_1"]
+[ext_resource type="Resource" uid="uid://by541h4qnsm4" path="res://addons/godot_jrpg/demo/battle/road_2.tres" id="road_2"]
+[ext_resource type="Resource" uid="uid://btt80kmbm4sa" path="res://addons/godot_jrpg/demo/battle/road_4.tres" id="road_4"]
+
+[sub_resource type="Resource" id="night"]
+script = ExtResource("iftime")
+from_hour = 20
+to_hour = 6
+
+[sub_resource type="Resource" id="s_road_1"]
+script = ExtResource("e")
+battle = ExtResource("road_1")
+weight = 10.0
+
+[sub_resource type="Resource" id="s_road_2"]
+script = ExtResource("e")
+battle = ExtResource("road_2")
+weight = 16.0
+
+[sub_resource type="Resource" id="s_road_4"]
+script = ExtResource("e")
+battle = ExtResource("road_4")
+weight = 12.0
+condition = SubResource("night")
+
+[resource]
+script = ExtResource("t")
+entries = Array[ExtResource("e")]([SubResource("s_road_1"), SubResource("s_road_2"), SubResource("s_road_4")])
+is_visible = true
+visible_count = 5

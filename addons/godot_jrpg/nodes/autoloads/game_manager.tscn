@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bvghd0bbsc8x" path="res://addons/godot_jrpg/nodes/field/field_player_3d.tscn" id="3_387cn"]
 [ext_resource type="Resource" uid="uid://bxisf0doi22p" path="res://addons/godot_jrpg/demo/dialogues/cast.tres" id="4_cast"]
 [ext_resource type="Resource" uid="uid://bpartytalksab" path="res://addons/godot_jrpg/demo/dialogues/party_talks.tres" id="5_talks"]
+[ext_resource type="Resource" uid="uid://bkingdommapab" path="res://addons/godot_jrpg/demo/maps/kingdom_map.tres" id="6_world"]
 
 [node name="GameManager" type="Node" unique_id=525089218]
 script = ExtResource("1_ulwfa")
@@ -13,3 +14,4 @@ money_name = "gold"
 map_player = ExtResource("3_387cn")
 cast = ExtResource("4_cast")
 party_talks = ExtResource("5_talks")
+world_map = ExtResource("6_world")

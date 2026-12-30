@@ -53,6 +53,8 @@ const GROUPS: Array[Dictionary] = [
 	{title = "Story", tabs = [
 		{title = "Maps", one = "map", type = &"Map3D", is_scene = true, folder = "maps", icon = "map",
 				about = "The places of the game. They are edited in the 3D screen."},
+		{title = "World map", one = "world map", type = &"WorldMap", folder = "maps", icon = "world_map",
+				about = "What the player opens to see where they are and to travel."},
 		{title = "Quests", one = "quest", type = &"Quest", folder = "quests", icon = "quest",
 				about = "What people ask for, in steps, and the reward."},
 		{title = "Speakers", one = "list of speakers", type = &"SpeakerCast", folder = "dialogues", icon = "speaker_cast",
@@ -145,6 +147,8 @@ static func get_note(resource: Resource) -> String:
 			return count(resource.get("parts"), "part")
 		&"Shop":
 			return count(resource.get("stock"), "thing")
+		&"WorldMap":
+			return count(resource.get("places"), "place")
 		&"Quest":
 			return "main story" if resource.get("is_main") else count(resource.get("steps"), "step")
 		&"SpeakerCast":

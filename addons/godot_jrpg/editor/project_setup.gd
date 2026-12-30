@@ -7,6 +7,7 @@ const DEMO := "res://addons/godot_jrpg/demo/"
 ## A flat map of this many metres, with walls that nobody sees around it.
 const MAP_SIZE := 32.0
 const BIG_MAP_SIZE := 64.0
+const HUGE_MAP_SIZE := 256.0
 ## What a new map can look like. One with a map has its scenery, its light and its sounds, without what happens in it.
 const LOOKS: Array[Dictionary] = [
 	{title = "Village", map = DEMO + "maps/town.tscn"},
@@ -15,6 +16,8 @@ const LOOKS: Array[Dictionary] = [
 	{title = "Empty meadow", map = ""},
 	{title = "Big empty meadow", map = "", size = BIG_MAP_SIZE},
 	{title = "Valley with a path", map = "", size = BIG_MAP_SIZE, is_valley = true},
+	{title = "Huge empty meadow", map = "", size = HUGE_MAP_SIZE, is_open = true},
+	{title = "World with a coast", map = DEMO + "maps/kingdom.tscn", is_world = true},
 	{title = "Lake and river", map = "", size = BIG_MAP_SIZE, is_lake = true},
 	{title = "Empty ruins", map = DEMO + "maps/ruins.tscn", size = BIG_MAP_SIZE, is_empty = true},
 ]
@@ -42,6 +45,7 @@ static func register_settings() -> void:
 		[ProjectOptions.SOUNDS, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.BATTLE_TRANSITION, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.ORDERS, "", PROPERTY_HINT_FILE, "*.tres"],
+		[ProjectOptions.WORLD_MAP, "", PROPERTY_HINT_FILE, "*.tres"],
 		[ProjectOptions.START_HOUR, 9.0, PROPERTY_HINT_RANGE, "0,24,0.5"],
 		[JRPGLibrary.IGNORED_FOLDERS_SETTING, JRPGLibrary.DEFAULT_IGNORED_FOLDERS, PROPERTY_HINT_NONE, ""],
 	]:
@@ -74,6 +78,7 @@ static func create_game(folder: String, title: String, hero: String, visual: Str
 	ProjectSettings.set_setting(ProjectOptions.STARTING_PARTY, party_path)
 	ProjectSettings.set_setting(ProjectOptions.FIRST_MAP, map_path)
 	ProjectSettings.set_setting(ProjectOptions.TITLE, title)
+	use_world_of(map_path)
 	ProjectSettings.set_setting(ProjectOptions.CAST, cast_path)
 	ProjectSettings.set_setting(ProjectOptions.PARTY_TALKS, talks_path)
 	ProjectSettings.set_setting("application/config/name", title)
@@ -97,8 +102,9 @@ static func save(resource: Resource, folder: String, title: String) -> String:
 ## A map with a floor, light, a place to arrive and nothing else. It inherits [constant MAP_SCENE], and
 ## [param look] is one of [constant LOOKS].
 static func create_map(folder: String, title: String, look: int = MEADOW) -> String:
-	var map := (load(MAP_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN_INHERITED)
-	map.name = title.to_pascal_case().validate_node_name()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := JRPGLibrary.get_free_path(folder, title, "tscn")
+	var map := inherit(MAP_SCENE, path, title.to_pascal_case().validate_node_name())
 	map.set("display_name", title)
 	var start := Marker3D.new()
 	if LOOKS[look].map:
@@ -113,13 +119,39 @@ static func create_map(folder: String, title: String, look: int = MEADOW) -> Str
 	map.set("default_spawn", start)
 	add(map, Node3D.new(), "Events", map)
 
-	DirAccess.make_dir_recursive_absolute(folder)
-	var path := JRPGLibrary.get_free_path(folder, title, "tscn")
 	var scene := PackedScene.new()
 	scene.pack(map)
 	ResourceSaver.save(scene, path)
 	map.free()
+	if LOOKS[look].has("is_world"):
+		create_world(folder, title, path)
 	return path
+
+## A scene that inherits another one, and changes with it. Godot only makes one from a file that says it.
+static func inherit(base: String, path: String, title: String) -> Node:
+	FileAccess.open(path, FileAccess.WRITE).store_string("[gd_scene format=3]\n\n[ext_resource type=\"PackedScene\" path=\"%s\" id=\"1\"]\n\n[node name=\"%s\" instance=ExtResource(\"1\")]\n" % [base, title])
+	return (ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+
+## The [WorldMap] of a new land. Its places come from the exits: see
+## [method JRPGWorld.find_new_places].
+static func create_world(folder: String, title: String, map_path: String) -> String:
+	var world := JRPGLibrary.create_filled(&"WorldMap", title)
+	var map := (load(map_path) as PackedScene).instantiate() as Node3D
+	var path := JRPGLibrary.get_free_path(folder, title + " map")
+	world.set("map", map_path)
+	world.set("area", JRPGWorld.get_area(map))
+	world.set("picture", JRPGWorld.save_picture(JRPGWorld.draw_picture(map), JRPGWorld.get_picture_path(path)))
+	map.free()
+	ResourceSaver.save(world, path)
+	world.take_over_path(path)
+	return path
+
+## The [WorldMap] made with a new land becomes the one of the game, if it had none.
+static func use_world_of(map_path: String) -> void:
+	for file in JRPGLibrary.find_files(["tres"], map_path.get_base_dir()):
+		if JRPGLibrary.get_class_of_file(file) == &"WorldMap" and load(file).get("map") == map_path and ProjectOptions.get_text(ProjectOptions.WORLD_MAP) == "":
+			ProjectSettings.set_setting(ProjectOptions.WORLD_MAP, file)
+			ProjectSettings.save()
 
 ## Everything of the map in [param path] that is only to be seen and heard. Its cameras stay there too, because they
 ## are for its own story. [param only_light] leaves out what it is built of.
@@ -150,7 +182,7 @@ static func add_meadow(map: Node, start: Marker3D, look: Dictionary) -> void:
 	var size: float = look.get("size", MAP_SIZE)
 	map.set("ambience", load("res://addons/godot_jrpg/resources/audio/ambience/birds.tres"))
 	var environment := WorldEnvironment.new()
-	environment.environment = load(DEMO + "world/outdoors.tres")
+	environment.environment = load(DEMO + ("world/open_land.tres" if look.has("is_open") else "world/outdoors.tres"))
 	add(map, environment, "WorldEnvironment", map)
 	map.set("day_look", load("res://addons/godot_jrpg/resources/time/default_day.tres"))
 	var sun := DirectionalLight3D.new()

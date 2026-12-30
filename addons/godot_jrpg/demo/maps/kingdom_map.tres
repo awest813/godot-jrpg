@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="WorldMap" format=3 uid="uid://bkingdommapab"]
+
+[ext_resource type="Script" uid="uid://breoer3imohhv" path="res://addons/godot_jrpg/resources/field/world_map.gd" id="1"]
+[ext_resource type="Script" uid="uid://c8h7khhhg3mww" path="res://addons/godot_jrpg/resources/field/world_place.gd" id="2"]
+[ext_resource type="Texture2D" path="res://addons/godot_jrpg/demo/maps/kingdom_map_picture.res" id="3"]
+
+[sub_resource type="Resource" id="town"]
+script = ExtResource("2")
+display_name = "Brackenford"
+description = "A small town with a wall, an inn and very good soup."
+position = Vector2(-30, 62)
+map = "res://addons/godot_jrpg/demo/maps/town.tscn"
+
+[sub_resource type="Resource" id="road"]
+script = ExtResource("2")
+display_name = "The Old Road"
+description = "The king's road, through the hills to the ruins in the north. Nobody has kept it for a hundred years."
+kind = 3
+position = Vector2(30, -91)
+map = "res://addons/godot_jrpg/demo/maps/road.tscn"
+
+[sub_resource type="Resource" id="ruins"]
+script = ExtResource("2")
+display_name = "The King's Rest"
+description = "What is left of a castle, over a tomb. The dead king waits below."
+kind = 1
+position = Vector2(33, -114)
+map = "res://addons/godot_jrpg/demo/maps/ruins.tscn"
+can_travel_here = false
+
+[sub_resource type="Resource" id="camp"]
+script = ExtResource("2")
+display_name = "Whisper Wood Clearing"
+description = "A dry place between the trees, where a fire was lit before."
+kind = 2
+position = Vector2(86, 12)
+
+[sub_resource type="Resource" id="pier"]
+script = ExtResource("2")
+display_name = "Oda's Pier"
+description = "The end of the land. The fish are better than the company, says Oda."
+kind = 4
+position = Vector2(-94, 30)
+
+[sub_resource type="Resource" id="wood"]
+script = ExtResource("2")
+display_name = "Whisper Wood"
+kind = 5
+position = Vector2(92, 42)
+
+[sub_resource type="Resource" id="shore"]
+script = ExtResource("2")
+display_name = "The Quiet Shore"
+kind = 5
+position = Vector2(-62, 8)
+
+[sub_resource type="Resource" id="heights"]
+script = ExtResource("2")
+display_name = "The King's Heights"
+kind = 5
+position = Vector2(-12, -64)
+
+[sub_resource type="Resource" id="lake"]
+script = ExtResource("2")
+display_name = "Moon Lake"
+kind = 5
+position = Vector2(52, 63)
+
+[resource]
+script = ExtResource("1")
+display_name = "The Land of Brackenford"
+map = "res://addons/godot_jrpg/demo/maps/kingdom.tscn"
+picture = ExtResource("3")
+places = Array[ExtResource("2")]([SubResource("town"), SubResource("road"), SubResource("ruins"), SubResource("camp"), SubResource("pier"), SubResource("wood"), SubResource("shore"), SubResource("heights"), SubResource("lake")])

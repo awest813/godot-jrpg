@@ -18,7 +18,7 @@ func test_finds_who_uses_a_file() -> void:
 	var users := JRPGLibrary.find_users(ENEMY_PATH)
 	check("res://addons/godot_jrpg/demo/battle/road_1.tres" in users, "a battle uses the skeleton")
 	check(not ENEMY_PATH in users, "a file doesn't use itself")
-	check(JRPGLibrary.find_users("res://addons/godot_jrpg/demo/battle/road_5.tres").size() == 1, "only the road uses this battle")
+	check(JRPGLibrary.find_users("res://addons/godot_jrpg/demo/battle/ruins_2.tres").size() == 1, "only the ruins use this battle")
 
 func test_describes_commands() -> void:
 	var give := CommandGive.new()

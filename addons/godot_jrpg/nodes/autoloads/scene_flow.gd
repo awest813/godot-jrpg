@@ -83,20 +83,21 @@ func open_saved_map(path: String, player_position: Vector3, player_rotation: flo
 
 ## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
 ## victory or an escape. A defeat opens the game over screen instead, where the player can try again: then the party
-## is as before, and this goes on until the battle ends in another way. [param opening] tells who acts first.
-func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> BattleEngine.Result:
+## is as before, and this goes on until the battle ends in another way. [param opening] tells who acts first. With
+## [param can_be_lost] a defeat comes back to the map too, with everybody down, and the caller has to heal somebody.
+func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL, can_be_lost: bool = false) -> BattleEngine.Result:
 	if not begin_transition():
 		return BattleEngine.Result.NONE
 	var previous_state: GameManager.GameStates = GameManager.game_state
 	GameManager.change_game_state(GameManager.GameStates.BATTLE)
 	var music := Audio.get_music_state()
-	var backup := BattleBackup.new(GameManager.party) if settings.can_retry else null
+	var backup := BattleBackup.new(GameManager.party) if settings.can_retry and not can_be_lost else null
 	var parent: Node = Director.instance if Director.instance else get_tree().root
 	var map := get_active_scene()
 	var place := get_place_name(map)
 	var battle := await open_battle(settings, opening)
 	var result: BattleEngine.Result = await battle.run()
-	while result == BattleEngine.Result.DEFEAT:
+	while result == BattleEngine.Result.DEFEAT and not can_be_lost:
 		keep_waiting(map)
 		await change_scene(load(GAME_OVER_SCENE), DEFEAT_FADE_TIME)
 		# Without its type: it uses this autoload.

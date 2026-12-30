@@ -123,6 +123,20 @@ voice_pitch = 1.15
 face = ExtResource("villager")
 color = Color(0.8, 1, 0.75, 1)
 
+[sub_resource type="Resource" id="dorrit"]
+script = ExtResource("s")
+name = "Dorrit"
+voice_pitch = 0.85
+face = ExtResource("traveler")
+color = Color(1, 0.7, 0.55, 1)
+
+[sub_resource type="Resource" id="tolly"]
+script = ExtResource("s")
+name = "Tolly"
+voice_pitch = 1.3
+face = ExtResource("villager")
+color = Color(0.8, 1, 0.75, 1)
+
 [resource]
 script = ExtResource("c")
-speakers = Array[ExtResource("s")]([SubResource("p0"), SubResource("pn"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("v0"), SubResource("v1"), SubResource("v2"), SubResource("v3"), SubResource("v4"), SubResource("bram"), SubResource("nell"), SubResource("odo"), SubResource("pip")])
+speakers = Array[ExtResource("s")]([SubResource("p0"), SubResource("pn"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("v0"), SubResource("v1"), SubResource("v2"), SubResource("v3"), SubResource("v4"), SubResource("bram"), SubResource("nell"), SubResource("odo"), SubResource("pip"), SubResource("dorrit"), SubResource("tolly")])

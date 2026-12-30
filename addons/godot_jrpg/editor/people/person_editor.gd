@@ -29,6 +29,7 @@ var remark_number: SpinBox
 var conditions: Dictionary[StringName, ConditionField] = {}
 var looks: PackedStringArray = []
 var shops: PackedStringArray = []
+var arenas: PackedStringArray = []
 var quests: PackedStringArray = []
 
 func _ready() -> void:
@@ -220,9 +221,11 @@ func fill_jobs() -> void:
 	popup.clear(true)
 	shops = JRPGLibrary.find_resources(&"Shop")
 	quests = JRPGLibrary.find_resources(&"Quest")
+	arenas = JRPGLibrary.find_resources(&"Arena")
 	add_job_menu(popup, "Shopkeeper", shops, 1000)
 	popup.add_item("Innkeeper", 0)
 	add_job_menu(popup, "Gives a quest", quests, 2000)
+	add_job_menu(popup, "Runs an arena", arenas, 100000)
 
 func add_job_menu(popup: PopupMenu, title: String, paths: PackedStringArray, first_id: int) -> void:
 	var menu := PopupMenu.new()
@@ -235,7 +238,9 @@ func add_job_menu(popup: PopupMenu, title: String, paths: PackedStringArray, fir
 	popup.add_submenu_node_item(title, menu)
 
 func choose_job(id: int) -> void:
-	if id >= 2000:
+	if id >= 100000:
+		job_given.emit(JRPGPeople.make_arena_master(load(arenas[id - 100000])))
+	elif id >= 2000:
 		var quest := load(quests[id - 2000]) as Resource
 		if person.get("news") == null:
 			change("Show the quest", &"news", JRPGPeople.make_quest_condition(quest, "UNKNOWN"))

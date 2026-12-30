@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Arena" format=3 uid="uid://barenathepi"]
+
+[ext_resource type="Script" uid="uid://swy2ha4va5gy" path="res://addons/godot_jrpg/resources/arena/arena.gd" id="arena"]
+[ext_resource type="Script" uid="uid://btrbaubsyd3gy" path="res://addons/godot_jrpg/resources/arena/arena_rank.gd" id="rank"]
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="battle"]
+[ext_resource type="Resource" uid="uid://bxr5yqk7j4a1" path="res://addons/godot_jrpg/demo/items/strong_tonic.tres" id="strong_tonic"]
+[ext_resource type="Resource" uid="uid://bpitbronzebab" path="res://addons/godot_jrpg/demo/arena/bronze_1.tres" id="bronze_1"]
+[ext_resource type="Resource" uid="uid://bpitbronzecab" path="res://addons/godot_jrpg/demo/arena/bronze_2.tres" id="bronze_2"]
+[ext_resource type="Resource" uid="uid://bitwinbelta" path="res://addons/godot_jrpg/demo/items/winners_belt.tres" id="winners_belt"]
+[ext_resource type="Resource" uid="uid://bpitsilverbab" path="res://addons/godot_jrpg/demo/arena/silver_1.tres" id="silver_1"]
+[ext_resource type="Resource" uid="uid://bpitsilvercab" path="res://addons/godot_jrpg/demo/arena/silver_2.tres" id="silver_2"]
+[ext_resource type="Resource" uid="uid://bpitsilverdab" path="res://addons/godot_jrpg/demo/arena/silver_3.tres" id="silver_3"]
+[ext_resource type="Resource" uid="uid://bitgrudgeax" path="res://addons/godot_jrpg/demo/items/the_grudge.tres" id="the_grudge"]
+[ext_resource type="Resource" uid="uid://bpitgoldbab" path="res://addons/godot_jrpg/demo/arena/gold_1.tres" id="gold_1"]
+[ext_resource type="Resource" uid="uid://bpitgoldcab" path="res://addons/godot_jrpg/demo/arena/gold_2.tres" id="gold_2"]
+[ext_resource type="Resource" uid="uid://bpitgolddab" path="res://addons/godot_jrpg/demo/arena/gold_3.tres" id="gold_3"]
+
+[sub_resource type="Resource" id="bronze"]
+script = ExtResource("rank")
+display_name = "Bronze rank"
+description = "Fresh bones, still angry."
+battles = Array[ExtResource("battle")]([ExtResource("bronze_1"), ExtResource("bronze_2")])
+rest = 0.3
+fee = 30
+prize = ExtResource("strong_tonic")
+tokens = 40
+again_tokens = 15
+
+[sub_resource type="Resource" id="silver"]
+script = ExtResource("rank")
+display_name = "Silver rank"
+description = "They have done this before. Bring somebody who heals."
+battles = Array[ExtResource("battle")]([ExtResource("silver_1"), ExtResource("silver_2"), ExtResource("silver_3")])
+rest = 0.3
+fee = 80
+prize = ExtResource("winners_belt")
+tokens = 100
+again_tokens = 40
+
+[sub_resource type="Resource" id="gold"]
+script = ExtResource("rank")
+display_name = "Gold rank"
+description = "Old Grudge waits at the end. He has never lost."
+battles = Array[ExtResource("battle")]([ExtResource("gold_1"), ExtResource("gold_2"), ExtResource("gold_3")])
+rest = 0.3
+fee = 150
+prize = ExtResource("the_grudge")
+tokens = 300
+again_tokens = 120
+
+[resource]
+script = ExtResource("arena")
+display_name = "The Pit"
+ranks = Array[ExtResource("rank")]([SubResource("bronze"), SubResource("silver"), SubResource("gold")])

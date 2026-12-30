@@ -6,8 +6,9 @@
 [ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="bone_thief"]
 [ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="hollow_mage"]
 [ext_resource type="Resource" uid="uid://b4pgy01ukk30" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="grave_guard"]
+[ext_resource type="Resource" uid="uid://benemygrudge" path="res://addons/godot_jrpg/demo/actors/enemies/old_grudge.tres" id="old_grudge"]
 [ext_resource type="Resource" uid="uid://bqv87g4w4nf6" path="res://addons/godot_jrpg/demo/actors/enemies/bone_king.tres" id="bone_king"]
 
 [resource]
 script = ExtResource("book")
-enemies = Array[ExtResource("enemy")]([ExtResource("skeleton"), ExtResource("bone_thief"), ExtResource("hollow_mage"), ExtResource("grave_guard"), ExtResource("bone_king")])
+enemies = Array[ExtResource("enemy")]([ExtResource("skeleton"), ExtResource("bone_thief"), ExtResource("hollow_mage"), ExtResource("grave_guard"), ExtResource("old_grudge"), ExtResource("bone_king")])

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://bitwinbelta"]
+
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="accessory"]
+[ext_resource type="Texture2D" uid="uid://din5wqu1cjq7a" path="res://addons/godot_jrpg/demo/items/icons/winners_belt.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bm2mnyfo2sqo" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/charm.tres" id="charm"]
+[ext_resource type="Resource" uid="uid://b8e8ek0dt5gd7" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/attack.tres" id="attack"]
+[ext_resource type="Resource" uid="uid://rf5mdumjup6k" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/defense.tres" id="defense"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="gives_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("attack")
+sum = 2
+
+[sub_resource type="Resource" id="gives_t1"]
+script = ExtResource("trait_stat")
+stat = ExtResource("defense")
+sum = 2
+
+[sub_resource type="Resource" id="gives"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_t0"), SubResource("gives_t1")])
+
+[resource]
+script = ExtResource("accessory")
+display_name = "Winner's Belt"
+description = "From the ring under the Lucky Hare. It is heavier than it looks."
+icon = ExtResource("icon")
+price = 400
+accessory_type = ExtResource("charm")
+traits = SubResource("gives")

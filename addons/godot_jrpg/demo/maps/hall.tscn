@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" uid="uid://df1dxriigwjqf" path="res://addons/godot_jrpg/demo/world/pieces/things/barrel.glb" id="g_barrel"]
 [ext_resource type="PackedScene" uid="uid://cbcj5ybv4adbi" path="res://addons/godot_jrpg/demo/world/pieces/things/stool.glb" id="g_stool"]
 [ext_resource type="PackedScene" uid="uid://bo2u81to57o2w" path="res://addons/godot_jrpg/demo/world/pieces/things/table.glb" id="g_table"]
+[ext_resource type="PackedScene" uid="uid://dsu2wbmofgcgp" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/short_room_wall.glb" id="g_short_room_wall"]
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("sw")
@@ -74,7 +75,7 @@ text = "We play for tokens here. The first twenty are a present, and the next on
 [sub_resource type="Resource" id="s8"]
 script = ExtResource("line")
 speaker = "Nell"
-text = "I can't change them back into gold. Odo has nicer things for them."
+text = "I can't change them back into gold. Odo has nicer things for them. And if you want it louder, take the stairs by the card table."
 
 [sub_resource type="Resource" id="s9"]
 script = ExtResource("talk")
@@ -146,6 +147,12 @@ commands = Array[ExtResource("cmd")]([SubResource("s22")])
 [sub_resource type="BoxShape3D" id="floor"]
 size = Vector3(20, 1, 14)
 
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(0.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="stairs"]
+size = Vector3(0.8, 2.4, 1.6)
+
 [sub_resource type="BoxShape3D" id="closed"]
 size = Vector3(2, 3, 0.2)
 
@@ -177,6 +184,10 @@ directional_shadow_max_distance = 24.0
 [node name="FromTown" type="Marker3D" parent="Spawns"]
 position = Vector3(1, 0, 1.4)
 
+[node name="FromPit" type="Marker3D" parent="Spawns"]
+position = Vector3(5.6, 0, 2.6)
+rotation_degrees = Vector3(0, 90, 0)
+
 [node name="Pieces" type="Node3D" parent="."]
 
 [node name="Floor" type="StaticBody3D" parent="."]
@@ -188,6 +199,10 @@ shape = SubResource("floor")
 [node name="Door" type="CollisionShape3D" parent="Floor"]
 position = Vector3(1, 2, 5.1)
 shape = SubResource("closed")
+
+[node name="SideDoor" type="CollisionShape3D" parent="Floor"]
+position = Vector3(8.2, 2, 2)
+shape = SubResource("side")
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -302,8 +317,12 @@ rotation_degrees = Vector3(0, 90, 0)
 position = Vector3(8, 0, -3)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="RoomWall11" parent="Pieces" instance=ExtResource("g_room_wall")]
-position = Vector3(8, 0, 1)
+[node name="ShortRoomWall1" parent="Pieces" instance=ExtResource("g_short_room_wall")]
+position = Vector3(8, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="RoomDoorway2" parent="Pieces" instance=ExtResource("g_room_doorway")]
+position = Vector3(8, 0, 2)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="RoomWindow3" parent="Pieces" instance=ExtResource("g_room_window")]
@@ -388,6 +407,15 @@ sound = ExtResource("door")
 [node name="Place" parent="Events/ToTown" index="0"]
 shape = SubResource("doorway")
 
+[node name="ToPit" parent="Events" instance=ExtResource("exit")]
+position = Vector3(7.8, 0, 2)
+target_map = "res://addons/godot_jrpg/demo/maps/pit.tscn"
+spawn_point = &"FromHall"
+sound = ExtResource("door")
+
+[node name="Place" parent="Events/ToPit" index="0"]
+shape = SubResource("stairs")
+
 [node name="Nell" parent="Events" instance=ExtResource("npc")]
 position = Vector3(-1.2, 0, -3.95)
 commands = SubResource("s12")
@@ -427,5 +455,6 @@ remarks = PackedStringArray("Hm. Hm!")
 [node name="Visual" parent="Events/Guest" instance=ExtResource("villager")]
 
 [editable path="Events/ToTown"]
+[editable path="Events/ToPit"]
 [editable path="Events/Nell"]
 [editable path="Events/Odo"]

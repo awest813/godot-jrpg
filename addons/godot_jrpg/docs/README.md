@@ -1045,6 +1045,12 @@ Put a `FishingSpot3D` at the edge of the water, and its marker *Water* where the
 - For a new game, extend `HallGame` and give its menu in `get_menu()`. The menu needs a property `game`.
 - `PrizeCounter` is a `Shop` that is paid with tokens. A shop with another kind of money overrides `get_money()`, `pay()` and `get_money_name()`.
 
+**Arenas:**
+
+- `Arena` is a list of `ArenaRank`s and has the rules: `get_state()`, `enter()`, `rest()` and `win()`. `MenuArena` shows them, and `CommandOpenArena` plays the battles of the chosen one.
+- `SceneFlow.start_battle(settings, opening, true)` is a battle that can be lost: a defeat returns to the map instead of the game over, and the caller has to heal the party.
+- `Crowd3D` makes its `CharacterVisual3D`s cheer from time to time, on a map or on a battle stage.
+
 ### 15. Skill Boards
 
 As in Dragon Quest XI, a character has a board of hexagons (`Player.skill_board`), and spends skill points on the ones next to those already learned. Classes and boards work together, and a game can use one, both or none.

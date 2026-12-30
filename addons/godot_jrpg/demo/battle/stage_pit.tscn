@@ -1,0 +1,350 @@
+[gd_scene format=3 uid="uid://bstagepitab"]
+
+[ext_resource type="PackedScene" uid="uid://bxyhpt281nd1" path="res://addons/godot_jrpg/nodes/battle/stage/battle_stage_3d.tscn" id="stage"]
+[ext_resource type="Environment" uid="uid://benvpitabcde" path="res://addons/godot_jrpg/demo/world/pit.tres" id="env"]
+[ext_resource type="PackedScene" uid="uid://38s4atkc6chb" path="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/stone_floor.glb" id="g_stone_floor"]
+[ext_resource type="PackedScene" uid="uid://cp24c1te07xgw" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/low_wall.glb" id="g_low_wall"]
+[ext_resource type="PackedScene" uid="uid://xugptey7vhvk" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/stone_wall.glb" id="g_stone_wall"]
+[ext_resource type="PackedScene" uid="uid://bbrazierpiec1" path="res://addons/godot_jrpg/demo/world/pieces/ruins/brazier.tscn" id="g_brazier"]
+[ext_resource type="Script" uid="uid://cx0w6okp66mra" path="res://addons/godot_jrpg/nodes/characters/crowd_3d.gd" id="crowd"]
+[ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="villager"]
+[ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="scholar"]
+[ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="traveler"]
+
+[node name="StagePit" instance=ExtResource("stage")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-64, 24, 0)
+light_color = Color(1, 0.8, 0.62, 1)
+light_energy = 0.75
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="StoneFloor1" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-12, 0, -10)
+
+[node name="StoneFloor2" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-12, 0, -6)
+
+[node name="StoneFloor3" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-12, 0, -2)
+
+[node name="StoneFloor4" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-12, 0, 2)
+
+[node name="StoneFloor5" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-12, 0, 6)
+
+[node name="StoneFloor6" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-12, 0, 10)
+
+[node name="StoneFloor7" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, -10)
+
+[node name="StoneFloor8" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, -6)
+
+[node name="StoneFloor9" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, -2)
+
+[node name="StoneFloor10" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, 2)
+
+[node name="StoneFloor11" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, 6)
+
+[node name="StoneFloor12" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, 10)
+
+[node name="StoneFloor13" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, -10)
+
+[node name="StoneFloor14" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, -6)
+
+[node name="StoneFloor15" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, -2)
+
+[node name="StoneFloor16" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, 2)
+
+[node name="StoneFloor17" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, 6)
+
+[node name="StoneFloor18" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, 10)
+
+[node name="StoneFloor19" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, -10)
+
+[node name="StoneFloor20" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, -6)
+
+[node name="StoneFloor21" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, -2)
+
+[node name="StoneFloor22" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, 2)
+
+[node name="StoneFloor23" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, 6)
+
+[node name="StoneFloor24" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, 10)
+
+[node name="StoneFloor25" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, -10)
+
+[node name="StoneFloor26" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, -6)
+
+[node name="StoneFloor27" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, -2)
+
+[node name="StoneFloor28" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, 2)
+
+[node name="StoneFloor29" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, 6)
+
+[node name="StoneFloor30" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, 10)
+
+[node name="StoneFloor31" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, -10)
+
+[node name="StoneFloor32" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, -6)
+
+[node name="StoneFloor33" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, -2)
+
+[node name="StoneFloor34" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, 2)
+
+[node name="StoneFloor35" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, 6)
+
+[node name="StoneFloor36" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, 10)
+
+[node name="StoneFloor37" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(12, 0, -10)
+
+[node name="StoneFloor38" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(12, 0, -6)
+
+[node name="StoneFloor39" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(12, 0, -2)
+
+[node name="StoneFloor40" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(12, 0, 2)
+
+[node name="StoneFloor41" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(12, 0, 6)
+
+[node name="StoneFloor42" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(12, 0, 10)
+
+[node name="LowWall1" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-6, 0, -7.4)
+
+[node name="LowWall2" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-4, 0, -7.4)
+
+[node name="LowWall3" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-2, 0, -7.4)
+
+[node name="LowWall4" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(0, 0, -7.4)
+
+[node name="LowWall5" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(2, 0, -7.4)
+
+[node name="LowWall6" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(4, 0, -7.4)
+
+[node name="LowWall7" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(6, 0, -7.4)
+
+[node name="LowWall8" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, -6.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall9" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, -6.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall10" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, -4.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall11" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, -4.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall12" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, -2.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall13" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, -2.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall14" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, -0.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall15" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, -0.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall16" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, 1.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall17" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, 1.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall18" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, 3.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall19" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, 3.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall20" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-7, 0, 5.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall21" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(7, 0, 5.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall1" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-12, 0, -11.6)
+
+[node name="StoneWall2" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-8, 0, -11.6)
+
+[node name="StoneWall3" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-4, 0, -11.6)
+
+[node name="StoneWall4" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(0, 0, -11.6)
+
+[node name="StoneWall5" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(4, 0, -11.6)
+
+[node name="StoneWall6" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(8, 0, -11.6)
+
+[node name="StoneWall7" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(12, 0, -11.6)
+
+[node name="StoneWall8" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-13, 0, -9.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall9" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(13, 0, -9.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall10" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-13, 0, -5.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall11" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(13, 0, -5.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall12" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-13, 0, -1.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall13" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(13, 0, -1.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall14" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-13, 0, 2.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall15" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(13, 0, 2.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall16" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-13, 0, 6.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall17" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(13, 0, 6.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Brazier1" parent="Pieces" instance=ExtResource("g_brazier")]
+position = Vector3(-7, 0, -7.4)
+
+[node name="Brazier2" parent="Pieces" instance=ExtResource("g_brazier")]
+position = Vector3(7, 0, -7.4)
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+position = Vector3(0, 4.5, -6)
+light_color = Color(1, 0.7, 0.42, 1)
+light_energy = 1.6
+omni_range = 11
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+position = Vector3(0, 5, 3)
+light_color = Color(1, 0.7, 0.42, 1)
+light_energy = 1.1
+omni_range = 11
+
+[node name="Crowd" type="Node3D" parent="."]
+script = ExtResource("crowd")
+
+[node name="Watcher1" parent="Crowd" instance=ExtResource("villager")]
+position = Vector3(-5, 0, -9)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Watcher2" parent="Crowd" instance=ExtResource("scholar")]
+position = Vector3(-2.6, 0, -9.4)
+rotation_degrees = Vector3(0, 5, 0)
+
+[node name="Watcher3" parent="Crowd" instance=ExtResource("traveler")]
+position = Vector3(0.4, 0, -8.9)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Watcher4" parent="Crowd" instance=ExtResource("villager")]
+position = Vector3(2.9, 0, -9.5)
+rotation_degrees = Vector3(0, -8, 0)
+
+[node name="Watcher5" parent="Crowd" instance=ExtResource("scholar")]
+position = Vector3(5.2, 0, -9)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="Watcher6" parent="Crowd" instance=ExtResource("traveler")]
+position = Vector3(-8.9, 0, -4.6)
+rotation_degrees = Vector3(0, 75, 0)
+
+[node name="Watcher7" parent="Crowd" instance=ExtResource("villager")]
+position = Vector3(-9.2, 0, -1.2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Watcher8" parent="Crowd" instance=ExtResource("scholar")]
+position = Vector3(8.9, 0, -4.2)
+rotation_degrees = Vector3(0, -75, 0)
+
+[node name="Watcher9" parent="Crowd" instance=ExtResource("traveler")]
+position = Vector3(9.2, 0, -0.6)
+rotation_degrees = Vector3(0, -90, 0)
+

@@ -1,0 +1,188 @@
+[gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://benemygrudge"]
+
+[ext_resource type="Texture2D" uid="uid://cg5afbbd4qo6k" path="res://addons/godot_jrpg/demo/characters/faces/skeleton_warrior.png" id="face"]
+[ext_resource type="Script" uid="uid://chhvgev4sr86g" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_tactics.gd" id="1_bisve"]
+[ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_t3iq0"]
+[ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_6ixfi"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="4_jgrm3"]
+[ext_resource type="Script" uid="uid://fonb13nkm4yv" path="res://addons/godot_jrpg/resources/actors/battlers/enemies/enemy.gd" id="7_vnttk"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="8_801lf"]
+[ext_resource type="Script" uid="uid://whk3qgx1yqyp" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stat.gd" id="9_e8fe8"]
+[ext_resource type="Script" uid="uid://bgy4kuc1fk1nh" path="res://addons/godot_jrpg/resources/actors/battlers/stats/stats.gd" id="10_0cqt4"]
+[ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="11_hlues"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="12_5pqlq"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="13_p3vlb"]
+[ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="14_18m4c"]
+[ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
+[ext_resource type="Script" uid="uid://bd1ndh1xh45ta" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_effect_element_damage_received.gd" id="affinity"]
+[ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="element_fire"]
+[ext_resource type="Resource" uid="uid://bmp3pjskushy" path="res://addons/godot_jrpg/demo/skills/cleave.tres" id="cleave"]
+[ext_resource type="Resource" uid="uid://ber5qhfvih8q" path="res://addons/godot_jrpg/demo/skills/dread.tres" id="dread"]
+
+[sub_resource type="Resource" id="tactic_0"]
+script = ExtResource("tactic")
+weight = 10
+
+[sub_resource type="Resource" id="tactic_1"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("cleave")
+weight = 7
+first_turn = 2
+every = 2
+
+[sub_resource type="Resource" id="tactic_2"]
+script = ExtResource("tactic")
+kind = 3
+weight = 6
+first_turn = 3
+every = 3
+
+[sub_resource type="Resource" id="tactic_3"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("dread")
+weight = 5
+target = 3
+max_uses = 2
+
+[sub_resource type="Resource" id="Resource_v8oa5"]
+script = ExtResource("1_bisve")
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
+
+[sub_resource type="Resource" id="Resource_ot1vx"]
+script = ExtResource("2_t3iq0")
+brain = SubResource("Resource_v8oa5")
+
+[sub_resource type="Resource" id="Resource_jrc0j"]
+script = ExtResource("9_e8fe8")
+display_name = "Accuracy"
+id = 6
+base_value = 10
+
+[sub_resource type="Resource" id="Resource_afbw2"]
+script = ExtResource("9_e8fe8")
+display_name = "Attack"
+id = 2
+base_value = 27
+
+[sub_resource type="Resource" id="Resource_s0i5e"]
+script = ExtResource("9_e8fe8")
+display_name = "Counter-Attack"
+id = 15
+base_value = 20
+
+[sub_resource type="Resource" id="Resource_id8xu"]
+script = ExtResource("9_e8fe8")
+display_name = "Critical"
+id = 11
+base_value = 3
+
+[sub_resource type="Resource" id="Resource_7p2cw"]
+script = ExtResource("9_e8fe8")
+display_name = "Critical Dodge"
+id = 12
+
+[sub_resource type="Resource" id="Resource_4vemj"]
+script = ExtResource("9_e8fe8")
+display_name = "Defense"
+id = 3
+base_value = 12
+
+[sub_resource type="Resource" id="Resource_wp8uk"]
+script = ExtResource("9_e8fe8")
+display_name = "Effect Dodge"
+id = 13
+
+[sub_resource type="Resource" id="Resource_d8hoc"]
+script = ExtResource("9_e8fe8")
+display_name = "Evasion"
+id = 7
+base_value = 2
+
+[sub_resource type="Resource" id="Resource_xtaku"]
+script = ExtResource("9_e8fe8")
+display_name = "HP"
+base_value = 820
+
+[sub_resource type="Resource" id="Resource_5368a"]
+script = ExtResource("9_e8fe8")
+display_name = "HP Regen"
+id = 9
+
+[sub_resource type="Resource" id="Resource_64map"]
+script = ExtResource("9_e8fe8")
+display_name = "Intelligence"
+id = 4
+base_value = 5
+
+[sub_resource type="Resource" id="Resource_mqn4m"]
+script = ExtResource("9_e8fe8")
+display_name = "Luck"
+id = 8
+base_value = 5
+
+[sub_resource type="Resource" id="Resource_us1go"]
+script = ExtResource("9_e8fe8")
+display_name = "MP"
+id = 1
+base_value = 200
+
+[sub_resource type="Resource" id="Resource_t3v7i"]
+script = ExtResource("9_e8fe8")
+display_name = "MP Regen"
+id = 10
+
+[sub_resource type="Resource" id="Resource_2rmeo"]
+script = ExtResource("9_e8fe8")
+display_name = "Skill Reflection"
+id = 14
+
+[sub_resource type="Resource" id="Resource_m2vde"]
+script = ExtResource("9_e8fe8")
+display_name = "Speed"
+id = 5
+base_value = 12
+
+[sub_resource type="Resource" id="Resource_exhea"]
+script = ExtResource("10_0cqt4")
+hp = SubResource("Resource_xtaku")
+mp = SubResource("Resource_us1go")
+attack = SubResource("Resource_afbw2")
+defense = SubResource("Resource_4vemj")
+intelligence = SubResource("Resource_64map")
+speed = SubResource("Resource_m2vde")
+accuracy = SubResource("Resource_jrc0j")
+evasion = SubResource("Resource_d8hoc")
+luck = SubResource("Resource_mqn4m")
+hp_regen = SubResource("Resource_5368a")
+mp_regen = SubResource("Resource_t3v7i")
+critical = SubResource("Resource_id8xu")
+critical_dodge = SubResource("Resource_7p2cw")
+effect_dodge = SubResource("Resource_wp8uk")
+reflection = SubResource("Resource_2rmeo")
+counter_attack = SubResource("Resource_s0i5e")
+
+[sub_resource type="Resource" id="Fire"]
+script = ExtResource("affinity")
+element = ExtResource("element_fire")
+multiplier = 0.6
+
+[sub_resource type="Resource" id="Resource_sed2b"]
+script = ExtResource("13_p3vlb")
+entries = Array[ExtResource("12_5pqlq")]([SubResource("Fire")])
+
+[resource]
+script = ExtResource("7_vnttk")
+money = 80
+xp = 90
+stats = SubResource("Resource_exhea")
+controller = SubResource("Resource_ot1vx")
+current_hp = 820
+current_mp = 200
+traits = SubResource("Resource_sed2b")
+skills = Array[ExtResource("8_801lf")]([ExtResource("cleave"), ExtResource("dread")])
+face = ExtResource("face")
+name = "Old Grudge"
+description = "Nobody buried him, because he never lost."
+visual = ExtResource("14_18m4c")

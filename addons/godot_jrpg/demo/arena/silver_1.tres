@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://bpitsilverbab"]
+
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="battle"]
+[ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="entry"]
+[ext_resource type="PackedScene" uid="uid://bstagepitab" path="res://addons/godot_jrpg/demo/battle/stage_pit.tscn" id="stage"]
+[ext_resource type="Resource" uid="uid://btrrushjrpg" path="res://addons/godot_jrpg/resources/battle/transitions/rush.tres" id="transition"]
+[ext_resource type="Resource" uid="uid://br2l6wrxe0ne" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="skeleton"]
+[ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="hollow_mage"]
+[ext_resource type="Resource" uid="uid://b4pgy01ukk30" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="grave_guard"]
+[ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="bone_thief"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("entry")
+enemy = ExtResource("skeleton")
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("entry")
+enemy = ExtResource("hollow_mage")
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("entry")
+enemy = ExtResource("grave_guard")
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("entry")
+enemy = ExtResource("bone_thief")
+
+[resource]
+script = ExtResource("battle")
+stage = ExtResource("stage")
+expected_level = 4
+transition = ExtResource("transition")
+enemies = Array[ExtResource("entry")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])
+can_escape = false
+allows_surprise = false
+can_retry = false

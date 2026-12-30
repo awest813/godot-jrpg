@@ -43,7 +43,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"HallGame", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
+	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"HallGame", &"Arena", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -164,6 +164,8 @@ func check_resource(resource: Resource) -> void:
 		var prizes: Array = resource.get("prizes")
 		if prizes.is_empty() or prizes.any(func(prize: Resource): return prize == null or prize.get("stuff") == null):
 			add(Severity.ERROR, "The counter has no prizes, or there is an empty one")
+	elif JRPGLibrary.is_a(resource, &"Arena"):
+		check_arena(resource)
 	elif JRPGLibrary.is_a(resource, &"HallGame"):
 		check_game(resource)
 	elif JRPGLibrary.is_a(resource, &"Shop"):
@@ -585,6 +587,22 @@ func check_mount(mount: Resource) -> void:
 	else:
 		add(Severity.ERROR, "Its \"Visual\" needs a MountVisual3D as its root")
 	root.free()
+
+func check_arena(arena: Resource) -> void:
+	var ranks: Array = arena.get("ranks")
+	if ranks.is_empty() or ranks.has(null):
+		add(Severity.ERROR, "The arena has no ranks, or there is an empty one")
+	for rank: Resource in ranks:
+		if rank == null:
+			continue
+		var title: String = rank.get("display_name")
+		var battles: Array = rank.get("battles")
+		if battles.is_empty() or battles.has(null):
+			add(Severity.ERROR, "%s has no battles, or there is an empty one" % title)
+		elif battles.any(func(battle: Resource): return battle.get("can_escape")):
+			add(Severity.WARNING, "%s: the party can run away from a battle, and that ends the rank" % title)
+		if rank.get("prize") == null and rank.get("money") <= 0 and rank.get("tokens") <= 0:
+			add(Severity.WARNING, "%s gives nothing to who wins it" % title)
 
 func check_game(game: Resource) -> void:
 	if JRPGLibrary.is_a(game, &"SlotMachine"):

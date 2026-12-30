@@ -410,6 +410,16 @@ The button **Scene**, in the panel *Event*, shows the commands of an event in ti
   the party has it.
 - The demo has them all in `demo/maps/hall.tscn`: the house in the town with a golden star at the door.
 
+## Arenas
+
+- Database > **Arenas** has the places where the party fights for a rank, like the one of Dragon Quest VIII. A rank is a list of
+  battles in a row, with *Healed between two battles* after each one, what it costs, and its prizes: one for the first time and
+  another one for the rest. A rank opens when the one before was won, and a defeat only ends it.
+- Turn off *The party can run away* in its battles. The **Balance** page tells how hard each one is alone: in a row they are harder.
+- *Give a job > Runs an arena* makes somebody of the map offer it, and *Open an arena* does the same from any event.
+- A rank that was won is the switch `arena/<file>/<number>`, from 1, for the people who talk about it. Add new ranks at the end.
+- The demo has one in `demo/maps/pit.tscn`, down the stairs of the Lucky Hare.
+
 ## Adding to the tools
 
 They are made from the classes of the project, so most things need no change here.

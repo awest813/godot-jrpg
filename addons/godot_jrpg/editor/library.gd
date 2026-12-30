@@ -391,6 +391,8 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		resource.set("symbols", make_slot_symbols())
 	elif type == &"PrizeCounter":
 		resource.set("prizes", Array([create(&"TokenPrize")], TYPE_OBJECT, &"Resource", get_script_of(&"TokenPrize")))
+	elif type == &"Arena":
+		resource.set("ranks", Array([create(&"ArenaRank")], TYPE_OBJECT, &"Resource", get_script_of(&"ArenaRank")))
 	elif type == &"QuestBoard":
 		resource.set("requests", Array([create(&"BoardRequest")], TYPE_OBJECT, &"Resource", get_script_of(&"BoardRequest")))
 	elif type == &"EncounterTable":

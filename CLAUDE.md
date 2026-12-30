@@ -176,6 +176,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `HallGame` (`resources/games/`): what is played for `Party.tokens`. The rules (`SlotMachine`, `PokerGame`, `PokerHand`) have no screen, and
   `nodes/ui/menu/games/` shows them. `GameTable3D` is one on a map. `PrizeCounter` is a `Shop` paid with tokens: the menu of the shops asks
   `shop.get_money()`, `pay()` and `get_stock()`, never `money` or `stock`. A constant of nested lists needs `Array[Array]`: with packed arrays it has wrong values.
+- `Arena` (`resources/arena/`) has `ArenaRank`s: battles in a row, played by `CommandOpenArena`. A won rank is the switch `arena/<file>/<number>`.
+  `SceneFlow.start_battle()` with `can_be_lost` returns a defeat to the map, and whoever asked for it has to heal the party.
 - `EffectTravel` (a skill or an item for the map) opens `MenuMap.open_to_fly()`, which pays when the party goes with `SceneFlow.fly()`.
   `PartyFlight3D` shows copies of the party meanwhile. `Map3D.allows_travel` is for the map alone, and `allows_flight` for this too.
 - An `EncounterTable` with `is_visible` is for `RoamingEnemies` (`Map3D.roaming`), which puts `Encounter3D`s around the player; `RandomEncounters` skips it.

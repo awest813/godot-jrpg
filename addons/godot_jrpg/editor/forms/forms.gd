@@ -122,6 +122,9 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"Lock": [["What opens it", ["level", "key", "uses_up_key"]], ["What the player reads", ["text"]]],
 	&"SlotMachine": [["What it is", ["display_name", "line_bet"]], ["The reels", ["symbols"]]],
 	&"PokerTable": [["What it is", ["display_name", "bets"]], ["What it gives", ["prizes", "max_doubles"]]],
+	&"Arena": [["What it is", ["display_name", "ranks"]]],
+	&"ArenaRank": [["What the player reads", ["display_name", "description"]], ["The battles", ["battles", "rest"]], ["To enter", ["fee", "condition"]],
+			["The first prize", ["prize", "money", "tokens"]], ["Every other time", ["again_money", "again_tokens"]]],
 	&"PrizeCounter": [["What it gives", ["display_name", "prizes"]]],
 	&"Shop": [["What it sells", ["display_name", "stock"]], ["Prices", ["buy_rate", "sell_rate"]]],
 }
@@ -149,6 +152,7 @@ const LABELS: Dictionary[String, String] = {
 	"delivery": "Something to bring", "days_until_back": "Again after these days", "expected_level": "Level of the party", "is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel", "allows_flight": "They can fly away", "works_inside": "Also out of a dungeon",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
 	"line_bet": "Tokens for each line", "count": "How many on each reel", "three": "Three in a line give", "two": "The first two give", "bets": "What can be bet", "max_doubles": "How often it can be doubled",
+	"rest": "Healed between two battles", "fee": "Costs", "again_money": "Money", "again_tokens": "Tokens",
 	"tokens": "Tokens", "only_one": "Only one of them",
 	"look_color": "Colour", "look_body": "Pose", "look_speed": "Speed of its movements", "look_mark": "Over the head", "look_particles": "Particles",
 	"team_skill": "Team attack", "team_skills": "Team attacks", "mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "xp_rate": "XP for knocking over", "encounter_rate": "Random battles",

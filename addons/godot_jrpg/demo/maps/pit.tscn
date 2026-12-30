@@ -1,0 +1,508 @@
+[gd_scene format=3 uid="uid://bmappitabcde"]
+
+[ext_resource type="PackedScene" uid="uid://b0fxyjtket11" path="res://addons/godot_jrpg/nodes/maps/map_3d.tscn" id="map"]
+[ext_resource type="Environment" uid="uid://benvpitabcde" path="res://addons/godot_jrpg/demo/world/pit.tres" id="env"]
+[ext_resource type="Resource" uid="uid://bmusichallab" path="res://addons/godot_jrpg/resources/audio/music/hall.tres" id="music"]
+[ext_resource type="Resource" uid="uid://bcpopyhkpen8" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_stone.tres" id="steps"]
+[ext_resource type="PackedScene" uid="uid://bpe1vgbu1c58" path="res://addons/godot_jrpg/nodes/events/map_exit_3d.tscn" id="exit"]
+[ext_resource type="Resource" uid="uid://b382hks5wtnb" path="res://addons/godot_jrpg/resources/audio/sfx/map/door.tres" id="door"]
+[ext_resource type="PackedScene" uid="uid://bnpcthreedxya" path="res://addons/godot_jrpg/nodes/events/npc_3d.tscn" id="npc"]
+[ext_resource type="Resource" uid="uid://barenathepi" path="res://addons/godot_jrpg/demo/arena/the_pit.tres" id="arena"]
+[ext_resource type="Script" uid="uid://dvxlkyt6f00jt" path="res://addons/godot_jrpg/resources/events/commands/command_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://5fddyhh8diog" path="res://addons/godot_jrpg/resources/events/commands/command.gd" id="cmd"]
+[ext_resource type="Script" uid="uid://d0vugyd3ji2ww" path="res://addons/godot_jrpg/resources/events/commands/system/command_talk.gd" id="talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="line"]
+[ext_resource type="Script" uid="uid://d3a7e1krsr231" path="res://addons/godot_jrpg/resources/events/commands/battle/command_open_arena.gd" id="open"]
+[ext_resource type="Script" uid="uid://d3sv0nmxwouoe" path="res://addons/godot_jrpg/resources/events/commands/system/command_set_switch.gd" id="switch"]
+[ext_resource type="Script" uid="uid://dvammybfuloen" path="res://addons/godot_jrpg/resources/events/commands/flow/command_if.gd" id="iff"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="sw"]
+[ext_resource type="PackedScene" uid="uid://38s4atkc6chb" path="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/stone_floor.glb" id="g_stone_floor"]
+[ext_resource type="PackedScene" uid="uid://xugptey7vhvk" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/stone_wall.glb" id="g_stone_wall"]
+[ext_resource type="PackedScene" uid="uid://crelj3rg8mvfq" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/stone_doorway.glb" id="g_stone_doorway"]
+[ext_resource type="PackedScene" uid="uid://cp24c1te07xgw" path="res://addons/godot_jrpg/demo/world/pieces/walls_and_fences/low_wall.glb" id="g_low_wall"]
+[ext_resource type="PackedScene" uid="uid://bbrazierpiec1" path="res://addons/godot_jrpg/demo/world/pieces/ruins/brazier.tscn" id="g_brazier"]
+[ext_resource type="PackedScene" uid="uid://b1bmrnsu3hjad" path="res://addons/godot_jrpg/demo/world/pieces/things/bench.glb" id="g_bench"]
+[ext_resource type="PackedScene" uid="uid://bqsj78x6wfxja" path="res://addons/godot_jrpg/demo/world/pieces/things/barrels.glb" id="g_barrels"]
+[ext_resource type="PackedScene" uid="uid://bt74wnxnk4apr" path="res://addons/godot_jrpg/demo/world/pieces/things/crates.glb" id="g_crates"]
+[ext_resource type="PackedScene" uid="uid://blv6g1w7jy88u" path="res://addons/godot_jrpg/demo/world/pieces/paths_and_floors/rug.glb" id="g_rug"]
+[ext_resource type="PackedScene" uid="uid://dev5tdettl1wd" path="res://addons/godot_jrpg/demo/world/pieces/things/token_sign.glb" id="g_token_sign"]
+[ext_resource type="Script" uid="uid://cx0w6okp66mra" path="res://addons/godot_jrpg/nodes/characters/crowd_3d.gd" id="crowd"]
+[ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="villager"]
+[ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="scholar"]
+[ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="traveler"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("open")
+arena = ExtResource("arena")
+speaker = "Dorrit"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("sw")
+switch_name = "pit_welcome"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("line")
+speaker = "Dorrit"
+text = "The ring is free. Who wants to bleed?"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s2")])
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s3")])
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("line")
+speaker = "Dorrit"
+text = "You found the stairs! Welcome to the Pit."
+animation = &"victory"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("line")
+speaker = "Dorrit"
+text = "Pay, step into the ring, and beat what comes out of the gate. One round after the other."
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("line")
+speaker = "Dorrit"
+text = "You only get a moment to breathe between them. If you fall, we carry you out, and your money stays here."
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s5"), SubResource("s6"), SubResource("s7")])
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("switch")
+switch_name = "pit_welcome"
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s8"), SubResource("s9")])
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("iff")
+condition = SubResource("s1")
+then = SubResource("s4")
+otherwise = SubResource("s10")
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s11"), SubResource("s0")])
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("sw")
+switch_name = "arena/the_pit/3"
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("line")
+speaker = "Tolly"
+text = "You beat Old Grudge! I am never washing this hand."
+emote = &"love"
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s14")])
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s15")])
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("sw")
+switch_name = "arena/the_pit/1"
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("line")
+speaker = "Tolly"
+text = "You are good! But Old Grudge has been here since before the inn had a roof."
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s18")])
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s19")])
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("line")
+speaker = "Tolly"
+text = "Everybody starts with bronze. The ones who start with gold leave on a plank."
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s21")])
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s22")])
+
+[sub_resource type="Resource" id="s24"]
+script = ExtResource("iff")
+condition = SubResource("s17")
+then = SubResource("s20")
+otherwise = SubResource("s23")
+
+[sub_resource type="Resource" id="s25"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s24")])
+
+[sub_resource type="Resource" id="s26"]
+script = ExtResource("iff")
+condition = SubResource("s13")
+then = SubResource("s16")
+otherwise = SubResource("s25")
+
+[sub_resource type="Resource" id="s27"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s26")])
+
+[sub_resource type="Resource" id="s28"]
+script = ExtResource("line")
+speaker = ""
+text = "I always bet on the bones. Bones never get tired."
+
+[sub_resource type="Resource" id="s29"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("s28")])
+
+[sub_resource type="Resource" id="s30"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("s29")])
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(24, 1, 20)
+
+[sub_resource type="BoxShape3D" id="closed"]
+size = Vector3(2.4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="doorway"]
+size = Vector3(1.6, 2.4, 0.8)
+
+[node name="Pit" node_paths=PackedStringArray("default_spawn") instance=ExtResource("map")]
+display_name = "The Pit"
+allows_mount = false
+footstep = ExtResource("steps")
+music = ExtResource("music")
+default_spawn = NodePath("Spawns/FromHall")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-64, 24, 0)
+light_color = Color(1, 0.8, 0.62, 1)
+light_energy = 0.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="FromHall" type="Marker3D" parent="Spawns"]
+position = Vector3(0, 0, 4.6)
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor")
+
+[node name="Door" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, 2, 8.3)
+shape = SubResource("closed")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Events" type="Node3D" parent="."]
+
+[node name="StoneFloor1" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, -6)
+
+[node name="StoneFloor2" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, -2)
+
+[node name="StoneFloor3" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, 2)
+
+[node name="StoneFloor4" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-8, 0, 6)
+
+[node name="StoneFloor5" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, -6)
+
+[node name="StoneFloor6" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, -2)
+
+[node name="StoneFloor7" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, 2)
+
+[node name="StoneFloor8" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(-4, 0, 6)
+
+[node name="StoneFloor9" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, -6)
+
+[node name="StoneFloor10" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, -2)
+
+[node name="StoneFloor11" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, 2)
+
+[node name="StoneFloor12" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(0, 0, 6)
+
+[node name="StoneFloor13" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, -6)
+
+[node name="StoneFloor14" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, -2)
+
+[node name="StoneFloor15" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, 2)
+
+[node name="StoneFloor16" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(4, 0, 6)
+
+[node name="StoneFloor17" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, -6)
+
+[node name="StoneFloor18" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, -2)
+
+[node name="StoneFloor19" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, 2)
+
+[node name="StoneFloor20" parent="Pieces" instance=ExtResource("g_stone_floor")]
+position = Vector3(8, 0, 6)
+
+[node name="StoneWall1" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-8, 0, 8)
+
+[node name="StoneWall2" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-4, 0, 8)
+
+[node name="StoneWall3" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(4, 0, 8)
+
+[node name="StoneWall4" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(8, 0, 8)
+
+[node name="StoneDoorway1" parent="Pieces" instance=ExtResource("g_stone_doorway")]
+position = Vector3(0, 0, 8)
+
+[node name="StoneWall5" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-8, 0, -8.4)
+
+[node name="StoneWall6" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-4, 0, -8.4)
+
+[node name="StoneWall7" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(0, 0, -8.4)
+
+[node name="StoneWall8" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(4, 0, -8.4)
+
+[node name="StoneWall9" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(8, 0, -8.4)
+
+[node name="StoneWall10" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-10.2, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall11" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(10.2, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall12" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-10.2, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall13" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(10.2, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall14" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-10.2, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall15" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(10.2, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall16" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(-10.2, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StoneWall17" parent="Pieces" instance=ExtResource("g_stone_wall")]
+position = Vector3(10.2, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall1" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-4, 0, 0.6)
+
+[node name="LowWall2" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-2, 0, 0.6)
+
+[node name="LowWall3" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(2, 0, 0.6)
+
+[node name="LowWall4" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(4, 0, 0.6)
+
+[node name="LowWall5" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-4, 0, -6.4)
+
+[node name="LowWall6" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-2, 0, -6.4)
+
+[node name="LowWall7" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(0, 0, -6.4)
+
+[node name="LowWall8" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(2, 0, -6.4)
+
+[node name="LowWall9" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(4, 0, -6.4)
+
+[node name="LowWall10" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-5, 0, -0.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall11" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(5, 0, -0.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall12" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-5, 0, -2.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall13" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(5, 0, -2.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall14" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-5, 0, -4.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall15" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(5, 0, -4.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall16" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(-5, 0, -5.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall17" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(5, 0, -5.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LowWall18" parent="Pieces" instance=ExtResource("g_low_wall")]
+position = Vector3(0, 0, 0.6)
+
+[node name="Brazier1" parent="Pieces" instance=ExtResource("g_brazier")]
+position = Vector3(-5, 0, 0.6)
+
+[node name="Brazier2" parent="Pieces" instance=ExtResource("g_brazier")]
+position = Vector3(-5, 0, -6.4)
+
+[node name="Bench1" parent="Pieces" instance=ExtResource("g_bench")]
+position = Vector3(-7.6, 0, 5.6)
+
+[node name="Brazier3" parent="Pieces" instance=ExtResource("g_brazier")]
+position = Vector3(5, 0, 0.6)
+
+[node name="Brazier4" parent="Pieces" instance=ExtResource("g_brazier")]
+position = Vector3(5, 0, -6.4)
+
+[node name="Bench2" parent="Pieces" instance=ExtResource("g_bench")]
+position = Vector3(7.6, 0, 5.6)
+
+[node name="Barrels1" parent="Pieces" instance=ExtResource("g_barrels")]
+position = Vector3(8.6, 0, 6.4)
+
+[node name="Crates1" parent="Pieces" instance=ExtResource("g_crates")]
+position = Vector3(-8.6, 0, 6.6)
+
+[node name="Rug1" parent="Pieces" instance=ExtResource("g_rug")]
+position = Vector3(0, 0, 5)
+
+[node name="Rug2" parent="Pieces" instance=ExtResource("g_rug")]
+position = Vector3(0, 0, 7)
+
+[node name="TokenSign1" parent="Pieces" instance=ExtResource("g_token_sign")]
+position = Vector3(2.7, 1.5, 7.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+position = Vector3(0, 3.6, -3)
+light_color = Color(1, 0.7, 0.42, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+position = Vector3(0, 3, 5)
+light_color = Color(1, 0.7, 0.42, 1)
+light_energy = 1.6
+omni_range = 8
+
+[node name="Crowd" type="Node3D" parent="."]
+script = ExtResource("crowd")
+
+[node name="Watcher1" parent="Crowd" instance=ExtResource("villager")]
+position = Vector3(-7.2, 0, -4.6)
+rotation_degrees = Vector3(0, 85, 0)
+
+[node name="Watcher2" parent="Crowd" instance=ExtResource("scholar")]
+position = Vector3(-7.6, 0, -2.6)
+rotation_degrees = Vector3(0, 95, 0)
+
+[node name="Watcher3" parent="Crowd" instance=ExtResource("traveler")]
+position = Vector3(7.3, 0, -4.9)
+rotation_degrees = Vector3(0, -80, 0)
+
+[node name="Watcher4" parent="Crowd" instance=ExtResource("villager")]
+position = Vector3(7.7, 0, -1.6)
+rotation_degrees = Vector3(0, -100, 0)
+
+[node name="Watcher5" parent="Crowd" instance=ExtResource("scholar")]
+position = Vector3(-3.4, 0, -7.4)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="ToHall" parent="Events" instance=ExtResource("exit")]
+position = Vector3(0, 0, 7.8)
+target_map = "res://addons/godot_jrpg/demo/maps/hall.tscn"
+spawn_point = &"FromPit"
+sound = ExtResource("door")
+
+[node name="Place" parent="Events/ToHall" index="0"]
+shape = SubResource("doorway")
+
+[node name="Dorrit" parent="Events" instance=ExtResource("npc")]
+position = Vector3(0, 0, 1.7)
+commands = SubResource("s12")
+gestures = Array[StringName]([&"victory"])
+remarks = PackedStringArray("Bronze! Silver! Gold!", "Who is next?")
+
+[node name="Visual" parent="Events/Dorrit" instance=ExtResource("traveler")]
+
+[node name="Tolly" parent="Events" instance=ExtResource("npc")]
+position = Vector3(3.6, 0, 2)
+commands = SubResource("s27")
+remarks = PackedStringArray("Hit it! Hit it again!")
+
+[node name="Visual" parent="Events/Tolly" instance=ExtResource("villager")]
+rotation_degrees = Vector3(0, -140, 0)
+
+[node name="Gambler" parent="Events" instance=ExtResource("npc")]
+position = Vector3(-3.7, 0, 2)
+commands = SubResource("s30")
+remarks = PackedStringArray("Bones. Always the bones.")
+
+[node name="Visual" parent="Events/Gambler" instance=ExtResource("scholar")]
+rotation_degrees = Vector3(0, 150, 0)
+
+[editable path="Events/ToHall"]

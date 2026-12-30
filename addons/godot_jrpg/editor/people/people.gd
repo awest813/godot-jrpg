@@ -180,6 +180,9 @@ static func make_quest_condition(quest: Resource, state: String) -> Resource:
 static func make_shopkeeper(shop: Resource) -> Array:
 	return [make_message("Welcome! Take a look."), make(&"CommandOpenShop", {shop = shop})]
 
+static func make_arena_master(arena: Resource) -> Array:
+	return [make(&"CommandOpenArena", {arena = arena})]
+
 static func make_innkeeper() -> Array:
 	return [make(&"CommandStayAtInn", {wakes_at = 7})]
 

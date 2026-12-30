@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://bblcx1xuuajb"]
 
+[ext_resource type="Texture2D" uid="uid://du7g2u0ersy0o" path="res://addons/godot_jrpg/demo/characters/faces/skeleton_mage.png" id="face"]
 [ext_resource type="Script" uid="uid://chhvgev4sr86g" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_tactics.gd" id="1_6vhas"]
 [ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_8oyrp"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_4y75u"]
@@ -200,6 +201,7 @@ current_hp = 60
 current_mp = 40
 traits = SubResource("Resource_ipks8")
 skills = Array[ExtResource("8_olemj")]([ExtResource("9_25dl4"), ExtResource("new_skill"), ExtResource("grave_song")])
+face = ExtResource("face")
 name = "Hollow Mage"
 description = "It forgot everything except the words."
 visual = ExtResource("15_fpjvw")

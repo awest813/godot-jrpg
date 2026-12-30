@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cdustskillab"]
 
+[ext_resource type="Texture2D" uid="uid://cnu25gxn3acco" path="res://addons/godot_jrpg/demo/skills/icons/dust.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_xh5aq"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_wimk2"]
 [ext_resource type="Script" uid="uid://bkqt5xivjwcxk" path="res://addons/godot_jrpg/resources/effects/effect_status_add.gd" id="3_hgae4"]
@@ -23,6 +24,7 @@ script = ExtResource("7_4j3kv")
 
 [resource]
 script = ExtResource("6_takes")
+icon = ExtResource("icon")
 display_name = "Dust in the Eyes"
 description = "One enemy may strike its own friends."
 used_on = 1

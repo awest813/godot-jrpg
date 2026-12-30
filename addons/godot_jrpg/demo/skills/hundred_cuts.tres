@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://c1hund7cuts5d"]
 
+[ext_resource type="Texture2D" uid="uid://pt3n14xfpy1o" path="res://addons/godot_jrpg/demo/skills/icons/hundred_cuts.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="effect"]
 [ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="list"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="skill"]
@@ -48,6 +49,7 @@ script = ExtResource("target")
 
 [resource]
 script = ExtResource("skill")
+icon = ExtResource("icon")
 display_name = "A Hundred Cuts"
 description = "Four blows before the target sees the first."
 used_on = 1

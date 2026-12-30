@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bskmugabcd"]
 
+[ext_resource type="Texture2D" uid="uid://bxo0wk45yy5gb" path="res://addons/godot_jrpg/demo/skills/icons/mug.png" id="icon"]
 [ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="skill"]
 [ext_resource type="Script" uid="uid://c23nenlw3noit" path="res://addons/godot_jrpg/resources/effects/effect_steal.gd" id="effect_steal"]
 [ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="formula_effect_damage_attack"]
@@ -29,6 +30,7 @@ script = ExtResource("target")
 
 [resource]
 script = ExtResource("skill")
+icon = ExtResource("icon")
 display_name = "Mug"
 description = "A blow with one hand, while the other one looks in its pockets."
 used_on = 1

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://bqv87g4w4nf6"]
 
+[ext_resource type="Texture2D" uid="uid://cg5afbbd4qo6k" path="res://addons/godot_jrpg/demo/characters/faces/skeleton_warrior.png" id="face"]
 [ext_resource type="Script" uid="uid://chhvgev4sr86g" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_tactics.gd" id="1_6ecl8"]
 [ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_02m6q"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_svx4t"]
@@ -222,6 +223,7 @@ controller = SubResource("Resource_0wgi8")
 current_hp = 1200
 traits = SubResource("Resource_llpnj")
 skills = Array[ExtResource("7_211ko")]([ExtResource("8_qu1n0"), ExtResource("9_5yij8"), ExtResource("wrath")])
+face = ExtResource("face")
 name = "The Bone King"
 description = "He woke, and the road woke with him."
 visual = ExtResource("15_2o2w6")

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bnsx7wmr2ssh"]
 
+[ext_resource type="Texture2D" uid="uid://u0pemqlecngy" path="res://addons/godot_jrpg/demo/skills/icons/dawnlight.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_1stb6"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_tjech"]
 [ext_resource type="Script" uid="uid://bqnn8fctbndnr" path="res://addons/godot_jrpg/resources/effects/effect_heal.gd" id="3_qo28x"]
@@ -23,6 +24,7 @@ side = 1
 
 [resource]
 script = ExtResource("5_aqc8b")
+icon = ExtResource("icon")
 display_name = "Dawnlight"
 description = "Restores 45 HP to the whole party."
 used_on = 2

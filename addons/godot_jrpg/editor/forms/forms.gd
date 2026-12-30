@@ -15,7 +15,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["More", ["xp", "xp_formula", "grimoire", "status", "dead_status"]],
 	],
 	&"Enemy": [
-		["Who it is", ["name", "description", "visual"]],
+		["Who it is", ["name", "description", "face", "visual"]],
 		["Stats", ["stats", "elements", "traits"]],
 		["How it fights", ["skills", "controller"]],
 		["What it leaves", ["xp", "money", "class_points", "loot", "stealable"]],

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Status" format=3 uid="uid://cef5smra746qk"]
 
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="1_r6iaj"]
-[ext_resource type="Texture2D" uid="uid://8lt86p51mtl1" path="res://addons/godot_jrpg/assets/sprites/status/status-burning.png" id="1_rkiud"]
+[ext_resource type="Texture2D" uid="uid://bfu687vsd0g34" path="res://addons/godot_jrpg/resources/status/icons/burning.png" id="1_rkiud"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_nj77g"]
 [ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="4_t4ngv"]
 [ext_resource type="Resource" uid="uid://bnapikt0dfmsx" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/hp_regen.tres" id="5_173t2"]

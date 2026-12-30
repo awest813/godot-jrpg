@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Enemy" format=3 uid="uid://br2l6wrxe0ne"]
 
+[ext_resource type="Texture2D" uid="uid://cx5epkrmmwbnp" path="res://addons/godot_jrpg/demo/characters/faces/skeleton_minion.png" id="face"]
 [ext_resource type="Script" uid="uid://c0cnc6567nkft" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/brain_dumb.gd" id="1_cplrk"]
 [ext_resource type="Script" uid="uid://bpmohnsv7yfs6" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/enemy_ai_controller.gd" id="2_7a3wt"]
 [ext_resource type="Resource" uid="uid://bhccddi8p1iq3" path="res://addons/godot_jrpg/resources/status/dead.tres" id="3_m5poy"]
@@ -171,6 +172,7 @@ stats = SubResource("Resource_3h8re")
 controller = SubResource("Resource_s4pnk")
 current_hp = 78
 traits = SubResource("Resource_yrfw4")
+face = ExtResource("face")
 name = "Skeleton"
 description = "The restless bones of a road warden."
 visual = ExtResource("14_gt8ty")

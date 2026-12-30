@@ -8,6 +8,8 @@ const TraitAggregatorScript = preload("uid://jpeqi1pb7q3t")
 ## What a strong move needs. See [member Skill.is_strong].
 const MAX_CHARGE := 100
 
+## The picture used in battles and menus. An enemy without one shows the first letter of its name.
+@export var face: Texture2D
 ## The battler stats.
 @export var stats: Stats
 ## The battler current status.

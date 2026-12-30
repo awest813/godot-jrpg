@@ -34,6 +34,8 @@ const VICTORY_PAUSE := 0.9
 @onready var action_menu: BattleActionMenu = %ActionMenu
 @onready var menu_fight: PanelContainer = %MenuFight
 @onready var actor_name: Label = %ActorName
+@onready var actor_face: BattleFace = %ActorFace
+@onready var target_panel: BattleTargetPanel = %TargetPanel
 @onready var messenger: PanelContainer = %Messenger
 @onready var messenger_label: Label = %MessengerLabel
 @onready var turn_list: BattleTurnList = %TurnList
@@ -46,7 +48,7 @@ const VICTORY_PAUSE := 0.9
 @onready var orders_button: Button = %Orders
 @onready var order_menu: Control = %OrderMenu
 @onready var order_list: OrderList = %OrderList
-@onready var take_over_label: Label = %TakeOver
+@onready var take_over_label: KeyHints = %TakeOver
 @onready var escape_button: Button = %Escape
 
 var stage: BattleStage3D
@@ -354,14 +356,13 @@ func is_empty_for(action: BattleAction, battler: Battler) -> bool:
 	var effects: EffectList = action.get_data().effects if action.get_data() else null
 	return empty_pockets.has(battler) and effects != null and effects.entries.any(func(effect: Effect): return effect is EffectSteal)
 
-## What the player knows about the elements of an action against this enemy, or an empty text.
-func get_known_affinity(action: BattleAction, battler: Battler) -> String:
-	if not battler is Enemy:
-		return ""
+## What the player knows about the elements of an action against this enemy: more than 0 is a weakness.
+func get_known_affinity(action: BattleAction, battler: Battler) -> int:
 	var known := 0
-	for element in get_elements(action):
-		known += GameManager.monsters.get_affinity(battler, element)
-	return tr("weak to it") if known > 0 else tr("resists it") if known < 0 else ""
+	if battler is Enemy:
+		for element in get_elements(action):
+			known += GameManager.monsters.get_affinity(battler, element)
+	return known
 
 func get_elements(action: BattleAction) -> Array[Element]:
 	if action is BattleActionAttack:
@@ -484,21 +485,17 @@ func play_blow(view: BattlerView3D, is_critical: bool) -> void:
 	if view.pose == CharacterVisual3D.DEFEND:
 		Audio.play_sfx(Audio.sounds.block)
 
-func get_targets_label(action: BattleAction) -> String:
+func show_target_panel(action: BattleAction) -> void:
 	if action.targets.size() == 1:
 		var target := action.targets[0]
-		var names := target.status.filter(func(status: Status): return not status.is_dead_state).map(func(status: Status): return tr(status.name))
 		var affinity := get_known_affinity(action, target)
-		if affinity:
-			names.append(affinity)
-		if is_empty_for(action, target):
-			names.append(tr("nothing left to steal"))
-		return "%s (%s)" % [target.name, ", ".join(names)] if names else target.name
+		var is_empty := is_empty_for(action, target)
+		var note := tr("Weak to it") if affinity > 0 else tr("Resists it") if affinity < 0 else ""
+		target_panel.show_one(target, tr("Nothing left to steal") if is_empty else note, affinity > 0 and not is_empty)
+		return
 	var has_enemies := action.targets.any(func(battler: Battler): return battler is Enemy)
 	var has_players := action.targets.any(func(battler: Battler): return battler is Player)
-	if has_enemies and has_players:
-		return tr("everyone")
-	return tr("all enemies") if has_enemies else tr("all allies")
+	target_panel.show_many(tr("Everyone") if has_enemies and has_players else tr("All enemies") if has_enemies else tr("All allies"))
 
 func show_status_message(event: BattleEvent, ally_message: String, enemy_message: String) -> void:
 	var message := enemy_message if event.battler is Enemy else ally_message
@@ -545,6 +542,7 @@ func wait(seconds: float) -> void:
 func ask(_request: BattleRequest) -> BattleAction:
 	request = _request
 	actor_name.text = request.actor.name
+	actor_face.show_battler(request.actor)
 	show_take_over()
 	var order: PartyOrder = request.actor.order
 	Audio.play_sfx(Audio.sounds.turn)
@@ -628,7 +626,7 @@ func find_action(type: Script) -> BattleAction:
 
 ## Shows the turn order after an action, while it is only being considered.
 func preview(action: BattleAction, targets: Array[Battler] = []) -> void:
-	turn_list.show_order(request.actor, request.preview(BattleTurnList.SIZE, action, targets))
+	turn_list.show_order(request.actor, request.preview(BattleTurnList.SIZE, action, targets), targets)
 
 # --- Orders ---
 ## Returns whether the player wanted the turn that starts, and forgets it.
@@ -642,7 +640,7 @@ func take_over() -> bool:
 func show_take_over() -> void:
 	has_orders = players.any(func(player: Player): return player.order != null)
 	take_over_label.visible = has_orders and request == null and not is_talking
-	take_over_label.text = tr("You choose the next turn.") if is_taking_over else tr("Cancel: choose the next turn")
+	take_over_label.pattern = "You choose the next turn." if is_taking_over else "{cancel}: choose the next turn"
 
 # --- Targets ---
 ## Returns the action with the chosen targets, or null when the player went back.
@@ -658,6 +656,7 @@ func ask_targets(action: BattleAction) -> BattleAction:
 	focus_target()
 	var answer: Variant = await answered
 	target_groups = []
+	target_panel.hide()
 	stage.set_targets([])
 	for player_ui: BattlePlayerUI in player_uis.values():
 		player_ui.set_highlighted(false)
@@ -673,7 +672,8 @@ func focus_target() -> void:
 	for player in player_uis:
 		player_uis[player].set_highlighted(player in targets)
 	target_action.targets = targets
-	show_message(get_targets_label(target_action))
+	messenger.hide()
+	show_target_panel(target_action)
 	preview(target_action, targets)
 
 func _unhandled_input(event: InputEvent) -> void:

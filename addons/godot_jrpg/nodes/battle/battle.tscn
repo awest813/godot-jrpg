@@ -1,5 +1,19 @@
 [gd_scene format=3 uid="uid://bgyg5l0h0l00g"]
 
+[ext_resource type="Texture2D" uid="uid://cykpqnw3m13fu" path="res://addons/godot_jrpg/assets/sprites/ui/menu/equip.png" id="icon_equip"]
+[ext_resource type="Texture2D" uid="uid://b04micwkm0gsf" path="res://addons/godot_jrpg/assets/sprites/ui/menu/defend.png" id="icon_defend"]
+[ext_resource type="Texture2D" uid="uid://cvtifbrkslvri" path="res://addons/godot_jrpg/assets/sprites/ui/menu/focus.png" id="icon_focus"]
+[ext_resource type="Texture2D" uid="uid://bhunxojbxy0y" path="res://addons/godot_jrpg/assets/sprites/ui/menu/items.png" id="icon_items"]
+[ext_resource type="Texture2D" uid="uid://dgak7acx83cvg" path="res://addons/godot_jrpg/assets/sprites/ui/menu/skills.png" id="icon_skills"]
+[ext_resource type="Texture2D" uid="uid://bk5nmtdg6aidm" path="res://addons/godot_jrpg/assets/sprites/ui/menu/party.png" id="icon_party"]
+[ext_resource type="Texture2D" uid="uid://c6gns2nmktvmw" path="res://addons/godot_jrpg/assets/sprites/ui/menu/orders.png" id="icon_orders"]
+[ext_resource type="Texture2D" uid="uid://ck6aegb664en4" path="res://addons/godot_jrpg/assets/sprites/ui/menu/quit.png" id="icon_quit"]
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
+[ext_resource type="PackedScene" uid="uid://bbattlefaceab" path="res://addons/godot_jrpg/nodes/battle/battle_face.tscn" id="face"]
+[ext_resource type="PackedScene" uid="uid://bturnrowabcde" path="res://addons/godot_jrpg/nodes/battle/battle_turn_row.tscn" id="row"]
+[ext_resource type="PackedScene" uid="uid://bturnrowcurre" path="res://addons/godot_jrpg/nodes/battle/battle_turn_row_current.tscn" id="row_current"]
+[ext_resource type="Script" uid="uid://noqmfjmhj0mw" path="res://addons/godot_jrpg/nodes/battle/battle_target_panel.gd" id="target_panel"]
+[ext_resource type="PackedScene" uid="uid://cd1q62ehqum85" path="res://addons/godot_jrpg/nodes/battle/battlers/players/battle_status_icon.tscn" id="status_icon"]
 [ext_resource type="PackedScene" uid="uid://bbattlevictor" path="res://addons/godot_jrpg/nodes/battle/victory/battle_victory.tscn" id="victory"]
 [ext_resource type="Script" uid="uid://l4wan6e53aw0" path="res://addons/godot_jrpg/nodes/battle/battle.gd" id="battle"]
 [ext_resource type="Resource" uid="uid://bm661hp5dcqw" path="res://addons/godot_jrpg/demo/battle/road_1.tres" id="settings"]
@@ -36,19 +50,32 @@ victory_scene = ExtResource("victory")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 24.0
-offset_top = 309.0
+grow_vertical = 0
+offset_top = 304.0
 offset_right = 224.0
 offset_bottom = 684.0
 
 [node name="Options" type="VBoxContainer" parent="BattleUI/MenuFight"]
 layout_mode = 2
+theme_override_constants/separation = 0
 
-[node name="ActorName" type="Label" parent="BattleUI/MenuFight/Options"]
+[node name="Actor" type="HBoxContainer" parent="BattleUI/MenuFight/Options"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ActorFace" parent="BattleUI/MenuFight/Options/Actor" instance=ExtResource("face")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+
+[node name="ActorName" type="Label" parent="BattleUI/MenuFight/Options/Actor"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
-theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
 text = "Name"
+clip_text = true
 
 [node name="Attack" type="Button" parent="BattleUI/MenuFight/Options"]
 unique_name_in_owner = true
@@ -57,8 +84,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../.")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Defend")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Attack"
+icon = ExtResource("icon_equip")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -69,8 +99,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Attack")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Focus")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Defend"
+icon = ExtResource("icon_defend")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -81,8 +114,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Defend")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Items")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Focus"
+icon = ExtResource("icon_focus")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -93,8 +129,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Focus")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Skills")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Items"
+icon = ExtResource("icon_items")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -105,8 +144,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Items")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Swap")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Skills"
+icon = ExtResource("icon_skills")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -117,8 +159,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Skills")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Orders")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Swap"
+icon = ExtResource("icon_party")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -129,8 +174,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Swap")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../Escape")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Orders"
+icon = ExtResource("icon_orders")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -141,8 +189,11 @@ focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Orders")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath("../.")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BattleRow"
+custom_minimum_size = Vector2(0, 38)
+size_flags_vertical = 3
 text = "Escape"
+icon = ExtResource("icon_quit")
 alignment = 0
 script = ExtResource("ui_button")
 
@@ -151,7 +202,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 236.0
 offset_top = 470.0
-offset_right = 776.0
+offset_right = 754.0
 offset_bottom = 684.0
 script = ExtResource("action_menu")
 action_button = ExtResource("action_button")
@@ -173,7 +224,7 @@ visible = false
 layout_mode = 0
 offset_left = 236.0
 offset_top = 430.0
-offset_right = 776.0
+offset_right = 754.0
 offset_bottom = 684.0
 
 [node name="Scroll" type="ScrollContainer" parent="BattleUI/OrderMenu"]
@@ -200,11 +251,13 @@ offset_bottom = 684.0
 theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.1, 0.9)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 20
+script = ExtResource("hints")
 
 [node name="PartyPanel" type="PanelContainer" parent="BattleUI"]
 layout_mode = 0
-offset_left = 788.0
-offset_top = 488.0
+offset_left = 764.0
+offset_top = 500.0
+grow_vertical = 0
 offset_right = 1256.0
 offset_bottom = 684.0
 mouse_filter = 2
@@ -230,18 +283,58 @@ theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="TargetPanel" type="PanelContainer" parent="BattleUI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 640.0
+offset_top = 24.0
+offset_right = 640.0
+offset_bottom = 76.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("target_panel")
+status_icon = ExtResource("status_icon")
+
+[node name="Row" type="HBoxContainer" parent="BattleUI/TargetPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="TargetName" type="Label" parent="BattleUI/TargetPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="TargetHP" type="Label" parent="BattleUI/TargetPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="TargetStatus" type="HBoxContainer" parent="BattleUI/TargetPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TargetNote" type="Label" parent="BattleUI/TargetPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
 [node name="TurnList" type="PanelContainer" parent="BattleUI"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 1072.0
+offset_left = 1056.0
 offset_top = 24.0
 offset_right = 1256.0
 offset_bottom = 280.0
 mouse_filter = 2
 script = ExtResource("turn_list")
+row_scene = ExtResource("row")
+current_row_scene = ExtResource("row_current")
 
 [node name="TurnNames" type="VBoxContainer" parent="BattleUI/TurnList"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 1

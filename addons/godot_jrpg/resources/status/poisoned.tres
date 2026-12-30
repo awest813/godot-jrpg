@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Status" format=3 uid="uid://dpg6cw7dmte3r"]
 
-[ext_resource type="Texture2D" uid="uid://bryl610uehjbu" path="res://addons/godot_jrpg/assets/sprites/status/status-poisoned.png" id="1_pm7um"]
+[ext_resource type="Texture2D" uid="uid://dv3rwe0qpl7qt" path="res://addons/godot_jrpg/resources/status/icons/poisoned.png" id="1_pm7um"]
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="2_cax4p"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="3_buplw"]
 [ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="4_7rnm1"]

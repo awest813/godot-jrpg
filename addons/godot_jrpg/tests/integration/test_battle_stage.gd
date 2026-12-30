@@ -232,7 +232,8 @@ func test_one_attack_with_many_blows() -> void:
 	await ui.play(events)
 	check_eq(GameManager.monsters.get_affinity(enemies[0], fire), 1, "the player knows it from now on")
 	players[0].elements = [fire]
-	check_eq(ui.get_targets_label(BattleActionAttack.new(players[0]).with_targets(targets)), "%s (weak to it)" % enemies[0].name, "and reads it")
+	ui.show_target_panel(BattleActionAttack.new(players[0]).with_targets(targets))
+	check_eq([ui.target_panel.name_label.text, ui.target_panel.note_label.text], [enemies[0].name, "Weak to it"], "and reads it")
 	check(stage.get_view(players[0]).global_position.distance_to(stage.get_view(players[0]).home) < 0.01, "back in its place")
 	check(not stage.is_last_enemy(enemies[0]), "others stand")
 	for enemy in [enemies[1], enemies[2]]:

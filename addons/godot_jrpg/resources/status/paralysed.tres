@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Status" format=3 uid="uid://cparalysedst"]
 
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="main"]
-[ext_resource type="Texture2D" uid="uid://botx0j5ysakre" path="res://addons/godot_jrpg/assets/sprites/status/status-paralysed.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://cpibeffa5esj0" path="res://addons/godot_jrpg/resources/status/icons/paralysed.png" id="icon"]
 [ext_resource type="PackedScene" uid="uid://cstatsparkab" path="res://addons/godot_jrpg/nodes/vfx/status_sparks.tscn" id="look"]
 
 [resource]

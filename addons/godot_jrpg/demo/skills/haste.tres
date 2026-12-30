@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bwk0vwbsj57r"]
 
+[ext_resource type="Texture2D" uid="uid://bmcy5vshgtgk3" path="res://addons/godot_jrpg/demo/skills/icons/haste.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_t7m0q"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_6uoa8"]
 [ext_resource type="Script" uid="uid://bkqt5xivjwcxk" path="res://addons/godot_jrpg/resources/effects/effect_status_add.gd" id="3_7rfeq"]
@@ -23,6 +24,7 @@ side = 1
 
 [resource]
 script = ExtResource("6_8bck5")
+icon = ExtResource("icon")
 display_name = "Haste"
 description = "One ally acts twice as often."
 used_on = 1

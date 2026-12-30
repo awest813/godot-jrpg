@@ -4,32 +4,15 @@
 [ext_resource type="PackedScene" uid="uid://cd1q62ehqum85" path="res://addons/godot_jrpg/nodes/battle/battlers/players/battle_status_icon.tscn" id="icon"]
 [ext_resource type="Script" uid="uid://bcujvgam7focj" path="res://addons/godot_jrpg/nodes/ui/bars/bar.gd" id="bar"]
 [ext_resource type="Script" uid="uid://bjn8a8svw8sat" path="res://addons/godot_jrpg/nodes/ui/bars/bar_label.gd" id="bar_label"]
+[ext_resource type="PackedScene" uid="uid://bbattlefaceab" path="res://addons/godot_jrpg/nodes/battle/battle_face.tscn" id="face"]
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
-[sub_resource type="StyleBoxFlat" id="Highlight"]
-bg_color = Color(0.32, 0.46, 0.85, 0.5)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.86, 0.45, 1)
-
-[sub_resource type="StyleBoxFlat" id="HPFill"]
-bg_color = Color(0.36, 0.8, 0.42, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="MPFill"]
-bg_color = Color(0.32, 0.58, 0.98, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [sub_resource type="StyleBoxFlat" id="ChargeFill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
@@ -37,116 +20,170 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [node name="BattlePlayerUI" type="Button"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 54)
+script = ExtResource("main")
 focus_mode = 0
 theme_override_styles/normal = SubResource("Empty")
 theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-script = ExtResource("main")
 status_icon = ExtResource("icon")
 
-[node name="Highlight" type="Panel" parent="."]
+[node name="Active" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
+theme_type_variation = &"ActivePanel"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Highlight")
+
+[node name="Highlight" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+theme_type_variation = &"MarkedPanel"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.0
+theme_override_constants/separation = 10
+offset_left = 5.0
 offset_right = -8.0
 mouse_filter = 2
-theme_override_constants/separation = 12
+
+[node name="Face" parent="Row" instance=ExtResource("face")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 46)
 
 [node name="NameBox" type="VBoxContainer" parent="Row"]
-custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_override_constants/separation = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="Line" type="HBoxContainer" parent="Row/NameBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="Name" type="Label" parent="Row/NameBox"]
+[node name="Name" type="Label" parent="Row/NameBox/Line"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Player"
+clip_text = true
 
-[node name="ChargeBar" type="ProgressBar" parent="Row/NameBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 5)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/fill = SubResource("ChargeFill")
-show_percentage = false
-script = ExtResource("bar")
-
-[node name="Focus" type="Label" parent="Row"]
+[node name="Focus" type="Label" parent="Row/NameBox/Line"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.3, 1)
 theme_override_font_sizes/font_size = 20
 
-[node name="Order" type="Label" parent="Row"]
+[node name="ChargeBar" type="ProgressBar" parent="Row/NameBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+script = ExtResource("bar")
+mouse_filter = 2
+theme_override_styles/fill = SubResource("ChargeFill")
+show_percentage = false
+
+[node name="Side" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="StatusContainer" type="HBoxContainer" parent="Row/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Order" type="Label" parent="Row/Side"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.78, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+clip_text = true
+
+[node name="HPBox" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(88, 0)
+theme_override_constants/separation = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="Line" type="HBoxContainer" parent="Row/HPBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Row/HPBox/Line"]
+layout_mode = 2
+size_flags_vertical = 8
+text = "HP"
+modulate = Color(0.55, 0.95, 0.6, 1)
 theme_override_font_sizes/font_size = 15
 
-[node name="StatusContainer" type="HBoxContainer" parent="Row"]
+[node name="CurrentHP" type="Label" parent="Row/HPBox/Line"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
-alignment = 2
-
-[node name="HPBox" type="VBoxContainer" parent="Row"]
-custom_minimum_size = Vector2(78, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="CurrentHP" type="Label" parent="Row/HPBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+script = ExtResource("bar_label")
+theme_override_font_sizes/font_size = 22
 text = "1"
 horizontal_alignment = 2
-script = ExtResource("bar_label")
 
 [node name="HPBar" type="ProgressBar" parent="Row/HPBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/fill = SubResource("HPFill")
-show_percentage = false
+theme_type_variation = &"HPBar"
+custom_minimum_size = Vector2(0, 7)
 script = ExtResource("bar")
+mouse_filter = 2
+show_percentage = false
 
 [node name="MPBox" type="VBoxContainer" parent="Row"]
-custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
+theme_override_constants/separation = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="Line" type="HBoxContainer" parent="Row/MPBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="CurrentMP" type="Label" parent="Row/MPBox"]
+[node name="Title" type="Label" parent="Row/MPBox/Line"]
+layout_mode = 2
+size_flags_vertical = 8
+text = "MP"
+modulate = Color(0.6, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="CurrentMP" type="Label" parent="Row/MPBox/Line"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+script = ExtResource("bar_label")
+theme_override_font_sizes/font_size = 22
 text = "1"
 horizontal_alignment = 2
-script = ExtResource("bar_label")
 
 [node name="MPBar" type="ProgressBar" parent="Row/MPBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/fill = SubResource("MPFill")
-show_percentage = false
+theme_type_variation = &"MPBar"
+custom_minimum_size = Vector2(0, 7)
 script = ExtResource("bar")
-
+mouse_filter = 2
+show_percentage = false

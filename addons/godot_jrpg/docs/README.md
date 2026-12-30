@@ -174,6 +174,14 @@ Turns work as in Final Fantasy X. There are no rounds: each battler has a counte
 5. Its regeneration heals it, or poison hurts it. Then the durations of its status and buffs go down, and it goes back to the queue.
 6. The battle ends when one side is dead. A victory gives the rewards, and `BattleVictory` (`nodes/battle/victory/`) shows them: the XP of everybody with bars, the money and the things, and then a page for each one who reached a level or learned something. It reads only the events: `XP_EARNED` has a `BattleGrowth` per player, with the level and the stats before and after.
 
+**What the player sees** (`nodes/battle/battle.tscn`):
+
+- `BattleTurnList` has the faces of the next turns. While the player chooses, it shows the order after that action, with the turns of the target marked and the next one of whoever acts in yellow.
+- Give each enemy a `face` (96 x 96 is enough), like a member of the party. Without one, it is the first letter of its name. The demo takes its pictures with `demo/characters/source/make_faces.tscn`.
+- `BattleActionMenu` shows the `icon` of each skill and item, and what it costs.
+- `BattleTargetPanel` says who is the target, with the status, what the player knows of its weak points, and the HP of a friend. The HP of an enemy stay a secret.
+- `BattlePlayerUI` is the row of a member. The rows are looks of the theme: `BattleRow`, `RowPanel`, `ActivePanel` and `MarkedPanel`.
+
 ### 2.4. Running Away
 
 `BattleActionEscape` takes the turn of a player and tries to end the battle for everybody, without rewards (`Result.ESCAPED`).

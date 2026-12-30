@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Status" format=3 uid="uid://cr3yqta634fq3"]
 
-[ext_resource type="Texture2D" uid="uid://key48pyiuevr" path="res://addons/godot_jrpg/assets/sprites/status/status-defend.png" id="1_hmqpk"]
+[ext_resource type="Texture2D" uid="uid://b77cnksxf0trm" path="res://addons/godot_jrpg/resources/status/icons/defend.png" id="1_hmqpk"]
 [ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="1_l54qq"]
 [ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="2_ajove"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="3_3o1vx"]

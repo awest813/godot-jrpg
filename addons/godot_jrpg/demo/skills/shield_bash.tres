@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://b004a6fremvi"]
 
+[ext_resource type="Texture2D" uid="uid://ddxcpu078rts2" path="res://addons/godot_jrpg/demo/skills/icons/shield_bash.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_tgalf"]
 [ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_rkk6h"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_ccfuu"]
@@ -29,6 +30,7 @@ script = ExtResource("8_samms")
 
 [resource]
 script = ExtResource("7_2iw4b")
+icon = ExtResource("icon")
 display_name = "Shield Bash"
 description = "A blow that pushes back the target's next turn."
 used_on = 1

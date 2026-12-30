@@ -58,6 +58,12 @@ func shake(strength: float) -> void:
 func punch(degrees: float) -> void:
 	punch_strength = maxf(punch_strength, degrees)
 
+## Instead of flying through everybody when it has to look the other way.
+func cut_across() -> void:
+	var direction := (current_target - glide_position) * Vector3(1.0, 0.0, 1.0)
+	if direction.dot(shot_target - shot_position) < 0.0:
+		cut()
+
 func set_shot(from: Vector3, target: Vector3) -> void:
 	shot_position = from
 	shot_target = target
@@ -82,6 +88,7 @@ func play_opening(points: Array[Vector3]) -> void:
 ## Over the shoulder of someone who is choosing what to do.
 func show_actor(point: Vector3) -> void:
 	set_shot(point - forward * 4.0 + side * 1.0 + Vector3.UP * 2.7, point + forward * 5.0 + side * 0.4 - Vector3.UP * 0.2)
+	cut_across()
 
 ## The targets being chosen. [param is_enemy] tells which side to look at.
 func show_targets(points: Array[Vector3], is_enemy: bool) -> void:
@@ -95,6 +102,7 @@ func show_targets(points: Array[Vector3], is_enemy: bool) -> void:
 	# From the outer side, so a neighbour is never between the camera and the target.
 	var outer := side if (middle - center).dot(side) > -0.1 else -side
 	set_shot(middle - direction * distance + outer * 1.6 + Vector3.UP * 2.2, middle + Vector3.UP * 0.9)
+	cut_across()
 
 ## An action, from one side. Everyone it affects is in the picture.
 func show_action(actor: Vector3, points: Array[Vector3]) -> void:

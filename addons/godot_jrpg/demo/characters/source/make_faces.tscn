@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b4v2y2sgflqb"]
+
+[ext_resource type="Script" path="res://addons/godot_jrpg/demo/characters/source/make_faces.gd" id="main"]
+
+[node name="MakeFaces" type="Node"]
+script = ExtResource("main")

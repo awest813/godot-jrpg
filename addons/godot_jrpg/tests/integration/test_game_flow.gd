@@ -282,6 +282,38 @@ func test_menus_show_what_can_be_done() -> void:
 	ui.defend_button.pressed.emit()
 	check(await wait_until(func(): return battle.engine.turn_number > 1), "the battle goes on after defending")
 
+func test_the_battle_shows_faces_and_targets() -> void:
+	if not await start_game(): return
+	var hero := GameManager.party.players[0]
+	hero.stats.speed.base_value = 500
+	var battle := await start_battle(make_settings(2))
+	if battle == null: return
+	var ui := get_ui(battle)
+	check(await wait_until(func(): return ui.request != null), "the player is asked")
+	var rows := ui.turn_list.names.get_children()
+	check_eq((rows[0] as BattleTurnRow).battler, ui.request.actor, "who acts now is the first")
+	for row: BattleTurnRow in rows:
+		check(row.face.picture.texture == row.battler.face, "the face of %s" % row.battler.name)
+		check_eq(row.face.letter.visible, row.battler.face == null, "a letter only without a picture")
+	check_eq(ui.actor_name.text, hero.name, "who is asked")
+
+	ui.attack_button.pressed.emit()
+	var target: Battler = ui.target_groups[0][0]
+	check(ui.target_panel.visible and not ui.messenger.visible, "the target instead of a message")
+	check_eq([ui.target_panel.name_label.text, ui.target_panel.hp_label.visible], [target.name, false], "the HP of an enemy is a secret")
+	for row: BattleTurnRow in rows.slice(1):
+		check_eq(row.theme_type_variation == &"MarkedPanel", row.battler == target, "the turns of the target are marked")
+	press("cancel")
+	check(not ui.target_panel.visible, "gone after going back")
+
+	ui.items_button.pressed.emit()
+	var button := ui.action_menu.grid.get_child(0) as BattleActionButton
+	check(button.cost_label.text.begins_with("x"), "how many: %s" % button.cost_label.text)
+	press("cancel")
+	hero.current_hp = 1
+	ui.target_panel.show_one(hero, "", false)
+	check_eq([ui.target_panel.hp_label.visible, ui.target_panel.hp_label.modulate], [true, MenuPlayerButton.LOW_COLOR], "the HP of a friend")
+
 func test_scene_changes_place_the_player_at_a_spawn_point() -> void:
 	if not await start_game(): return
 	var map := (director.current_scene as Map3D)

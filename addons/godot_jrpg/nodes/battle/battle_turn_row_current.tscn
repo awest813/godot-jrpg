@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bturnrowcurre"]
+
+[ext_resource type="Script" uid="uid://cagj1d1yll63r" path="res://addons/godot_jrpg/nodes/battle/battle_turn_row.gd" id="main"]
+[ext_resource type="PackedScene" uid="uid://bbattlefaceab" path="res://addons/godot_jrpg/nodes/battle/battle_face.tscn" id="face"]
+
+[node name="TurnRow" type="PanelContainer"]
+theme_type_variation = &"RowPanel"
+script = ExtResource("main")
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Face" parent="Row" instance=ExtResource("face")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+
+[node name="Name" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 20
+text = "Name"

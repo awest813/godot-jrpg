@@ -1,8 +1,6 @@
 ## Class that describes info for a player. It's like a player character sheet.
 class_name Player extends Battler
 
-## The player's face used in battle and menus.
-@export var face: CompressedTexture2D
 ## The player's level.
 @export var level: int = 1
 ## The player's current xp.

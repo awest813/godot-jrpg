@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cearthshakab"]
 
+[ext_resource type="Texture2D" uid="uid://bqwfo43b3besy" path="res://addons/godot_jrpg/demo/skills/icons/earthshaker.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_0fxpx"]
 [ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_t332m"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_p88es"]
@@ -26,6 +27,7 @@ scope = 1
 
 [resource]
 script = ExtResource("6_h7pwp")
+icon = ExtResource("icon")
 display_name = "Earthshaker"
 description = "Hits every enemy hard. The next turn takes long to come."
 used_on = 1

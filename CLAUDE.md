@@ -74,6 +74,7 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - **Weak points** — `BattleEvent.affinities` has what the elements did. `BattleUI` shows it and remembers it in `GameManager.monsters`.
 - **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
 
+- **The screen of the battle** — `BattleTurnList` (faces, `Battler.face`, or a letter), `BattleActionMenu`, `BattleTargetPanel` and a `BattlePlayerUI` per member, with the looks `BattleRow`, `ActivePanel` and `MarkedPanel` of the theme. It is made for 1280 x 704 and shown at half size. The icons of skills and statuses are made by the scripts in the `source/` folders beside them.
 - **`BattleStage3D`** (`nodes/battle/stage/`) — a scene with the scenery and the places of both sides, set in `BattleSettings.stage`. It has a `BattlerView3D` per battler and a `BattleCamera3D`. The map leaves the tree during a battle.
 - A `Skill` has the look of its action: `animation` (any name of the model; a missing one falls back to `attack` or `cast`), `is_melee` and `vfx`, which can have a `projectile`.
 - A `Status` shows itself with its group *Look*; `BattlerView3D.show_condition()` applies it, with the HP of the event. `turn_to()` can be stopped, so never await it.

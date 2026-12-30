@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://csunderskab"]
 
+[ext_resource type="Texture2D" uid="uid://cwov3adifeh6q" path="res://addons/godot_jrpg/demo/skills/icons/sunder.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_coujd"]
 [ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="2_brqhw"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="3_jopn0"]
@@ -33,6 +34,7 @@ script = ExtResource("7_u5let")
 
 [resource]
 script = ExtResource("6_526dd")
+icon = ExtResource("icon")
 display_name = "Sunder"
 description = "A blow that splits armor. The target defends worse for a while."
 used_on = 1

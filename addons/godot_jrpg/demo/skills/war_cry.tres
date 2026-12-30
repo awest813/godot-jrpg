@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cwarcryskabc"]
 
+[ext_resource type="Texture2D" uid="uid://c17t2nqotvs6o" path="res://addons/godot_jrpg/demo/skills/icons/war_cry.png" id="icon"]
 [ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_2ap8l"]
 [ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_uaads"]
 [ext_resource type="Script" uid="uid://dp281065k4vlo" path="res://addons/godot_jrpg/resources/effects/effect_stat_modifier.gd" id="3_7jf2s"]
@@ -26,6 +27,7 @@ side = 1
 
 [resource]
 script = ExtResource("5_d3lgb")
+icon = ExtResource("icon")
 display_name = "War Cry"
 description = "The whole party hits harder for a while."
 used_on = 1

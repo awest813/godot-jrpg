@@ -179,6 +179,12 @@ func wait_for_control() -> void:
 			release_moves()
 			await press("ui_accept")
 			await wait(0.3)
+		elif is_in_battle and not UI.is_locked:
+			# Like a player who has read the message.
+			var battle: Battle = director.get_children().filter(func(child: Node): return child is Battle)[0]
+			if battle.ui.message_tween and battle.ui.message_tween.is_running():
+				await wait(0.5)
+				await press("action")
 		elif not SceneFlow.is_changing and not is_in_battle:
 			if not director.current_scene is Map3D or GameManager.game_state == GameManager.GameStates.MAP:
 				return

@@ -298,7 +298,7 @@ func steer(wanted: Vector3, delta: float) -> Vector3:
 
 ## After the player moved.
 func follow(speed: float) -> void:
-	visual.global_position = player.global_position
+	visual.global_position = player.global_position + Vector3.UP * player.rise
 	tilt = lerpf(tilt, get_slope(), 1.0 - exp(-TILT_SPEED * get_physics_process_delta_time()))
 	visual.rotation = Vector3(tilt, player.model.rotation.y, 0.0)
 	visual.play_speed(speed)

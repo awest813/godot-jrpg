@@ -371,6 +371,8 @@ check that separately.
 | [3D Turn-Based Combat](https://github.com/Cute-Fame-Studio/3D-TurnBasedCombat) (Godot 4.6) | Reference only | Looked at again for enemy AI: aggressive and defensive types became the conditions of `Tactic`. 3D battlers with animation states. Fixed turn rotation in one 1,200-line manager, so not a base |
 | [Utility AI](https://github.com/Pennycook/godot-utility-ai) (Godot 4) | M4: idea used, no code copied | Scores what the situation allows. `BrainTactics` does it with weights that a creator can read |
 | [GPUTrail](https://github.com/celyk/GPUTrail) (Godot 4) | M4: idea used, no code copied | Smooth ribbons behind a weapon. It uses one particle per frame; ours is a small mesh that also works at 30 fps |
+| [Stairs Character](https://github.com/Andicraft/stairs-character) (Godot 4) | Idea used, no code copied | Lifts the body, moves it ahead and puts it down with `body_test_motion`. Ours goes far enough for a capsule to stand on the edge, and the model follows smoothly |
+| [Godot AutoSim](https://github.com/applesnort/godot-autosim) (Godot 4.6+) | Idea used, no code copied | Compares ways to play over many games. *Simulate* in the Database does it with the real battle rules |
 
 Looked at and rejected:
 
@@ -383,6 +385,8 @@ is the part that must be tested most.
 
 **Rule for reuse:** prefer a pinned dependency in `plug.gd`. When code is copied instead, keep its copyright
 notice and add the project to `THIRD_PARTY.md`, because MIT requires the notice to travel with the code.
+
+What the studios say about pace and balance, and what the project does with it, is in [JRPG_ADVICE.md](JRPG_ADVICE.md).
 
 ## 8. Decisions
 

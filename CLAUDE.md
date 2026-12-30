@@ -66,6 +66,7 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - **`BattleActionSwap`** — a member of `Party.reserve` takes the actor's place and acts in the same turn. It changes `engine.players`, never the party. `engine.fought` has everyone who took part.
 - **Moments** — `BattleSettings.moments` (`BattleMoment`) happen once each, between turns (`engine.play_moments()`): lines, music, `arrivals` and a skill. `engine.enemies` can grow during a battle; `engine.files` has the resource each enemy came from. The editor logic is `JRPGMoments`.
 - **Focus and strong moves** — `Battler.focus` multiplies the next action that calls `engine.use_power()`: any new effect whose amount should grow must call it. A `Skill.is_strong` needs `Battler.charge` at 100. Change them with `engine.change_focus()` and `change_charge()`.
+- **After a defeat** — `SceneFlow.start_battle()` keeps the map, and `BattleBackup` gives the party back its state from before the battle if the player tries again (`BattleSettings.can_retry`). What a battle changes in a member or in the inventory has to be in it.
 - **Status and counters** — effects give a status with `engine.add_status()`, which checks `TraitStatusCancel`, and kill with `engine.kill()`. `engine.perform()` lets the targets of an action that `is_close()` strike back; `take_turn()` applies `regenerate()` (poison is a negative HP Regen).
 - **Surprises** — `BattleEngine.opening` gives one side the first turns. `Encounter3D.get_opening()` and `be_struck()` (from `FieldPlayer3D.strike()`), `EncounterTable` and `CommandStartBattle` decide it; `BattleSettings.allows_surprise` can refuse it.
 - **`BattleTransition`** (`resources/battle/transitions/`) — how the screen goes to a battle, played by `ScreenTransition`. The one of `BattleSettings`, or else of `ProjectOptions`. `Battle.set_speed()` applies the battle speed of the settings to `Engine.time_scale`, so nothing in a battle may set it.
@@ -148,7 +149,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `PartyFollowers3D` (`Map3D.followers`): the party behind the player. They have no bodies and only copy its trail; `Map3D.shows_party` turns them off.
 - `Mount` (`resources/field/`) is what `Party.mount` rides. `Riding3D` (`player.riding`) calls it, sits the player on it (`RiderPose3D`
   bends the legs over any animation) and steers. `EventRunner` puts the player on foot for every event without `keeps_mount`.
-  `Encounter3D.be_trampled()` is for the weak ones. Whoever sets the position or rotation of `FieldPlayer3D.model` has to leave it alone while `is_on()`.
+  `Encounter3D.be_trampled()` is for the weak ones, which give `Mount.xp_rate` of their XP once. Whoever sets the position or rotation of `FieldPlayer3D.model` has to leave it alone while `is_on()`.
 - `WorldMap` and `WorldPlace` (`resources/field/`): the map of the land, `GameManager.world_map`. `MenuMap` shows it and `SceneFlow.travel()`
   goes to a place that was visited (the switch `<map file>/visited`, set by `Map3D`). `Map3D` refers to `MenuMap` only by its path, or the scripts load in a circle.
 - An `EncounterTable` with `is_visible` is for `RoamingEnemies` (`Map3D.roaming`), which puts `Encounter3D`s around the player; `RandomEncounters` skips it.
@@ -156,6 +157,8 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `CornerMap` (`nodes/ui/corner_map/`, in `map_3d.tscn`): `MapCamera` takes a picture of the map from above, once, of what has the render
   layer 20 (`mark_scenery()`: no events and no characters). `find_goal()` is where a `QuestStep` leads. `Map3D` starts it with `call()`, or the scripts load in a circle.
 - `PieceBatches` draws equal `.glb` pieces with a `MultiMesh` for each 32 m, and hides what is behind the fog when it is dense. The bodies stay in the pieces.
+- `FieldPlayer3D.climb_step()` lifts the body on steps up to `STEP_HEIGHT`, and `rise` makes the model follow smoothly. `keep_safe()` brings back a player who falls out of the map.
+- `Encounter3D` sees in a cone (`sight`, `sight_angle`) and only without a wall between, hears who runs behind it (`hearing`), and goes around things with `find_way()`.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 
 ### 3D look

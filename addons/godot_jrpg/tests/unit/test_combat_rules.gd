@@ -128,6 +128,8 @@ func test_effect_critical_is_rolled_once() -> void:
 	var calculator := DamageCalculator.new()
 	calculator.critical_damage_formula = FormulaCriticalDamageBasic.new()
 	var engine := BattleEngine.new(BattleSettings.new(), PARTY, HeadlessPresenter.new(), 1234)
+	engine.rules = engine.rules.duplicate()
+	engine.rules.damage_spread = 0.0
 	var normal: int = calculator.calculate_effect_damage(effect, player, enemy, engine)
 	var criticals: int = 0
 	var highest: int = 0
@@ -204,3 +206,12 @@ func test_equipment_adds_its_stats() -> void:
 	check_eq(player.get_attack(), bare + 7, "with the axe")
 	player.change_equipment(WeaponSlot.new(), null)
 	check_eq(player.get_attack(), bare, "without it")
+
+func test_equal_blows_are_a_bit_different() -> void:
+	var settings := (load("uid://caggj6rpows4p") as BattleSettings).duplicate() as BattleSettings
+	settings.rules = (load("res://addons/godot_jrpg/resources/battle/rules/default_battle_rules.tres") as BattleRules).duplicate()
+	var engine := BattleEngine.new(settings, PARTY.create_runtime_copy(), HeadlessPresenter.new(), 1)
+	var spreads: Array = range(200).map(func(_i: int): return engine.get_spread())
+	check(spreads.min() >= 0.9 and spreads.min() < 0.92 and spreads.max() <= 1.1 and spreads.max() > 1.08, "a tenth less or more: %s to %s" % [spreads.min(), spreads.max()])
+	settings.rules.damage_spread = 0.0
+	check_eq(engine.get_spread(), 1.0, "or always the same")

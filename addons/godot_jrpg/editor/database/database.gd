@@ -243,8 +243,8 @@ func build_form() -> void:
 	level_box.max_value = 99
 	battle_buttons.add_child(level_box)
 	Tools.make_button(battle_buttons, "Play", "PlayScene", _on_test_battle_pressed.bind(false), "Fights this battle with the starting party.")
-	Tools.make_button(battle_buttons, "Simulate 200", "Reload", _on_test_battle_pressed.bind(true),
-			"Plays it 200 times without a screen, with a party that follows its orders, and shows how often it wins.")
+	Tools.make_button(battle_buttons, "Simulate", "Reload", _on_test_battle_pressed.bind(true),
+			"Plays it many times without a screen, only attacking and playing well, at this level and near it, and shows how hard it is.")
 	save_button = Tools.make_button(bar, "Save", "Save", save_all, "Saves everything that changed in the Database (Ctrl+S).")
 	save_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	problem_label = Label.new()

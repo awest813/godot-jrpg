@@ -28,6 +28,7 @@ func before_each() -> void:
 	settings.rules = load(BattleEngine.DEFAULT_RULES).duplicate(true)
 	settings.rules.damage_calculator.physical_damage_formula = SteadyDamage.new()
 	settings.rules.critical_chance_formula = NoCritical.new()
+	settings.rules.damage_spread = 0.0
 	settings.rules.charge_on_action = 10
 	settings.rules.charge_on_focus = 20
 	settings.rules.charge_on_damage = 100

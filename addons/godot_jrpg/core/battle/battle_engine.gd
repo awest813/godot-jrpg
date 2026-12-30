@@ -477,6 +477,10 @@ func use_power() -> float:
 	return power
 
 ## Someone without strong moves charges nothing.
+## What a blow is multiplied by, by chance.
+func get_spread() -> float:
+	return rng.randf_range(1.0 - rules.damage_spread, 1.0 + rules.damage_spread) if rules.damage_spread > 0.0 else 1.0
+
 func get_charge_gain(battler: Battler, amount: float) -> int:
 	return roundi(amount * battler.trait_aggregator.get_charge_rate()) if amount > 0.0 and battler.has_strong_move() else 0
 

@@ -132,6 +132,7 @@ func test_weak_enemies_are_knocked_over() -> void:
 	leader.level = 1
 	foe.trample = Encounter3D.Trample.ALWAYS
 	var place := player.global_position
+	var xp := leader.xp
 	foe.set_physics_process(true)
 	foe.rest = 0.0
 	foe.global_position = player.global_position + player.get_facing() * 4.0
@@ -141,6 +142,10 @@ func test_weak_enemies_are_knocked_over() -> void:
 	Input.action_release("up")
 	check(foe.is_down and not foe.can_start(), "it is down")
 	check_eq(GameManager.game_state, GameManager.GameStates.MAP, "without a battle")
+	check(leader.level > 1 or leader.xp > xp, "and it gives some XP")
+	xp = leader.xp
+	foe.give_xp(MOUNT)
+	check_eq(leader.xp, xp, "only once")
 	await get_tree().physics_frame
 	check_eq(foe.visual.animation_player.current_animation, "ko", "it falls")
 	player.global_position.z += 6.0
@@ -234,3 +239,21 @@ func test_the_stable_gives_it() -> void:
 	gift.shows_message = true
 	check_eq(GameManager.party.mount, MOUNT, "it is theirs")
 	check(CommandSetMount.get_button() != "?", "there is a button for it")
+
+func test_it_climbs_stairs() -> void:
+	ride()
+	await wait_frames(4)
+	var ahead := player.get_facing()
+	var from := player.global_position
+	for i in 5:
+		var block := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(6.0, 0.25 * (i + 1), 0.4 if i < 4 else 6.0)
+		block.add_child(shape)
+		map.add_child(block)
+		block.global_transform = Transform3D(Basis.looking_at(ahead), from + ahead * (2.0 + 0.4 * i + (2.8 if i == 4 else 0.0)) + Vector3.UP * 0.125 * (i + 1))
+	Input.action_press("up")
+	check(await wait_until(func(): return player.global_position.y > from.y + 1.2), "up to the top: %s" % (player.global_position - from))
+	Input.action_release("up")
+	check(player.riding.is_on(), "still riding")

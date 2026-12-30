@@ -337,3 +337,60 @@ func test_a_fast_battle_with_a_surprise() -> void:
 	check_eq(find_battle().engine.opening, BattleEngine.Opening.NORMAL, "a boss can't be surprised")
 	play_battle(find_battle())
 	await wait_until(func(): return map.is_inside_tree() and not SceneFlow.is_changing, 20.0)
+
+func test_trying_a_lost_battle_again() -> void:
+	if not await start_game(): return
+	var map := director.current_scene
+	var party := GameManager.party
+	var potion: Item = party.inventory.items.keys()[0]
+	var count: int = party.inventory.items[potion]
+	party.players[0].current_hp -= 7
+	var hp := party.players[0].current_hp
+	var battle := await start_battle(make_settings(1))
+	if battle == null: return
+	check(await wait_until(func(): return get_ui(battle).request != null, 20.0), "a turn of the party")
+	party.inventory.remove_item(potion)
+	for player in party.players:
+		battle.engine.kill(player)
+	get_ui(battle).defend_button.pressed.emit()
+	check(await wait_until(func(): return director.current_scene is GameOver and director.current_scene.title_button.visible, 20.0), "the party lost")
+	var game_over := director.current_scene as GameOver
+	check(game_over.retry_button.visible and game_over.retry_button.has_focus(), "the player can try again")
+	game_over.retry_button.pressed.emit()
+	check(await wait_until(func(): return find_battle() != null and get_ui(find_battle()).request != null, 20.0), "the battle starts again")
+	battle = find_battle()
+	if battle == null: return
+	check(GameManager.party == party and party.players[0].is_alive() and party.players[0].current_hp >= hp - 60, "with the party as before")
+	check_eq(party.inventory.get_amount(potion), count, "and its things")
+	play_battle(battle)
+	check(await wait_until(func(): return director.current_scene is Map3D and director.current_scene.is_inside_tree() and not SceneFlow.is_changing, 20.0), "winning goes back to the map")
+	check(director.current_scene == map and GameManager.can_act, "the same one, where the player can walk")
+
+func test_giving_up_after_a_defeat() -> void:
+	if not await start_game(): return
+	var settings := make_settings(1)
+	settings.can_retry = false
+	var battle := await start_battle(settings)
+	if battle == null: return
+	check(await wait_until(func(): return get_ui(battle).request != null, 20.0), "a turn of the party")
+	for player in GameManager.party.players:
+		battle.engine.kill(player)
+	get_ui(battle).defend_button.pressed.emit()
+	check(await wait_until(func(): return director.current_scene is GameOver and director.current_scene.title_button.visible, 20.0), "the party lost")
+	check(not director.current_scene.retry_button.visible, "this battle can't be tried again")
+	director.current_scene.title_button.pressed.emit()
+	check(await wait_until(func(): return director.current_scene is TitleMenu and not SceneFlow.is_changing, 20.0), "the title opens")
+
+func test_a_press_goes_on_with_the_messages() -> void:
+	if not await start_game(): return
+	Engine.time_scale = 1.0
+	var battle := await start_battle(make_settings(1))
+	if battle == null: return
+	var ui := get_ui(battle)
+	check(await wait_until(func(): return not UI.is_locked and ui.message_tween != null and ui.message_tween.is_running(), 20.0), "the names of the enemies")
+	var tween := ui.message_tween
+	press("action")
+	check(not tween.is_running(), "it doesn't wait anymore")
+	Engine.time_scale = 20.0
+	play_battle(battle)
+	check(await wait_until(func(): return find_battle() == null and not SceneFlow.is_changing, 20.0), "and the battle goes on")

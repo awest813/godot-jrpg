@@ -12,6 +12,8 @@ class_name BattleSettings extends Resource
 @export var can_escape: bool = true
 ## Whether one side can get the first turns, because the other one was surprised. Turn it off for bosses.
 @export var allows_surprise: bool = true
+## After a defeat, the player can fight it again with the party as it was before. Turn it off for a game that must hurt.
+@export var can_retry: bool = true
 ## The rules of this battle. Leave it empty to use the default ones.
 @export var rules: BattleRules
 

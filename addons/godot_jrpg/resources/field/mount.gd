@@ -16,6 +16,8 @@ class_name Mount extends Resource
 ## Running, it knocks over the enemies whose battle gives less than this part of the XP for the next level of the leader. 0
 ## knocks over nobody. An [Encounter3D] can decide it by itself.
 @export_range(0.0, 1.0, 0.01) var knocks_below: float = 0.2
+## The part of the XP of their battle that each member gets for that, once for each group.
+@export_range(0.0, 1.0, 0.05) var xp_rate: float = 0.5
 @export_group("Sounds")
 ## When the player calls it.
 @export var call_sound: SFX

@@ -16,6 +16,13 @@ const KEPT_ANGLE := 0.45
 const SHORE_REACH := 0.4
 ## Steps sound of water where it is deeper than this, in metres.
 const WET := 0.04
+## The highest step that the player walks up or down, in metres.
+const STEP_HEIGHT := 0.36
+## How fast the model goes up a step that the body has already climbed: the part of it in each second.
+const RISE_SPEED := 14.0
+## Falling this far below the last safe place brings the player back to it, in metres.
+const DEEPEST_FALL := 25.0
+const SAFE_INTERVAL := 0.5
 
 @export var walk_speed: float = 1.7
 @export var run_speed: float = 4.6
@@ -64,10 +71,16 @@ var kept_yaw: float
 var kept_input: Vector2 = Vector2.ZERO
 ## Its [Mount].
 var riding: Riding3D
+## How far the model still is from the body, after a step.
+var rise: float = 0.0
+## The last place with a floor below, in case the player falls out of the map.
+var safe_place: Vector3
+var safe_wait: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
 	ground = Ground3D.find_for(self)
+	safe_place = global_position
 	riding = Riding3D.new(self)
 	add_child(riding)
 	if model == null:
@@ -110,11 +123,13 @@ func _on_members_changed() -> void:
 
 func _physics_process(delta: float) -> void:
 	if riding.is_busy():
+		rise = 0.0
 		velocity = Vector3.ZERO
 		wanted_velocity = Vector3.ZERO
 		return
 	if is_acting:
 		if not GameManager.can_act or CharacterMover.is_walking(self):
+			settle(delta)
 			velocity = Vector3.ZERO
 			wanted_velocity = Vector3.ZERO
 			return
@@ -131,13 +146,94 @@ func _physics_process(delta: float) -> void:
 	if ground:
 		velocity = ground.keep_dry(global_position, velocity, SHORE_REACH)
 	var before := global_position
+	var was_on_floor := is_on_floor()
+	var has_climbed := climb_step(delta)
+	var after_step := global_position
 	move_and_slide()
+	if has_climbed:
+		# The next step stops the body in the same moment, and nobody stops at each one.
+		velocity = Vector3(flat.x, 0.0, flat.z).limit_length(run_speed)
+	if was_on_floor and is_on_floor():
+		follow_steps(global_position - after_step)
+	settle(delta)
+	keep_safe(delta)
 	if target:
 		count_steps(Vector2(global_position.x - before.x, global_position.z - before.z).length())
 
 	if target:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(target.x, target.z), 1.0 - exp(-turn_speed * delta))
 	update_animation()
+
+# --- Steps ---
+## A capsule only slides over the lowest ones, so this lifts it on top of what is in the way, if it can stand there.
+## Returns whether it did.
+func climb_step(delta: float) -> bool:
+	var way := Vector3(velocity.x, 0.0, velocity.z) * delta
+	if not is_on_floor() or wanted_velocity.is_zero_approx() or way.is_zero_approx():
+		return false
+	var hit := PhysicsTestMotionResult3D.new()
+	if not test_step(global_transform, way, hit) or hit.get_collision_normal().angle_to(Vector3.UP) <= floor_max_angle:
+		return false
+	# Straight to the step, even if the player goes past it.
+	var ahead := -hit.get_collision_normal()
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	if ahead.dot(way.normalized()) < 0.2:
+		return false
+	var place := global_transform
+	test_step(place, Vector3.UP * STEP_HEIGHT, hit)
+	place.origin += hit.get_travel()
+	# Far enough to stand on the edge with the round part of the body.
+	var body := riding.get_shape()
+	var needed := (body.radius if body else 0.35) * (1.0 - sin(floor_max_angle)) + 0.05
+	# The next step can be in the way already.
+	place.origin += hit.get_travel() if test_step(place, ahead * needed, hit) else ahead * needed
+	if not test_step(place, Vector3.DOWN * STEP_HEIGHT, hit) or hit.get_collision_normal().angle_to(Vector3.UP) > floor_max_angle:
+		return false
+	place.origin += hit.get_travel()
+	if place.origin.y <= global_position.y + 0.01:
+		return false
+	add_rise(global_position.y - place.origin.y)
+	global_position = place.origin
+	return true
+
+func test_step(from: Transform3D, motion: Vector3, result: PhysicsTestMotionResult3D) -> bool:
+	var parameters := PhysicsTestMotionParameters3D.new()
+	parameters.from = from
+	parameters.motion = motion
+	return PhysicsServer3D.body_test_motion(get_rid(), parameters, result)
+
+## A step down is a jump too. No slope is as steep as that.
+func follow_steps(moved: Vector3) -> void:
+	if absf(moved.y) > Vector2(moved.x, moved.z).length() * tan(floor_max_angle) + 0.02:
+		add_rise(-moved.y)
+
+## The body jumps on a step, and the model follows it smoothly.
+func add_rise(height: float) -> void:
+	rise = clampf(rise + height, -STEP_HEIGHT, STEP_HEIGHT)
+
+func settle(delta: float) -> void:
+	if rise == 0.0:
+		return
+	rise = 0.0 if absf(rise) < 0.005 else rise * exp(-RISE_SPEED * delta)
+	# A mount carries the model, and follows this by itself.
+	if not riding.is_on():
+		model.position.y = rise
+
+## Nobody falls forever through a hole of the map.
+func keep_safe(delta: float) -> void:
+	safe_wait -= delta
+	if is_on_floor() and safe_wait <= 0.0:
+		safe_wait = SAFE_INTERVAL
+		var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 0.3, 1)
+		if get_world_3d().direct_space_state.intersect_ray(query):
+			safe_place = global_position
+	elif global_position.y < safe_place.y - DEEPEST_FALL:
+		push_warning("[FieldPlayer3D] The player fell out of the map, and goes back to %s." % safe_place)
+		global_position = safe_place
+		velocity = Vector3.ZERO
+		reset_physics_interpolation()
+		Fade.fade_in(0.5)
 
 func count_steps(distance: float) -> void:
 	step += distance / STEP_LENGTH

@@ -5,6 +5,8 @@ class_name BattleRules extends Resource
 @export var hit_chance_formula: FormulaHitChance
 @export var critical_chance_formula: FormulaCriticalChance
 @export var damage_calculator: DamageCalculator
+## How different two equal blows can be: with 0.1, each one does from 10% less to 10% more. The preview shows the middle.
+@export_range(0.0, 0.5, 0.01) var damage_spread: float = 0.0
 ## How long a battler waits between turns, from its speed.
 @export var turn_delay_formula: FormulaTurnDelay
 ## Whether the party gets away. Without it, nobody can escape from any battle.

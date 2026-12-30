@@ -9,6 +9,8 @@ enum Step {FIGHT, SKILLS, ITEMS, PARTY, ORDERS}
 
 ## Between the targets of the same action, in seconds.
 const STAGGER := 0.12
+## Longer than any message, in seconds.
+const LONGEST := 100.0
 
 @export var player_scene: PackedScene
 @export var damage_label_scene: PackedScene
@@ -60,6 +62,9 @@ var played_actions: Array[BattleAction] = []
 ## Emitted when the player chose something in the current step: a [enum Step], a [BattleAction] or an
 ## array of targets. It is null when the player went back.
 signal answered(answer: Variant)
+
+## Of the message that is waiting. See [method show_message].
+var message_tween: Tween
 
 func _ready() -> void:
 	attack_button.pressed.connect(_on_attack_pressed)
@@ -389,7 +394,15 @@ func show_message(text: String, seconds: float = 0.0) -> void:
 	messenger_label.text = text
 	messenger.show()
 	if seconds > 0.0:
-		await wait(seconds)
+		message_tween = create_tween()
+		message_tween.tween_interval(seconds)
+		await message_tween.finished
+
+## Whoever has read a message goes on.
+func _input(event: InputEvent) -> void:
+	if message_tween and message_tween.is_running() and not UI.is_locked and (event.is_action_pressed("action") or event.is_action_pressed("ui_accept")):
+		get_viewport().set_input_as_handled()
+		message_tween.custom_step(LONGEST)
 
 func show_value(view: BattlerView3D, value: int, is_heal: bool, is_critical: bool = false) -> void:
 	add_label(view).setup(value, is_heal, is_critical)

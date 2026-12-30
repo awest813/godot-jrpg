@@ -27,13 +27,13 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	],
 	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes", "mount"]]],
 	&"Mount": [["What it is", ["display_name", "description", "visual"]], ["How it moves", ["run_speed", "walk_speed", "turn_speed"]],
-			["Enemies", ["knocks_below", "encounter_rate"]], ["Sounds", ["call_sound", "hoof_sound"]]],
+			["Enemies", ["knocks_below", "xp_rate", "encounter_rate"]], ["Sounds", ["call_sound", "hoof_sound"]]],
 	&"PartyOrder": [["What the player reads", ["display_name", "description"]], ["What they do", ["brain"]]],
 	&"BattleMoment": [["When", ["enemy", "when", "hp", "turns"]], ["What happens", ["arrivals", "skill", "music"]]],
 	&"BattleSettings": [
 		["Who is there", ["enemies"]],
 		["How it looks and sounds", ["stage", "music", "transition"]],
-		["What can happen", ["can_escape", "allows_surprise", "rules"]],
+		["What can happen", ["can_escape", "allows_surprise", "can_retry", "rules"]],
 	],
 	&"EncounterTable": [
 		["Which battles", ["entries"]],
@@ -81,14 +81,14 @@ const LABELS: Dictionary[String, String] = {
 	"player_class": "Class", "xp_formula": "XP for each level", "equip": "Equipment", "is_key": "Can't be sold",
 	"is_consumable": "Used up", "stats_modifiers": "Adds to the stats", "is_two_handed": "Needs both hands",
 	"max_active": "How many fight", "players": "Fight", "reserve": "Wait", "can_escape": "The party can run away",
-	"allows_surprise": "Can start with a surprise", "average_distance": "Metres between battles",
+	"allows_surprise": "Can start with a surprise", "can_retry": "Can be tried again", "average_distance": "Metres between battles",
 	"party_first_chance": "The party goes first", "enemies_first_chance": "The enemies go first",
 	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
 	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",
 	"loot": "Things it can leave", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
 	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
-	"mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "encounter_rate": "Random battles",
+	"mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "xp_rate": "XP for knocking over", "encounter_rate": "Random battles",
 }
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]

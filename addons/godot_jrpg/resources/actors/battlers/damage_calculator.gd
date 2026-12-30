@@ -11,7 +11,7 @@ class_name DamageCalculator extends Resource
 ## Calculate the physical damage.
 func calculate_physical_damage(attacker: Battler, defender: Battler, engine: BattleEngine) -> int:
 	var damage: float = get_critical_damage(attacker, defender, estimate_physical_damage(attacker, defender), engine)
-	return int(max(damage * engine.use_power(), 0))
+	return int(max(damage * engine.use_power() * engine.get_spread(), 0))
 
 ## The damage without a critical hit. It uses no chance, so it can be asked before attacking.
 func estimate_physical_damage(attacker: Battler, defender: Battler) -> int:
@@ -55,7 +55,7 @@ func calculate_effect_damage(effect: Effect, attacker: Battler, defender: Battle
 	var damage: float = estimate_effect_damage(effect, attacker, defender)
 	if effect is EffectDamage:
 		damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
-	return int(max(damage * engine.use_power(), 0))
+	return int(max(damage * engine.use_power() * engine.get_spread(), 0))
 
 ## Like [method estimate_physical_damage], for an effect.
 func estimate_effect_damage(effect: Effect, attacker: Battler, defender: Battler) -> int:

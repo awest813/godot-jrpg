@@ -213,3 +213,81 @@ func test_a_strong_party_scares_them() -> void:
 	await wait_physics(30)
 	check(foe.global_position.distance_to(player.global_position) > before + 0.5, "it runs away")
 	check(foe.is_alert, "it saw the player")
+
+func add_block(size: Vector3, position: Vector3) -> void:
+	var block := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	block.add_child(shape)
+	block.position = position + Vector3.UP * size.y / 2.0
+	map.add_child(block)
+
+func test_the_player_walks_up_steps() -> void:
+	for i in 6:
+		add_block(Vector3(3, 0.25 * (i + 1), 0.4), Vector3(0, 0, -2.0 - 0.4 * i))
+	add_block(Vector3(3, 1.5, 4), Vector3(0, 0, -6.2))
+	add_block(Vector3(3, 0.6, 1), Vector3(6, 0, -2))
+	player.global_position = Vector3.ZERO
+	await wait_physics()
+	Input.action_press("up")
+	var highest := 0.0
+	var before := player.model.global_position.y
+	for i in 90:
+		await get_tree().physics_frame
+		highest = maxf(highest, absf(player.model.global_position.y - before))
+		before = player.model.global_position.y
+		if player.global_position.z < -5.5:
+			break
+	Input.action_release("up")
+	check_near(player.global_position.y, 1.5, "on top", 0.05)
+	check(highest < 0.15, "and the model goes up smoothly: %.2f" % highest)
+	player.global_position = Vector3(6, 0, 0)
+	Input.action_press("up")
+	await wait_physics(60)
+	Input.action_release("up")
+	check(player.global_position.y < 0.05 and player.global_position.z > -1.5, "but not on a high wall: %s" % player.global_position)
+
+func test_falling_out_of_the_map() -> void:
+	player.global_position = Vector3(2, 0, 2)
+	await wait_physics(40)
+	check(player.safe_place.distance_to(Vector3(2, 0, 2)) < 0.1, "a safe place")
+	player.global_position = Vector3(2, -FieldPlayer3D.DEEPEST_FALL - 1.0, 2)
+	player.safe_wait = 10.0
+	player.keep_safe(0.0)
+	check(player.global_position.distance_to(Vector3(2, 0, 2)) < 0.1, "the player is back")
+
+func test_what_enemies_see_and_hear() -> void:
+	var foe := make_foe(Vector3(0, 0, -5))
+	foe.set_physics_process(false)
+	foe.visual.rotation.y = 0.0
+	await wait_physics(2)
+	check(foe.can_see(player), "in front of it")
+	foe.visual.rotation.y = PI
+	check(not foe.can_see(player), "not behind it")
+	foe.global_position.z = -2.0
+	player.velocity = Vector3(0, 0, -player.walk_speed)
+	check(not foe.can_see(player), "who walks can get near")
+	player.velocity = Vector3(0, 0, -player.run_speed)
+	check(foe.can_see(player), "who runs is heard")
+	foe.visual.rotation.y = 0.0
+	foe.global_position.z = -5.0
+	add_block(Vector3(6, 3, 0.4), Vector3(0, 0, -2.5))
+	await wait_physics(2)
+	check(not foe.can_see(player), "nor through a wall")
+	foe.is_alert = true
+	check(foe.knows_about(player, 0.5), "but it remembers for a moment")
+	check(not foe.knows_about(player, Encounter3D.MEMORY), "and then gives up")
+
+func test_enemies_go_around_things_and_each_other() -> void:
+	add_block(Vector3(1.6, 0.8, 0.5), Vector3(0, 0, -2.5))
+	player.global_position = Vector3(0, 0, 0.5)
+	var foe := make_foe(Vector3(0, 0, -5))
+	foe.visual.rotation.y = 0.0
+	foe.rest = 0.0
+	await wait_until(func(): return foe.global_position.z > -1.5, 6.0)
+	check(foe.global_position.z > -1.5, "around a low wall: %s" % foe.global_position)
+	foe.set_physics_process(false)
+	var other := make_foe(foe.global_position + Vector3(0.3, 0, 0))
+	other.set_physics_process(false)
+	check(other.get_push().x > 0.5 and foe.get_push().x < -0.5, "they leave room to each other")

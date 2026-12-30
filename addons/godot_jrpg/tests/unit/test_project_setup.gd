@@ -61,6 +61,6 @@ func test_a_new_enemy_is_an_easy_fight() -> void:
 		var entry := EnemySettings.new()
 		entry.enemy = JRPGLibrary.create_filled(&"Enemy", "Test")
 		settings.enemies.append(entry)
-	var result: Dictionary = await load("res://addons/godot_jrpg/editor/battle_test/test_battle.gd").simulate(settings, party, 50)
+	var result: Dictionary = await load("res://addons/godot_jrpg/editor/battle_test/test_battle.gd").simulate(settings, party, 50, PartyOrderList.get_for_game().orders[0].brain)
 	check(result.wins >= 49, "won %d of 50" % result.wins)
 	check(result.hp > 0.3, "with %d%% of the HP" % roundi(result.hp * 100.0))

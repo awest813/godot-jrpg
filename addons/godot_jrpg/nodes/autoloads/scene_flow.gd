@@ -14,7 +14,7 @@ const GAME_OVER_SCENE := "uid://dt4asa3fn4vxc"
 const BATTLE_TRANSITION := "uid://btrswirljrpg"
 ## To the map, and from there, in seconds.
 const BATTLE_END_TIME := 0.4
-const DEFEAT_FADE_TIME := 4.0
+const DEFEAT_FADE_TIME := 1.2
 const TRAVEL_FADE_TIME := 0.8
 
 ## True during a change of scene. The player can't press anything, and another change is refused.
@@ -57,37 +57,40 @@ func open_saved_map(path: String, player_position: Vector3, player_rotation: flo
 	replace_scene(load(path))
 
 ## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
-## victory or an escape. A defeat opens the game over screen instead. [param opening] tells who acts first.
+## victory or an escape. A defeat opens the game over screen instead, where the player can try again: then the party
+## is as before, and this goes on until the battle ends in another way. [param opening] tells who acts first.
 func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> BattleEngine.Result:
 	if not begin_transition():
 		return BattleEngine.Result.NONE
 	var previous_state: GameManager.GameStates = GameManager.game_state
 	GameManager.change_game_state(GameManager.GameStates.BATTLE)
 	var music := Audio.get_music_state()
-	Audio.stop_music(0.4)
-	var transition := get_battle_transition(settings)
-	Audio.play_sfx(transition.sound if transition.sound else Audio.sounds.encounter)
-	var screen := ScreenTransition.open(transition)
-	await screen.cover()
-
-	var battle := (load(BATTLE_SCENE) as PackedScene).instantiate() as Battle
+	var backup := BattleBackup.new(GameManager.party) if settings.can_retry else null
 	var parent: Node = Director.instance if Director.instance else get_tree().root
 	var map := get_active_scene()
-	parent.remove_child(map)
-	parent.add_child(battle)
-	if not Director.instance:
-		get_tree().current_scene = battle
-	battle.setup(settings, opening)
-	Audio.play_sfx(transition.reveal_sound)
-	await screen.reveal()
-	end_transition()
-
+	var battle := await open_battle(settings, opening)
 	var result: BattleEngine.Result = await battle.run()
-	if result == BattleEngine.Result.DEFEAT:
+	while result == BattleEngine.Result.DEFEAT:
+		keep_waiting(map)
 		await change_scene(load(GAME_OVER_SCENE), DEFEAT_FADE_TIME)
-		if is_instance_valid(map):
-			map.queue_free()
-		return result
+		# Without its type: it uses this autoload.
+		var game_over := get_active_scene()
+		if backup == null or not await game_over.call("ask_to_retry"):
+			if is_instance_valid(map):
+				map.queue_free()
+			if Director.instance:
+				Director.instance.waiting_scene = null
+			return result
+		backup.restore()
+		GameManager.change_game_state(GameManager.GameStates.BATTLE)
+		begin_transition()
+		# Losing once is enough of a surprise.
+		battle = await open_battle(settings, BattleEngine.Opening.NORMAL if opening == BattleEngine.Opening.ENEMIES_FIRST else opening)
+		game_over.queue_free()
+		if Director.instance:
+			Director.instance.current_scene = map
+			Director.instance.waiting_scene = null
+		result = await battle.run()
 
 	if result == BattleEngine.Result.VICTORY:
 		var defeated: Array[Enemy] = []
@@ -104,6 +107,32 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	await Fade.fade_in(BATTLE_END_TIME).finished
 	end_transition()
 	return result
+
+## The next change of scene doesn't free it.
+func keep_waiting(map: Node) -> void:
+	if Director.instance:
+		Director.instance.waiting_scene = map
+		Director.instance.current_scene = null
+
+## Takes the active scene out of the tree, without freeing it, and puts a battle in its place.
+func open_battle(settings: BattleSettings, opening: BattleEngine.Opening) -> Battle:
+	Audio.stop_music(0.4)
+	var transition := get_battle_transition(settings)
+	Audio.play_sfx(transition.sound if transition.sound else Audio.sounds.encounter)
+	var screen := ScreenTransition.open(transition)
+	await screen.cover()
+
+	var battle := (load(BATTLE_SCENE) as PackedScene).instantiate() as Battle
+	var parent: Node = Director.instance if Director.instance else get_tree().root
+	parent.remove_child(get_active_scene())
+	parent.add_child(battle)
+	if not Director.instance:
+		get_tree().current_scene = battle
+	battle.setup(settings, opening)
+	Audio.play_sfx(transition.reveal_sound)
+	await screen.reveal()
+	end_transition()
+	return battle
 
 ## The one of the battle, or else the one of the game. See [ProjectOptions].
 func get_battle_transition(settings: BattleSettings) -> BattleTransition:

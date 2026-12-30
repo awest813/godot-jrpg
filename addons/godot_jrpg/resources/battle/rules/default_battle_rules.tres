@@ -38,6 +38,7 @@ script = ExtResource("main")
 hit_chance_formula = SubResource("Hit")
 critical_chance_formula = SubResource("Crit")
 damage_calculator = SubResource("Calculator")
+damage_spread = 0.1
 turn_delay_formula = SubResource("Delay")
 escape_chance_formula = SubResource("Escape")
 defend_status = ExtResource("defend")

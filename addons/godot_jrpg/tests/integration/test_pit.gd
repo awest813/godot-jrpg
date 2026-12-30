@@ -11,7 +11,6 @@ var speed: float
 func before_each() -> void:
 	speed = Engine.time_scale
 	Engine.time_scale = 10.0
-	BattleVictory.auto_time = 0.1
 	GameManager.start_new_game()
 	for switch_name: String in ["town/Events/Opening", "mission", "pit_welcome"]:
 		GameManager.set_switch(switch_name)
@@ -19,7 +18,6 @@ func before_each() -> void:
 	party.money = 1000
 
 func after_each() -> void:
-	BattleVictory.auto_time = 0.0
 	for balloon in get_tree().root.find_children("*", "DialogueBalloon", true, false):
 		balloon.free()
 	for menu in MenuManager.stack.duplicate():

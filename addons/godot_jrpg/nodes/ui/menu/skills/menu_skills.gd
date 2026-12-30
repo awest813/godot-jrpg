@@ -119,6 +119,15 @@ func use(skill: Skill, targets: Array[Player]) -> bool:
 	update_members()
 	return true
 
+## The player chooses where on the map, and pays when they go.
+func fly(skill: Skill) -> void:
+	var flight := EffectTravel.find_in(skill.effects)
+	var problem := MenuMap.get_problem(flight)
+	if problem:
+		deny(problem)
+	else:
+		MenuMap.open_to_fly(flight, skill.pay_cost.bind(player))
+
 func is_useful(skill: Skill, target: Player) -> bool:
 	return skill.effects.entries.any(func(effect: Effect): return effect and effect.is_useful(target))
 
@@ -131,7 +140,7 @@ func _on_row_focused(skill: Skill) -> void:
 	state = States.LIST
 	description.text = tr(skill.description)
 	details.text = "" if is_for_menu(skill) else tr("Only in battle, with %s.") % skill.get_others_text(player) if skill is TeamSkill else tr("Only in battle.")
-	member_list.visible = is_for_menu(skill)
+	member_list.visible = is_for_menu(skill) and EffectTravel.find_in(skill.effects) == null
 
 func _on_row_pressed(skill: Skill) -> void:
 	if not is_for_menu(skill):
@@ -140,6 +149,8 @@ func _on_row_pressed(skill: Skill) -> void:
 		deny(tr("%s can't do anything now.") % tr(player.name))
 	elif player.current_mp < skill.mp_cost:
 		deny(tr("There isn't enough MP."))
+	elif EffectTravel.find_in(skill.effects):
+		fly(skill)
 	elif get_fixed_targets(skill).is_empty():
 		go_to_members(skill)
 	elif use(skill, get_fixed_targets(skill)):

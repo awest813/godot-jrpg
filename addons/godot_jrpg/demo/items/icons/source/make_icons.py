@@ -229,6 +229,11 @@ def boots():
     icon.polygon([(40, 40), (18, 30), (4, 34), (18, 40), (8, 46), (22, 48), (16, 56), (40, 54)], (240, 244, 255, 255)).save("swift_boots")
 
 
+def feather():
+    icon = Icon().polygon([(20, 82), (24, 52), (44, 26), (78, 8), (74, 40), (54, 64), (28, 78)], (70, 122, 206, 255)).polygon([(20, 82), (78, 8), (74, 40), (54, 64), (28, 78)], (112, 170, 240, 255))
+    icon.line([(12, 90), (72, 16)], 4, (240, 246, 255, 255)).polygon([(66, 38), (74, 40), (54, 64), (50, 54)], (244, 200, 84, 255)).save("swallow_feather")
+
+
 if __name__ == "__main__":
-    for make in (key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter, tonic, fire_flask, stew, armors, boots):
+    for make in (feather, key, gloves, signet, flowers, cake, book, stone, fishes, boot, rod, grilled, soup, pie, star_shell, acorn, letter, tonic, fire_flask, stew, armors, boots):
         make()

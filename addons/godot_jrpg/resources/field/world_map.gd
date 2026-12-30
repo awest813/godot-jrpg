@@ -44,7 +44,15 @@ func can_travel_from(from: Map3D) -> bool:
 	return allows_travel and from != null and from.allows_travel and (travel_condition == null or travel_condition.is_met())
 
 func can_travel_to(place: WorldPlace, from: Map3D) -> bool:
-	return can_travel_from(from) and place.can_travel_here and place.is_known() and place.is_visited() and not place.has_map(from.scene_file_path)
+	return can_travel_from(from) and place.can_be_reached() and not place.has_map(from.scene_file_path)
+
+## The same with a spell or a thing, which the player can also use where [member allows_travel] is off.
+func can_fly_from(from: Map3D, flight: EffectTravel) -> bool:
+	return from != null and from.allows_flight and (flight.works_inside or from.allows_travel)
+
+## Whoever is inside of a dungeon can also go to its entrance.
+func can_fly_to(place: WorldPlace, from: Map3D, flight: EffectTravel) -> bool:
+	return can_fly_from(from, flight) and place.can_be_reached() and (not from.allows_travel or not place.has_map(from.scene_file_path))
 
 ## The quests whose next step is in each place.
 func get_quests(log_of_game: QuestLog) -> Dictionary[WorldPlace, Array]:

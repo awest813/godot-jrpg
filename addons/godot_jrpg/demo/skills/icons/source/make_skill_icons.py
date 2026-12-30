@@ -90,6 +90,12 @@ def pouch(icon, x, y, size):
     return icon.box(x - 11 * size, y - 15 * size, x + 11 * size, y - 9 * size, GOLD, 2).circle(x, y + 9 * size, 9 * size, GOLD)
 
 
+def wing(icon, light, dark):
+    for i, (u, v) in enumerate(((88, 10), (90, 30), (84, 48), (72, 62))):
+        icon.polygon([(10, 34 + i * 6), (44, 14 + i * 11), (u, v), (52, 34 + i * 11), (18, 54 + i * 5)], light if i % 2 == 0 else dark)
+    return icon
+
+
 def make():
     flame(Icon(), 48, 50, 1.2).save("fire")
     flame(flame(flame(Icon(), 24, 58, 0.72, RED, ORANGE), 72, 58, 0.72, RED, ORANGE), 48, 48, 0.95).save("blaze")
@@ -99,6 +105,7 @@ def make():
     cross(Icon().line([(8, 34), (30, 26), (54, 34), (88, 24)], 6, BLUE).line([(8, 66), (34, 74), (60, 64), (88, 72)], 6, BLUE), GREEN, size=1.0).save("second_wind")
     chevrons(Icon(), YELLOW, 1).save("haste")
     chevrons(Icon(), VIOLET, -1).save("slow")
+    wing(Icon().line([(16, 88), (24, 64)], 5, YELLOW).line([(34, 90), (40, 68)], 5, YELLOW), WHITE, BLUE).save("homeward")
     icon = Icon().circle(42, 52, 32, YELLOW)
     # The dark part of the moon is cut out.
     moon = Icon().circle(58, 42, 28, WHITE)

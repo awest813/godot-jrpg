@@ -119,7 +119,7 @@ func show_details(stuff: Stuff) -> void:
 		details.text = tr("Only in battle.")
 	elif MenuMixing.describe(stuff):
 		details.text = MenuMixing.describe(stuff)
-	member_list.visible = stuff is Item and can_use(stuff)
+	member_list.visible = stuff is Item and can_use(stuff) and EffectTravel.find_in(stuff.effects) == null
 
 ## What changes for a member who wears it.
 static func compare(member: Player, item: ItemEquippable) -> String:
@@ -183,6 +183,15 @@ func _on_row_focused(stuff: Stuff) -> void:
 
 func _on_row_pressed(stuff: Stuff) -> void:
 	if not stuff is Item or not can_use(stuff):
+		return
+	var flight := EffectTravel.find_in(stuff.effects)
+	if flight:
+		var problem := MenuMap.get_problem(flight)
+		if problem:
+			details.text = problem
+			Audio.play_sfx(Audio.sounds.denied)
+		else:
+			MenuMap.open_to_fly(flight, stuff.consume.bind(party.inventory))
 		return
 	if stuff.targets and stuff.targets.scope == Target.Scope.ALL:
 		if use(stuff, party.get_members()):

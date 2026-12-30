@@ -201,6 +201,17 @@ def reel(): return mix(0.22, *[(i * 0.045, 0.8, metal(0.03, 2300 + 150 * (i % 2)
 def sizzle(): return mix(1.6, (0, 1, band(noise(1.5), 2500, 9000) * arch(1.5, 0.12) * 0.5), (0, 1.4, crackle(1.5, 60, 1500, 8000) * arch(1.5, 0.2)))
 
 
+def fly():
+    """Bells that climb, and then the wind."""
+    bells = [(0.09 * i, 0.4 + 0.05 * i, bell(0.6, pitch, 4)) for i, pitch in enumerate((784, 988, 1175, 1568, 1976, 2349))]
+    return echo(mix(1.9, *bells, (0.6, 1.3, band(noise(1.2), sweep(1.2, 300, 1800), sweep(1.2, 1400, 8000)) * arch(1.2, 0.55)), (0.6, 0.5, tone(1.0, 220, 1250) * arch(1.0, 0.6))), 0.6, 0.25)
+
+
+def land():
+    """The wind comes down, and the feet touch the ground."""
+    return echo(mix(1.3, (0, 1.2, band(noise(0.75), sweep(0.75, 1800, 260), sweep(0.75, 8000, 1300)) * arch(0.75, 0.7)), (0.66, 1.2, tone(0.2, 110, 45) * fall(0.2, 4)), (0.66, 0.7, band(noise(0.25), 150, 1600) * fall(0.25)), (0.7, 0.4, bell(0.5, 1568, 5))), 0.4, 0.15)
+
+
 def encounter():
     seconds = 0.95
     whirl = band(noise(seconds), sweep(seconds, 300, 1200, 5000), sweep(seconds, 900, 3200, 9000)) * (0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(sweep(seconds, 6, 26)) / RATE))
@@ -349,7 +360,7 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift, hammer, hammer_perfect, splash, bite, reel, sizzle]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call, unlock, gift, hammer, hammer_perfect, splash, bite, reel, sizzle, fly, land]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break, stolen]),
     "ambience": (0.5, [birds, cave, torch, crickets]),

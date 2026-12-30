@@ -14,6 +14,8 @@ var chosen: WorldPlace
 ## From 0 to 1 in the picture.
 var party_place: Vector2
 var party_angle: float = 0.0
+## False in a map that has no place on it.
+var shows_party: bool = true
 var time: float = 0.0
 
 func _process(delta: float) -> void:
@@ -28,7 +30,10 @@ func show_world(_world: WorldMap, map: Map3D) -> void:
 		party_place = world.to_picture(Vector2(map.player.global_position.x, map.player.global_position.z))
 		party_angle = map.player.model.global_rotation.y
 	else:
-		party_place = world.to_picture(world.find_place(map.scene_file_path).position)
+		var place := world.find_place(map.scene_file_path)
+		shows_party = place != null
+		if place:
+			party_place = world.to_picture(place.position)
 
 ## As big as it can be, without changing its shape.
 func get_picture_area() -> Rect2:
@@ -53,7 +58,8 @@ func _draw() -> void:
 	if chosen and places.has(chosen):
 		draw_place(area, chosen, font)
 	var pulse := 0.5 + 0.5 * sin(time * 5.0)
-	WorldMapPainter.draw_arrow(self, area.position + party_place * area.size, party_angle, 6.0 + pulse)
+	if shows_party:
+		WorldMapPainter.draw_arrow(self, area.position + party_place * area.size, party_angle, 6.0 + pulse)
 
 func get_point(area: Rect2, place: WorldPlace) -> Vector2:
 	return area.position + world.to_picture(place.position) * area.size

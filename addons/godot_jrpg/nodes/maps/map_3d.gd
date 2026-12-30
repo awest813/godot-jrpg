@@ -26,6 +26,8 @@ const MAP_MENU := "res://addons/godot_jrpg/nodes/ui/menu/map/menu_map.tscn"
 @export_range(0.0, 60.0, 0.1) var time_speed: float = 0.0
 ## From here the player can go to a place of the [WorldMap] that they know. Turn it off inside of a dungeon.
 @export var allows_travel: bool = true
+## A spell or a thing with an [EffectTravel] can take the party away from here, also out of a dungeon.
+@export var allows_flight: bool = true
 ## The rest of the party walks behind the player.
 @export var shows_party: bool = true
 ## The player can ride here. Turn it off inside of houses and caves.

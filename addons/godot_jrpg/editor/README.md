@@ -172,6 +172,10 @@ coast* and *Huge empty meadow*, both of 256 metres. They have haze far away: wha
 - **Find places** adds the maps that the exits lead to, and the regions with a name. **Add place** makes any other. Drag them.
 - The player can **travel** to a town after being there once. They arrive at the marker `From<name of the town's map>` of the world, or
   at the one in *Arrival*. Turn off *From far away* for a dungeon, and *Allows Travel* of a map that nobody may leave this way.
+- A **spell or an item that flies** does the same with an animation, and also out of a dungeon: give it the effect *Flies to a known
+  place*, and use it on the map. The player pays when they choose the place. The demo has the spell *Homeward* and the item
+  *Swallow's Feather*. Turn off *They can fly away* in a map that has to keep the party, like before a boss. To make it the only way
+  to travel, turn off *The player can travel* in the world map.
 - *Hidden until visited* is for secrets, and *Condition* for places that the story opens.
 - A step of a quest with a *Map* puts a star on the place of that map.
 

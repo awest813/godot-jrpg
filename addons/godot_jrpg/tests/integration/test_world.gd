@@ -203,3 +203,76 @@ func test_a_secret_place_and_a_condition() -> void:
 	place.condition = null
 	place.inner_maps = [RUINS]
 	check(place.has_map(RUINS), "a map inside of it")
+
+# --- Flying ---
+func fly_to(menu: MenuMap, place: WorldPlace) -> void:
+	var before := map.get_instance_id()
+	menu._on_place_pressed(place)
+	check(menu.asked == place, "it asks first")
+	menu._on_place_pressed(place)
+	check(await wait_until(func(): return director.current_scene is Map3D and director.current_scene.get_instance_id() != before and not SceneFlow.is_changing), "the party flies")
+	map = director.current_scene
+
+func test_a_spell_out_of_the_ruins() -> void:
+	var town := find("Brackenford")
+	GameManager.set_switch(WorldPlace.get_visit_switch(TOWN))
+	await change_to(RUINS)
+	var mage: Player = GameManager.party.get_members().filter(func(member: Player): return member.name == "Lyra")[0]
+	var spell: Skill = load(FOLDER + "skills/homeward.tres")
+	mage.skills.append(spell)
+	GameManager.change_game_state(GameManager.GameStates.MENU)
+	var menu: MenuSkills = load("res://addons/godot_jrpg/nodes/ui/menu/skills/menu_skills.tscn").instantiate()
+	menu.player = mage
+	get_tree().root.add_child(menu)
+	mage.current_mp = spell.mp_cost - 1
+	menu._on_row_pressed(spell)
+	check_eq(MenuManager.stack.back(), menu, "without enough MP nothing opens")
+	mage.current_mp = spell.mp_cost + 1
+	menu._on_row_pressed(spell)
+	var land := MenuManager.stack.back() as MenuMap
+	if not check_menu(land): return
+	check(land.can_go_to(town) and not land.can_go_to(find("The King's Rest")) and not land.can_go_to(find("The Old Road")), "only where they were")
+	check_eq(mage.current_mp, spell.mp_cost + 1, "looking is free")
+	await fly_to(land, town)
+	check_eq(mage.current_mp, 1, "it was paid once")
+	check(map.player.global_position.distance_to((map.find_child("FromTown") as Marker3D).global_position) < 1.0, "in front of the gate")
+	check(map.player.is_visible_in_tree() and not map.scene_camera.is_active, "the player can be seen, by their own camera")
+	check(MenuManager.stack.is_empty() and GameManager.game_state == GameManager.GameStates.MAP, "and can walk")
+
+func test_a_feather_on_a_horse() -> void:
+	var feather: Item = load(FOLDER + "items/swallow_feather.tres")
+	var inventory := GameManager.party.inventory
+	inventory.add_item(feather, 2)
+	GameManager.change_game_state(GameManager.GameStates.MENU)
+	var menu: MenuItems = load("res://addons/godot_jrpg/nodes/ui/menu/items/menu_items.tscn").instantiate()
+	get_tree().root.add_child(menu)
+	menu._on_row_pressed(feather)
+	check_eq(MenuManager.stack.back(), menu, "there is nowhere to go yet")
+	check(menu.details.text != "", "and it says so")
+	GameManager.set_switch(WorldPlace.get_visit_switch(TOWN))
+	menu._on_row_pressed(feather)
+	var land := MenuManager.stack.back() as MenuMap
+	if not check_menu(land): return
+	land.queue_free()
+	await land.tree_exited
+	check_eq(inventory.get_amount(feather), 2, "going back costs nothing")
+	GameManager.party.mount = load(FOLDER + "mounts/clover.tres")
+	GameManager.party.is_riding = true
+	map.player.riding.start_on_map(true)
+	menu._on_row_pressed(feather)
+	await fly_to(MenuManager.stack.back(), find("Brackenford"))
+	check_eq(inventory.get_amount(feather), 1, "one was used")
+	check(not map.player.riding.is_on(), "the horse doesn't fly")
+
+func test_where_nobody_can_fly_from() -> void:
+	var flight := EffectTravel.new()
+	var town := find("Brackenford")
+	GameManager.set_switch(WorldPlace.get_visit_switch(TOWN))
+	check(world.can_fly_to(town, map, flight), "from outside")
+	map.allows_travel = false
+	check(world.can_fly_to(town, map, flight), "from inside")
+	flight.works_inside = false
+	check(not world.can_fly_to(town, map, flight), "this one only works outside")
+	flight.works_inside = true
+	map.allows_flight = false
+	check(not world.can_fly_to(town, map, flight) and MenuMap.get_problem(flight) != "", "something keeps them")

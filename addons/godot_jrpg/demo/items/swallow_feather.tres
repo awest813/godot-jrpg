@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bitswallow"]
+
+[ext_resource type="Texture2D" uid="uid://di424kf8ot8pw" path="res://addons/godot_jrpg/demo/items/icons/swallow_feather.png" id="icon"]
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="effect"]
+[ext_resource type="Script" uid="uid://bkolp8bldb2hk" path="res://addons/godot_jrpg/resources/effects/effect_travel.gd" id="travel"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://crcoj8pbh7ouk" path="res://addons/godot_jrpg/resources/stuff/items/item.gd" id="main"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="target"]
+
+[sub_resource type="Resource" id="flight"]
+script = ExtResource("travel")
+
+[sub_resource type="Resource" id="effects"]
+script = ExtResource("list")
+entries = Array[ExtResource("effect")]([SubResource("flight")])
+
+[sub_resource type="Resource" id="party"]
+script = ExtResource("target")
+scope = 1
+side = 1
+
+[resource]
+script = ExtResource("main")
+icon = ExtResource("icon")
+effects = SubResource("effects")
+targets = SubResource("party")
+display_name = "Swallow's Feather"
+description = "Hold it up, and think of a place where you have been. It only knows the way once."
+price = 25

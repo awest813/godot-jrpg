@@ -17,8 +17,9 @@
 [ext_resource type="Resource" uid="uid://bitsongbook" path="res://addons/godot_jrpg/demo/items/songbook.tres" id="songbook"]
 [ext_resource type="Resource" uid="uid://bitwhetston" path="res://addons/godot_jrpg/demo/items/whetstone.tres" id="whetstone"]
 [ext_resource type="Resource" uid="uid://bfishrodash" path="res://addons/godot_jrpg/demo/items/ash_rod.tres" id="ash_rod"]
+[ext_resource type="Resource" uid="uid://bitswallow" path="res://addons/godot_jrpg/demo/items/swallow_feather.tres" id="swallow_feather"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Village Goods"
-stock = Array[ExtResource("2")]([ExtResource("tonic"), ExtResource("fire_flask"), ExtResource("camp_stew"), ExtResource("leather_armor"), ExtResource("wooden_shield"), ExtResource("iron_axe"), ExtResource("swift_boots"), ExtResource("10_e6msq"), ExtResource("11_kued7"), ExtResource("12_l4bcw"), ExtResource("wildflowers"), ExtResource("honey_cake"), ExtResource("songbook"), ExtResource("whetstone"), ExtResource("ash_rod")])
+stock = Array[ExtResource("2")]([ExtResource("tonic"), ExtResource("fire_flask"), ExtResource("swallow_feather"), ExtResource("camp_stew"), ExtResource("leather_armor"), ExtResource("wooden_shield"), ExtResource("iron_axe"), ExtResource("swift_boots"), ExtResource("10_e6msq"), ExtResource("11_kued7"), ExtResource("12_l4bcw"), ExtResource("wildflowers"), ExtResource("honey_cake"), ExtResource("songbook"), ExtResource("whetstone"), ExtResource("ash_rod")])

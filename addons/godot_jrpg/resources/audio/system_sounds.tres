@@ -47,6 +47,8 @@
 [ext_resource type="Resource" uid="uid://bsfxbiteab" path="res://addons/godot_jrpg/resources/audio/sfx/map/bite.tres" id="sfx_map_bite"]
 [ext_resource type="Resource" uid="uid://bsfxreelab" path="res://addons/godot_jrpg/resources/audio/sfx/map/reel.tres" id="sfx_map_reel"]
 [ext_resource type="Resource" uid="uid://bsfxsizzleab" path="res://addons/godot_jrpg/resources/audio/sfx/map/sizzle.tres" id="sfx_map_sizzle"]
+[ext_resource type="Resource" uid="uid://bsfxflypartyab" path="res://addons/godot_jrpg/resources/audio/sfx/map/fly.tres" id="sfx_map_fly"]
+[ext_resource type="Resource" uid="uid://bsfxlandpartyab" path="res://addons/godot_jrpg/resources/audio/sfx/map/land.tres" id="sfx_map_land"]
 
 [resource]
 script = ExtResource("main")
@@ -57,6 +59,8 @@ splash = ExtResource("sfx_map_splash")
 hammer_perfect = ExtResource("sfx_map_hammer_perfect")
 hammer = ExtResource("sfx_map_hammer")
 gift = ExtResource("sfx_map_gift")
+fly = ExtResource("sfx_map_fly")
+land = ExtResource("sfx_map_land")
 unlock = ExtResource("sfx_map_unlock")
 stolen = ExtResource("sfx_battle_stolen")
 cursor = ExtResource("sfx_ui_cursor")

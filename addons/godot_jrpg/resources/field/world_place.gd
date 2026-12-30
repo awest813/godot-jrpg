@@ -48,5 +48,9 @@ func is_visited() -> bool:
 func is_known() -> bool:
 	return (not is_secret or is_visited()) and (condition == null or condition.is_met())
 
+## Whether the party can come here from far away now.
+func can_be_reached() -> bool:
+	return can_travel_here and is_known() and is_visited()
+
 func get_arrival() -> StringName:
 	return arrival if arrival else MapExit3D.get_arrival_name(ResourceUID.ensure_path(map))

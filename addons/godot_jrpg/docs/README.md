@@ -1028,6 +1028,16 @@ Put a `FishingSpot3D` at the edge of the water, and its marker *Water* where the
 - **In a dialogue:** `if GameManager.fish.get_longest("old_king") >= 100`
 - **What they are for:** A `Fish` is an `Item`: an ingredient, something to sell, or a gift.
 
+**Flying to a place:**
+
+- `EffectTravel` in a skill or an item with `used_on` *Map* opens the world map to choose a place where the party was. The MP or the item are only spent when they go. `works_inside` lets it leave the maps without `allows_travel`, like a dungeon, and `Map3D.allows_flight` forbids it.
+- `SceneFlow.fly(world, place)` does the same from code. `PartyFlight3D` is the animation. `SystemSounds` has its sounds: `fly` and `land`.
+
+**Notice boards:**
+
+- `NoticeBoard3D` (`notice_board_3d.tscn`) shows a `QuestBoard`, a list of `BoardRequest`s: a `Quest`, a `condition` to appear, and `days_until_back` for the ones that come back.
+- A `QuestStep` with a `delivery` needs the things to be handed over: at the board, or with `CommandQuest` and *Hand in*.
+
 ### 15. Skill Boards
 
 As in Dragon Quest XI, a character has a board of hexagons (`Player.skill_board`), and spends skill points on the ones next to those already learned. Classes and boards work together, and a game can use one, both or none.

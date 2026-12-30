@@ -358,6 +358,8 @@ func learn_team_skill(skill: Resource) -> void:
 
 func check_effects(effects: Array, is_only_in_battle: bool) -> void:
 	for effect: Resource in effects:
+		if is_only_in_battle and JRPGLibrary.is_a(effect, &"EffectTravel"):
+			add(Severity.ERROR, "Flying to a place does nothing in a battle: use it on the map")
 		if effect == null:
 			add(Severity.WARNING, "There is an empty effect")
 			continue
@@ -597,7 +599,7 @@ func check_world(world: Resource) -> void:
 		if target and not ResourceLoader.exists(target):
 			add(Severity.ERROR, "%s leads to %s, which doesn't exist" % [title, target])
 		var arrival: StringName = place.get("arrival") if place.get("arrival") else MapExit3D.get_arrival_name(target)
-		if target and world.get("allows_travel") and place.get("can_travel_here") and not markers.has(arrival):
+		if target and place.get("can_travel_here") and not markers.has(arrival):
 			add(Severity.ERROR, "The player can travel to %s, but %s has no place to arrive called \"%s\"" % [title, file.get_file(), arrival])
 
 func check_visual(file: String) -> void:

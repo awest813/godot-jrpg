@@ -43,6 +43,8 @@ class_name SystemSounds extends Resource
 ## A battle starts.
 @export var encounter: SFX
 @export var quest_news: SFX
+@export var fly: SFX
+@export var land: SFX
 @export var item_found: Music
 @export var quest_done: Music
 @export var inn: Music

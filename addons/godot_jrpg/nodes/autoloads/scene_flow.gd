@@ -16,6 +16,8 @@ const BATTLE_TRANSITION := "uid://btrswirljrpg"
 const BATTLE_END_TIME := 0.4
 const DEFEAT_FADE_TIME := 1.2
 const TRAVEL_FADE_TIME := 0.8
+## When the party flies, the screen goes through white.
+const FLIGHT_FADE_TIME := 0.35
 
 ## True during a change of scene. The player can't press anything, and another change is refused.
 var is_changing: bool = false
@@ -48,6 +50,27 @@ func change_scene(scene: PackedScene, fade_time: float = 0.0, spawn_point: Strin
 ## Goes to a place of the world map, wherever the party is.
 func travel(world: WorldMap, place: WorldPlace) -> void:
 	await change_scene(load(world.map), TRAVEL_FADE_TIME, place.get_arrival())
+
+## The same with a spell or a thing: the party goes up in the sky, and comes down there. See [EffectTravel].
+func fly(world: WorldMap, place: WorldPlace) -> void:
+	var from := get_active_scene() as Map3D
+	if from == null or not begin_transition():
+		return
+	from.player.riding.stop_now()
+	var flight := PartyFlight3D.new(from)
+	from.add_child(flight)
+	await flight.leave()
+	await Fade.fade_out(FLIGHT_FADE_TIME, Color.WHITE).finished
+	set_arrival(place.get_arrival())
+	way_back = &""
+	await replace_scene(load(world.map))
+	var map := get_active_scene() as Map3D
+	flight = PartyFlight3D.new(map)
+	map.add_child(flight)
+	Fade.fade_in(FLIGHT_FADE_TIME, Color.WHITE)
+	await flight.arrive()
+	flight.queue_free()
+	end_transition()
 
 ## Opens the map of a saved game at once, with the player in the saved position.
 func open_saved_map(path: String, player_position: Vector3, player_rotation: float = 0.0) -> void:

@@ -70,10 +70,13 @@ The rules and the screen are apart. `core/`, and the resources a battle uses, mu
 - **Status and counters** — effects give a status with `engine.add_status()`, which checks `TraitStatusCancel`, and kill with `engine.kill()`. `engine.perform()` lets the targets of an action that `is_close()` strike back; `take_turn()` applies `regenerate()` (poison is a negative HP Regen).
 - **Surprises** — `BattleEngine.opening` gives one side the first turns. `Encounter3D.get_opening()` and `be_struck()` (from `FieldPlayer3D.strike()`), `EncounterTable` and `CommandStartBattle` decide it; `BattleSettings.allows_surprise` can refuse it.
 - **`BattleTransition`** (`resources/battle/transitions/`) — how the screen goes to a battle, played by `ScreenTransition`. The one of `BattleSettings`, or else of `ProjectOptions`. `Battle.set_speed()` applies the battle speed of the settings to `Engine.time_scale`, so nothing in a battle may set it.
+- **Weak points** — `BattleEvent.affinities` has what the elements did. `BattleUI` shows it and remembers it in a variable of `GameManager`.
 - **`BattleRules`** (`resources/battle/rules/`) — formulas and constants.
 
 - **`BattleStage3D`** (`nodes/battle/stage/`) — a scene with the scenery and the places of both sides, set in `BattleSettings.stage`. It has a `BattlerView3D` per battler and a `BattleCamera3D`. The map leaves the tree during a battle.
 - A `Skill` has the look of its action: `animation` (any name of the model; a missing one falls back to `attack` or `cast`), `is_melee` and `vfx`, which can have a `projectile`.
+- A `Status` shows itself with its group *Look*; `BattlerView3D.show_condition()` applies it, with the HP of the event. `turn_to()` can be stopped, so never await it.
+- `BattleStage3D.clear_sight()` fades who stands before the next shot. `camera.show_all()` goes before the return home.
 
 The engine calls `add_event()` for each change. The UI must read the values from the event, not from the battler, which may be ahead. Random choices use only `engine.rng` / `request.rng`, so a seed repeats a battle.
 
@@ -143,7 +146,7 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `GatherPoint3D` draws from its `finds`, and grows again after `regrow_distance` metres. The variable with its `<map file>/<node path>` remembers when.
 - `GameManager.quests` is the `QuestLog`: `Quest` files are data and never change, and the state is in the log. `CommandQuest` starts and advances them, `ConditionQuest` asks. A `QuestStep` with an `enemy` or a `condition` ends alone; a new condition that counts something overrides `get_progress()`.
 - `Map3D.scene_camera` (`nodes/camera/`) is the camera of the scenes: `show_view()`, then `release()`, which `EventRunner` does when an event ends. `CameraZone3D` is a fixed camera while the player is in it. Priorities: player 10, zone 20, scene 30.
-- `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]` and `[#animation=...]`. `CommandStartDialogue.shows_speakers` frames both.
+- `DialogueBalloon` shows the faces of `GameManager.cast` (a `SpeakerCast`; a party member uses `Player.face`). A line can have `[#mood=...]`, `[#animation=...]` and `[#emote=...]` (`Emote3D`, pictures in `resources/dialogue/emotes/`). `BodyPose3D` nods and slumps over any animation. `CommandStartDialogue.shows_speakers` frames both.
 - `CommandTalk` has `TalkLine`s, which become a dialogue at runtime: `to_script_line()` keeps any words from being read as syntax. `PartyChat` (in each `Map3D`) plays the `PartyTalkList`s of the map and of `GameManager`.
 - Commands find characters by name with `context.find_character()` and move them with `CharacterMover`; `is_acting` tells the player and the events not to change their animation meanwhile.
 - `PartyFollowers3D` (`Map3D.followers`): the party behind the player. They have no bodies and only copy its trail; `Map3D.shows_party` turns them off.

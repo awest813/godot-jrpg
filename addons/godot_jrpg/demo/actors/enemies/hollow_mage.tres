@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
 [ext_resource type="Resource" uid="uid://be4an1ph6ljx" path="res://addons/godot_jrpg/demo/skills/knit_bones.tres" id="new_skill"]
 [ext_resource type="Resource" uid="uid://bplyhwwxgxq1" path="res://addons/godot_jrpg/demo/items/ember_shard.tres" id="ember_shard"]
+[ext_resource type="Resource" uid="uid://cgravesongsk" path="res://addons/godot_jrpg/demo/skills/grave_song.tres" id="grave_song"]
 
 [sub_resource type="Resource" id="tactic_0"]
 script = ExtResource("tactic")
@@ -38,9 +39,18 @@ weight = 8
 script = ExtResource("tactic")
 weight = 2
 
+[sub_resource type="Resource" id="tactic_3"]
+script = ExtResource("tactic")
+kind = 1
+skill = ExtResource("grave_song")
+weight = 6
+first_turn = 2
+every = 2
+max_uses = 2
+
 [sub_resource type="Resource" id="Resource_a4d60"]
 script = ExtResource("1_6vhas")
-tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1"), SubResource("tactic_2")])
+tactics = Array[ExtResource("tactic")]([SubResource("tactic_0"), SubResource("tactic_1"), SubResource("tactic_2"), SubResource("tactic_3")])
 
 [sub_resource type="Resource" id="Resource_ioquk"]
 script = ExtResource("2_8oyrp")
@@ -177,7 +187,7 @@ controller = SubResource("Resource_ioquk")
 current_hp = 60
 current_mp = 40
 traits = SubResource("Resource_ipks8")
-skills = Array[ExtResource("8_olemj")]([ExtResource("9_25dl4"), ExtResource("new_skill")])
+skills = Array[ExtResource("8_olemj")]([ExtResource("9_25dl4"), ExtResource("new_skill"), ExtResource("grave_song")])
 name = "Hollow Mage"
 description = "It forgot everything except the words."
 visual = ExtResource("15_fpjvw")

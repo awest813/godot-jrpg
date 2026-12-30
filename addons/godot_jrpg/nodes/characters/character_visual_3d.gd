@@ -72,6 +72,7 @@ var own_materials: Array[ShaderMaterial] = []
 var trails: Array[WeaponTrail3D] = []
 var head: HeadLook3D
 var rider_pose: RiderPose3D
+var body_pose: BodyPose3D
 
 func _ready() -> void:
 	animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -213,6 +214,30 @@ func look_at_node(target: Node3D) -> void:
 	head.target = target
 	if target and head.bone >= 0:
 		head.active = true
+
+# --- Body ---
+## How tired it looks, over any animation: 0 is upright, 0.5 has no strength left, and 1 sleeps on its feet.
+func set_slump(amount: float) -> void:
+	if amount > 0.0 or body_pose:
+		get_body_pose().goal = amount
+	if amount > 0.0:
+		body_pose.active = true
+
+## A small movement of the head, for each word that it says.
+func nod() -> void:
+	get_body_pose().nod()
+
+func get_body_pose() -> BodyPose3D:
+	if body_pose == null:
+		body_pose = BodyPose3D.new()
+		body_pose.visual = self
+		body_pose.active = false
+		var skeleton := find_child("Skeleton3D", true, false)
+		for other: Skeleton3D in find_children("*", "Skeleton3D", true, false):
+			if other.find_bone(head_bone) >= 0:
+				skeleton = other
+		(skeleton if skeleton else self).add_child(body_pose)
+	return body_pose
 
 # --- Riding ---
 ## Sits it on a [Mount]. The hands are free for the reins. A model with other bones uses [constant SIT].

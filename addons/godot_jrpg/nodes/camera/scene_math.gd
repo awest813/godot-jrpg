@@ -15,6 +15,8 @@ const WALL_MARGIN := 0.25
 const CLOSE := 1.2
 ## The camera goes this fast to the two who talk, in seconds.
 const TALK_CAMERA_TIME := 0.7
+## How long an emote stays over a head, in seconds.
+const EMOTE_TIME := 1.6
 
 ## Looks at a point from a direction, in front of the first wall. Without a [param space] there are no walls.
 static func get_view(space: PhysicsDirectSpaceState3D, point: Vector3, direction: Vector3, distance: float) -> Transform3D:

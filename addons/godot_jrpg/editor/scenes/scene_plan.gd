@@ -14,7 +14,7 @@ const STORY_LANE := "Story"
 ## The property that says how long a command takes.
 const TIMES: Dictionary[StringName, StringName] = {
 	&"CommandMoveCamera": &"time", &"CommandReturnCamera": &"time", &"CommandFade": &"time",
-	&"CommandCameraShake": &"duration", &"CommandWait": &"duration",
+	&"CommandCameraShake": &"duration", &"CommandWait": &"duration", &"CommandEmote": &"time",
 }
 ## The time to read a line: some seconds, and more for each letter. The player decides, so it is only a guess.
 const LINE_TIME := 0.9
@@ -103,6 +103,8 @@ var actors: Dictionary[String, Role] = {}
 var shots: Array[Dictionary] = []
 var words: Array[Dictionary] = []
 var fades: Array[Dictionary] = []
+## The bubbles over the heads: [code]who[/code], a [Role], [code]start[/code], [code]length[/code] and [code]emote[/code].
+var emotes: Array[Dictionary] = []
 var shakes: Array[Dictionary] = []
 var length: float = 0.0
 
@@ -240,9 +242,14 @@ func read(block: Dictionary) -> void:
 				# With "stays", the next command doesn't wait for the animation.
 				block.length = 0.0 if command.get("stays") else who.get_length(command.get("animation"))
 				play(who, block.start, command.get("animation"), command.get("stays"))
+		&"CommandEmote":
+			var who := find_actor(command.get("character"))
+			if who:
+				block.lane = who.name
+				emotes.append({who = who, start = block.start, length = block.length, emote = command.get("emote")})
 		&"CommandTalk":
 			read_words(block, command.get("lines").map(func(line: Resource):
-				return {speaker = line.get("speaker"), text = line.get("text"), animation = line.get("animation")} if line else {}))
+				return {speaker = line.get("speaker"), text = line.get("text"), animation = line.get("animation"), emote = line.get("emote")} if line else {}))
 		&"CommandStartDialogue":
 			read_words(block, read_dialogue(command.get("dialogue"), command.get("title")))
 		&"CommandShowMessage":
@@ -293,9 +300,12 @@ func read_words(block: Dictionary, lines: Array) -> void:
 			continue
 		var seconds: float = LINE_TIME + LETTER_TIME * line.text.length()
 		words.append({start = time, length = seconds, speaker = line.speaker, text = line.text})
-		var who := find_speaker(line.speaker) if line.animation else null
-		if who:
+		var emote: StringName = line.get("emote", &"")
+		var who := find_speaker(line.speaker) if line.animation or emote else null
+		if who and line.animation:
 			play(who, time, line.animation, false)
+		if who and emote:
+			emotes.append({who = who, start = time, length = seconds, emote = emote})
 		time += seconds
 	block.length = time - block.start
 
@@ -318,6 +328,13 @@ static func read_dialogue(dialogue: Resource, title: String) -> Array:
 func play(who: Role, start: float, animation: StringName, stays: bool) -> void:
 	if who.get_animation(animation):
 		who.steps.append({kind = &"play", start = start, length = who.get_length(animation), animation = animation, stays = stays})
+
+## The emote over the head of someone at a second, or empty.
+func get_emote(who: Role, time: float) -> StringName:
+	for shown in emotes:
+		if shown.who == who and time >= shown.start and time < shown.start + shown.length:
+			return shown.emote
+	return &""
 
 # --- Camera ---
 func get_view_of(actor: Role, time: float, distance: float) -> Transform3D:

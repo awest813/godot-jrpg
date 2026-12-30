@@ -44,6 +44,8 @@ var battler: Battler
 var other: Battler
 var amount: int = 0
 var is_critical: bool = false
+## What each element of a blow did: more than 1 is a weakness, and less is a resistance.
+var affinities: Dictionary[Element, float] = {}
 var action: BattleAction
 var status: Status
 var stat: Stat
@@ -74,6 +76,10 @@ func _init(_type: Type, _battler: Battler = null) -> void:
 		charge = battler.charge
 		focus = battler.focus
 		statuses = battler.status.duplicate()
+
+## All its elements together.
+func get_affinity() -> float:
+	return affinities.values().reduce(func(product: float, value: float): return product * value, 1.0)
 
 ## A line for logs. Two battles are the same when all their lines are.
 func _to_string() -> String:

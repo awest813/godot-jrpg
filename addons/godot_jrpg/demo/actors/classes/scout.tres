@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://b3e4khmkglbj0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/weapon_type.gd" id="16_dj8wk"]
 [ext_resource type="Resource" uid="uid://b4tqq685lli0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/knife.tres" id="17_ug15w"]
 [ext_resource type="Resource" uid="uid://b35c1muj5re2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/sword.tres" id="18_2ftir"]
+[ext_resource type="Resource" uid="uid://cdustskillab" path="res://addons/godot_jrpg/demo/skills/dust.tres" id="dust"]
 
 [sub_resource type="Resource" id="Resource_w77oq"]
 script = ExtResource("1_w77oq")
@@ -51,7 +52,7 @@ skills = Array[ExtResource("7_5ubcc")]([ExtResource("8_vy7q1")])
 [sub_resource type="Resource" id="Resource_qv5oo"]
 script = ExtResource("6_jrl73")
 points = 12
-skills = Array[ExtResource("7_5ubcc")]([ExtResource("9_a1yet")])
+skills = Array[ExtResource("7_5ubcc")]([ExtResource("9_a1yet"), ExtResource("dust")])
 
 [sub_resource type="Resource" id="Resource_2a3tw"]
 script = ExtResource("1_w77oq")

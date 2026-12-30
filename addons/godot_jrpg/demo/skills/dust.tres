@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cdustskillab"]
+
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="1_xh5aq"]
+[ext_resource type="Script" uid="uid://x086btbocuul" path="res://addons/godot_jrpg/resources/elements/element.gd" id="2_wimk2"]
+[ext_resource type="Script" uid="uid://bkqt5xivjwcxk" path="res://addons/godot_jrpg/resources/effects/effect_status_add.gd" id="3_hgae4"]
+[ext_resource type="Resource" uid="uid://cconfusedstat" path="res://addons/godot_jrpg/resources/status/confused.tres" id="4_j38ed"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="5_i67f1"]
+[ext_resource type="Script" uid="uid://kyffs4we46du" path="res://addons/godot_jrpg/resources/skills/skill.gd" id="6_takes"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="7_4j3kv"]
+[ext_resource type="Resource" uid="uid://baffdbj2w2ji" path="res://addons/godot_jrpg/resources/vfx/vfx_dark.tres" id="8_i87b2"]
+
+[sub_resource type="Resource" id="Resource_xh5aq"]
+script = ExtResource("3_hgae4")
+status = ExtResource("4_j38ed")
+chance = 65.0
+
+[sub_resource type="Resource" id="Resource_wimk2"]
+script = ExtResource("5_i67f1")
+entries = Array[ExtResource("1_xh5aq")]([SubResource("Resource_xh5aq")])
+
+[sub_resource type="Resource" id="Resource_hgae4"]
+script = ExtResource("7_4j3kv")
+
+[resource]
+script = ExtResource("6_takes")
+display_name = "Dust in the Eyes"
+description = "One enemy may strike its own friends."
+used_on = 1
+effects = SubResource("Resource_wimk2")
+targets = SubResource("Resource_hgae4")
+message = "Dust in the Eyes"
+mp_cost = 6
+vfx = ExtResource("8_i87b2")
+rank = 2
+animation = &"item"

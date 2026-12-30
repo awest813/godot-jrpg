@@ -120,3 +120,13 @@ func test_ready_made_scenes() -> void:
 		check(plan.length > 0.5, "%s takes some time" % template.title)
 		check_eq(plan.blocks.size(), made.commands.size(), "and all of it is seen")
 	check_eq(JRPGScenes.find_people(map, elder), PackedStringArray(["player", "this", "Guard"]), "who can walk")
+
+func test_emotes_are_in_the_plan() -> void:
+	var talk := JRPGScenes.make_talk("Guard", "What?")
+	talk.lines[0].emote = &"question"
+	make_plan([JRPGPeople.make(&"CommandEmote", {character = "this", emote = "surprise", time = 2.0}), talk])
+	var elder_role := plan.find_actor("this")
+	check_near(plan.blocks[0].length, 2.0, "it waits for it")
+	check_eq(plan.get_emote(elder_role, 1.0), &"surprise", "over the head")
+	check_eq(plan.get_emote(elder_role, 2.5), &"", "and then not")
+	check_eq(plan.get_emote(plan.find_actor("Guard"), 2.1), &"question", "the one of a line")

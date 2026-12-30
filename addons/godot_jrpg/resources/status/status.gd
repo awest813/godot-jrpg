@@ -36,6 +36,23 @@ enum CountdownMoment {
 	TURN_START, ## With 1 turn, it lasts until the battler's next turn, like defending.
 }
 
+@export_group("Look")
+## What the body does in a battle while it has this status.
+enum BodyLook {
+	NORMAL,
+	TIRED, ## Bent, as with few HP.
+	ASLEEP, ## The head hangs down, and the eyes see nothing.
+}
+## Covers the body, on and off. The alpha is how much. Transparent is nothing.
+@export var look_color: Color = Color(1.0, 1.0, 1.0, 0.0)
+@export var look_body: BodyLook = BodyLook.NORMAL
+## How fast it moves while it waits. 0 is as hard as a stone.
+@export_range(0.0, 3.0, 0.05) var look_speed: float = 1.0
+## A small picture that floats over the head, like the ones in [code]resources/dialogue/emotes/[/code].
+@export var look_mark: Texture2D
+## Particles that go on around the body until it ends.
+@export var look_particles: PackedScene
+
 @export_group("End Conditions")
 @export var countdown_moment: CountdownMoment = CountdownMoment.TURN_END
 ## When the status ends. If you select something else than "Nothing", you will be 

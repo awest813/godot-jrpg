@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="24_ds24h"]
 [ext_resource type="Resource" uid="uid://c1hund7cuts5d" path="res://addons/godot_jrpg/demo/skills/hundred_cuts.tres" id="strong"]
 [ext_resource type="Resource" uid="uid://cboardwrenab" path="res://addons/godot_jrpg/demo/actors/boards/wren.tres" id="board"]
+[ext_resource type="Resource" uid="uid://cdustskillab" path="res://addons/godot_jrpg/demo/skills/dust.tres" id="dust"]
 
 [sub_resource type="Resource" id="Resource_xgth8"]
 script = ExtResource("1_xgth8")
@@ -59,7 +60,7 @@ weapon = SubResource("Resource_jpwuh")
 
 [sub_resource type="Resource" id="Resource_543l4"]
 script = ExtResource("12_pwpje")
-skills = Array[ExtResource("13_m2qoh")]([ExtResource("14_gpkgt"), ExtResource("15_3kd63")])
+skills = Array[ExtResource("13_m2qoh")]([ExtResource("14_gpkgt"), ExtResource("15_3kd63"), ExtResource("dust")])
 
 [sub_resource type="Resource" id="Resource_qg8uw"]
 script = ExtResource("18_rfnf4")

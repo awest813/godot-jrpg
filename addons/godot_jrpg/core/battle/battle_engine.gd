@@ -59,6 +59,8 @@ var max_turns: int = 0
 var events: Array[BattleEvent] = []
 ## Whether the last roll of a critical hit succeeded. The damage calculation rolls it.
 var is_last_hit_critical: bool = false
+## What the elements of the last blow did to its target. See [method DamageCalculator.get_affinities].
+var last_affinities: Dictionary[Element, float] = {}
 ## What focusing multiplies the current action by. See [method use_power].
 var power: float = 1.0
 var is_power_used: bool = false
@@ -447,7 +449,9 @@ func damage(target: Battler, amount: int) -> void:
 	var event := add_event(BattleEvent.Type.DAMAGED, target)
 	event.amount = amount
 	event.is_critical = is_last_hit_critical
+	event.affinities = last_affinities
 	is_last_hit_critical = false
+	last_affinities = {}
 	if target.current_hp <= 0:
 		kill(target)
 	else:
@@ -476,11 +480,11 @@ func use_power() -> float:
 	is_power_used = true
 	return power
 
-## Someone without strong moves charges nothing.
 ## What a blow is multiplied by, by chance.
 func get_spread() -> float:
 	return rng.randf_range(1.0 - rules.damage_spread, 1.0 + rules.damage_spread) if rules.damage_spread > 0.0 else 1.0
 
+## Someone without strong moves charges nothing.
 func get_charge_gain(battler: Battler, amount: float) -> int:
 	return roundi(amount * battler.trait_aggregator.get_charge_rate()) if amount > 0.0 and battler.has_strong_move() else 0
 

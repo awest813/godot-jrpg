@@ -156,6 +156,30 @@ func test_a_line_can_play_an_animation() -> void:
 	EventRunner.current_event = null
 	check_eq(elder.visual.animation_player.current_animation, "cast", "the one who talks")
 
+func test_who_talks_moves_and_shows_an_emote() -> void:
+	var elder := map.find_child("Elder") as MapEvent3D
+	EventRunner.current_event = elder
+	var balloon := show_dialogue("Maro: A long line, so that there is time to see it. [#emote=surprise]\nMaro: Another one.\nA sign.")
+	check(await wait_until(func(): return elder.visual.body_pose != null and elder.visual.body_pose.nod_angle > 0.0), "the head moves")
+	check_eq(balloon.body, elder.visual, "the one who talks")
+	check_eq(balloon.emote.texture, Emote3D.find_picture(&"surprise"), "over the head")
+	balloon.go_to_next()
+	await wait_until(func(): return balloon.line != null)
+	check(await wait_until(func(): return elder.visual.find_children("*", "Emote3D", false, false).is_empty()), "it leaves with its line")
+	balloon.go_to_next()
+	await wait_until(func(): return balloon.line != null)
+	EventRunner.current_event = null
+	check_eq(balloon.body, null, "a sign has no head")
+	check_eq(Emote3D.show_on(elder.visual, &"nothing_like_it"), null, "an unknown emote shows nothing")
+
+func test_cancel_goes_to_the_last_answer() -> void:
+	GameSettings.text_speed = 3
+	var balloon := show_dialogue("Maro: Well?\n- Yes\n- No")
+	await wait_until(func(): return balloon.is_node_ready() and balloon.responses_box.visible)
+	press("cancel")
+	check(balloon.responses.get_child(1).has_focus(), "no")
+	check(balloon.line != null, "it isn't chosen yet")
+
 func test_text_speed_auto_and_fast() -> void:
 	GameSettings.text_speed = 3
 	var balloon := show_dialogue("Maro: First.\nMaro: Second.\nMaro: Third.")

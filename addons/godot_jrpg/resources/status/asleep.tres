@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Status" format=3 uid="uid://casleepstatus"]
+
+[ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="main"]
+[ext_resource type="Texture2D" uid="uid://cu60i34l08d8q" path="res://addons/godot_jrpg/assets/sprites/status/status-asleep.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://cagcl4yb5d46v" path="res://addons/godot_jrpg/resources/dialogue/emotes/sleep.png" id="mark"]
+
+[resource]
+script = ExtResource("main")
+name = "Asleep"
+action_restriction = 1
+is_battle_only = true
+icon = ExtResource("icon")
+look_body = 2
+look_speed = 0.5
+look_mark = ExtResource("mark")
+duration_min = 2
+duration_max = 4
+chance_to_end = 0.5
+is_ended_by_damage = true
+message_ally_affected = "falls asleep!"
+message_enemy_affected = "falls asleep!"
+message_restore_ally = "wakes up!"
+message_restore_enemy = "wakes up!"

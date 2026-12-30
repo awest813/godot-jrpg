@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="4_t4ngv"]
 [ext_resource type="Resource" uid="uid://bnapikt0dfmsx" path="res://addons/godot_jrpg/resources/actors/battlers/stats/other_stats/hp_regen.tres" id="5_173t2"]
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="6_wh3fw"]
+[ext_resource type="PackedScene" uid="uid://cstatfireab1" path="res://addons/godot_jrpg/nodes/vfx/status_fire.tscn" id="look"]
 
 [sub_resource type="Resource" id="Resource_l2pm2"]
 script = ExtResource("4_t4ngv")
@@ -23,6 +24,8 @@ script = ExtResource("1_r6iaj")
 name = "Burning"
 traits = SubResource("Resource_gf7wd")
 icon = ExtResource("1_rkiud")
+look_color = Color(1, 0.35, 0.05, 0.24)
+look_particles = ExtResource("look")
 duration_min = 3
 duration_max = 5
 is_ended_by_steps = true

@@ -15,6 +15,8 @@ var fade: ColorRect
 var box: PanelContainer
 var label: Label
 var plan: JRPGScenePlan
+## The bubbles over the heads.
+var bubbles: Dictionary[JRPGScenePlan.Role, Sprite3D] = {}
 ## The meshes of the map that the camera doesn't see now.
 var unseen: Array[VisualInstance3D] = []
 
@@ -60,6 +62,9 @@ func clear() -> void:
 		if is_instance_valid(mesh):
 			RenderingServer.instance_set_layer_mask(mesh.get_instance(), mesh.layers)
 	unseen.clear()
+	for bubble: Sprite3D in bubbles.values():
+		bubble.queue_free()
+	bubbles.clear()
 	if plan:
 		for key in plan.models:
 			var model := plan.models[key]
@@ -95,6 +100,7 @@ func show_time(time: float) -> void:
 	for actor: JRPGScenePlan.Role in plan.actors.values():
 		if actor.model:
 			show_actor(actor, actor.get_state(time))
+			show_emote(actor, plan.get_emote(actor, time))
 	var shot := plan.get_camera(time)
 	camera.global_transform = shot.view
 	camera.fov = shot.fov
@@ -120,6 +126,23 @@ func show_actor(actor: JRPGScenePlan.Role, state: Dictionary) -> void:
 	var length := player.get_animation(animation).length
 	var repeats: bool = player.get_animation(animation).loop_mode != Animation.LOOP_NONE or state.animation in [&"idle", &"walk", &"run"]
 	player.seek(fposmod(state.moment, length) if repeats else minf(state.moment, length), true)
+
+func show_emote(actor: JRPGScenePlan.Role, emote: StringName) -> void:
+	var picture := JRPGTalk.get_emote_picture(emote)
+	if picture and not bubbles.has(actor):
+		var bubble := Sprite3D.new()
+		bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		bubble.shaded = false
+		bubble.no_depth_test = true
+		bubble.layers = COPY_LAYER
+		bubble.pixel_size = JRPGTalk.get_emote_size() / picture.get_width()
+		bubble.offset.y = picture.get_height() / 2.0
+		viewport.add_child(bubble)
+		bubbles[actor] = bubble
+	if bubbles.has(actor):
+		bubbles[actor].visible = picture != null
+		bubbles[actor].texture = picture
+		bubbles[actor].global_position = actor.model.global_position + Vector3.UP * (actor.get_height() + 0.08)
 
 ## They walk in a straight line, but on the ground.
 func get_ground(point: Vector3) -> Vector3:

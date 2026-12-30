@@ -2,7 +2,8 @@
 ##
 ## The faces come from the [SpeakerCast] of the game, or from the party. A line can have tags:
 ## [code][#mood=angry][/code] shows another face of the speaker, and [code][#animation=victory][/code] plays an
-## animation of their character on the map. Holding cancel goes fast, and up shows what was said.
+## animation of their character on the map, and [code][#emote=surprise][/code] a bubble over their head (see
+## [Emote3D]). Who talks moves a bit while the text appears. Holding cancel goes fast, and up shows what was said.
 class_name DialogueBalloon extends CanvasLayer
 
 ## A new line is on the screen.
@@ -17,6 +18,9 @@ const AUTO_LETTER_TIME := 0.045
 ## One of this many letters is heard.
 const VOICE_STEP := 3
 const LOG_SPEED := 260.0
+## Between two movements of the head of who talks, in seconds.
+const NOD_TIME := Vector2(0.22, 0.5)
+const POP_TIME := 0.16
 
 @onready var box: PanelContainer = %Box
 @onready var name_box: PanelContainer = %NameBox
@@ -38,12 +42,18 @@ var said: PackedStringArray = []
 var voice_pitch: float = 1.0
 var hold_time: float = 0.0
 var shown_time: float = 0.0
+## Who talks, or null if nobody is seen.
+var body: CharacterVisual3D
+var emote: Emote3D
+var nod_time: float = 0.0
+var last_speaker: String
 
 func _ready() -> void:
 	hide()
 	dialogue_label.spoke.connect(_on_letter_spoken)
 
 func _process(delta: float) -> void:
+	nod_time -= delta
 	progress.visible = is_waiting()
 	progress.modulate.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
 	if log_box.visible:
@@ -70,13 +80,18 @@ func start(_resource: DialogueResource, title: String, _extra_game_states: Array
 
 func show_line(_line: DialogueLine) -> void:
 	line = _line
+	if is_instance_valid(emote):
+		emote.leave()
 	if line == null:
 		queue_free()
 		return
-	show()
+	if not visible:
+		show()
+		pop(box)
 	name_box.visible = line.character != ""
 	name_label.text = tr(line.character, "dialogue")
 	responses_box.hide()
+	set_body(null)
 	show_speaker()
 	line_shown.emit(line)
 	dialogue_label.seconds_per_step = GameSettings.get_text_speed()
@@ -87,7 +102,19 @@ func show_line(_line: DialogueLine) -> void:
 	if line == _line and line.responses:
 		show_responses()
 
+## A box comes from a bit below.
+func pop(control: Control) -> void:
+	var tween := control.create_tween().set_parallel()
+	tween.tween_property(control, "position:y", control.position.y, POP_TIME).from(control.position.y + 14.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(control, "modulate:a", 1.0, POP_TIME).from(0.0)
+
 # --- Who talks ---
+## Whose body moves while this line is said, and shows its emote. A battle calls it too, with its own characters.
+func set_body(visual: CharacterVisual3D) -> void:
+	body = visual
+	if body and line.get_tag_value("emote"):
+		emote = Emote3D.show_on(body, line.get_tag_value("emote"))
+
 func show_speaker() -> void:
 	var speaker := GameManager.cast.find(line.character) if GameManager.cast else null
 	var member := find_member(line.character)
@@ -96,12 +123,18 @@ func show_speaker() -> void:
 	if face.texture == null and member:
 		face.texture = member.face
 	face.visible = face.texture != null
+	if line.character != last_speaker:
+		last_speaker = line.character
+		face.create_tween().tween_property(face, "modulate:a", 1.0, POP_TIME).from(0.0)
 	name_label.add_theme_color_override("font_color", speaker.color if speaker else Color(1.0, 0.86, 0.45))
-	var animation := line.get_tag_value("animation")
-	if animation:
-		var body := find_body(member)
-		if body:
-			CharacterMover.play(body, animation)
+	var character := find_body(member)
+	if character:
+		# A sign doesn't move.
+		if line.character:
+			set_body(CharacterMover.get_visual(character))
+		var animation := line.get_tag_value("animation")
+		if animation:
+			CharacterMover.play(character, animation)
 
 func find_member(member_name: String) -> Player:
 	for member: Player in GameManager.party.get_members():
@@ -189,10 +222,22 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("up") and said:
 			get_viewport().set_input_as_handled()
 			show_log()
+	elif event.is_action_pressed("cancel") and responses_box.visible:
+		get_viewport().set_input_as_handled()
+		focus_last_response()
+
+## Cancel goes to the last answer, which is where "No" is. It doesn't choose it.
+func focus_last_response() -> void:
+	var buttons := responses.get_children().filter(func(button: Button): return not button.disabled)
+	if buttons and not buttons[-1].has_focus():
+		buttons[-1].grab_focus()
 
 func _on_letter_spoken(_letter: String, index: int, _speed: float) -> void:
 	if index % VOICE_STEP == 0 and voice_pitch > 0.0:
 		Audio.play_sfx(Audio.sounds.text, 0.0, voice_pitch)
+	if nod_time <= 0.0 and is_instance_valid(body):
+		nod_time = randf_range(NOD_TIME.x, NOD_TIME.y)
+		body.nod()
 
 func _on_response_pressed(response: DialogueResponse) -> void:
 	Audio.play_sfx(Audio.sounds.select)

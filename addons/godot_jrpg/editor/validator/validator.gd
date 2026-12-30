@@ -550,7 +550,7 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 				check_character_names([command.get("character")] + command.get("points"))
 			&"CommandTurnCharacter":
 				check_character_names([command.get("character"), command.get("towards")])
-			&"CommandPlayAnimation":
+			&"CommandPlayAnimation", &"CommandEmote":
 				check_character_names([command.get("character")])
 			&"CommandQuest":
 				var quest: Resource = command.get("quest")

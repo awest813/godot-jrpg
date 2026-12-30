@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="13_lfvlx"]
 [ext_resource type="PackedScene" uid="uid://b2v75rqt18lc" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn" id="14_gt8ty"]
 [ext_resource type="Resource" uid="uid://bwyycrh58aa2" path="res://addons/godot_jrpg/demo/items/bone_chip.tres" id="bone_chip"]
+[ext_resource type="Script" uid="uid://bd1ndh1xh45ta" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_effect_element_damage_received.gd" id="affinity"]
+[ext_resource type="Resource" uid="uid://dimvgsvpff3v0" path="res://addons/godot_jrpg/resources/elements/fire.tres" id="element_fire"]
 
 [sub_resource type="Resource" id="Resource_m3fl3"]
 script = ExtResource("1_cplrk")
@@ -135,8 +137,14 @@ effect_dodge = SubResource("Resource_ure38")
 reflection = SubResource("Resource_kb6n5")
 counter_attack = SubResource("Resource_owxnt")
 
+[sub_resource type="Resource" id="Fire"]
+script = ExtResource("affinity")
+element = ExtResource("element_fire")
+multiplier = 1.4
+
 [sub_resource type="Resource" id="Resource_yrfw4"]
 script = ExtResource("13_lfvlx")
+entries = Array[ExtResource("12_xh2ym")]([SubResource("Fire")])
 
 [sub_resource type="Resource" id="loot_bone_chip"]
 script = ExtResource("5_eh17k")

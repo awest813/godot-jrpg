@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Status" format=3 uid="uid://cconfusedstat"]
+
+[ext_resource type="Script" uid="uid://qpouciwxr7ym" path="res://addons/godot_jrpg/resources/status/status.gd" id="main"]
+[ext_resource type="Texture2D" uid="uid://dwgt678ob0wa" path="res://addons/godot_jrpg/assets/sprites/status/status-confused.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://d04afaybcm7dq" path="res://addons/godot_jrpg/resources/dialogue/emotes/question.png" id="mark"]
+
+[resource]
+script = ExtResource("main")
+name = "Confused"
+action_restriction = 4
+is_battle_only = true
+icon = ExtResource("icon")
+look_color = Color(0.9, 0.4, 0.75, 0.25)
+look_speed = 1.3
+look_mark = ExtResource("mark")
+duration_min = 2
+duration_max = 3
+chance_to_end = 0.5
+is_ended_by_damage = true
+message_ally_affected = "doesn't know friend from foe!"
+message_enemy_affected = "doesn't know friend from foe!"
+message_restore_ally = "sees clearly again!"
+message_restore_enemy = "sees clearly again!"

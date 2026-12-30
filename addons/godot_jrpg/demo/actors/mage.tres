@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://ds4qg0x2vjt4y" path="res://addons/godot_jrpg/resources/formulas/xp/formula_xp_pokemon.gd" id="26_oofhl"]
 [ext_resource type="Resource" uid="uid://c1frst6morn4c" path="res://addons/godot_jrpg/demo/skills/first_morning.tres" id="strong"]
 [ext_resource type="Resource" uid="uid://cboardlyrabc" path="res://addons/godot_jrpg/demo/actors/boards/lyra.tres" id="board"]
+[ext_resource type="Resource" uid="uid://clullabyskill" path="res://addons/godot_jrpg/demo/skills/lullaby.tres" id="lullaby"]
 
 [sub_resource type="Resource" id="Resource_5ih5x"]
 script = ExtResource("1_5ih5x")
@@ -61,7 +62,7 @@ weapon = SubResource("Resource_lnqpd")
 
 [sub_resource type="Resource" id="Resource_a31vo"]
 script = ExtResource("12_s3hv5")
-skills = Array[ExtResource("13_1lfb5")]([ExtResource("14_gxj4p"), ExtResource("15_lan25"), ExtResource("16_76q5u"), ExtResource("17_arhdm")])
+skills = Array[ExtResource("13_1lfb5")]([ExtResource("14_gxj4p"), ExtResource("15_lan25"), ExtResource("16_76q5u"), ExtResource("17_arhdm"), ExtResource("lullaby")])
 
 [sub_resource type="Resource" id="Resource_jye3e"]
 script = ExtResource("20_i1aku")

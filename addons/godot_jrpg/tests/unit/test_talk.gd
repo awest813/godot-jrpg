@@ -49,3 +49,14 @@ func test_the_validator_reads_party_talks() -> void:
 	list.talks = [talk, PartyTalk.new()]
 	validator.check_resource(list)
 	check_eq(validator.problems.size(), 3, "an empty talk, a line without words, and someone who can't be there")
+
+func test_emotes_and_effects_of_the_letters() -> void:
+	var line := TalkLine.create("Lyra", "Oh!", &"", &"", &"surprise")
+	check(line.to_script_line().ends_with("[#emote=surprise]"), "the tag")
+	check_eq(JRPGTalk.read_script("Lyra: Oh! [#emote=love]")[0].emote, &"love", "it is read from a script")
+	for emote in JRPGTalk.get_emotes():
+		check(JRPGTalk.get_emote_picture(emote) != null, "%s has a picture" % emote)
+	var wave: Dictionary = JRPGTalk.EFFECTS.filter(func(effect: Dictionary): return effect.start.begins_with("[wave"))[0]
+	check_eq(JRPGTalk.add_effect("a big wave", wave, 2, 5), "a [wave amp=26 freq=5]big[/wave] wave", "around some words")
+	check_eq(JRPGTalk.add_effect("big", wave, 0, 0), "[wave amp=26 freq=5]big[/wave]", "around everything")
+	check_eq(JRPGTalk.add_effect("Oh. Well.", {start = "[wait=0.6]"}, 3, 3), "Oh.[wait=0.6] Well.", "a pause")

@@ -10,6 +10,7 @@ class_name DamageCalculator extends Resource
 # ==========================
 ## Calculate the physical damage.
 func calculate_physical_damage(attacker: Battler, defender: Battler, engine: BattleEngine) -> int:
+	engine.last_affinities = get_affinities(attacker.get_attack_elements(), defender)
 	var damage: float = get_critical_damage(attacker, defender, estimate_physical_damage(attacker, defender), engine)
 	return int(max(damage * engine.use_power() * engine.get_spread(), 0))
 
@@ -42,6 +43,16 @@ func get_elemental_damage(attacker: Battler, defender: Battler, damage: int) -> 
 		damage = defender.trait_aggregator.get_elemental_damage_received_modified(element, damage)
 	return damage
 
+## What a blow of 100 of each element becomes, divided by 100: more than 1 is a weakness, and less is a resistance.
+func get_affinities(elements: Array[Element], defender: Battler, is_effect: bool = false) -> Dictionary[Element, float]:
+	var affinities: Dictionary[Element, float] = {}
+	var traits := defender.trait_aggregator
+	for element in elements:
+		if element:
+			affinities[element] = (traits.get_effect_elemental_damage_received_modified(element, 100.0) if is_effect
+					else traits.get_elemental_damage_received_modified(element, 100.0)) / 100.0
+	return affinities
+
 func get_modified_damage(attacker: Battler, defender: Battler, damage: int) -> int:
 	damage = attacker.trait_aggregator.get_damage_dealt_modified(damage)
 	damage = defender.trait_aggregator.get_damage_received_modified(damage)
@@ -53,6 +64,7 @@ func get_modified_damage(attacker: Battler, defender: Battler, damage: int) -> i
 ## Calculate the damage for an effect.
 func calculate_effect_damage(effect: Effect, attacker: Battler, defender: Battler, engine: BattleEngine) -> int:
 	var damage: float = estimate_effect_damage(effect, attacker, defender)
+	engine.last_affinities = get_affinities(effect.elements, defender, true)
 	if effect is EffectDamage:
 		damage = get_effect_critical_damage(effect, attacker, defender, damage, engine)
 	return int(max(damage * engine.use_power() * engine.get_spread(), 0))

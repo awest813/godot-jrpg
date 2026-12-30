@@ -15,13 +15,16 @@ const INVISIBLE := "\u200b"
 @export var mood: StringName
 ## What the character does on the map while they say it.
 @export var animation: StringName
+## A small bubble over their head: the name of a picture of [Emote3D].
+@export_custom(PROPERTY_HINT_ENUM_SUGGESTION, "surprise,question,silence,anger,love,song,worry,idea,sleep") var emote: StringName
 
-static func create(_speaker: String, _text: String, _mood: StringName = &"", _animation: StringName = &"") -> TalkLine:
+static func create(_speaker: String, _text: String, _mood: StringName = &"", _animation: StringName = &"", _emote: StringName = &"") -> TalkLine:
 	var line := TalkLine.new()
 	line.speaker = _speaker
 	line.text = _text
 	line.mood = _mood
 	line.animation = _animation
+	line.emote = _emote
 	return line
 
 ## The line as a dialogue file has it.
@@ -39,6 +42,8 @@ func to_script_line() -> String:
 		words += " [#mood=%s]" % mood
 	if animation:
 		words += " [#animation=%s]" % animation
+	if emote:
+		words += " [#emote=%s]" % emote
 	return words
 
 ## Empty lines are left out. Returns null if nothing is left.

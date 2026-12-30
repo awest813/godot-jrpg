@@ -191,3 +191,65 @@ func test_the_pieces_of_a_transition_fill_the_screen() -> void:
 		check_near(screen.progress, 1.0, "covered with style %d" % style)
 		await screen.reveal()
 		check(screen.is_queued_for_deletion(), "it leaves when it ends")
+
+func test_status_and_tiredness_are_seen() -> void:
+	var view := stage.get_view(enemies[0])
+	var poison: Status = load("res://addons/godot_jrpg/resources/status/poisoned.tres")
+	var asleep: Status = load("res://addons/godot_jrpg/resources/status/asleep.tres")
+	view.show_condition(1.0, [poison, asleep])
+	check_eq(view.particles.size(), 1, "poison has particles")
+	check(view.mark != null, "and sleep a mark")
+	check_eq(view.slump, 1.0, "it sleeps on its feet")
+	view.watch(stage.get_view(players[0]))
+	check(view.visual.head == null or view.visual.head.target == null, "who sleeps looks at nobody")
+	view.show_condition(1.0, [])
+	check(view.particles.is_empty() and view.mark == null and view.slump == 0.0, "nothing is left")
+	view.show_condition(0.2, [])
+	check(view.slump > 0.0, "few HP")
+	view.watch(stage.get_view(players[0]))
+	check_eq(view.visual.head.target, stage.get_view(players[0]).visual, "it still looks")
+	view.play_hit()
+	await view.wait(1.0)
+	check(not view.is_tinted, "the flash went away")
+
+func test_one_attack_with_many_blows() -> void:
+	var battle := preload("res://addons/godot_jrpg/nodes/battle/battle.tscn").instantiate() as Battle
+	add_child(battle)
+	var ui := battle.ui
+	ui.setup(stage, players)
+	var targets: Array[Battler] = [enemies[0]]
+	var fire: Element = load("res://addons/godot_jrpg/resources/elements/fire.tres")
+	enemies[0].definition_path = "res://test_enemy.tres"
+	var events: Array[BattleEvent] = [BattleEvent.new(BattleEvent.Type.ACTION_STARTED, players[0])]
+	events[0].action = BattleActionAttack.new(players[0]).with_targets(targets)
+	for i in 3:
+		events.append(BattleEvent.new(BattleEvent.Type.DAMAGED, enemies[0]))
+		events[-1].amount = 1
+		events[-1].affinities[fire] = 1.5
+	check_eq(ui.get_pause(events, 1), BattleUI.NEXT_BLOW, "the next one is soon")
+	check_eq(ui.get_pause(events, 3), 0.6, "and the last one is seen")
+	check_eq(ui.get_affinity_text(events[1]), "Weak!", "the word below the number")
+	await ui.play(events)
+	check_eq(GameManager.get_variable(BattleUI.get_affinity_variable(enemies[0], fire)), 1, "the player knows it from now on")
+	players[0].elements = [fire]
+	check_eq(ui.get_targets_label(BattleActionAttack.new(players[0]).with_targets(targets)), "%s (weak to it)" % enemies[0].name, "and reads it")
+	check(stage.get_view(players[0]).global_position.distance_to(stage.get_view(players[0]).home) < 0.01, "back in its place")
+	check(not stage.is_last_enemy(enemies[0]), "others stand")
+	for enemy in [enemies[1], enemies[2]]:
+		stage.get_view(enemy).is_down = true
+	check(stage.is_last_enemy(enemies[0]), "now it is the last one")
+	battle.queue_free()
+	await battle.tree_exited
+	GameManager.start_new_game()
+
+func test_nobody_hides_the_one_who_is_struck() -> void:
+	var action := BattleActionAttack.new(players[0]).with_targets([enemies[1]] as Array[Battler])
+	stage.start_action(action)
+	check_eq(stage.ghosts.size(), 1, "the neighbour between the camera and the target")
+	var ghost := stage.ghosts[0]
+	check(ghost.battler is Enemy and ghost.battler != enemies[1], "not the target")
+	await ghost.wait(1.5)
+	check(ghost.shadow.strength < 0.2, "it is seen through")
+	await stage.finish_action(action)
+	await ghost.wait(1.0)
+	check(stage.ghosts.is_empty() and is_equal_approx(ghost.shadow.strength, BattlerView3D.SHADOW), "and then not")

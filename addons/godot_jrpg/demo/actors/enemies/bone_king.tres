@@ -19,6 +19,9 @@
 [ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="15_2o2w6"]
 [ext_resource type="Script" uid="uid://c2tcuyhf5od35" path="res://addons/godot_jrpg/resources/actors/battlers/controllers/brains/tactic.gd" id="tactic"]
 [ext_resource type="Resource" uid="uid://ckingswrathab" path="res://addons/godot_jrpg/demo/skills/kings_wrath.tres" id="wrath"]
+[ext_resource type="Resource" uid="uid://casleepstatus" path="res://addons/godot_jrpg/resources/status/asleep.tres" id="asleep"]
+[ext_resource type="Resource" uid="uid://cconfusedstat" path="res://addons/godot_jrpg/resources/status/confused.tres" id="confused"]
+[ext_resource type="Resource" uid="uid://cparalysedst" path="res://addons/godot_jrpg/resources/status/paralysed.tres" id="paralysed"]
 
 [sub_resource type="Resource" id="tactic_wrath"]
 script = ExtResource("tactic")
@@ -182,9 +185,21 @@ counter_attack = SubResource("Resource_co4tw")
 script = ExtResource("cancel")
 status = ExtResource("poisoned")
 
+[sub_resource type="Resource" id="No_asleep"]
+script = ExtResource("cancel")
+status = ExtResource("asleep")
+
+[sub_resource type="Resource" id="No_confused"]
+script = ExtResource("cancel")
+status = ExtResource("confused")
+
+[sub_resource type="Resource" id="No_paralysed"]
+script = ExtResource("cancel")
+status = ExtResource("paralysed")
+
 [sub_resource type="Resource" id="Resource_llpnj"]
 script = ExtResource("14_nd4xr")
-entries = Array[ExtResource("13_5loks")]([SubResource("NoPoison")])
+entries = Array[ExtResource("13_5loks")]([SubResource("NoPoison"), SubResource("No_asleep"), SubResource("No_confused"), SubResource("No_paralysed")])
 
 [resource]
 script = ExtResource("6_fcwf1")

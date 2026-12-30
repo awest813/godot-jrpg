@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://c6mfgyiptkry3" path="res://addons/godot_jrpg/resources/stuff/equippable/shields/types/shield_type.gd" id="16_10rb2"]
 [ext_resource type="Script" uid="uid://b3e4khmkglbj0" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/weapon_type.gd" id="17_0o4n2"]
 [ext_resource type="Resource" uid="uid://brpk657bs0k2" path="res://addons/godot_jrpg/resources/stuff/equippable/weapons/types/staff.tres" id="18_2jt50"]
+[ext_resource type="Resource" uid="uid://clullabyskill" path="res://addons/godot_jrpg/demo/skills/lullaby.tres" id="lullaby"]
 
 [sub_resource type="Resource" id="Resource_3rte7"]
 script = ExtResource("1_3rte7")
@@ -51,7 +52,7 @@ skills = Array[ExtResource("6_0k5fv")]([ExtResource("7_liwir")])
 [sub_resource type="Resource" id="Resource_g7cav"]
 script = ExtResource("5_8nwkg")
 points = 8
-skills = Array[ExtResource("6_0k5fv")]([ExtResource("8_5k408")])
+skills = Array[ExtResource("6_0k5fv")]([ExtResource("8_5k408"), ExtResource("lullaby")])
 
 [sub_resource type="Resource" id="Resource_yw37x"]
 script = ExtResource("5_8nwkg")

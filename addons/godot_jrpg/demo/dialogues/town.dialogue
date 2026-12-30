@@ -1,7 +1,7 @@
 ~ opening
 Rowan: Three nights now, and no one has come down the old road.
-Lyra: Someone has. I heard them walking. They do not breathe, Rowan.
-Brandt: Then they'll not mind an axe.
+Lyra: Someone has. I heard them walking. They do not [wave amp=14 freq=4]breathe[/wave], Rowan. [#emote=worry]
+Brandt: Then they'll not mind an axe. [#emote=song]
 Rowan: Elder Maro is by the well. We should hear what the old books say.
 => END
 
@@ -42,8 +42,8 @@ Hunter: And if something big is about to act, bash it with a shield. It forgets 
 ~ hunter_asks
 Hunter: You're going out there? Then do me a favour. The skeletons rattle all night in the tall grass by the road.
 Hunter: Break five of them, and I'll give you the charm that kept me alive.
-Lyra: You could sleep at the inn. [#animation=item]
-Hunter: I AM at the inn.
+Lyra: You could sleep at the inn. [#animation=item] [#emote=question]
+Hunter: I AM at the inn. [#emote=anger]
 => END
 
 ~ hunter_waits
@@ -58,8 +58,8 @@ Hunter: Here. Wear it, and half of them won't notice you.
 ~ cauldron
 if GameManager.get_switch("cauldron_seen")
 	=> END
-Lyra: Oh! My teacher's cauldron. And someone kept the fire going.
-Lyra: Bring me plants from the road and water from the well, and I'll boil them into something useful. The better the leaves, the better the tonic.
+Lyra: Oh! [wait=0.3]My teacher's cauldron. And someone kept the fire going.
+Lyra: Bring me plants from the road and water from the well, and I'll boil them into something useful. The better the leaves, the better the tonic. [#emote=idea]
 Brandt: And if I bring you bones? [#animation=item]
 Lyra: Then I'll make something that explodes.
 do GameManager.set_switch("cauldron_seen")

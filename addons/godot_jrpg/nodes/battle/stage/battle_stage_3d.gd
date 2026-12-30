@@ -6,6 +6,13 @@ class_name BattleStage3D extends Node3D
 
 ## How long the camera shows who does a strong move, in seconds.
 const GATHER_TIME := 0.9
+## The blow that ends the battle: how long everything stops, in seconds, and how slowly the enemy falls.
+const LAST_BLOW_TIME := 0.3
+const LAST_FALL_SPEED := 0.55
+## Who stands in front of the camera is seen through: how much is left of them, and how near the line of sight they
+## are, in metres.
+const GHOST := 0.12
+const SIGHT_WIDTH := 0.9
 
 ## Used by a battler without a [member Actor.visual].
 @export var fallback_visual: PackedScene
@@ -22,6 +29,7 @@ const GATHER_TIME := 0.9
 var views: Dictionary[Battler, BattlerView3D] = {}
 var is_surprised: bool = false
 var cursors: Array[TargetCursor3D] = []
+var ghosts: Array[BattlerView3D] = []
 
 func _ready() -> void:
 	if day_look:
@@ -128,6 +136,7 @@ func find_battler(screen_position: Vector2) -> Battler:
 ## Plays an action until the moment of its effect.
 func start_action(action: BattleAction) -> void:
 	var view := get_view(action.actor)
+	set_watched(view)
 	if action is BattleActionDefend:
 		view.set_defending(true)
 		return
@@ -148,6 +157,7 @@ func start_action(action: BattleAction) -> void:
 		camera.show_melee(points, action.targets[0] is Enemy)
 		if skill and skill.is_strong:
 			camera.cut()
+		clear_sight(points, targets + [view])
 		await view.start_attack(targets, skill.animation if skill else view.get_attack())
 		return
 	var is_great := skill and skill.animation == CharacterVisual3D.CAST_LONG
@@ -165,8 +175,37 @@ func start_action(action: BattleAction) -> void:
 		camera.cut()
 
 func finish_action(action: BattleAction) -> void:
-	await get_view(action.actor).finish_action()
+	set_watched(null)
+	for ghost in ghosts:
+		if is_instance_valid(ghost) and not ghost.is_down:
+			ghost.fade(GHOST, 1.0, 0.2)
+	ghosts.clear()
 	camera.show_all()
+	await get_view(action.actor).finish_action()
+
+## Fades whoever stands between the next shot and [param points], except the ones in [param shown].
+func clear_sight(points: Array[Vector3], shown: Array) -> void:
+	var from := camera.shot_position * Vector3(1, 0, 1)
+	for view: BattlerView3D in views.values():
+		if view.is_down or view in shown or view in ghosts:
+			continue
+		var place := view.home * Vector3(1, 0, 1)
+		var is_in_front := points.any(func(point: Vector3) -> bool:
+			var goal := point * Vector3(1, 0, 1)
+			return Geometry3D.get_closest_point_to_segment(place, from, goal).distance_to(place) < SIGHT_WIDTH * view.visual.scale.x \
+					and from.distance_to(place) < from.distance_to(goal))
+		if is_in_front:
+			ghosts.append(view)
+			view.fade(1.0, GHOST, 0.2)
+
+## Everybody looks at who acts. Null is nobody.
+func set_watched(actor: BattlerView3D) -> void:
+	for view: BattlerView3D in views.values():
+		view.watch(actor)
+
+## Whether no other enemy stands.
+func is_last_enemy(battler: Battler) -> bool:
+	return battler is Enemy and views.values().all(func(view: BattlerView3D): return view.battler is Player or view.is_down or view.battler == battler)
 
 ## Sends the projectile of an effect from the actor to each target. Returns when they arrive.
 func throw_projectiles(vfx: VFX, from: BattlerView3D, targets: Array[BattlerView3D]) -> void:
@@ -234,15 +273,17 @@ func finish_opening() -> void:
 	if party:
 		await party[0].wait(BattlerView3D.ARRIVE_TIME)
 
-## A blow: both stop for an instant.
-func play_impact(actor: BattlerView3D, target: BattlerView3D, is_critical: bool) -> void:
-	target.play_hit(2.5 if is_critical else 1.0)
-	target.freeze(0.14 if is_critical else 0.06)
+## A blow: both stop for an instant. [param strength] is 1 for a normal one, and more for a critical one or for a
+## weakness. The one that [param is_last] ends the battle.
+func play_impact(actor: BattlerView3D, target: BattlerView3D, strength: float = 1.0, is_last: bool = false) -> void:
+	target.play_hit(strength)
+	var pause := LAST_BLOW_TIME if is_last else 0.06 + 0.055 * maxf(strength - 1.0, 0.0)
+	target.freeze(pause)
 	if actor and actor != target:
-		actor.freeze(0.14 if is_critical else 0.06)
-	camera.shake(0.12 if is_critical else 0.04)
-	if is_critical:
-		camera.punch(9.0)
+		actor.freeze(pause)
+	camera.shake(0.16 if is_last else 0.04 + 0.055 * maxf(strength - 1.0, 0.0))
+	if is_last or strength > 1.0:
+		camera.punch(16.0 if is_last else 6.0 * (strength - 1.0))
 
 func play_vfx(vfx: VFX, view: BattlerView3D) -> void:
 	if vfx.target_flash:

@@ -9,6 +9,17 @@ enum Step {FIGHT, SKILLS, ITEMS, PARTY, ORDERS}
 
 ## Between the targets of the same action, in seconds.
 const STAGGER := 0.12
+## Between the blows that the same target gets, in seconds.
+const NEXT_BLOW := 0.2
+## How strong a blow feels: a critical one, and one of an element that the target is weak to. See [method BattleStage3D.play_impact].
+const CRITICAL_STRENGTH := 2.5
+const WEAKNESS_STRENGTH := 1.7
+## An element that changes the damage less than this is not worth telling.
+const AFFINITY := 0.1
+## The numbers stay below the messages.
+const LABEL_TOP := 150.0
+## The numbers of the blows of the same attack go to both sides.
+const LABEL_SIDES: Array[float] = [0.0, 60.0, -60.0]
 ## Longer than any message, in seconds.
 const LONGEST := 100.0
 
@@ -58,6 +69,10 @@ var is_talking: bool = false
 var current_action: BattleAction
 ## Everything that was played since the last pause. Its actors aren't in their places.
 var played_actions: Array[BattleAction] = []
+## Who already got a blow of the current action.
+var struck: Array[Battler] = []
+## How many blows followed the first one.
+var next_blows: int = 0
 
 ## Emitted when the player chose something in the current step: a [enum Step], a [BattleAction] or an
 ## array of targets. It is null when the player went back.
@@ -123,8 +138,12 @@ func play(events: Array[BattleEvent]) -> void:
 		if player_uis.has(event.battler):
 			player_uis[event.battler].update_values(event)
 		if stage.get_view(event.battler) and event.hp > 0:
-			stage.get_view(event.battler).aura.show_level(event.focus)
-		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]))
+			var body := stage.get_view(event.battler)
+			body.aura.show_level(event.focus)
+			body.show_condition(float(event.hp) / event.battler.get_max_hp(), event.statuses)
+		if is_next_blow(event):
+			await stage.get_view(current_action.actor).repeat_attack()
+		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]), get_pause(events, i))
 	current_action = null
 	await finish_actions()
 
@@ -139,7 +158,28 @@ func finish_actions() -> void:
 func is_same_moment(event: BattleEvent, next: BattleEvent) -> bool:
 	return event.type == next.type and event.battler != next.battler
 
-func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void:
+## Whether the attacker, who is already there, strikes the same target again.
+func is_next_blow(event: BattleEvent) -> bool:
+	if current_action == null or not current_action.is_close() or not event.type in [BattleEvent.Type.DAMAGED, BattleEvent.Type.MISSED]:
+		return false
+	if event.battler in struck:
+		next_blows += 1
+		return true
+	struck.append(event.battler)
+	return false
+
+## How long a blow is seen before what follows.
+func get_pause(events: Array[BattleEvent], index: int) -> float:
+	var event := events[index]
+	if index + 1 < events.size():
+		var next := events[index + 1]
+		if is_same_moment(event, next):
+			return STAGGER
+		if next.battler == event.battler and next.type in [BattleEvent.Type.DAMAGED, BattleEvent.Type.MISSED]:
+			return NEXT_BLOW
+	return 0.6
+
+func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: float) -> void:
 	var battler_name := event.battler.name if event.battler else ""
 	if view and view.is_down and event.hp > 0:
 		view.revive()
@@ -181,29 +221,34 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await play_reflection(view, stage.get_view(event.other))
 		BattleEvent.Type.RESISTED:
 			show_text(tr("No effect"), view)
-			await wait(STAGGER if has_twin else 0.6)
+			await wait(pause)
 		BattleEvent.Type.WEAKENED:
 			await play_weakening(event, view)
 		BattleEvent.Type.MISSED:
 			show_text(tr("Miss"), view)
 			Audio.play_sfx(Audio.sounds.miss)
 			view.dodge()
-			await wait(STAGGER if has_twin else 0.6)
+			await wait(pause)
 		BattleEvent.Type.DAMAGED when event.amount <= 0:
+			remember_affinities(event)
 			show_text(tr("No effect"), view)
 			Audio.play_sfx(Audio.sounds.block)
-			await wait(STAGGER if has_twin else 0.6)
+			await wait(pause)
 		BattleEvent.Type.DAMAGED:
-			show_value(view, event.amount, false, event.is_critical)
+			remember_affinities(event)
+			add_label(view).setup_damage(event.amount, event.is_critical, get_affinity_text(event),
+					DamageLabel.CRITICAL_COLOR if event.get_affinity() > 1.0 else DamageLabel.RESIST_COLOR)
 			play_blow(view, event.is_critical)
 			stage.play_vfx(VFXManager.vfx_bank_battle.bank["hit"], view)
-			stage.play_impact(stage.get_view(current_action.actor) if current_action else null, view, event.is_critical)
-			await wait(STAGGER if has_twin else 0.6)
+			var strength := CRITICAL_STRENGTH if event.is_critical else WEAKNESS_STRENGTH if event.get_affinity() > 1.0 + AFFINITY else 1.0
+			stage.play_impact(stage.get_view(current_action.actor) if current_action else null, view, strength,
+					event.hp <= 0 and stage.is_last_enemy(event.battler))
+			await wait(pause)
 		BattleEvent.Type.HEALED:
 			show_value(view, event.amount, true)
 			if get_vfx(current_action) == null or get_vfx(current_action).sound == null:
 				Audio.play_sfx(Audio.sounds.heal)
-			await wait(STAGGER if has_twin else 0.6)
+			await wait(pause)
 		BattleEvent.Type.CHARGE_CHANGED:
 			if event.amount > 0 and event.charge == Battler.MAX_CHARGE:
 				Audio.play_sfx(Audio.sounds.boost)
@@ -230,7 +275,7 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 			await show_message(text % battler_name, 0.8)
 		BattleEvent.Type.DIED:
 			Audio.play_sfx(Audio.sounds.enemy_down if event.battler is Enemy else Audio.sounds.player_down)
-			await view.die()
+			await view.die(BattleStage3D.LAST_FALL_SPEED if stage.is_last_enemy(event.battler) else 1.0)
 		BattleEvent.Type.ESCAPE_FAILED:
 			await show_message(tr("The way is blocked!"), 1.0)
 		BattleEvent.Type.BATTLE_ENDED:
@@ -266,6 +311,42 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool) -> void
 		BattleEvent.Type.ITEM_FOUND:
 			await show_message(tr("Found: %s!") % tr(event.stuff.display_name), 1.0)
 
+# --- Elements ---
+func get_affinity_text(event: BattleEvent) -> String:
+	var affinity := event.get_affinity()
+	return tr("Weak!") if affinity > 1.0 + AFFINITY else tr("Resists") if affinity < 1.0 - AFFINITY else ""
+
+## What the player saw is known in every other battle, and in the save: it is 1 for a weakness and -1 for a resistance.
+func remember_affinities(event: BattleEvent) -> void:
+	if event.battler is Enemy:
+		for element in event.affinities:
+			var difference: float = event.affinities[element] - 1.0
+			if absf(difference) > AFFINITY:
+				GameManager.set_variable(get_affinity_variable(event.battler, element), int(signf(difference)))
+
+static func get_affinity_variable(battler: Battler, element: Element) -> String:
+	return "%s/%s" % [battler.definition_path, element.name]
+
+## What the player knows about the elements of an action against this enemy, or an empty text.
+func get_known_affinity(action: BattleAction, battler: Battler) -> String:
+	if not battler is Enemy:
+		return ""
+	var known := 0
+	for element in get_elements(action):
+		known += GameManager.get_variable(get_affinity_variable(battler, element))
+	return tr("weak to it") if known > 0 else tr("resists it") if known < 0 else ""
+
+func get_elements(action: BattleAction) -> Array[Element]:
+	if action is BattleActionAttack:
+		return action.actor.get_attack_elements()
+	var elements: Array[Element] = []
+	var effects: EffectList = action.get_data().effects if action.get_data() else null
+	for effect in effects.entries if effects else []:
+		if effect is EffectDamage:
+			elements.append_array(effect.elements.filter(func(element: Element): return element and element not in elements))
+	return elements
+
+# --- Scenes ---
 ## The lines and the music. The battle goes on when the last line was read.
 func play_moment(event: BattleEvent) -> void:
 	if event.moment.music:
@@ -280,7 +361,7 @@ func play_moment(event: BattleEvent) -> void:
 	show_take_over()
 	GameManager.change_game_state(GameManager.GameStates.DIALOGUE)
 	var balloon := DialogueManager.show_dialogue_balloon(dialogue, "start")
-	balloon.connect("line_shown", _on_line_shown.bind(event.battler))
+	balloon.connect("line_shown", _on_line_shown.bind(event.battler, balloon))
 	await balloon.tree_exited
 	GameManager.get_back_to_last_game_state()
 	is_talking = false
@@ -325,6 +406,8 @@ func play_weakening(event: BattleEvent, view: BattlerView3D) -> void:
 
 func play_action(action: BattleAction) -> void:
 	current_action = action
+	struck.clear()
+	next_blows = 0
 	played_actions.append(action)
 	if action is BattleActionAttack or action is BattleActionDefend or action is BattleActionFocus:
 		messenger.hide()
@@ -378,6 +461,9 @@ func get_targets_label(action: BattleAction) -> String:
 	if action.targets.size() == 1:
 		var target := action.targets[0]
 		var names := target.status.filter(func(status: Status): return not status.is_dead_state).map(func(status: Status): return tr(status.name))
+		var affinity := get_known_affinity(action, target)
+		if affinity:
+			names.append(affinity)
 		return "%s (%s)" % [target.name, ", ".join(names)] if names else target.name
 	var has_enemies := action.targets.any(func(battler: Battler): return battler is Enemy)
 	var has_players := action.targets.any(func(battler: Battler): return battler is Player)
@@ -410,12 +496,13 @@ func show_value(view: BattlerView3D, value: int, is_heal: bool, is_critical: boo
 func show_text(text: String, view: BattlerView3D) -> void:
 	add_label(view).setup_text(text)
 
-func get_label_position(view: BattlerView3D) -> Vector2:
-	return get_global_transform().affine_inverse() * stage.get_screen_position(view.get_top_position())
+func get_label_position(view: BattlerView3D, side: float) -> Vector2:
+	var place := get_global_transform().affine_inverse() * stage.get_screen_position(view.get_top_position())
+	return Vector2(place.x + side, maxf(place.y, LABEL_TOP))
 
 func add_label(view: BattlerView3D) -> DamageLabel:
 	var label := damage_label_scene.instantiate() as DamageLabel
-	label.follow(self, get_label_position.bind(view))
+	label.follow(self, get_label_position.bind(view, LABEL_SIDES[next_blows % LABEL_SIDES.size()]))
 	return label
 
 ## The tween belongs to this node, so nothing continues after the battle is removed.
@@ -614,13 +701,15 @@ func _on_menu_pressed(menu: Step) -> void:
 	answered.emit(menu)
 
 ## Someone of the battle with that name, or the enemy that the moment is about.
-func _on_line_shown(line: DialogueLine, enemy: Battler) -> void:
+func _on_line_shown(line: DialogueLine, enemy: Battler, balloon: DialogueBalloon) -> void:
 	var speaker := enemy
 	for battler: Battler in stage.views:
 		if battler.name == line.character:
 			speaker = battler
 	if line.character:
 		stage.show_speaker(speaker, line.get_tag_value("animation"))
+		if stage.get_view(speaker):
+			balloon.set_body(stage.get_view(speaker).visual)
 
 func _on_order_changed(member: Player) -> void:
 	if player_uis.has(member):

@@ -14,6 +14,8 @@ const SUPPORT := 1.4
 const LONG_BATTLE := 6.0
 ## An item doesn't come back like MP does, so a skill goes first.
 const ITEM_COST := 0.4
+## A blow would wake up who sleeps.
+const WAKE_COST := 0.5
 
 ## How much it wants to hurt the enemies.
 @export_range(0.0, 3.0, 0.05) var damage: float = 1.0
@@ -68,6 +70,7 @@ func get_score(request: BattleRequest, option: Dictionary, best_harm: float, len
 	# With everything else equal, the weakest goes first, and the quick action.
 	if option.harm.amount > 0.0:
 		score += 0.1 * (1.0 - Tactic.get_hp_rate(option.targets[0]))
+		score -= support * WAKE_COST * option.targets.filter(func(target: Battler): return is_helpless(target)).size() / option.targets.size()
 	score -= 0.02 * action.get_rank(request.rules)
 	var effects: EffectList = action.get_data().effects if action.get_data() else null
 	for effect in effects.entries if effects else []:
@@ -80,6 +83,10 @@ func get_score(request: BattleRequest, option: Dictionary, best_harm: float, len
 	elif action is BattleActionItem:
 		score -= ITEM_COST
 	return score
+
+## It can't act, and a blow would end that.
+func is_helpless(target: Battler) -> bool:
+	return target.is_stunned() and target.status.any(func(status: Status): return status.is_ended_by_damage)
 
 # --- Harm ---
 ## The [code]amount[/code] of damage that it does, for each turn it takes, and how many it [code]kills[/code]. What

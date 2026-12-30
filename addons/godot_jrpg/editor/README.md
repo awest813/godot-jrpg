@@ -228,6 +228,8 @@ Database > **Skill boards** draws the hexagons that a character learns with skil
 - **Paste a script** reads a text from anywhere, with a name before each line: `Lyra: The stones are warm.`
 - The list of names has the speakers of the game and the characters of the party. *Another name...* is for anyone else. Faces and
   moods are in Database > **Speakers**.
+- After the gesture is the **emote**: a bubble over the head of who talks, like "!" or a drop of worry.
+- **Aa** changes how the chosen words are seen: waves, shaking, bigger, another colour or a pause.
 - **Then ask something** adds a question. Write the answers on the right, and add what each one does below it on the left.
 - For conversations with many branches, use *Start a dialogue* with a file made in the screen Dialogue.
 - Database > **Party talks** is what the party says when the player presses T. Each talk can have a condition, like a part of the
@@ -301,7 +303,7 @@ Select a person, and the panel **Event** has three tabs.
   a character. It comes back when the event ends, or before with *Back to the player*. *Fade* covers the screen.
 - **Add event > Fixed camera** makes an area that is seen from its *View*. Change the size of its *Shape*.
 - *Shows Speakers*, in *Start a dialogue*, puts the camera beside the two who talk.
-- In a dialogue, `Maro: Get out! [#mood=angry]` uses another face of the speaker, and `[#animation=victory]` plays an
+- In a dialogue, `Maro: Get out! [#mood=angry]` uses another face of the speaker, `[#emote=surprise]` shows a bubble over them, and `[#animation=victory]` plays an
   animation of their character. For others than the party, the event has the name of the speaker or is the one running.
 
 ## Scenes

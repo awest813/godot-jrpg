@@ -17,6 +17,8 @@
   - [2.6. From the Map to the Battle](#26-from-the-map-to-the-battle)
   - [2.7. Focus and Strong Moves](#27-focus-and-strong-moves)
   - [2.9. Moments: a Boss that Talks and Calls for Help](#29-moments-a-boss-that-talks-and-calls-for-help)
+  - [2.10. Weak Points](#210-weak-points)
+  - [2.11. How a Battle Moves](#211-how-a-battle-moves)
 - [3. Controllers](#3-controllers)
   - [3.1. Requests and Actions](#31-requests-and-actions)
   - [3.2. Actors, Controllers, and "Brain"](#32-actors-controllers-and-brain)
@@ -57,6 +59,7 @@
   - [9.3. The Magic of Temporary Recalculation](#93-the-magic-of-temporary-recalculation)
   - [9.4. Duration](#94-duration)
   - [9.5. Conflict Resolution and Immunities](#95-conflict-resolution-and-immunities)
+  - [9.6. The Look of a Status](#96-the-look-of-a-status)
 - [10. Event and Command System](#10-event-and-command-system)
   - [10.1. The Atomic Unit: `Command`](#101-the-atomic-unit-command)
   - [10.2. The Aggregator: `CommandList`](#102-the-aggregator-commandlist)
@@ -217,6 +220,23 @@ These stats are percentages, usually 0. Give them with the stats of an enemy, or
 - **For code:** `BattleEngine.play_moments()` runs them between turns. The presenter gets the events `MOMENT` and `ARRIVED`, and simulations have the arrivals and the skills too. The victory gives the rewards of everybody who came.
 
 The Bone King of the demo talks when he is alone, and at half of his HP he calls a skeleton and gets stronger.
+
+### 2.10. Weak Points
+
+- **Seen:** A blow with an element says *Weak!* or *Resists* below its number. The event has the values (`BattleEvent.affinities`, `get_affinity()`), which come from the traits of the target (`DamageCalculator.get_affinities()`).
+- **Remembered:** From then on, the name of the enemy says it when the player chooses a target for that element. It is a variable of `GameManager` (`BattleUI.get_affinity_variable()`), so it is saved with the game.
+
+### 2.11. How a Battle Moves
+
+`BattlerView3D` and `BattleStage3D` do these without any data:
+
+- After a melee blow the attacker leaps back to its place, with the animation `dodge`, or runs if it is far.
+- An attack with several blows swings once for each one. The numbers go to both sides, so all can be read.
+- Everybody looks at who acts. Below a quarter of the HP they stand tired.
+- The last blow of a battle is slower and is seen from nearer. This changes only the animation, never `Engine.time_scale`.
+- Whoever stands between the camera and the one who is struck is seen through for that moment.
+
+What a status looks like is in its data: see 9.6.
 
 ---
 
@@ -619,6 +639,18 @@ A status can also end before its turns do:
 
 To prevent a Final Boss from being instantly defeated by a Death spell, give it a `TraitStatusCancel` with that status, in its own traits, its class or a ring. The status never enters its list, and the screen shows "No effect". `BrainTactics` and `BrainSkills` don't waste turns on it. The Bone King of the demo can't be poisoned.
 
+### 9.6. The Look of a Status
+
+The group *Look* of a `Status` shows it on the body during a battle, so the player doesn't have to read icons:
+
+- `look_color` tints the body. Its alpha is how strong it is; with several status, the colours take turns.
+- `look_body` changes how it stands: `TIRED`, or `ASLEEP` on its feet.
+- `look_speed` multiplies its animations. With 0 it is frozen.
+- `look_mark` is a picture that stays over the head, like the emotes of the dialogues (14.9).
+- `look_particles` is a scene with particles around the body. `nodes/vfx/status_*.tscn` are examples.
+
+The framework comes with **Asleep** (a blow wakes them up), **Confused** (they strike anybody, and a blow ends it) and **Paralysed**. `BrainPlanner`, which plays the orders of the party, doesn't strike who sleeps while there is someone else.
+
 ---
 
 ## 10. Event and Command System
@@ -679,7 +711,7 @@ The framework already provides fundamental commands that serve as templates for 
     
 - `CommandGive`, `CommandHealParty`: Give an item or money, and heal everybody.
     
-- `CommandMoveCharacter`, `CommandTurnCharacter`, `CommandPlayAnimation`: See 14.6.
+- `CommandMoveCharacter`, `CommandTurnCharacter`, `CommandPlayAnimation`, `CommandEmote`: See 14.6.
     
 - `CommandOpenShop`, `CommandStayAtInn`, `CommandJoinParty`, `CommandLeaveParty`: See 14.4.
     
@@ -828,7 +860,7 @@ the `GraphicsPreset`. The surfaces use the shaders in `resources/shaders/ps2/`.
 
 #### 14.6. Scenes with Characters
 
-Three commands act on a character: "Walk", "Turn" and "Play an animation". The character is `player`, `this` (the event that is running) or the name of another event of the map.
+Four commands act on a character: "Walk", "Turn", "Play an animation" and "Show an emote". The character is `player`, `this` (the event that is running) or the name of another event of the map.
 
 - **Where to walk:** The names of markers or events, in order, or an offset in metres. Characters go in a straight line and nothing stops them, so put a `Marker3D` on each corner.
 - **At the same time:** Turn off `is_wait`, and the next command starts while they walk.
@@ -865,7 +897,10 @@ They stand still during events and menus, and start from their place when the pl
 
 #### 14.9. Conversations and Party Chat
 
-- **`CommandTalk`** ("Conversation") has its words in the event, as `TalkLine`s: who says it, the text, a `mood` (`Speaker.moods`) and an `animation`. `CommandShowChoices` asks something, also with a speaker. Files made in the screen Dialogue are still the best for conversations with many branches.
+- **`CommandTalk`** ("Conversation") has its words in the event, as `TalkLine`s: who says it, the text, a `mood` (`Speaker.moods`), an `animation` and an `emote`. `CommandShowChoices` asks something, also with a speaker. Files made in the screen Dialogue are still the best for conversations with many branches.
+- **Who talks moves:** The head nods with the words, if the character is on the map. An `emote` is a bubble over it while the line lasts: any picture of `resources/dialogue/emotes/`, by its name. In a file it is `[#emote=surprise]`.
+- **Letters:** `[wave]`, `[shake]`, `[color=...]` and `[wait=0.6]` work in any text.
+- **Answers:** Cancel goes to the last answer without choosing it, so put "No" there.
 - **Party chat:** With T, or Y on a gamepad, the party talks about the place and the story. `Map3D.party_talks` is for a map, and the project setting *Godot Jrpg > Game > Party Talks* for anywhere. Each is a `PartyTalkList`.
 - What is new and available goes first, with the ones of the map before the others, and then they repeat what they said. A `PartyTalk` is available while its `condition` is true and everybody who talks is in the party.
 - Three dots appear for a moment over the party when there is something new. The game remembers what was said by its words, so a talk that you rewrite is new again.

@@ -11,6 +11,9 @@ const NOBODY := "Nobody"
 const OTHER := "Another name..."
 const NO_MOOD := "Normal face"
 const NO_ANIMATION := "No gesture"
+const NO_EMOTE := "No emote"
+## The width of the pictures in the list, in pixels.
+const EMOTE_SIZE := 20
 ## For who has no model to ask.
 const ANIMATIONS: Array[StringName] = [&"attack", &"cast", &"item", &"hit", &"defend", &"victory"]
 
@@ -20,6 +23,8 @@ class Row:
 	var speaker: OptionButton
 	var mood: OptionButton
 	var animation: OptionButton
+	var emote: OptionButton
+	var effects: MenuButton
 	var text: TextEdit
 
 var scroll: ScrollContainer
@@ -151,6 +156,16 @@ func make_row(index: int) -> Row:
 	row.speaker = make_options(bar, "Who says it", _on_speaker_chosen.bind(index))
 	row.mood = make_options(bar, "The face. New ones are the Moods of Database > Speakers.", _on_mood_chosen.bind(index))
 	row.animation = make_options(bar, "What they do on the map while they say it", _on_animation_chosen.bind(index))
+	row.emote = make_options(bar, "A bubble over their head while they say it", _on_emote_chosen.bind(index))
+	row.emote.add_theme_constant_override("icon_max_width", EMOTE_SIZE)
+	row.effects = MenuButton.new()
+	row.effects.text = "Aa"
+	row.effects.flat = false
+	row.effects.tooltip_text = "What the letters do: select some words first. Without any, it is the whole line."
+	for effect in JRPGTalk.EFFECTS:
+		row.effects.get_popup().add_item(effect.title)
+	row.effects.get_popup().index_pressed.connect(_on_effect_chosen.bind(index))
+	bar.add_child(row.effects)
 	row.text = TextEdit.new()
 	row.text.scroll_fit_content_height = true
 	row.text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
@@ -196,6 +211,15 @@ func fill_row(row: Row, line: Object) -> void:
 	row.animation.visible = animation != null and speaker != ""
 	if row.animation.visible:
 		fill_options(row.animation, [NO_ANIMATION] + ANIMATIONS, animation if animation else StringName(NO_ANIMATION))
+	var emote: Variant = line.get("emote")
+	row.emote.visible = emote != null and speaker != ""
+	if row.emote.visible:
+		fill_options(row.emote, [NO_EMOTE] + JRPGTalk.get_emotes().map(func(name: StringName): return String(name).capitalize()),
+				String(emote).capitalize() if emote else NO_EMOTE)
+		for i in range(1, row.emote.item_count):
+			row.emote.set_item_metadata(i, StringName(row.emote.get_item_text(i).to_snake_case()))
+			row.emote.set_item_icon(i, JRPGTalk.get_emote_picture(row.emote.get_item_metadata(i)))
+			row.emote.get_popup().set_item_icon_max_width(i, EMOTE_SIZE * 2)
 	row.face.texture = JRPGTalk.get_face(speakers, speaker, mood)
 	if row.text.text != line.get("text"):
 		row.text.text = line.get("text")
@@ -322,6 +346,24 @@ func _on_mood_chosen(item: int, index: int) -> void:
 
 func _on_animation_chosen(item: int, index: int) -> void:
 	change_line(index, &"animation", &"" if item == 0 else StringName(rows[index].animation.get_item_text(item)))
+
+func _on_emote_chosen(item: int, index: int) -> void:
+	change_line(index, &"emote", &"" if item == 0 else rows[index].emote.get_item_metadata(item))
+
+func _on_effect_chosen(item: int, index: int) -> void:
+	var edit_box := rows[index].text
+	var from := get_letter(edit_box, edit_box.get_selection_from_line(), edit_box.get_selection_from_column()) if edit_box.has_selection() else 0
+	var to := get_letter(edit_box, edit_box.get_selection_to_line(), edit_box.get_selection_to_column()) if edit_box.has_selection() else 0
+	if not edit_box.has_selection() and not JRPGTalk.EFFECTS[item].has("end"):
+		to = get_letter(edit_box, edit_box.get_caret_line(), edit_box.get_caret_column())
+	change_line(index, &"text", JRPGTalk.add_effect(edit_box.text, JRPGTalk.EFFECTS[item], from, to))
+	edit_box.grab_focus()
+
+func get_letter(edit_box: TextEdit, row: int, column: int) -> int:
+	var letters := column
+	for i in row:
+		letters += edit_box.get_line(i).length() + 1
+	return letters
 
 func _on_text_changed(index: int) -> void:
 	change_line(index, &"text", rows[index].text.text)

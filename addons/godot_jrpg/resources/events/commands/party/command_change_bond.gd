@@ -47,3 +47,6 @@ static func show_level(bond: Bond, context: CommandContext, is_romance: bool = f
 	if gift:
 		text += "\n" + TranslationServer.translate(gift)
 	await CommandShowMessage.create(text).execute(context)
+	var team_skill := bond.levels[bonds.get_level(bond) - 1].team_skill if bonds.get_level(bond) and not is_romance else null
+	if team_skill:
+		await CommandShowMessage.create("%s\n%s" % [CommandLearnTeamSkill.get_text(team_skill), TranslationServer.translate(team_skill.description)]).execute(context)

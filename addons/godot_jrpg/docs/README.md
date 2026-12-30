@@ -218,6 +218,11 @@ Each one has its times, its colour, its flashes and its sounds. `ScreenTransitio
 - **Focus** (`BattleActionFocus`) spends a turn. The next blow or cure of the battler is multiplied by a value of `BattleRules.focus_multipliers`: the first after focusing once, the second after focusing twice. What doesn't use it, like Haste or an item, doesn't spend it. It ends with the battle, or if the battler falls. With an empty list nobody can focus.
 - **Strong moves** are skills with `is_strong`. They need a full charge (`Battler.charge`, up to 100) and empty it. The charge grows by attacking, by focusing and most of all by receiving damage, as the `charge_on_...` values of the rules say. It stays between battles and in the saves. A battler without strong moves charges nothing and shows no bar.
 - **`EffectCharge`** fills or empties both, for an item or for an enemy that takes them away. **`TraitChargeRate`** changes how fast the charge grows, for a class or a ring.
+- **Team attacks** are a `TeamSkill`: something that two or more members do together, like the Pep Powers of Dragon Quest XI. The `leader` does its effects, and each partner (`TeamPart`) then does a `skill` of their own to the same targets, `power` times as strong.
+  - Any of them can start it in their turn, when all are fighting and can act. With `is_strong`, everybody needs a full charge, and each one pays the `mp_cost`. The others wait `TeamPart.rank` longer for their next turn, and the preview shows it.
+  - The party learns it from a `BondLevel.team_skill`, from the command *Teach a team attack*, or has it from the start in `Party.team_skills`. It is saved.
+  - Someone who follows an order never spends the charge of a member who doesn't follow one.
+  - The demo has three, one with each friend of Rowan at the level "Good friend".
 - **Enemies** focus with the tactic `Focus`. Together with a great blow one turn later, it warns the player to defend, as the Bone King does.
 
 ### 2.8. Regeneration, Counter-Attacks and Reflection

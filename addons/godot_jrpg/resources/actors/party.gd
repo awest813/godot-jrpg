@@ -16,6 +16,8 @@ signal members_changed
 @export var money: int
 ## What they can make. See [CommandOpenMixing].
 @export var recipes: Array[Recipe] = []
+## What two or more of them can do together in a battle. The bonds teach more.
+@export var team_skills: Array[TeamSkill] = []
 ## How many things they forged. A smith learns with each one: see [ForgeWork].
 @export var works: int = 0
 ## What the player can call and ride on the maps. Empty if they have none.
@@ -52,6 +54,7 @@ func create_runtime_copy() -> Party:
 		copy.inventory.equippables = inventory.equippables.duplicate()
 	copy.money = money
 	copy.recipes = recipes.duplicate()
+	copy.team_skills = team_skills.duplicate()
 	copy.works = works
 	copy.mount = mount
 	return copy
@@ -62,6 +65,17 @@ func learn_recipe(recipe: Recipe) -> bool:
 		return false
 	recipes.append(recipe)
 	return true
+
+## Returns false if it was already known.
+func learn_team_skill(skill: TeamSkill) -> bool:
+	if skill == null or team_skills.has(skill):
+		return false
+	team_skills.append(skill)
+	return true
+
+## The ones that someone takes part in.
+func get_team_skills(player: Player) -> Array[TeamSkill]:
+	return team_skills.filter(func(skill: TeamSkill): return skill != null and skill.includes(self, player))
 
 # --- Meals ---
 ## Everybody eats, and forgets the taste of the last meal. [param extra] is how many more battles it lasts.

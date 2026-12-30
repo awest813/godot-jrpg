@@ -61,6 +61,8 @@ func show_bond(bond: Bond) -> void:
 	for i in mini(bonds.get_level(bond), bond.levels.size()):
 		if bond.levels[i].description:
 			add_line("♥ " + tr(bond.levels[i].description), Color.WHITE)
+		if bond.levels[i].team_skill:
+			add_line("♥ %s: %s" % [tr("Team attack"), tr(bond.levels[i].team_skill.display_name)], Color.WHITE)
 	if bonds.is_sweetheart(bond) and bond.romance_description:
 		add_line("♥ " + tr(bond.romance_description), Color.WHITE)
 	show_gifts(tr("Loves"), bond, bond.loved)

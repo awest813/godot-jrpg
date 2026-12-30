@@ -26,6 +26,8 @@
 [ext_resource type="Resource" uid="uid://bkeepshella" path="res://addons/godot_jrpg/demo/items/star_shell.tres" id="star_shell"]
 [ext_resource type="Resource" uid="uid://bdishsoupab" path="res://addons/godot_jrpg/demo/items/fisher_soup.tres" id="fisher_soup"]
 [ext_resource type="Resource" uid="uid://bdishpieabc" path="res://addons/godot_jrpg/demo/items/moonlit_pie.tres" id="moonlit_pie"]
+[ext_resource type="Resource" uid="uid://cteamdawnabc" path="res://addons/godot_jrpg/demo/skills/team/dawns_promise.tres" id="dawns_promise"]
+
 [sub_resource type="Resource" id="scene_1_0"]
 script = ExtResource("talk_line")
 speaker = "Lyra"
@@ -123,6 +125,7 @@ title = "Good friend"
 points = 16
 scene = SubResource("scene_2")
 traits = SubResource("gives_2")
+team_skill = ExtResource("dawns_promise")
 description = "Her spells hurt a little more."
 
 [sub_resource type="Resource" id="scene_3_0"]

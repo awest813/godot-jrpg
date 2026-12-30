@@ -314,6 +314,44 @@ func test_the_battle_shows_faces_and_targets() -> void:
 	ui.target_panel.show_one(hero, "", false)
 	check_eq([ui.target_panel.hp_label.visible, ui.target_panel.hp_label.modulate], [true, MenuPlayerButton.LOW_COLOR], "the HP of a friend")
 
+func test_two_attack_together() -> void:
+	if not await start_game(): return
+	var party: Party = GameManager.party
+	var hero := party.players[0]
+	hero.stats.speed.base_value = 500
+	var skill: TeamSkill = load("res://addons/godot_jrpg/demo/skills/team/timberfall.tres")
+	party.learn_team_skill(skill)
+	var partner := party.find_member(skill.partners[0].player)
+	hero.charge = Battler.MAX_CHARGE
+	partner.charge = 40
+	var battle := await start_battle(make_settings(2))
+	if battle == null: return
+	var ui := get_ui(battle)
+	check(await wait_until(func(): return ui.request != null), "the player is asked")
+	var action: BattleActionTeam = ui.request.actions.filter(func(each: BattleAction): return each is BattleActionTeam)[0]
+	check(ui.get_team_text(action).contains(partner.name) and ui.get_team_text(action).contains("40"), "who isn't ready: %s" % ui.get_team_text(action))
+	partner.charge = Battler.MAX_CHARGE
+	check(ui.get_team_text(action).contains(partner.name), "with whom: %s" % ui.get_team_text(action))
+	ui.player_uis[partner].show_charge(Battler.MAX_CHARGE)
+	check(ui.get_charged_text(hero).contains(skill.display_name), "it is announced: %s" % ui.get_charged_text(hero))
+	ui.skills_button.pressed.emit()
+	var rows := ui.action_menu.grid.get_children()
+	var index := rows.find_custom(func(row: BattleActionButton): return row.faces.get_child_count() > 0)
+	check(index >= 0 and not rows[index].disabled, "it is in the list, with a face")
+	var row: BattleActionButton = rows[index]
+	row.set(&"text", "A name that is much too long")
+	row.fit_name()
+	check(row.get_theme_font_size(&"font_size") < BattleActionButton.FONT_SIZES.y, "a long name gets smaller")
+	rows[index].grab_focus()
+	check(ui.player_uis[partner].highlight.visible, "who helps is marked")
+	rows[index].pressed.emit()
+	check(not ui.player_uis[partner].highlight.visible, "and not while choosing an enemy")
+	press("ui_accept")
+	check(await wait_until(func(): return ui.current_action and ui.current_action.actor == partner), "the partner does its part")
+	check(await wait_until(func(): return ui.request != null or battle.engine.result != BattleEngine.Result.NONE), "the battle goes on")
+	for member: Battler in [hero, partner]:
+		check(ui.stage.get_view(member).global_position.distance_to(ui.stage.get_view(member).home) < 0.1, "%s is back" % member.name)
+
 func test_scene_changes_place_the_player_at_a_spawn_point() -> void:
 	if not await start_game(): return
 	var map := (director.current_scene as Map3D)

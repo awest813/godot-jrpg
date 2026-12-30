@@ -28,6 +28,7 @@ const VICTORY_PAUSE := 0.9
 @export var player_scene: PackedScene
 @export var damage_label_scene: PackedScene
 @export var victory_scene: PackedScene
+@export var team_banner_scene: PackedScene
 
 @onready var players_container: VBoxContainer = %Players
 @onready var party_panel: Control = $PartyPanel
@@ -234,7 +235,16 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 		BattleEvent.Type.TURN_SKIPPED:
 			await show_message(tr("%s can't act.") % battler_name, 1.0)
 		BattleEvent.Type.ACTION_STARTED:
-			await play_action(event.action)
+			if event.action is BattleActionTeam:
+				await play_team(event.action)
+			else:
+				await play_action(event.action)
+		BattleEvent.Type.JOINED_IN:
+			# The one before goes back to its place meanwhile.
+			for action in played_actions:
+				stage.get_view(action.actor).finish_action()
+			played_actions.clear()
+			await play_action(event.action, messenger_label.text)
 		BattleEvent.Type.COUNTERED:
 			show_text(tr("Counter!"), view)
 			await play_action(event.action)
@@ -276,7 +286,7 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 			if event.amount > 0 and event.charge == Battler.MAX_CHARGE:
 				Audio.play_sfx(Audio.sounds.boost)
 				if event.battler is Player:
-					await show_message(tr("%s can do a strong move!") % battler_name, 0.8)
+					await show_message(get_charged_text(event.battler), 0.8)
 		BattleEvent.Type.FOCUS_CHANGED:
 			if event.amount > 0:
 				await show_message(tr("%s gathers strength!") % battler_name, 0.9)
@@ -353,8 +363,7 @@ func remember_affinities(event: BattleEvent) -> void:
 
 ## Whether the player knows that this action would steal from someone with nothing left.
 func is_empty_for(action: BattleAction, battler: Battler) -> bool:
-	var effects: EffectList = action.get_data().effects if action.get_data() else null
-	return empty_pockets.has(battler) and effects != null and effects.entries.any(func(effect: Effect): return effect is EffectSteal)
+	return empty_pockets.has(battler) and action.get_effects().any(func(effect: Effect): return effect is EffectSteal)
 
 ## What the player knows about the elements of an action against this enemy: more than 0 is a weakness.
 func get_known_affinity(action: BattleAction, battler: Battler) -> int:
@@ -368,8 +377,7 @@ func get_elements(action: BattleAction) -> Array[Element]:
 	if action is BattleActionAttack:
 		return action.actor.get_attack_elements()
 	var elements: Array[Element] = []
-	var effects: EffectList = action.get_data().effects if action.get_data() else null
-	for effect in effects.entries if effects else []:
+	for effect in action.get_effects():
 		if effect is EffectDamage:
 			elements.append_array(effect.elements.filter(func(element: Element): return element and element not in elements))
 	return elements
@@ -432,7 +440,29 @@ func play_weakening(event: BattleEvent, view: BattlerView3D) -> void:
 		await show_status_message(event, event.status.message_continuous_effect_ally, event.status.message_continuous_effect_enemy)
 	await wait(0.3)
 
-func play_action(action: BattleAction) -> void:
+## All prepare together, and then the leader does its part. The others follow with their own events.
+func play_team(action: BattleActionTeam) -> void:
+	messenger.hide()
+	party_panel.hide()
+	Audio.play_sfx(Audio.sounds.strong_move)
+	var banner := team_banner_scene.instantiate() as TeamBanner
+	add_child(banner)
+	banner.play(action.members, tr(action.get_label()), BattleStage3D.TEAM_TIME)
+	await stage.gather_team(action.members)
+	party_panel.show()
+	await play_action(BattleActionSkill.new(action.members[0], action.skill).with_targets(action.targets), tr(action.get_label()))
+
+## Who can do what with a full charge.
+func get_charged_text(player: Player) -> String:
+	for skill in player.team_skills:
+		var members := skill.find_members(GameManager.party, players)
+		if skill.is_strong and members and members.all(func(member: Battler): return player_uis[member].shown_charge == Battler.MAX_CHARGE):
+			return tr("%s: %s is ready!") % [tr(" and ").join(members.map(func(member: Battler): return member.name)), tr(skill.display_name)]
+	var has_own := player.get_skills().any(func(skill: Skill): return skill.is_strong)
+	return (tr("%s can do a strong move!") if has_own else tr("%s is fully charged.")) % player.name
+
+## [param team_title] is what several do together, when this is a part of it.
+func play_action(action: BattleAction, team_title: String = "") -> void:
 	current_action = action
 	struck.clear()
 	next_blows = 0
@@ -442,19 +472,19 @@ func play_action(action: BattleAction) -> void:
 	elif action is BattleActionEscape:
 		await show_message(tr("%s looks for a way out...") % action.actor.name, 0.8)
 	else:
-		show_message(tr(action.get_label()))
+		show_message(team_title if team_title else tr(action.get_label()))
 	var vfx := get_vfx(action)
 	if action is BattleActionDefend:
 		Audio.play_sfx(Audio.sounds.defend)
 	elif action is BattleActionFocus:
 		Audio.play_sfx(Audio.sounds.focus)
-	elif action is BattleActionSkill and action.skill.is_strong:
+	elif action is BattleActionSkill and action.skill.is_strong and team_title == "":
 		Audio.play_sfx(Audio.sounds.strong_move)
 	elif action is BattleActionSkill and not action.skill.is_melee:
 		Audio.play_sfx(vfx.start_sound if vfx and vfx.start_sound else Audio.sounds.cast)
 	elif vfx:
 		Audio.play_sfx(vfx.start_sound)
-	await stage.start_action(action)
+	await stage.start_action(action, team_title != "")
 	if vfx:
 		var targets := stage.get_views(action.targets)
 		await stage.throw_projectiles(vfx, stage.get_view(action.actor), targets)
@@ -561,6 +591,8 @@ func ask(_request: BattleRequest) -> BattleAction:
 			if menu == Step.ORDERS and request.actor.order != order and request.actor.order:
 				choice = request.actor.order.brain.get_action(request)
 			menu = answer if answer is int else Step.FIGHT
+	# The targets aren't marked anymore.
+	preview(choice)
 	request = null
 	show_take_over()
 	order_menu.hide()
@@ -574,6 +606,7 @@ func ask(_request: BattleRequest) -> BattleAction:
 func open_menu(menu: Step, last: BattleAction = null) -> void:
 	step = menu
 	messenger.hide()
+	highlight_players([])
 	stage.camera.show_actor(stage.get_view(request.actor).global_position)
 	menu_fight.show()
 	set_fight_menu_enabled(menu == Step.FIGHT)
@@ -658,19 +691,21 @@ func ask_targets(action: BattleAction) -> BattleAction:
 	target_groups = []
 	target_panel.hide()
 	stage.set_targets([])
-	for player_ui: BattlePlayerUI in player_uis.values():
-		player_ui.set_highlighted(false)
+	highlight_players([])
 	if answer == null:
 		return null
 	var targets: Array[Battler] = []
 	targets.assign(answer)
 	return action.with_targets(targets)
 
+func highlight_players(battlers: Array[Battler]) -> void:
+	for player in player_uis:
+		player_uis[player].set_highlighted(player in battlers)
+
 func focus_target() -> void:
 	var targets: Array[Battler] = target_groups[target_index]
 	stage.set_targets(targets)
-	for player in player_uis:
-		player_uis[player].set_highlighted(player in targets)
+	highlight_players(targets)
 	target_action.targets = targets
 	messenger.hide()
 	show_target_panel(target_action)
@@ -748,8 +783,23 @@ func _on_action_chosen(action: BattleAction) -> void:
 	answered.emit(action)
 
 func _on_action_focused(action: BattleAction) -> void:
-	show_message(tr(action.get_data().description))
+	var others: Array[Battler] = action.get_others() if action is BattleActionTeam else ([] as Array[Battler])
+	highlight_players(others)
+	show_message(get_team_text(action) if action is BattleActionTeam else tr(action.get_data().description))
 	preview(action)
+
+## With whom it is done, and who isn't ready.
+func get_team_text(action: BattleActionTeam) -> String:
+	for member in action.members:
+		if not action.can_help(member):
+			return tr("%s can't act.") % member.name
+	for member in action.members:
+		if action.skill.is_strong and member.charge < Battler.MAX_CHARGE:
+			return tr("%s isn't fully charged yet: %d%%") % [member.name, member.charge]
+	for member in action.members:
+		if not action.skill.can_pay_cost(member):
+			return tr("%s doesn't have enough MP.") % member.name
+	return "%s: %s" % [tr("With %s") % tr(" and ").join(action.get_others().map(func(member: Battler): return member.name)), tr(action.skill.description)]
 
 func _on_fight_button_focused(button: Button) -> void:
 	if request:

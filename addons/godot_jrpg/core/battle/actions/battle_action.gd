@@ -1,6 +1,18 @@
 ## Something a battler can do in its turn.
 @abstract class_name BattleAction extends RefCounted
 
+## What one battler does in an action.
+class Part extends RefCounted:
+	var doer: Battler
+	var effects: EffectList
+	## What multiplies its blows and cures.
+	var power: float
+
+	func _init(_doer: Battler, _effects: EffectList, _power: float = 1.0) -> void:
+		doer = _doer
+		effects = _effects
+		power = _power
+
 var actor: Battler
 var targets: Array[Battler] = []
 
@@ -42,6 +54,20 @@ func can_use() -> bool:
 ## The skill or item used, or null.
 func get_data() -> Resource:
 	return null
+
+## Who does each of its effects, in order. An attack has none.
+func get_parts() -> Array[Part]:
+	if get_data() == null:
+		return []
+	return [Part.new(actor, get_data().effects)]
+
+## The effects of everybody.
+func get_effects() -> Array[Effect]:
+	var effects: Array[Effect] = []
+	for part in get_parts():
+		if part.effects:
+			effects.append_array(part.effects.entries.filter(func(effect: Effect): return effect != null))
+	return effects
 
 func is_same_as(other: BattleAction) -> bool:
 	return get_script() == other.get_script() and get_data() == other.get_data()

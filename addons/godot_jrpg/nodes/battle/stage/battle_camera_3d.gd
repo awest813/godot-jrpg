@@ -131,6 +131,14 @@ func show_caster(point: Vector3, is_enemy: bool, height: float = 1.6) -> void:
 	var size := maxf(height / 1.6, 1.0)
 	set_shot(point + (direction * 3.4 + side * 1.3 + Vector3.UP * 0.9) * size, point + Vector3.UP * 1.15 * size)
 
+## The faces of the ones who prepare something together.
+func show_team(points: Array[Vector3]) -> void:
+	var middle := get_middle(points)
+	var width := 0.0
+	for point in points:
+		width = maxf(width, point.distance_to(middle))
+	set_shot(middle + forward * (2.9 + width * 1.1) - side * 0.9 + Vector3.UP * 0.8, middle + Vector3.UP * 1.0)
+
 ## The party after winning, from the front.
 func show_victory(points: Array[Vector3]) -> void:
 	var middle := get_middle(points)

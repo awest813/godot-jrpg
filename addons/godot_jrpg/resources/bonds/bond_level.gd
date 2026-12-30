@@ -13,5 +13,7 @@ const EDITOR_TEXT := "{title} ({points} points)"
 @export_group("What it gives")
 ## Stays with the member of the party, or with the hero if the bond is with someone who isn't in it.
 @export var traits: TraitList
+## Something that they do together in a battle from now on.
+@export var team_skill: TeamSkill
 ## What it gives, in words: "Lyra's spells hurt more."
 @export_multiline var description: String

@@ -6,6 +6,8 @@ class_name BattleStage3D extends Node3D
 
 ## How long the camera shows who does a strong move, in seconds.
 const GATHER_TIME := 0.9
+## The same for what several do together.
+const TEAM_TIME := 1.3
 ## The blow that ends the battle: how long everything stops, in seconds, and how slowly the enemy falls.
 const LAST_BLOW_TIME := 0.3
 const LAST_FALL_SPEED := 0.55
@@ -133,8 +135,21 @@ func find_battler(screen_position: Vector2) -> Battler:
 	return found
 
 # --- Actions ---
-## Plays an action until the moment of its effect.
-func start_action(action: BattleAction) -> void:
+## Everybody who does something together prepares at the same time, and the camera looks at them.
+func gather_team(members: Array[Battler]) -> void:
+	var team := get_views(members)
+	camera.show_team(get_points(members))
+	camera.cut()
+	for view: BattlerView3D in views.values():
+		if view.battler is Player and not view.is_down and view not in team and view not in ghosts:
+			ghosts.append(view)
+			view.fade(1.0, GHOST, 0.2)
+	for view in team.slice(1):
+		view.gather(TEAM_TIME)
+	await team[0].gather(TEAM_TIME)
+
+## Plays an action until the moment of its effect. One that [param is_prepared] doesn't gather strength again.
+func start_action(action: BattleAction, is_prepared: bool = false) -> void:
 	var view := get_view(action.actor)
 	set_watched(view)
 	if action is BattleActionDefend:
@@ -149,13 +164,13 @@ func start_action(action: BattleAction) -> void:
 	var skill: Skill = action.skill if action is BattleActionSkill else null
 	var targets := get_views(action.targets)
 	var points := get_points(action.targets)
-	if skill and skill.is_strong:
+	if skill and skill.is_strong and not is_prepared:
 		camera.show_caster(view.global_position, action.actor is Enemy)
 		camera.cut()
 		await view.gather(GATHER_TIME)
 	if action is BattleActionAttack or skill and skill.is_melee:
 		camera.show_melee(points, action.targets[0] is Enemy)
-		if skill and skill.is_strong:
+		if is_prepared or skill and skill.is_strong:
 			camera.cut()
 		clear_sight(points, targets + [view])
 		await view.start_attack(targets, skill.animation if skill else view.get_attack())
@@ -166,6 +181,8 @@ func start_action(action: BattleAction) -> void:
 		camera.cut()
 	else:
 		camera.show_action(view.global_position, points)
+		if is_prepared:
+			camera.cut()
 	if action is BattleActionItem:
 		await view.start_item(targets[0])
 	else:

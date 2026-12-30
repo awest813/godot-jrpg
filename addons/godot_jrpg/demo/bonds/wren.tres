@@ -27,6 +27,8 @@
 [ext_resource type="Resource" uid="uid://bdishgrille" path="res://addons/godot_jrpg/demo/items/grilled_fish.tres" id="grilled_fish"]
 [ext_resource type="Resource" uid="uid://bdishpieabc" path="res://addons/godot_jrpg/demo/items/moonlit_pie.tres" id="moonlit_pie"]
 [ext_resource type="Resource" uid="uid://bfishbootab" path="res://addons/godot_jrpg/demo/items/old_boot.tres" id="old_boot"]
+[ext_resource type="Resource" uid="uid://cteamdeliver" path="res://addons/godot_jrpg/demo/skills/team/special_delivery.tres" id="special_delivery"]
+
 [sub_resource type="Resource" id="scene_1_0"]
 script = ExtResource("talk_line")
 speaker = "Wren"
@@ -128,6 +130,7 @@ title = "Good friend"
 points = 16
 scene = SubResource("scene_2")
 traits = SubResource("gives_2")
+team_skill = ExtResource("special_delivery")
 description = "Her speed goes up by 1."
 
 [sub_resource type="Resource" id="scene_3_0"]

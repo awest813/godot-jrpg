@@ -81,6 +81,8 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 	can_escape = settings.can_escape and rules.escape_chance_formula != null
 	players.assign(party.players)
 	fought.assign(party.players)
+	for member in party.get_members():
+		member.team_skills = party.get_team_skills(member)
 	moments.assign(settings.moments.filter(func(moment: BattleMoment): return moment != null))
 	for entry in settings.enemies:
 		enemies.append(create_enemy(entry))
@@ -331,6 +333,10 @@ func make_request(actor: Battler) -> BattleRequest:
 		if skill.used_on != Skill.USED_ON.MAP:
 			request.actions.append(BattleActionSkill.new(actor, skill))
 	if actor is Player:
+		for skill: TeamSkill in actor.team_skills:
+			var members: Array[Battler] = skill.find_members(party, players)
+			if members:
+				request.actions.append(BattleActionTeam.new(actor, skill, members))
 		for item: Item in party.inventory.items:
 			if item.used_on != Item.USED_ON.MAP:
 				request.actions.append(BattleActionItem.new(actor, item, party.inventory))

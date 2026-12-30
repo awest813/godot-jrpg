@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://bteambannera"]
+
+[ext_resource type="Script" uid="uid://c0cfhbmf0c65m" path="res://addons/godot_jrpg/nodes/battle/team_banner.gd" id="main"]
+[ext_resource type="PackedScene" uid="uid://bbattlefaceab" path="res://addons/godot_jrpg/nodes/battle/battle_face.tscn" id="face"]
+
+[node name="TeamBanner" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("main")
+face_scene = ExtResource("face")
+
+[node name="Band" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -196.0
+offset_right = 20.0
+offset_bottom = -44.0
+pivot_offset = Vector2(0, 76)
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 90.0
+offset_top = -196.0
+offset_bottom = -44.0
+mouse_filter = 2
+theme_override_constants/separation = 36
+
+[node name="Faces" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 58

@@ -125,6 +125,11 @@ def make():
     Icon().circle(48, 44, 34, WHITE, 0.62).circle(48, 44, 14, (92, 74, 60, 255)).line([(16, 78), (80, 14)], 7, RED).circle(24, 78, 6, GOLD).circle(42, 84, 5, GOLD).circle(60, 78, 6, GOLD).circle(76, 72, 4, GOLD).save("dust")
     tree(tree(tree(Icon(), 22, 44, 0.95, (54, 136, 84, 255)), 74, 44, 0.95, (54, 136, 84, 255)), 48, 50, 1.15, GREEN).save("whole_forest")
 
+    # What two do together.
+    blade(flame(Icon(), 48, 46, 1.35), (20, 84), (80, 10), 8, WHITE).save("dawns_promise")
+    axe(shield(Icon(), (54, 92, 190, 255), STEEL, GOLD, 0.95), 8).save("timberfall")
+    blade(Icon().box(10, 28, 78, 76, (244, 232, 204, 255), 4).line([(12, 32), (44, 56), (76, 32)], 4, (180, 156, 120, 255)).circle(44, 58, 8, RED), (92, 90), (52, 14), 5).save("special_delivery")
+
 
 if __name__ == "__main__":
     make()

@@ -60,6 +60,9 @@ func get_action(request: BattleRequest) -> BattleAction:
 
 ## Running away, changing places and spending a turn to focus are left to the player.
 func is_allowed(action: BattleAction) -> bool:
+	# Nobody spends the charge of someone who chooses for themselves.
+	if action is BattleActionTeam and action.members.any(func(member: Battler): return member is Player and member.order == null):
+		return false
 	if action is BattleActionSkill:
 		return uses_mp or action.skill.mp_cost == 0
 	if action is BattleActionItem:
@@ -74,14 +77,12 @@ func get_score(request: BattleRequest, option: Dictionary, best_harm: float, len
 		score += 0.1 * (1.0 - Tactic.get_hp_rate(option.targets[0]))
 		score -= support * WAKE_COST * option.targets.filter(func(target: Battler): return is_helpless(target)).size() / option.targets.size()
 	score -= 0.02 * action.get_rank(request.rules)
-	var effects: EffectList = action.get_data().effects if action.get_data() else null
-	for effect in effects.entries if effects else []:
-		if effect:
-			if effect is EffectSteal and option.targets.any(func(target: Battler): return target in request.foes and effect.is_useful(target)):
-				score += greed
-			score += care * get_care(request, effect, option.targets)
-			if not action is BattleActionItem:
-				score += support * length * get_support(request, action, effect, option.targets)
+	for effect in action.get_effects():
+		if effect is EffectSteal and option.targets.any(func(target: Battler): return target in request.foes and effect.is_useful(target)):
+			score += greed
+		score += care * get_care(request, effect, option.targets)
+		if not action is BattleActionItem:
+			score += support * length * get_support(request, action, effect, option.targets)
 	if action is BattleActionSkill and action.skill.mp_cost > 0:
 		score -= mp_care * action.skill.mp_cost / maxf(request.actor.current_mp, 1.0)
 	elif action is BattleActionItem:
@@ -97,7 +98,11 @@ func is_helpless(target: Battler) -> bool:
 ## hurts an ally counts against it.
 func get_harm(request: BattleRequest, action: BattleAction, targets: Array) -> Dictionary:
 	var result := {amount = 0.0, kills = 0.0}
-	var time := float(action.get_rank(request.rules)) / request.rules.attack_rank
+	var ranks := action.get_rank(request.rules)
+	if action is BattleActionTeam:
+		for member: Battler in action.get_others():
+			ranks += action.get_extra_rank(member)
+	var time := float(ranks) / request.rules.attack_rank
 	var power := request.rules.get_focus_multiplier(request.actor.focus) if action.uses_focus() else 1.0
 	for target: Battler in targets:
 		if not target.is_alive():
@@ -121,17 +126,23 @@ func get_hits(request: BattleRequest, action: BattleAction, target: Battler) -> 
 		param.defender = target
 		hits.append({amount = calculator.estimate_physical_damage(request.actor, target), chance = request.rules.hit_chance_formula.calculate(param)})
 		return hits
-	var effects: EffectList = action.get_data().effects if action.get_data() else null
 	var arrives := 1.0 if action.is_close() else 1.0 - clampf(target.get_reflection() / 100.0, 0.0, 1.0)
-	for effect in effects.entries if effects else []:
+	for part in action.get_parts():
+		hits.append_array(get_part_hits(request, part, target, arrives))
+	return hits
+
+## [param arrives] is the chance that nobody sends it back.
+func get_part_hits(request: BattleRequest, part: BattleAction.Part, target: Battler, arrives: float) -> Array[Dictionary]:
+	var hits: Array[Dictionary] = []
+	for effect in part.effects.entries if part.effects else []:
 		if effect is EffectDamage:
 			var chance := 1.0
 			if effect.chance_formula:
 				var param := FormulaEffectChanceParameter.new()
-				param.attacker = request.actor
+				param.attacker = part.doer
 				param.defender = target
 				chance = effect.chance_formula.calculate(param)
-			hits.append({amount = calculator.estimate_effect_damage(effect, request.actor, target), chance = chance * arrives})
+			hits.append({amount = request.rules.damage_calculator.estimate_effect_damage(effect, part.doer, target) * part.power, chance = chance * arrives})
 		elif effect is EffectStatusAdd and effect.status and effect.status.is_dead_state and effect.is_useful(target):
 			hits.append({amount = target.current_hp, chance = effect.chance / 100.0 * arrives})
 	return hits

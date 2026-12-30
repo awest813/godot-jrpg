@@ -31,6 +31,9 @@ signal equipment_changed
 ## The skill points that were not of a level. See [CommandGiveSkillPoints].
 @export_storage var bonus_skill_points: int = 0
 
+## What it can do with others, of the ones that the party knows. Each battle fills it.
+var team_skills: Array[TeamSkill] = []
+
 func _init() -> void:
 	super()
 	equip = EquipmentSlots.new()
@@ -58,6 +61,9 @@ func get_known_skills() -> Array[Skill]:
 	for panel in get_learned_panels():
 		result.append(panel.skill)
 	return result
+
+func has_strong_move() -> bool:
+	return super() or team_skills.any(func(skill: TeamSkill): return skill.is_strong)
 
 # --- Classes ---
 ## The classes that the player can choose from. The current ones are always there.

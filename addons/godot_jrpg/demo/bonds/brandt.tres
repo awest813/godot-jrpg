@@ -25,6 +25,8 @@
 [ext_resource type="Resource" uid="uid://bkeepacorna" path="res://addons/godot_jrpg/demo/items/first_acorn.tres" id="first_acorn"]
 [ext_resource type="Script" uid="uid://cb5ubaajg728o" path="res://addons/godot_jrpg/resources/bonds/outing.gd" id="outing"]
 [ext_resource type="Resource" uid="uid://bdishgrille" path="res://addons/godot_jrpg/demo/items/grilled_fish.tres" id="grilled_fish"]
+[ext_resource type="Resource" uid="uid://cteamtimberf" path="res://addons/godot_jrpg/demo/skills/team/timberfall.tres" id="timberfall"]
+
 [sub_resource type="Resource" id="scene_1_0"]
 script = ExtResource("talk_line")
 speaker = "Brandt"
@@ -121,6 +123,7 @@ title = "Good friend"
 points = 16
 scene = SubResource("scene_2")
 traits = SubResource("gives_2")
+team_skill = ExtResource("timberfall")
 description = "His attack goes up by 2."
 
 [sub_resource type="Resource" id="scene_3_0"]

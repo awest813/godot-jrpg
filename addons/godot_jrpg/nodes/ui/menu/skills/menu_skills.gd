@@ -33,6 +33,7 @@ func refresh() -> void:
 	description.text = ""
 	details.text = ""
 	skills.assign(player.get_skills())
+	skills.append_array(GameManager.party.get_team_skills(player))
 	fill_list()
 	fill_members()
 	go_to_list()
@@ -90,7 +91,7 @@ func update_members() -> void:
 # --- Use ---
 ## Whether it works outside of a battle.
 static func is_for_menu(skill: Skill) -> bool:
-	return skill.used_on != Skill.USED_ON.BATTLE and not skill.is_strong and not (skill.targets and skill.targets.side == Target.Side.ENEMIES) \
+	return not skill is TeamSkill and skill.used_on != Skill.USED_ON.BATTLE and not skill.is_strong and not (skill.targets and skill.targets.side == Target.Side.ENEMIES) \
 			and skill.effects != null and not skill.effects.entries.is_empty()
 
 func can_use(skill: Skill) -> bool:
@@ -129,7 +130,7 @@ func deny(text: String) -> void:
 func _on_row_focused(skill: Skill) -> void:
 	state = States.LIST
 	description.text = tr(skill.description)
-	details.text = "" if is_for_menu(skill) else tr("Only in battle.")
+	details.text = "" if is_for_menu(skill) else tr("Only in battle, with %s.") % skill.get_others_text(player) if skill is TeamSkill else tr("Only in battle.")
 	member_list.visible = is_for_menu(skill)
 
 func _on_row_pressed(skill: Skill) -> void:

@@ -6,9 +6,9 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 17
+const CURRENT_VERSION := 18
 
-const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works"]
+const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works", "team_skills"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
 	"class", "second_class", "classes", "class_points", "panels", "skill_points", "order"]
 
@@ -127,6 +127,10 @@ func migrate() -> void:
 		for entry: Dictionary in bond_data.values():
 			entry.merge({"outing_day": 0, "outings": {}})
 		version = 17
+	if version == 17:
+		# Version 18 has what the party does together. The bonds teach theirs again.
+		party_data["team_skills"] = []
+		version = 18
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -169,6 +173,7 @@ func store_party(party: Party) -> void:
 		"mount": get_id(party.mount) if party.mount else "",
 		"meal": [get_id(party.meal), party.meal_battles, party.meal_day],
 		"works": party.works,
+		"team_skills": party.team_skills.map(get_id),
 	}
 
 ## Rebuilds the party, or returns null if none of its players exist anymore. The [param bonds] give traits
@@ -193,6 +198,9 @@ func restore_party(starting_party: Party, bonds: BondLog = null) -> Party:
 		var recipe := load_id(id) as Recipe
 		if recipe:
 			party.learn_recipe(recipe)
+	party.team_skills = starting_party.team_skills.duplicate()
+	for id: String in party_data.team_skills:
+		party.learn_team_skill(load_id(id) as TeamSkill)
 	party.mount = load_id(party_data.mount) as Mount if party_data.mount else null
 	if party.players.is_empty() and party.reserve:
 		party.players.append(party.reserve.pop_front())

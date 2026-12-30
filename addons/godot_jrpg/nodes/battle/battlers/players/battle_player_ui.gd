@@ -21,6 +21,7 @@ const DOWN_COLOR := Color(0.75, 0.4, 0.4)
 @onready var face: BattleFace = %Face
 
 var max_hp: int = 0
+var shown_charge: int = 0
 
 ## The values shown, which are behind the real ones while an action is being played.
 signal shown_hp_changed(value: int)
@@ -62,6 +63,7 @@ func show_hp(hp: int) -> void:
 	face.set_down(hp <= 0)
 
 func show_charge(charge: int) -> void:
+	shown_charge = charge
 	charge_bar.self_modulate = ACTIVE_COLOR if charge == Battler.MAX_CHARGE else CHARGING_COLOR
 
 func show_focus(focus: int) -> void:

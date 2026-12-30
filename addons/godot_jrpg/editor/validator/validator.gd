@@ -28,6 +28,8 @@ var map_names: Dictionary[String, bool] = {}
 var quests: Dictionary[String, Dictionary] = {}
 ## Whether the party starts with each recipe or an event teaches it.
 var recipes: Dictionary[String, bool] = {}
+## The same for what the party does together. A bond can also teach it.
+var team_skills: Dictionary[String, bool] = {}
 ## What the bonds say about gifts. They are looked for once.
 var gifts: Array[Resource] = []
 var has_gifts: bool = false
@@ -61,6 +63,11 @@ func check_project() -> Array[Dictionary]:
 			path = file
 			place = ""
 			add(Severity.WARNING, "Nobody teaches this recipe")
+	for file in team_skills:
+		if not team_skills[file]:
+			path = file
+			place = ""
+			add(Severity.WARNING, "Nobody teaches this team attack: a bond, an event or the first party can")
 	check_names()
 	problems.sort_custom(func(a: Dictionary, b: Dictionary): return a.severity < b.severity)
 	return problems
@@ -124,6 +131,8 @@ func check_resource(resource: Resource) -> void:
 			add(Severity.ERROR, "The party is empty or has an empty place")
 		for recipe: Resource in resource.get("recipes"):
 			learn(recipe)
+		for skill: Resource in resource.get("team_skills"):
+			learn_team_skill(skill)
 	elif JRPGLibrary.is_a(resource, &"Skill") or JRPGLibrary.get_class_of(resource) == &"Item":
 		# Something to mix, a key or a gift doesn't have to do anything.
 		if JRPGLibrary.has_property(resource, "is_key") and resource.get("is_key") and resource.get("effects") == null:
@@ -136,6 +145,8 @@ func check_resource(resource: Resource) -> void:
 		if resource.get("effects") == null and resource.get("targets") == null and JRPGLibrary.get_class_of(resource) == &"Item":
 			add(Severity.WARNING, "It has no effects and nobody wants it as a gift, so it can only be sold")
 			return
+		if JRPGLibrary.is_a(resource, &"TeamSkill"):
+			check_team_skill(resource)
 		if resource.get("is_strong") and resource.get("used_on") != 1:
 			add(Severity.WARNING, "A strong move only charges in battle, so it should only be used there")
 		var effects: Resource = resource.get("effects")
@@ -229,6 +240,7 @@ func check_bond(bond: Resource) -> void:
 		points = level.get("points")
 		check_traits(level.get("traits"))
 		check_commands(level.get("scene"))
+		learn_team_skill(level.get("team_skill"))
 	if bond.get("can_romance"):
 		if bond.get("romance_scene") == null:
 			add(Severity.WARNING, "They can be together, but they say nothing about it")
@@ -318,6 +330,27 @@ func check_traits(list: Resource) -> void:
 		var stat: Resource = entry.get("stat") if JRPGLibrary.is_a(entry, &"TraitStat") else null
 		if stat and stat.get("id") >= Stat.ID.HP_REGEN and entry.get("sum") == 0:
 			add(Severity.WARNING, "%s starts at 0, so multiplying it does nothing: use \"Sum\"" % stat.get("display_name"))
+
+## Who does it has to be complete, and someone has to teach it.
+func check_team_skill(skill: Resource) -> void:
+	if not team_skills.has(skill.resource_path):
+		team_skills[skill.resource_path] = false
+	var members := [skill.get("leader")]
+	for part: Resource in skill.get("partners"):
+		members.append(part.get("player") if part else null)
+		if part and part.get("skill") == null:
+			add(Severity.ERROR, "A partner has nothing to do")
+	if members.size() < 2:
+		add(Severity.ERROR, "It needs a partner")
+	elif members.has(null):
+		add(Severity.ERROR, "It doesn't say who does each part")
+	for i in members.size():
+		if members[i] and members.find(members[i]) < i:
+			add(Severity.ERROR, "%s is there more than once" % members[i].get("name"))
+
+func learn_team_skill(skill: Resource) -> void:
+	if skill:
+		team_skills[skill.resource_path] = true
 
 func check_effects(effects: Array, is_only_in_battle: bool) -> void:
 	for effect: Resource in effects:
@@ -739,6 +772,8 @@ func check_commands(list: Resource, reached: Dictionary[String, bool] = {}) -> v
 					quests[quest.resource_path][command.get("action")] = true
 			&"CommandLearnRecipe":
 				learn(command.get("recipe"))
+			&"CommandLearnTeamSkill":
+				learn_team_skill(command.get("skill"))
 			&"CommandMoveCamera":
 				check_character_names([command.get("target")])
 			&"CommandTalk":

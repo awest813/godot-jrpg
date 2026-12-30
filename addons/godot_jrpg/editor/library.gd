@@ -371,6 +371,12 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 			var growth := create(&"FormulaStatGrowthLinear")
 			growth.set("per_level", 10.0 if stat == "hp" else 1.0)
 			resource.set(stat + "_growth", growth)
+	elif type == &"TeamSkill":
+		resource.set("targets", create(&"Target"))
+		resource.set("effects", create(&"EffectList"))
+		resource.set("used_on", 1)
+		resource.set("is_strong", true)
+		resource.set("partners", Array([create(&"TeamPart")], TYPE_OBJECT, &"Resource", get_script_of(&"TeamPart")))
 	elif type == &"Skill" or type == &"Item":
 		resource.set("targets", create(&"Target"))
 		resource.set("effects", create(&"EffectList"))

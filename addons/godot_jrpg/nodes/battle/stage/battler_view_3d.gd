@@ -15,6 +15,8 @@ const TURN_TIME := 0.14
 const LEAP_SPEED := 13.0
 const LEAP_TIME := Vector2(0.26, 0.42)
 const LEAP_HEIGHT := 0.55
+## The light at the start of a strong move, in seconds.
+const GATHER_FLASH := 0.7
 ## With this part of the HP or less, it can hardly stand.
 const WEAK := 0.25
 const SLUMPS: Dictionary[Status.BodyLook, float] = {Status.BodyLook.NORMAL: 0.0, Status.BodyLook.TIRED: 0.7, Status.BodyLook.ASLEEP: 1.0}
@@ -228,7 +230,7 @@ func start(animation: StringName) -> void:
 ## The moment before a strong move. It keeps its aura until the move ends.
 func gather(seconds: float) -> void:
 	aura.show_level(FocusAura3D.COLORS.size())
-	flash(Color(1.0, 0.85, 0.4), seconds)
+	flash(Color(1.0, 0.85, 0.4), minf(seconds, GATHER_FLASH))
 	visual.play_once(CharacterVisual3D.TAUNT if visual.has(CharacterVisual3D.TAUNT) else CharacterVisual3D.CAST, get_pose())
 	await wait(seconds)
 

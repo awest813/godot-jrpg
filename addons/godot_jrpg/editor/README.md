@@ -302,6 +302,9 @@ Select a person, and the panel **Event** has three tabs.
   points. The pencil next to *Scene* opens what they say in the dock "Event", and it is saved with the bond.
 - *Loves*, *Likes* and *Dislikes* are gifts. A gift is any item, and one without effects is only that. Sell it somewhere.
 - *They can be together* is for a romance, from the number of hearts that you choose. Only for adults.
+- Database > **Team attacks**: what two or more do together. *Who starts* has the first one and its effects, and *Who follows* a
+  skill for each of the others, which can be one they already have. A level of a bond teaches it with *Team attack*, or an event
+  with *Teach a team attack*. The validator tells if nobody does.
 - Database > **Bonds of the game**: the hero, who has a bond, and how many points a battle or a gift gives.
 - The members of the party talk at a camp. For someone in a town, put the command *Spend time with someone* in their
   commands and choose the same *Bond* in the inspector.

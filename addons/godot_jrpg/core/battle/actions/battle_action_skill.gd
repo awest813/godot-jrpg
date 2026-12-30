@@ -28,19 +28,26 @@ func can_use() -> bool:
 	return skill.can_pay_cost(actor)
 
 func perform(engine: BattleEngine) -> void:
-	skill.pay_cost(actor)
+	pay(actor, engine)
+	do_skill(skill, actor, engine)
+
+## Takes the cost of the skill from someone.
+func pay(user: Battler, engine: BattleEngine) -> void:
+	skill.pay_cost(user)
 	if skill.mp_cost > 0:
-		engine.add_event(BattleEvent.Type.MP_CHANGED, actor).amount = -skill.mp_cost
+		engine.add_event(BattleEvent.Type.MP_CHANGED, user).amount = -skill.mp_cost
 	if skill.is_strong:
-		engine.add_event(BattleEvent.Type.CHARGE_CHANGED, actor).amount = -Battler.MAX_CHARGE
+		engine.add_event(BattleEvent.Type.CHARGE_CHANGED, user).amount = -Battler.MAX_CHARGE
+
+func do_skill(done: Skill, user: Battler, engine: BattleEngine) -> void:
 	for target in targets:
 		if not can_affect(target):
 			continue
-		if not is_close() and engine.reflect(target, actor):
-			if actor.is_alive():
-				skill.apply_effects(actor, actor, engine)
+		if not done.is_melee and engine.reflect(target, user):
+			if user.is_alive():
+				done.apply_effects(user, user, engine)
 		else:
-			skill.apply_effects(target, actor, engine)
+			done.apply_effects(target, user, engine)
 
 func forecast(scheduler: TurnScheduler, _targets: Array[Battler]) -> void:
 	forecast_effects(scheduler, skill.effects, _targets)

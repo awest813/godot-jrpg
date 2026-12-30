@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://ck6aegb664en4" path="res://addons/godot_jrpg/assets/sprites/ui/menu/quit.png" id="icon_quit"]
 [ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
 [ext_resource type="PackedScene" uid="uid://bbattlefaceab" path="res://addons/godot_jrpg/nodes/battle/battle_face.tscn" id="face"]
+[ext_resource type="PackedScene" uid="uid://bteambannera" path="res://addons/godot_jrpg/nodes/battle/team_banner.tscn" id="team_banner"]
 [ext_resource type="PackedScene" uid="uid://bturnrowabcde" path="res://addons/godot_jrpg/nodes/battle/battle_turn_row.tscn" id="row"]
 [ext_resource type="PackedScene" uid="uid://bturnrowcurre" path="res://addons/godot_jrpg/nodes/battle/battle_turn_row_current.tscn" id="row_current"]
 [ext_resource type="Script" uid="uid://noqmfjmhj0mw" path="res://addons/godot_jrpg/nodes/battle/battle_target_panel.gd" id="target_panel"]
@@ -45,6 +46,7 @@ script = ExtResource("ui")
 player_scene = ExtResource("player_ui")
 damage_label_scene = ExtResource("damage_label")
 victory_scene = ExtResource("victory")
+team_banner_scene = ExtResource("team_banner")
 
 [node name="MenuFight" type="PanelContainer" parent="BattleUI"]
 unique_name_in_owner = true

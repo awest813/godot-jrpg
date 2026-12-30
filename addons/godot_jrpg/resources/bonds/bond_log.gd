@@ -218,11 +218,15 @@ func get_traits(player: Player) -> Array[TraitList]:
 			result.append(bond.romance_traits)
 	return result.filter(func(list: TraitList): return list != null)
 
-## Gives everybody in the party what their bonds and their last meal give, and meets the ones who are new.
+## Gives everybody in the party what their bonds and their last meal give, and meets the ones who are new. What they
+## can do together is for the whole party.
 func apply_to(party: Party) -> void:
 	for player in party.get_members():
 		if find_bond(player) and not is_hero(player):
 			meet(player)
+	for bond in get_known():
+		for i in mini(get_level(bond), bond.levels.size()):
+			party.learn_team_skill(bond.levels[i].team_skill)
 	for player in party.get_members():
 		var traits := get_traits(player)
 		traits.append_array(party.get_meal_traits())

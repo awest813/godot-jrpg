@@ -25,7 +25,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["What it is", ["name", "description"]],
 		["What it learns", ["levels", "mastery_traits", "traits", "grimoire"]],
 	],
-	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes", "mount"]]],
+	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes", "mount"]], ["What they do together", ["team_skills"]]],
 	&"Mount": [["What it is", ["display_name", "description", "visual"]], ["How it moves", ["run_speed", "walk_speed", "turn_speed"]],
 			["Enemies", ["knocks_below", "xp_rate", "encounter_rate"]], ["Sounds", ["call_sound", "hoof_sound"]]],
 	&"PartyOrder": [["What the player reads", ["display_name", "description"]], ["What they do", ["brain"]]],
@@ -44,7 +44,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["Romance", ["can_romance", "romance_level", "romance_scene", "romance_traits", "romance_description"]],
 		["Going out together", ["outings", "visual"]],
 	],
-	&"BondLevel": [["What it is", ["title", "points", "scene"]], ["What it gives", ["traits", "description"]]],
+	&"BondLevel": [["What it is", ["title", "points", "scene"]], ["What it gives", ["traits", "description", "team_skill"]]],
 	&"BondBook": [["Whose bonds", ["display_name", "hero", "bonds"]],
 			["Points", ["battle_points", "loved_points", "liked_points", "other_points", "disliked_points", "caught_points"]],
 			["Rules", ["gifts_per_day", "allows_many"]]],
@@ -55,6 +55,14 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["How they start", ["is_visible", "visible_count", "average_distance", "condition"]],
 		["Surprises", ["party_first_chance", "enemies_first_chance"]],
 	],
+	&"TeamSkill": [
+		["What it is", ["display_name", "description", "icon", "used_on"]],
+		["Who starts", ["leader", "targets", "effects"]],
+		["Who follows", ["partners"]],
+		["What it costs to each one", ["is_strong", "mp_cost", "rank"]],
+		["How the first one looks", ["animation", "is_melee", "vfx", "message"]],
+	],
+	&"TeamPart": [["What they do", ["player", "skill", "power", "rank"]]],
 	&"Skill": [
 		["What it is", ["display_name", "description", "icon", "used_on"]],
 		["What it does", ["targets", "effects"]],
@@ -135,7 +143,7 @@ const LABELS: Dictionary[String, String] = {
 	"is_visible": "Seen on the map", "visible_count": "Groups around", "map": "Map", "allows_travel": "The player can travel",
 	"travel_condition": "Only when", "can_travel_here": "From far away", "is_secret": "Hidden until visited",
 	"look_color": "Colour", "look_body": "Pose", "look_speed": "Speed of its movements", "look_mark": "Over the head", "look_particles": "Particles",
-	"mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "xp_rate": "XP for knocking over", "encounter_rate": "Random battles",
+	"team_skill": "Team attack", "team_skills": "Team attacks", "mount": "Horse", "goal": "Who or what is there", "knocks_below": "Knocks over below", "xp_rate": "XP for knocking over", "encounter_rate": "Random battles",
 }
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
@@ -160,7 +168,8 @@ const HOLDERS: Dictionary[StringName, String] = {
 	&"ShieldSlot": "item", &"HeadSlot": "item", &"AccessorySlot": "item",
 }
 ## Labels that only one class has.
-const LABELS_OF: Dictionary[StringName, Dictionary] = {&"Difficulty": {"xp_rate": "XP"}}
+const LABELS_OF: Dictionary[StringName, Dictionary] = {&"Difficulty": {"xp_rate": "XP"}, &"TeamSkill": {"is_strong": "Everybody needs a full charge", "effects": "What they do"},
+		&"TeamPart": {"power": "Times stronger", "rank": "Extra wait"}}
 ## Parts that are always open in the form, because they are most of what there is to say.
 const OPEN_PARTS: Array[StringName] = [&"Target", &"BattlerController", &"Brain", &"EquipmentSlots", &"Inventory"]
 

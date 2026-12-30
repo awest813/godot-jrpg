@@ -12,6 +12,7 @@ enum Type {
 	SWAPPED, ## The battler took the place of [member other], and it is its turn now.
 	TURN_SKIPPED, ## The battler can't act.
 	ACTION_STARTED, ## See [member action].
+	JOINED_IN, ## The battler does its part of what someone else started. See [member action] and [BattleActionTeam].
 	COUNTERED, ## The battler strikes back. See [member action].
 	REFLECTED, ## The battler sends the skill back to [member other].
 	MISSED,

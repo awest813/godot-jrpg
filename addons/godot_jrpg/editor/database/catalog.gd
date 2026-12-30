@@ -39,6 +39,8 @@ const GROUPS: Array[Dictionary] = [
 				about = "How strong the enemies are in an easy or a hard game."},
 		{title = "Difficulties of the game", one = "list of difficulties", type = &"DifficultyList", folder = "battle/difficulty", icon = "difficulty_list",
 				about = "What the player can choose when a game starts."},
+		{title = "Team attacks", one = "team attack", type = &"TeamSkill", folder = "skills/team", icon = "team_skill",
+				about = "What two or more members of the party do together. A bond can teach it."},
 		{title = "Skills", one = "skill", type = &"Skill", folder = "skills", icon = "skill",
 				about = "Attacks, spells and healing for players and enemies."},
 		{title = "Status", one = "status", type = &"Status", folder = "status", icon = "status",
@@ -169,6 +171,8 @@ static func get_note(resource: Resource) -> String:
 			return count(resource.get("difficulties"), "difficulty").replace("difficultys", "difficulties")
 		&"EncounterTable":
 			return count(resource.get("entries"), "battle")
+		&"TeamSkill":
+			return count(resource.get("partners"), "partner")
 		&"Skill":
 			return "strong" if resource.get("is_strong") else "%d MP" % resource.get("mp_cost") if resource.get("mp_cost") else ""
 		&"Item", &"ItemEquippable":

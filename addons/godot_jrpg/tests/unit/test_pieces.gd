@@ -9,7 +9,7 @@ func test_the_pieces_of_the_demo_are_complete() -> void:
 	for piece in pieces:
 		var node := (load(piece.path) as PackedScene).instantiate() as Node3D
 		var box := JRPGPieces.get_box(node)
-		check(box.size.length() > 0.2 and box.position.y > -0.8 and box.position.y < 0.1, "%s stands on the ground: %s" % [piece.title, box])
+		check(JRPGPieces.is_on_water(piece.path) or box.size.length() > 0.2 and box.position.y > -0.8 and box.position.y < 0.1, "%s stands on the ground: %s" % [piece.title, box])
 		check(absf(box.get_center().x) < 0.8, "%s is in its middle" % piece.title)
 		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			for i in mesh.mesh.get_surface_count():

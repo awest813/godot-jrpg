@@ -5,6 +5,9 @@ class_name JRPGGround extends RefCounted
 
 ## A folder with this name has the looks of a ground, which are the materials for [member Ground3D.material].
 const FOLDER := "grounds"
+## And the ones of the water are in this one, for [member Ground3D.water_material].
+const WATER_FOLDER := "waters"
+const DEFAULT_WATER := "res://addons/godot_jrpg/demo/world/waters/lake.tres"
 const DEFAULT_LOOK := "res://addons/godot_jrpg/demo/world/grounds/meadow.tres"
 ## The textures of a look, from the one below to the last one that is painted over it.
 const TEXTURES: PackedStringArray = ["albedo_texture", "layer_1", "layer_2", "layer_3"]
@@ -21,6 +24,16 @@ const SCENERY := "Scenery"
 const RAY_STEP := 0.4
 const RAY_LENGTH := 400.0
 
+## The map with a lake. The middle of each one, seen from above.
+const RIVER: PackedVector2Array = [Vector2(33, 5), Vector2(14, 2), Vector2(0, 1), Vector2(-9, -1), Vector2(-13, -8), Vector2(-12, -20)]
+const LAKE := Vector2(-11, -22)
+const LAKE_RADIUS := 13.0
+const LAKE_PATH: PackedVector2Array = [Vector2(0, 33), Vector2(0, -6), Vector2(5, -13), Vector2(13, -19), Vector2(12, -33)]
+const PIER_PATH: PackedVector2Array = [Vector2(6, -14), Vector2(5, -18)]
+## Where each piece of the water goes, and its turn in degrees. The height is the one of the water.
+const LAKE_PIECES: Array[Array] = [["stone_bridge", Vector2(0, 1), 0.0], ["pier_steps", Vector2(3, -18), 90.0], ["pier", Vector2(0, -18), 90.0],
+		["pier", Vector2(-4, -18), 90.0], ["boat", Vector2(-4.5, -16), 78.0], ["lily_pads", Vector2(-8, -10.5), 0.0], ["lily_pads", Vector2(-16, -12), 130.0]]
+
 static func find(map: Node) -> Ground3D:
 	if map == null:
 		return null
@@ -34,13 +47,14 @@ static func create(size: Vector2i = DEFAULT_SIZE, look: String = DEFAULT_LOOK) -
 	ground.collision_mask = 0
 	ground.size = size
 	ground.material = load(look)
+	ground.water_material = load(DEFAULT_WATER)
 	return ground
 
 # --- Looks ---
-static func find_looks() -> PackedStringArray:
+static func find_looks(folder: String = FOLDER) -> PackedStringArray:
 	var looks: PackedStringArray = []
 	for path in JRPGLibrary.find_files(["tres", "res"]):
-		if path.get_base_dir().get_file() == FOLDER and load(path) is ShaderMaterial:
+		if path.get_base_dir().get_file() == folder and load(path) is ShaderMaterial:
 			looks.append(path)
 	var order := Array(looks)
 	order.sort_custom(func(a: String, b: String): return JRPGLibrary.is_before(a, get_title(a), b, get_title(b)))
@@ -151,8 +165,8 @@ static func find_point(ground: Ground3D, from: Vector3, direction: Vector3) -> V
 	return null
 
 ## What stands on the ground and goes up and down with it: the pieces, the events and the places. A dictionary has
-## [code]node[/code], [code]point[/code] (in the space of the ground), [code]position[/code] and [code]height[/code], the one
-## of the ground now.
+## [code]node[/code], [code]point[/code] (in the space of the ground), [code]position[/code], [code]floats[/code] and
+## [code]height[/code], the one of the ground now, or of the water for what floats.
 static func find_standing(map: Node, ground: Ground3D) -> Array[Dictionary]:
 	var standing: Array[Dictionary] = []
 	for container in map.get_children():
@@ -162,14 +176,24 @@ static func find_standing(map: Node, ground: Ground3D) -> Array[Dictionary]:
 			if not node is Node3D:
 				continue
 			var point := ground.to_local(node.global_position)
-			var height := ground.get_height(point)
+			var floats := JRPGPieces.is_on_water(node.scene_file_path)
+			var height := get_surface(ground, point, floats)
 			if ground.is_inside(point) and point.y > height - BURIED:
-				standing.append({node = node, point = point, position = node.position, height = height})
+				standing.append({node = node, point = point, position = node.position, height = height, floats = floats})
 	return standing
+
+## The height of the ground below a point. For something that [param floats], also the water.
+static func get_surface(ground: Ground3D, point: Vector3, floats: bool) -> float:
+	var height := ground.get_height(point)
+	return maxf(height, ground.water_level) if floats and ground.has_water else height
+
+## Whether some water can be seen.
+static func has_wet_ground(ground: Ground3D) -> bool:
+	return ground.has_water and (ground.water_level > 0.0 if not ground.has_heights() else Array(ground.heights).min() < ground.water_level)
 
 static func move_standing(standing: Array[Dictionary], ground: Ground3D) -> void:
 	for entry in standing:
-		entry.node.position = entry.position + Vector3.UP * (ground.get_height(entry.point) - entry.height)
+		entry.node.position = entry.position + Vector3.UP * (get_surface(ground, entry.point, entry.floats) - entry.height)
 
 ## The nodes of the flat ground of a new map, which a [Ground3D] takes the place of.
 static func find_flat(map: Node) -> Array[Node]:
@@ -206,3 +230,42 @@ static func make_valley(ground: Ground3D, start: Vector3) -> void:
 
 static func get_path_x(z: float, start: Vector3) -> float:
 	return start.x + sin((z - start.z) * 0.13) * 6.0
+
+# --- A map with a lake ---
+## A lake that goes on to the north, and a river that leaves it to the east. The map is of [constant DEFAULT_SIZE].
+static func make_lake(ground: Ground3D) -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = 11
+	noise.frequency = 0.05
+	var size := ground.size
+	var half := size / 2.0
+	var heights := get_all_heights(ground)
+	for z in size.y + 1:
+		for x in size.x + 1:
+			var point := Vector2(x, z) - half
+			var border := smoothstep(half.x * 0.6, half.x, absf(point.x))
+			var height := smoothstep(2.0, 11.0, get_way_from_path(point)) * ((noise.get_noise_2dv(point) + 0.4) * 2.4 + border * 3.0)
+			height = lerpf(-1.7, height, smoothstep(1.0, 4.4, get_way_from(point, RIVER)))
+			var from_lake := point.distance_to(LAKE) - LAKE_RADIUS + noise.get_noise_2d(point.x * 2.0, point.y * 2.0) * 3.0
+			heights[z * (size.x + 1) + x] = lerpf(-2.6, height, smoothstep(-3.0, 2.5, from_lake))
+	round_heights(heights)
+	ground.heights = heights
+	ground.has_water = true
+	var picture := Image.create_empty(size.x * Ground3D.DETAIL, size.y * Ground3D.DETAIL, false, Image.FORMAT_RGB8)
+	for y in picture.get_height():
+		for x in picture.get_width():
+			var point := (Vector2(x, y) + Vector2.ONE * 0.5) / Ground3D.DETAIL - half
+			var above := ground.get_height(Vector3(point.x, 0, point.y)) - ground.water_level
+			var path := 1.0 - smoothstep(1.0, 1.8, get_way_from_path(point))
+			var sand := (1.0 - smoothstep(0.15, 0.4, above)) * (1.0 - path)
+			picture.set_pixel(x, y, Color(path, 0.0, sand))
+	ground.paint = Ground3D.pack_picture(picture)
+
+static func get_way_from_path(point: Vector2) -> float:
+	return minf(get_way_from(point, LAKE_PATH), get_way_from(point, PIER_PATH))
+
+static func get_way_from(point: Vector2, line: PackedVector2Array) -> float:
+	var nearest := INF
+	for i in line.size() - 1:
+		nearest = minf(nearest, point.distance_to(Geometry2D.get_closest_point_to_segment(point, line[i], line[i + 1])))
+	return nearest

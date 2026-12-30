@@ -161,7 +161,7 @@ func press(camera: Camera3D, at: Vector2) -> void:
 	ground = JRPGGround.find(EditorInterface.get_edited_scene_root())
 	if ground:
 		var place := ground.to_local(start)
-		if not ground.is_inside(place) or absf(place.y - ground.get_height(place)) > ON_GROUND:
+		if not ground.is_inside(place) or absf(place.y - get_surface(place)) > ON_GROUND:
 			ground = null
 	put(start)
 	show_ghost(start)
@@ -203,7 +203,17 @@ func find_place(camera: Camera3D, at: Vector2) -> Variant:
 			if piece is Node3D and (made.has(piece) or not JRPGPieces.can_hold(JRPGPieces.get_box(piece))):
 				for body: CollisionObject3D in piece.find_children("*", "CollisionObject3D", true, false):
 					ignored.append(body.get_rid())
-	return GroundFinder.find(camera, at, ignored)
+	var point: Variant = GroundFinder.find(camera, at, ignored)
+	var water := JRPGGround.find(EditorInterface.get_edited_scene_root())
+	if point == null or water == null or not water.has_water or not JRPGPieces.is_on_water(path):
+		return point
+	var level := water.to_global(Vector3.UP * water.water_level).y
+	if point.y >= level or not water.is_inside(water.to_local(point)):
+		return point
+	return Plane(Vector3.UP, level).intersects_ray(camera.project_ray_origin(at), camera.project_ray_normal(at))
+
+func get_surface(point: Vector3) -> float:
+	return JRPGGround.get_surface(ground, point, JRPGPieces.is_on_water(path))
 
 # --- Changes ---
 func get_container() -> Node3D:
@@ -211,7 +221,7 @@ func get_container() -> Node3D:
 
 func put(point: Vector3) -> void:
 	if ground:
-		point.y = ground.to_global(Vector3.UP * ground.get_height(ground.to_local(point))).y
+		point.y = ground.to_global(Vector3.UP * get_surface(ground.to_local(point))).y
 	var root := EditorInterface.get_edited_scene_root()
 	var container := get_container()
 	if container == null:

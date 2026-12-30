@@ -19,6 +19,9 @@ const NOTE_PAINT := "%s: drag to paint. [ and ] change the size, Esc ends."
 const NOTE_NO_MAP := "Open a map to shape its ground."
 const NOTE_NO_GROUND := "The ground of this map is a model, or it has none. Add one that can be shaped and painted:"
 const NOTE_CLIFF := "Where rock appears it is too steep to walk."
+const NOTE_DRY := "All the ground is above the water: lower a part of it, or raise the level."
+## In metres.
+const MAX_LEVEL := 6.0
 
 var painter: Painter
 var empty: VBoxContainer
@@ -32,8 +35,14 @@ var size_slider: HSlider
 var strength_slider: HSlider
 var look_options: OptionButton
 var note: Label
+var water_box: CheckBox
+var level_slider: HSlider
+var level_label: Label
+var water_options: OptionButton
 ## The looks of [member look_options].
 var looks: PackedStringArray = []
+## The ones of [member water_options].
+var waters: PackedStringArray = []
 var is_old: bool = true
 
 func _init() -> void:
@@ -47,6 +56,7 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_on_filesystem_changed)
 	EditorInterface.get_editor_undo_redo().history_changed.connect(update_state)
+	EditorInterface.get_editor_undo_redo().version_changed.connect(update_state)
 	refresh()
 
 func _process(delta: float) -> void:
@@ -100,6 +110,22 @@ func build() -> void:
 	look_options.tooltip_text = "The textures of this ground. What is painted stays."
 	look_options.item_selected.connect(func(index: int): set_look(looks[index]))
 	look_row.add_child(look_options)
+	var water_row := HBoxContainer.new()
+	side.add_child(water_row)
+	water_box = CheckBox.new()
+	water_box.text = "Water"
+	water_box.tooltip_text = "Fills all the ground that is below the level: lakes, rivers, the sea. People stop where it is deep."
+	water_box.toggled.connect(func(is_on: bool): change_water("Water", {has_water = is_on}))
+	water_row.add_child(water_box)
+	level_slider = make_slider(water_row, "Level", -MAX_LEVEL, MAX_LEVEL, 0.1, "The height of the water.")
+	level_slider.value_changed.connect(func(value: float): change_water("Level of the water", {water_level = value}))
+	level_label = Label.new()
+	level_label.custom_minimum_size.x = 52 * EditorInterface.get_editor_scale()
+	water_row.add_child(level_label)
+	water_options = OptionButton.new()
+	water_options.tooltip_text = "How the water looks."
+	water_options.item_selected.connect(func(index: int): change_water("Look of the water", {water_material = load(waters[index])}))
+	water_row.add_child(water_options)
 	note = Tools.make_note(side, NOTE_NOTHING)
 	Tools.make_note(side, NOTE_CLIFF)
 
@@ -131,6 +157,10 @@ func refresh() -> void:
 	look_options.clear()
 	for look in looks:
 		look_options.add_item(JRPGGround.get_title(look))
+	waters = JRPGGround.find_looks(JRPGGround.WATER_FOLDER)
+	water_options.clear()
+	for water in waters:
+		water_options.add_item(JRPGGround.get_title(water))
 	update_state()
 
 func update_state() -> void:
@@ -152,9 +182,15 @@ func update_state() -> void:
 		layer_buttons[i].disabled = layers[i].texture == null
 		layer_buttons[i].set_pressed_no_signal(painter.tool == Painter.Tool.PAINT and painter.layer == i)
 	look_options.select(looks.find(ground.material.resource_path) if ground.material else -1)
+	water_box.set_pressed_no_signal(ground.has_water)
+	level_slider.set_value_no_signal(ground.water_level)
+	level_slider.editable = ground.has_water
+	level_label.text = "%.1f m" % ground.water_level
+	water_options.disabled = not ground.has_water
+	water_options.select(waters.find(ground.water_material.resource_path) if ground.water_material else -1)
 	size_slider.set_value_no_signal(painter.radius)
 	strength_slider.set_value_no_signal(painter.strength)
-	note.text = NOTE_NOTHING
+	note.text = NOTE_DRY if ground.has_water and not JRPGGround.has_wet_ground(ground) else NOTE_NOTHING
 	for i in BRUSHES.size():
 		var is_held: bool = painter.tool == BRUSHES[i].tool
 		brush_buttons[i].set_pressed_no_signal(is_held)
@@ -178,6 +214,29 @@ func set_look(path: String) -> void:
 	undo_redo.add_do_property(ground, "material", load(path))
 	undo_redo.add_undo_property(ground, "material", ground.material)
 	undo_redo.commit_action()
+
+## What floats goes up and down with it.
+func change_water(title: String, values: Dictionary) -> void:
+	var ground := get_ground()
+	var root := EditorInterface.get_edited_scene_root()
+	var floating := JRPGGround.find_standing(root, ground).filter(func(entry: Dictionary): return entry.floats)
+	if values.get("has_water", false) and ground.water_material == null:
+		values.water_material = load(JRPGGround.DEFAULT_WATER)
+	var undo_redo := EditorInterface.get_editor_undo_redo()
+	# Moving the slider is one step.
+	undo_redo.create_action(title, UndoRedo.MERGE_ENDS if values.has("water_level") else UndoRedo.MERGE_DISABLE, root)
+	for property: String in values:
+		undo_redo.add_undo_property(ground, property, ground.get(property))
+		undo_redo.add_do_property(ground, property, values[property])
+		ground.set(property, values[property])
+	for entry in floating:
+		undo_redo.add_undo_property(entry.node, "position", entry.position)
+	JRPGGround.move_standing(floating, ground)
+	for entry in floating:
+		undo_redo.add_do_property(entry.node, "position", entry.node.position)
+	# It was already done.
+	undo_redo.commit_action(false)
+	update_state()
 
 ## It takes the place of the flat ground of a new map. Any other scenery stays, and the ground is just below it.
 func add_ground() -> void:

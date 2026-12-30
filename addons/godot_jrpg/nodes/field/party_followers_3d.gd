@@ -147,6 +147,10 @@ func get_place(distance: float, side: float) -> Dictionary:
 	way.y = 0.0
 	var across := way.normalized().cross(Vector3.UP) * signf(side)
 	var free := get_free_length(point, across, absf(side)) if across else 0.0
+	var ground := Ground3D.find_for(self)
+	if ground and ground.is_deep_at(point + across * free):
+		# The player walked there, so the middle is dry.
+		free = 0.0
 	return {point = point + across * free, way = way.normalized(), length = walked}
 
 # --- Moving ---

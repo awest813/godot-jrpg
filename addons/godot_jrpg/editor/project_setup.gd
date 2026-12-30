@@ -15,6 +15,7 @@ const LOOKS: Array[Dictionary] = [
 	{title = "Empty meadow", map = ""},
 	{title = "Big empty meadow", map = "", size = BIG_MAP_SIZE},
 	{title = "Valley with a path", map = "", size = BIG_MAP_SIZE, is_valley = true},
+	{title = "Lake and river", map = "", size = BIG_MAP_SIZE, is_lake = true},
 	{title = "Empty ruins", map = DEMO + "maps/ruins.tscn", size = BIG_MAP_SIZE, is_empty = true},
 ]
 const MEADOW := 3
@@ -105,7 +106,7 @@ static func create_map(folder: String, title: String, look: int = MEADOW) -> Str
 		if LOOKS[look].has("is_empty"):
 			add_room(map, start, LOOKS[look].size)
 	else:
-		add_meadow(map, start, LOOKS[look].get("size", MAP_SIZE), LOOKS[look].has("is_valley"))
+		add_meadow(map, start, LOOKS[look])
 	var markers := Node3D.new()
 	add(map, markers, "Spawns", map)
 	add(markers, start, "Start", map)
@@ -145,7 +146,8 @@ static func set_owner_of_all(node: Node, owner: Node) -> void:
 		for child in node.get_children():
 			set_owner_of_all(child, owner)
 
-static func add_meadow(map: Node, start: Marker3D, size: float, is_valley: bool = false) -> void:
+static func add_meadow(map: Node, start: Marker3D, look: Dictionary) -> void:
+	var size: float = look.get("size", MAP_SIZE)
 	map.set("ambience", load("res://addons/godot_jrpg/resources/audio/ambience/birds.tres"))
 	var environment := WorldEnvironment.new()
 	environment.environment = load(DEMO + "world/outdoors.tres")
@@ -163,10 +165,18 @@ static func add_meadow(map: Node, start: Marker3D, size: float, is_valley: bool 
 	add(scenery, ground, "Ground", map)
 	add_limits(scenery, map, size, false)
 	start.position.z = 6.0
-	if is_valley:
+	if look.has("is_valley"):
 		start.position.z = size / 2.0 - 6.0
 		JRPGGround.make_valley(ground, start.position)
-		add_trees(map, ground, start.position)
+		add_trees(map, ground, func(place: Vector3): return absf(place.x - JRPGGround.get_path_x(place.z, start.position)) > 6.0)
+	if look.has("is_lake"):
+		start.position.z = size / 2.0 - 6.0
+		JRPGGround.make_lake(ground)
+		add_trees(map, ground, func(place: Vector3): return ground.get_height(place) > ground.water_level + 0.6 \
+				and JRPGGround.get_way_from_path(Vector2(place.x, place.z)) > 5.0)
+		for piece in JRPGGround.LAKE_PIECES:
+			add_piece(map, map.get_node(JRPGPieces.CONTAINER), "on_the_water/%s.glb" % piece[0],
+					Vector3(piece[1].x, ground.water_level, piece[1].y), piece[2])
 
 ## A room of stone with a way out, to go on from there. The floor that nobody sees goes on outside of it.
 static func add_room(map: Node, start: Marker3D, size: float) -> void:
@@ -196,8 +206,8 @@ static func add_piece(map: Node, container: Node, path: String, position: Vector
 	piece.name = path.get_file().get_basename().to_pascal_case()
 	piece.owner = map
 
-## A wood on the sides of a valley, always the same.
-static func add_trees(map: Node, ground: Ground3D, start: Vector3) -> void:
+## A wood where [param is_free] says, always the same.
+static func add_trees(map: Node, ground: Ground3D, is_free: Callable) -> void:
 	var container := Node3D.new()
 	add(map, container, JRPGPieces.CONTAINER, map)
 	var rng := RandomNumberGenerator.new()
@@ -206,7 +216,7 @@ static func add_trees(map: Node, ground: Ground3D, start: Vector3) -> void:
 	var half := ground.size / 2.0 - Vector2.ONE * 2.0
 	for i in TREES * 6:
 		var place := Vector3(rng.randf_range(-half.x, half.x), 0, rng.randf_range(-half.y, half.y))
-		if places.size() < TREES and absf(place.x - JRPGGround.get_path_x(place.z, start)) > 6.0 \
+		if places.size() < TREES and is_free.call(place) \
 				and places.all(func(other: Vector3): return other.distance_to(place) > 3.0):
 			places.append(place)
 			add_piece(map, container, "nature/tree.glb", place + Vector3.UP * ground.get_height(place), rng.randf() * 360.0)

@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://b5uqykvdu0ef" path="res://addons/godot_jrpg/resources/audio/sfx/ui/buy.tres" id="sfx_ui_buy"]
 [ext_resource type="Resource" uid="uid://bqthad5vk1wv" path="res://addons/godot_jrpg/resources/audio/sfx/ui/save.tres" id="sfx_ui_save"]
 [ext_resource type="Resource" uid="uid://bfg43yqt1vdl" path="res://addons/godot_jrpg/resources/audio/sfx/ui/text.tres" id="sfx_ui_text"]
+[ext_resource type="Resource" uid="uid://bstepwater01" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_water.tres" id="sfx_map_step_water"]
 [ext_resource type="Resource" uid="uid://bbofoldokfn2" path="res://addons/godot_jrpg/resources/audio/sfx/map/step_dirt.tres" id="sfx_map_step_dirt"]
 [ext_resource type="Resource" uid="uid://bkb7lkpuod0k" path="res://addons/godot_jrpg/resources/audio/sfx/map/chest.tres" id="sfx_map_chest"]
 [ext_resource type="Resource" uid="uid://byq1xykwn857" path="res://addons/godot_jrpg/resources/audio/sfx/map/encounter.tres" id="sfx_map_encounter"]
@@ -50,6 +51,7 @@ buy = ExtResource("sfx_ui_buy")
 save = ExtResource("sfx_ui_save")
 text = ExtResource("sfx_ui_text")
 footstep = ExtResource("sfx_map_step_dirt")
+wade = ExtResource("sfx_map_step_water")
 chest = ExtResource("sfx_map_chest")
 encounter = ExtResource("sfx_map_encounter")
 quest_news = ExtResource("sfx_battle_boost")

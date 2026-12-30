@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bwaterdemo1"]
+
+[ext_resource type="Shader" uid="uid://dkuw86ewtpoar" path="res://addons/godot_jrpg/resources/shaders/ps2/ps2_water.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://clidhxumg7y0w" path="res://addons/godot_jrpg/demo/world/textures/ripples.png" id="2"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1")
+shader_parameter/ripple_texture = ExtResource("2")

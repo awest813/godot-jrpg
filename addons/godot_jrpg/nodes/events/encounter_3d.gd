@@ -152,7 +152,8 @@ func be_struck(player: FieldPlayer3D) -> void:
 
 func is_blocked(direction: Vector3) -> bool:
 	var from := global_position + Vector3.UP * 0.5
-	return not cast(from, from + direction * 0.7).is_empty()
+	var ground := Ground3D.find_for(self)
+	return not cast(from, from + direction * 0.7).is_empty() or ground and ground.is_deep_at(global_position + direction * 0.7)
 
 func cast(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))

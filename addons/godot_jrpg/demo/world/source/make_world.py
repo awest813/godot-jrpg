@@ -107,6 +107,9 @@ def make_ground_textures():
     joint = np.clip(joint / 9, 0, 1)
     shades = shades[stone] * 0.16
     kit.paint("cobbles.png", joint * (0.62 + shades + 0.3 * (kit.noise(s, 32, 141) - 0.5)) + 0.08, (58, 54, 52), (178, 170, 156))
+    # The light on the water: bright lines between dark cells.
+    joint, _, _ = cells(6, 6, 24, 1.0, (y + 10 * kit.noise(s, 8, 191)) % s, (x + 10 * kit.noise(s, 8, 192)) % s)
+    kit.paint("ripples.png", (1 - np.clip(joint / 20, 0, 1)) ** 1.6, (0, 0, 0), (255, 255, 255))
     ripples = np.sin((y + 22 * kit.noise(s, 4, 151)) * 2 * np.pi / 21.333) * 0.5 + 0.5
     kit.paint("sand.png", 0.35 + 0.25 * ripples + 0.4 * (kit.clouds(s, 152) - 0.2), (164, 128, 84), (236, 208, 152))
     kit.paint("snow.png", 0.35 + 0.8 * (kit.clouds(s, 161) - 0.2), (124, 142, 176), (196, 206, 220))

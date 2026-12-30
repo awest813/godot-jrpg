@@ -11,9 +11,11 @@ const EXTENSIONS: PackedStringArray = ["tscn", "glb", "gltf"]
 const CONTAINER := "Pieces"
 const OTHERS := "others"
 ## The first groups. The ones of a game that are not here go after them.
-const GROUPS: PackedStringArray = ["paths_and_floors", "buildings", "walls_and_fences", "nature", "things", "ruins"]
+const GROUPS: PackedStringArray = ["paths_and_floors", "on_the_water", "buildings", "walls_and_fences", "nature", "things", "ruins"]
 ## Pieces that nobody puts in a row: each one is turned and sized a bit differently.
 const NATURAL_GROUPS: PackedStringArray = ["nature"]
+## Pieces that are put on the water, and not on the ground below it.
+const WATER_GROUPS: PackedStringArray = ["on_the_water"]
 ## In metres. 0 is free.
 const GRIDS: Dictionary[String, float] = {"nature": 0.0, "things": 0.25}
 const DEFAULT_GRID := 1.0
@@ -58,6 +60,9 @@ static func get_groups(pieces: Array[Dictionary]) -> PackedStringArray:
 
 static func is_natural(group: String) -> bool:
 	return NATURAL_GROUPS.has(group)
+
+static func is_on_water(path: String) -> bool:
+	return path.contains(FOLDER) and WATER_GROUPS.has(get_group(path))
 
 static func get_grid(group: String) -> float:
 	return GRIDS.get(group, DEFAULT_GRID)

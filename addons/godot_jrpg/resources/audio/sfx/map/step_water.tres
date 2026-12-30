@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SFX" format=3 uid="uid://bstepwater01"]
+
+[ext_resource type="Script" uid="uid://bv8reig1fhqiw" path="res://addons/godot_jrpg/resources/audio/sfx/sfx.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://b0x3ewom6t0db" path="res://addons/godot_jrpg/assets/audio/sfx/map/step_water.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+volume_db = -6.0
+pitch_variation = 0.2

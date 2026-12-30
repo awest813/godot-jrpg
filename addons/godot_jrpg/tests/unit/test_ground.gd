@@ -157,3 +157,136 @@ func test_rock_is_too_steep_to_walk() -> void:
 		check_eq(is_rock, slope > 1.0, "the rock of a slope of %s" % slope)
 		map.free()
 	GameManager.start_new_game()
+
+## A river from the west to the east.
+func make_river() -> Ground3D:
+	var ground := make_ground()
+	var heights := JRPGGround.get_all_heights(ground)
+	for i in heights.size():
+		var z := absf(i / (SIZE.x + 1) - SIZE.y / 2.0)
+		heights[i] = -2.0 * (1.0 - smoothstep(1.0, 4.0, z))
+	ground.heights = heights
+	ground.has_water = true
+	return ground
+
+func add_floating(map: Node, piece: String, place: Vector3) -> Node3D:
+	var pieces := map.get_node_or_null("Pieces")
+	if pieces == null:
+		pieces = Node3D.new()
+		pieces.name = "Pieces"
+		map.add_child(pieces)
+	var node := (load("res://addons/godot_jrpg/demo/world/pieces/on_the_water/%s.glb" % piece) as PackedScene).instantiate() as Node3D
+	node.position = place
+	pieces.add_child(node)
+	return node
+
+func test_water_is_where_the_ground_is_low() -> void:
+	var ground := make_river()
+	add_child(ground)
+	check(ground.waters.values().any(func(water: MeshInstance3D): return water.mesh != null), "it is seen")
+	check(ground.sea.mesh != null, "it goes on outside of the map")
+	check_near(ground.get_depth_of(Vector3(0, -2, 0)), 1.6, "how deep it is")
+	check_near(ground.get_depth_of(Vector3(0, 0, 7)), 0.0, "the bank is dry")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check(ground.is_deep_at(Vector3.ZERO), "deep in the middle")
+	check(not ground.is_deep_at(Vector3(0, 0, 6)), "not in the bank")
+	var way := ground.keep_dry(Vector3(0, 0, 3.0), Vector3(2, -1, -2), 0.6)
+	check(way.x > 0.5 and way.z > -1.6 and way.y == -1.0, "along the shore: %s" % way)
+	check_eq(ground.keep_dry(Vector3.ZERO, Vector3(0, 0, 3), 0.4), Vector3(0, 0, 3), "who is in it can leave")
+	ground.has_water = false
+	check(ground.waters.values().all(func(water: MeshInstance3D): return water.mesh == null) and not ground.is_deep_at(Vector3.ZERO), "without water")
+	ground.free()
+
+func test_the_player_needs_a_bridge() -> void:
+	GameManager.start_new_game()
+	for piece: String in ["", "stone_bridge", "pier"]:
+		var map := (load(JRPGProjectSetup.MAP_SCENE) as PackedScene).instantiate() as Map3D
+		var ground := make_river()
+		map.add_child(ground)
+		if piece == "pier":
+			add_floating(map, "pier_steps", Vector3(0, ground.water_level, 3))
+		if piece:
+			add_floating(map, piece, Vector3(0, ground.water_level, 0))
+		add_child(map)
+		map.player.global_position = Vector3(0, 0.05, 7)
+		await get_tree().physics_frame
+		Input.action_press("up")
+		for i in 200:
+			await get_tree().physics_frame
+		Input.action_release("up")
+		var place := map.player.global_position
+		match piece:
+			"":
+				check(place.z > 1.5 and place.z < 4.0, "the player stops at the water: %s" % place)
+				check(ground.get_depth_of(place) > 0.1 and map.player.get_footstep() == Audio.sounds.wade, "in the shallow part: %s" % place)
+			"stone_bridge":
+				check(place.z < -4.0, "goes over the bridge: %s" % place)
+			"pier":
+				check(place.z < 0.0 and place.z > -2.5 and place.y > 0.0, "stops at the end of the pier: %s" % place)
+		map.free()
+	GameManager.start_new_game()
+
+func test_boats_float() -> void:
+	var map := Node3D.new()
+	var ground := make_river()
+	map.add_child(ground)
+	add_child(map)
+	var boat := add_floating(map, "boat", Vector3(0, -0.4, 0))
+	var standing := JRPGGround.find_standing(map, ground)
+	var heights := JRPGGround.get_all_heights(ground)
+	JRPGGround.raise(heights, SIZE, Vector3.ZERO, 3.0, -1.0)
+	ground.heights = heights
+	JRPGGround.move_standing(standing, ground)
+	check_near(boat.position.y, -0.4, "the river is deeper, and the boat stays")
+	ground.water_level = -0.1
+	JRPGGround.move_standing(standing, ground)
+	check_near(boat.position.y, -0.1, "it goes up with the water")
+	map.free()
+
+func test_walking_over_the_river_of_the_lake() -> void:
+	GameManager.start_new_game()
+	var look := JRPGProjectSetup.LOOKS.find_custom(func(entry: Dictionary): return entry.has("is_lake"))
+	var path := JRPGProjectSetup.create_map("user://tests/ground", "Test lake", look)
+	var map := (load(path) as PackedScene).instantiate() as Map3D
+	add_child(map)
+	check(JRPGGround.has_wet_ground(JRPGGround.find(map)), "it has water")
+	await get_tree().physics_frame
+	Input.action_press("up")
+	await wait_until(func(): return map.player.global_position.z < -5.0, 10.0)
+	Input.action_release("up")
+	check(map.player.global_position.z < -5.0, "over the bridge: %s" % map.player.global_position)
+	map.player.global_position = Vector3(4.3, 0.2, -18)
+	map.player_camera.set_third_person_rotation(Vector3(-0.3, PI / 2.0, 0))
+	for i in 20:
+		await get_tree().physics_frame
+	Input.action_press("up")
+	await wait_until(func(): return map.player.global_position.x < -4.0, 5.0)
+	for i in 60:
+		await get_tree().physics_frame
+	Input.action_release("up")
+	var place := map.player.global_position
+	check(place.x < -4.0 and place.x > -6.5 and place.y > 0.0, "to the end of the pier: %s" % place)
+	map.free()
+	DirAccess.remove_absolute(path)
+	GameManager.start_new_game()
+
+func test_people_and_enemies_stay_out_of_deep_water() -> void:
+	var ground := make_river()
+	ground.water_level = -0.15
+	add_child(ground)
+	for scene: String in ["npc_3d", "encounter_3d"]:
+		var event := (load("res://addons/godot_jrpg/nodes/events/%s.tscn" % scene) as PackedScene).instantiate() as MapEvent3D
+		event.position = Vector3(0, ground.get_height(Vector3(0, 0, 3.2)), 3.2)
+		add_child(event)
+		event.set_physics_process(false)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var can_go := func(way: Vector3) -> bool: return event.can_go(way) if event is NPC3D else not event.is_blocked(way)
+		check(can_go.call(Vector3.BACK), "%s goes away from it" % scene)
+		check(not can_go.call(Vector3.FORWARD), "%s doesn't go in" % scene)
+		ground.has_water = false
+		check(can_go.call(Vector3.FORWARD), "%s goes there without water" % scene)
+		ground.has_water = true
+		event.free()
+	ground.free()

@@ -40,6 +40,8 @@ uniform float cliff_start : hint_range(0.0, 1.0, 0.01) = 0.2;
 uniform float cliff_end : hint_range(0.0, 1.0, 0.01) = 0.3;
 // Ground3D sets it: red, green and blue are how much there is of each layer.
 uniform sampler2D paint_texture : filter_linear, repeat_disable, hint_default_black;
+// Ground3D sets it too: in metres. The ground below it is wet.
+uniform float water_level = -1000.0;
 varying vec3 ground_place;
 varying vec3 ground_normal;
 
@@ -106,6 +108,9 @@ void fragment() {
 	float side = smoothstep(0.35, 0.65, abs(way.x) / max(abs(way.x) + abs(way.z), 0.001));
 	vec3 cliff = mix(texture(cliff_texture, cliff_place.xy).rgb, texture(cliff_texture, cliff_place.zy).rgb, side);
 	texel.rgb = mix(texel.rgb, cliff, smoothstep(cliff_start, cliff_end, 1.0 - way.y));
+#endif
+#if defined(PS2_GROUND)
+	texel.rgb *= mix(0.68, 1.0, smoothstep(water_level - 0.02, water_level + 0.14, ground_place.y));
 #endif
 	ALBEDO = texel.rgb * COLOR.rgb;
 	EMISSION = texture(shine_texture, shine_uv).rgb * shine * COLOR.rgb + glow_color * glow_energy * mix(vec3(1.0), texel.rgb * texel.rgb, glow_by_texture);

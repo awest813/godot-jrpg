@@ -212,7 +212,7 @@ func step_aside(player: FieldPlayer3D) -> void:
 	pause = 0.0
 	is_stepping_aside = true
 
-## False if there is a wall, somebody, or no floor of about the same height.
+## False if there is a wall, somebody, deep water, or no floor of about the same height.
 func can_go(direction: Vector3) -> bool:
 	var from := global_position + Vector3.UP * 0.5
 	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 0.8, 1 | CHARACTER_LAYER)
@@ -222,7 +222,10 @@ func can_go(direction: Vector3) -> bool:
 	var ahead := from + direction * 0.5
 	var floor_query := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.5, ahead + Vector3.DOWN * 1.1, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(floor_query)
-	return hit and absf(hit.position.y - global_position.y) < 0.45
+	if hit.is_empty() or absf(hit.position.y - global_position.y) >= 0.45:
+		return false
+	var ground := Ground3D.find_for(self)
+	return ground == null or not ground.is_deep_at(hit.position)
 
 # --- The day ---
 ## The last one that started. Before the first one of the day, it is still the last one of the day before.

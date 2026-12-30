@@ -147,6 +147,12 @@ step_dirt = steps(500, 2600, 110, 0.4)
 step_stone = steps(1300, 5200, 170, 0.15)
 
 
+def step_water():
+    """A splash, and the drops that fall back."""
+    drops = [(at, volume, tone(0.035, pitch, pitch * 1.7) * fall(0.035)) for at, volume, pitch in ((0.07, 0.3, 620), (0.12, 0.22, 900), (0.17, 0.16, 760))]
+    return mix(0.32, (0, 0.5, tone(0.09, 120, 60) * fall(0.09, 4)), (0, 0.9, band(noise(0.26), 500, np.linspace(5200, 1100, round(0.26 * RATE))) * arch(0.26, 0.18)), *drops)
+
+
 def chest():
     creak = tone(0.45, 210, 330, "saw") * (0.4 + 0.6 * np.sin(2 * np.pi * np.cumsum(sweep(0.45, 22, 48)) / RATE) ** 2)
     return echo(mix(0.8, (0, 0.7, metal(0.12, 900, 7)), (0, 0.8, tone(0.08, 150, 80) * fall(0.08)), (0.07, 0.4, band(creak, 300, 2600) * arch(0.45, 0.4)), (0.5, 0.9, tone(0.12, 120, 60) * fall(0.12)), (0.5, 0.4, band(noise(0.08), 300, 2500) * fall(0.08))), 0.4, 0.2)
@@ -304,7 +310,7 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break]),
     "ambience": (0.5, [birds, cave, torch, crickets]),

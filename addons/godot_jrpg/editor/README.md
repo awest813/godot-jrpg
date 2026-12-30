@@ -117,6 +117,19 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
 - The maps that look like the village, the road or the ruins of the demo have a model as their ground, which can't be shaped.
   *Add ground* puts another one just below it, to go on from there.
 
+### Water
+
+![A river with a bridge](../assets/screenshots/editor_water.png)
+
+- In the panel *Ground*, turn on **Water**: all the ground below the *Level* is under it. *Lower* the ground to make a lake or a
+  river. Where the water touches the border of the map, it goes on to the horizon, like the sea.
+- People walk through shallow water and stop where it is deeper than half a metre (*Wade Depth* of the node *Ground*). Enemies
+  don't follow them into it either.
+- *Build > On the Water* has a **bridge**, a **pier**, steps from the pier to the shore, a boat and lily pads. They stay on the
+  water when its level or the ground below them changes. The bridge goes over ten metres, along Z: **R** turns it.
+- *Lake*, *Sea* and *Swamp* are looks. For your own, copy a file of `demo/world/waters/` to a folder called `waters` of your game.
+- *Lake and river* of *New map* has all of this to start from.
+
 ## Skill boards
 
 Database > **Skill boards** draws the hexagons that a character learns with skill points. Put the board in *Skill Board* of the character.

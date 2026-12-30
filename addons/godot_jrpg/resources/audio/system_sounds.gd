@@ -20,6 +20,8 @@ class_name SystemSounds extends Resource
 @export_group("Maps")
 ## When the map has none.
 @export var footstep: SFX
+## Steps in shallow water. Without it, they sound as on the ground.
+@export var wade: SFX
 @export var chest: SFX
 ## Picking something up.
 @export var gather: SFX

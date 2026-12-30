@@ -497,6 +497,114 @@ def firewood():
     solid(0, 0, 0.6, 0.7, 0.4)
 
 
+# --- On the water: 0 is its surface ---------------------------------------------------------------
+
+
+def strip(name, first, second, scale=2.0):
+    """A band between two lines with the same number of points. Its front is on the left when going along the first one."""
+    first, second = np.array(first, float), np.array(second, float)
+    n = len(first)
+    along = np.gradient(first, axis=0)
+    normals = np.cross(along, second - first)
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(first, axis=0), axis=1))])
+    wide = np.linalg.norm(second - first, axis=1)
+    i = np.arange(n - 1)
+    kit.add(name, np.vstack([first, second]), np.vstack([normals, normals]), np.vstack([np.stack([far, 0 * far], 1), np.stack([far, wide], 1)]) / scale,
+            np.stack([i, i + 1, i + n, i + 1, i + n + 1, i + n], 1).ravel())
+
+
+def band(first, second, solid_parts):
+    """The same, to collide with."""
+    points, faces = solid_parts
+    start, n = len(points), len(first)
+    points += [list(map(float, p)) for p in [*first, *second]]
+    for i in range(n - 1):
+        faces += [start + i, start + i + 1, start + i + n, start + i + 1, start + i + n + 1, start + i + n]
+
+
+def stone_bridge():
+    """Over ten metres. Its ends go into the banks."""
+    z = np.linspace(-5, 5, 21)
+    deck = 1.25 - 1.55 * (z / 5) ** 2
+    under = np.where(np.abs(z) < 3, -0.25 + np.sqrt(np.maximum(9 - z ** 2, 0)) * 0.36, -2.0)
+    parts = ([], [])
+
+    def line(x, y):
+        return np.stack([np.full(21, x), y, z], 1)
+
+    # Width of the way, of the parapet, and its height.
+    a, b, top = 1.45, 1.8, deck + 0.6
+    strip("Floor", line(-a, deck), line(a, deck))
+    band(line(-a, deck), line(a, deck), parts)
+    for s in (-1, 1):
+        for name, one, two in (("Stone", line(s * a, deck), line(s * a, top)), ("Trim", line(s * a, top), line(s * b, top)),
+                               ("Stone", line(s * b, top), line(s * b, under))):
+            pair = (one, two) if s > 0 else (two, one)
+            strip(name, *pair)
+            band(*pair, parts)
+    strip("Stone", line(b, under), line(-b, under))
+    for s in (-1, 1):
+        kit.box("Stone", (s * 1.62 - 0.26, -2, 4.7), (s * 1.62 + 0.26, 0.75, 5.2), scale=2.0, size=0.6, faces="NSEWU")
+        kit.box("Stone", (s * 1.62 - 0.26, -2, -5.2), (s * 1.62 + 0.26, 0.75, -4.7), scale=2.0, size=0.6, faces="NSEWU")
+    return parts
+
+
+def pier():
+    for k in range(8):
+        kit.box("Wood", (-1, 0.4, -2 + k * 0.5 + 0.02), (1, 0.5, -2 + k * 0.5 + 0.48), scale=1.5, size=1.0, solid=False)
+    for x in (-0.86, 0.86):
+        kit.box("Wood", (x - 0.07, 0.24, -2), (x + 0.07, 0.4, 2), scale=1.5, size=1.0, solid=False)
+        for z in (-1, 1):
+            tube("Bark", (x * 1.1, -2.5, z), (x * 1.1, 0.72, z), 0.11, 0.1, 7)
+    kit.solids.append((np.array([-1.0, 0.1, -2]), np.array([1.0, 0.5, 2])))
+
+
+def pier_steps():
+    """From a pier, that is behind, to the shore."""
+    for k in range(5):
+        top = 0.5 - 0.2 * (k + 0.5)
+        kit.box("Wood", (-1, top - 0.1, -1 + 0.4 * k), (1, top, -1 + 0.4 * k + 0.38), scale=1.5, size=1.0, solid=False)
+    for x in (-0.86, 0.86):
+        strip("Wood", *[[[x + s * 0.06, 0.34, -1], [x + s * 0.06, -0.66, 1]] for s in (-1, 1)])
+        for s in (-1, 1):
+            lines = [[[x + s * 0.06, y, -1], [x + s * 0.06, y - 1, 1]] for y in (0.34, 0.14)]
+            strip("Wood", *(lines if s < 0 else lines[::-1]))
+    parts = ([], [])
+    band([[-1, 0.5, -1], [-1, -0.5, 1]], [[1, 0.5, -1], [1, -0.5, 1]], parts)
+    return parts
+
+
+def boat():
+    """Along Z, with a bench."""
+    z = np.linspace(-1.6, 1.6, 9)
+    wide = 0.72 * (1 - np.abs(z / 1.6) ** 3) + 0.03
+    rim = 0.38 + 0.16 * (z / 1.6) ** 2
+    keel = -0.1 + 0.12 * (z / 1.6) ** 4
+
+    def line(x, y):
+        return np.stack([x, y, z], 1)
+
+    for s in (-1, 1):
+        outer, inner = (line(s * wide, rim), line(s * wide * 0.55, keel)), (line(s * wide * 0.86, rim), line(s * wide * 0.5, keel + 0.17))
+        edge = (line(s * wide * 0.86, rim), line(s * wide, rim))
+        for pair, turned in ((outer, s > 0), (inner, s < 0), (edge, s > 0)):
+            strip("Wood", *(pair if turned else pair[::-1]), scale=1.5)
+    strip("Wood", line(-wide * 0.5, keel + 0.17), line(wide * 0.5, keel + 0.17), 1.5)
+    for at in (-0.7, 0.45):
+        kit.box("Wood", (-0.6, 0.18, at - 0.14), (0.6, 0.24, at + 0.14), scale=1.5, size=0.6, solid=False)
+    solid(0, 0, 1.2, 2.9, 0.6)
+
+
+def lily_pads():
+    random = np.random.default_rng(8)
+    for x, z, r in ((0, 0, 0.42), (0.75, 0.3, 0.3), (-0.6, 0.55, 0.34), (0.15, -0.8, 0.28), (-0.75, -0.35, 0.24)):
+        angle = np.linspace(0.25, 2 * np.pi - 0.25, 12) + random.uniform(0, 6)
+        ring = np.stack([x + np.sin(angle) * r, np.full(12, 0.035), z + np.cos(angle) * r], 1)
+        kit.add("Meadow", np.vstack([[[x, 0.03, z]], ring]), np.tile(UP, (13, 1)), np.vstack([[[x, z]], ring[:, [0, 2]]]),
+                np.stack([np.zeros(11, int), np.arange(1, 12), np.arange(2, 13)], 1).ravel(), np.zeros(13))
+
+
 MESHES = "meshes"
 PIECES = {
     "buildings": [small_house, house, big_house, tower, small_well, market_stall, wooden_gate],
@@ -504,6 +612,7 @@ PIECES = {
                fallen_log, hill, low_hill, pond],
     "paths_and_floors": [straight_path, path_corner, path_fork, path_crossing, path_end, dirt_square, stone_floor, small_stone_floor,
                          wood_floor, small_wood_floor, rug, platform, stairs],
+    "on_the_water": [stone_bridge, pier, pier_steps, boat, lily_pads],
     "walls_and_fences": [fence, long_fence := lambda: fence(4), hedge, low_wall, stone_wall, short_stone_wall, stone_doorway, room_wall,
                          short_room_wall, room_window, room_doorway],
     "ruins": [pillar, broken_pillar, rubble, altar, throne],

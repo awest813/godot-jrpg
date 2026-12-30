@@ -12,6 +12,10 @@ const STRIKE_REACH := 2.1
 const STRIKE_SPEED := 1.5
 ## In radians. See [method keep_direction].
 const KEPT_ANGLE := 0.45
+## How far from deep water the player stops, in metres.
+const SHORE_REACH := 0.4
+## Steps sound of water where it is deeper than this, in metres.
+const WET := 0.04
 
 @export var walk_speed: float = 1.7
 @export var run_speed: float = 4.6
@@ -51,6 +55,8 @@ var is_striking: bool = false
 ## The part of the current step that is done.
 var step: float = 0.0
 var footstep: SFX
+## The ground of the map, for its water. Null if the map has a model.
+var ground: Ground3D
 ## The part of the animation in the last frame.
 var last_moment: float = 0.0
 ## After a cut to another camera, the stick means the same as before until it moves.
@@ -59,6 +65,7 @@ var kept_input: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	add_to_group("player")
+	ground = Ground3D.find_for(self)
 	if model == null:
 		GameManager.party.members_changed.connect(_on_members_changed)
 		show_leader()
@@ -110,6 +117,8 @@ func _physics_process(delta: float) -> void:
 	wanted_velocity = target
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - gravity * delta, flat.z)
+	if ground:
+		velocity = ground.keep_dry(global_position, velocity, SHORE_REACH)
 	var before := global_position
 	move_and_slide()
 	if target:
@@ -254,9 +263,14 @@ func play_footsteps() -> void:
 	var moment := animation_player.current_animation_position / animation_player.current_animation_length
 	for landing in walk_landings if animation == String(walk_animation) else run_landings:
 		if last_moment >= 0.0 and fposmod(landing - last_moment, 1.0) <= fposmod(moment - last_moment, 1.0) and moment != last_moment:
-			Audio.play_sfx(footstep if footstep else Audio.sounds.footstep, -5.0 if animation == String(walk_animation) else 0.0)
+			Audio.play_sfx(get_footstep(), -5.0 if animation == String(walk_animation) else 0.0)
 			break
 	last_moment = moment
+
+func get_footstep() -> SFX:
+	if ground and Audio.sounds.wade and ground.get_depth_of(global_position) > WET:
+		return Audio.sounds.wade
+	return footstep if footstep else Audio.sounds.footstep
 
 func play(animation: StringName, speed: float) -> void:
 	if animation_player.current_animation != animation:

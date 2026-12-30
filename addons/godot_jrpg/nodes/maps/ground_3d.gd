@@ -12,6 +12,13 @@ const CHUNK := 16
 const DETAIL := 4
 ## The layers that are painted over the first one.
 const LAYERS := 3
+const GROUP := &"ground"
+## Water that touches the border of the map goes on for this many metres. It is this deep there, but not at once.
+const SEA := 90.0
+const SEA_DEPTH := 6.0
+const SEA_BEACH := 1.5
+## The ways to go along the shore when the water is in front, in degrees.
+const SHORE_TURNS: PackedFloat32Array = [25.0, 50.0, 70.0, 88.0]
 ## How much darker is a place for each metre that is below what is around it, and at most.
 const SHADE := 0.5
 const MAX_SHADE := 0.35
@@ -39,9 +46,30 @@ const FLAT: PackedFloat32Array = []
 	set(value):
 		paint = value
 		update_paint()
+@export_group("Water")
+## All the ground below [member water_level] is under water: a lake, a river or the sea.
+@export var has_water: bool = false:
+	set(value):
+		has_water = value
+		update_water()
+## In metres, from the position of the node.
+@export var water_level: float = -0.4:
+	set(value):
+		water_level = value
+		update_water()
+## Its shader is [code]ps2_water.gdshader[/code].
+@export var water_material: Material:
+	set(value):
+		water_material = value
+		update_water()
+## People don't go into the water where it is deeper than this, in metres.
+@export var wade_depth: float = 0.5
 
 ## By their place, in chunks.
 var chunks: Dictionary[Vector2i, MeshInstance3D] = {}
+## The water of each chunk.
+var waters: Dictionary[Vector2i, MeshInstance3D] = {}
+var sea: MeshInstance3D
 var shape: CollisionShape3D
 ## A copy of [member material], with the paint of this ground.
 var own_material: ShaderMaterial
@@ -49,6 +77,7 @@ var picture: Image
 var picture_texture: ImageTexture
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	remake()
 
 ## Everything, from the start.
@@ -57,16 +86,26 @@ func remake() -> void:
 		return
 	for chunk: MeshInstance3D in chunks.values():
 		chunk.free()
+	for water: MeshInstance3D in waters.values():
+		water.free()
 	chunks.clear()
+	waters.clear()
 	if shape == null:
 		shape = CollisionShape3D.new()
 		add_child(shape)
+		sea = MeshInstance3D.new()
+		sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sea)
 	for z in ceili(float(size.y) / CHUNK):
 		for x in ceili(float(size.x) / CHUNK):
 			var chunk := MeshInstance3D.new()
 			chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			add_child(chunk)
 			chunks[Vector2i(x, z)] = chunk
+			var water := MeshInstance3D.new()
+			water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(water)
+			waters[Vector2i(x, z)] = water
 	update_material()
 	update_heights()
 
@@ -113,6 +152,9 @@ func update_meshes(corners: Rect2i) -> void:
 	for place: Vector2i in chunks:
 		if area.intersects(Rect2i(place * CHUNK, Vector2i.ONE * (CHUNK + 1))):
 			chunks[place].mesh = make_mesh(place * CHUNK)
+			waters[place].mesh = make_water(place * CHUNK)
+	if not Rect2i(Vector2i.ONE, size - Vector2i.ONE).encloses(corners):
+		sea.mesh = make_sea()
 
 func make_mesh(from: Vector2i) -> ArrayMesh:
 	var to := (from + Vector2i.ONE * CHUNK).min(size)
@@ -190,6 +232,7 @@ func update_paint() -> void:
 	picture_texture = ImageTexture.create_from_image(picture)
 	if own_material:
 		own_material.set_shader_parameter("paint_texture", picture_texture)
+	update_wetness()
 
 ## Shows what was painted in [member picture].
 func show_picture() -> void:
@@ -198,3 +241,123 @@ func show_picture() -> void:
 ## What [member paint] has to be to keep a picture.
 static func pack_picture(image: Image) -> PackedByteArray:
 	return image.get_data().compress(FileAccess.COMPRESSION_ZSTD)
+
+# --- Water ---
+func update_water() -> void:
+	if not is_node_ready():
+		return
+	for place: Vector2i in waters:
+		waters[place].mesh = make_water(place * CHUNK)
+	sea.mesh = make_sea()
+	update_wetness()
+
+func update_wetness() -> void:
+	if own_material:
+		own_material.set_shader_parameter("water_level", global_position.y + water_level if has_water and is_inside_tree() else -1000.0)
+
+## The water over a chunk, or null when all of it is dry. The UV has the depth, for the shader.
+func make_water(from: Vector2i) -> ArrayMesh:
+	if not has_water or not has_heights() and water_level <= 0.0:
+		return null
+	var to := (from + Vector2i.ONE * CHUNK).min(size)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	var is_empty := true
+	for z in range(from.y, to.y):
+		for x in range(from.x, to.x):
+			var depths: Array[float] = [get_depth(x, z), get_depth(x + 1, z), get_depth(x + 1, z + 1), get_depth(x, z + 1)]
+			if depths.max() <= 0.0:
+				continue
+			is_empty = false
+			var corners: Array[Vector3] = [get_water_point(x, z), get_water_point(x + 1, z), get_water_point(x + 1, z + 1), get_water_point(x, z + 1)]
+			# The same two triangles as the ground, or the shore would not be where it is seen.
+			for i: int in [0, 1, 3, 1, 2, 3]:
+				tool.set_uv(Vector2(depths[i], 0.0))
+				tool.add_vertex(corners[i])
+	if is_empty:
+		return null
+	tool.index()
+	var mesh := tool.commit()
+	mesh.surface_set_material(0, water_material)
+	return mesh
+
+## The water outside of the map, on each side where the water touches the border. It opens like a fan, so nobody sees its end.
+func make_sea() -> ArrayMesh:
+	if not has_water:
+		return null
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	var is_empty := true
+	for way: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var along := Vector2i(-way.y, way.x)
+		var length := size.x if way.x == 0 else size.y
+		# The first corner of the side, when it goes to the right as seen from inside.
+		var first := Vector2i(size.x if way.x > 0 or along.x < 0 else 0, size.y if way.y > 0 or along.y < 0 else 0)
+		var corners := range(length + 1).map(func(i: int): return first + along * i)
+		if corners.all(func(corner: Vector2i): return get_depth(corner.x, corner.y) <= 0.0):
+			continue
+		is_empty = false
+		for i in length:
+			var points: Array[Vector3] = []
+			var depths: Array[float] = []
+			for corner: Vector2i in [corners[i], corners[i + 1]]:
+				var point := get_water_point(corner.x, corner.y)
+				var outside := Vector3(point.x / (size.x / 2.0), 0.0, point.z / (size.y / 2.0))
+				var depth := get_depth(corner.x, corner.y)
+				# Deep soon, because there is no ground below it.
+				points.append_array([point, point + outside * SEA_BEACH, point + outside * SEA])
+				depths.append_array([depth if depth > 0.0 else SEA_DEPTH, SEA_DEPTH, SEA_DEPTH])
+			for j: int in [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]:
+				tool.set_uv(Vector2(depths[j], 0.0))
+				tool.add_vertex(points[j])
+	if is_empty:
+		return null
+	tool.index()
+	var mesh := tool.commit()
+	mesh.surface_set_material(0, water_material)
+	return mesh
+
+## Less than 0 is above the water.
+func get_depth(x: int, z: int) -> float:
+	return water_level - get_corner(x, z)
+
+func get_water_point(x: int, z: int) -> Vector3:
+	return Vector3(x - size.x / 2.0, water_level, z - size.y / 2.0)
+
+## The ground of the map that a node is in, or null.
+static func find_for(node: Node) -> Ground3D:
+	return node.get_tree().get_first_node_in_group(GROUP) as Ground3D
+
+## How far below the water a global point is. 0 when it isn't.
+func get_depth_of(point: Vector3) -> float:
+	var place := to_local(point)
+	return maxf(water_level - place.y, 0.0) if has_water and is_inside(place) else 0.0
+
+## Whether who stands there would be in deep water. On a bridge or a rock nobody is.
+func is_deep_at(point: Vector3) -> bool:
+	if not has_water:
+		return false
+	var place := to_local(point)
+	var bottom := water_level - wade_depth
+	if not is_inside(place) or get_height(place) >= bottom:
+		return false
+	var end := to_global(Vector3(place.x, bottom, place.z))
+	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, maxf(point.y, end.y) + 0.5, point.z), end, 1)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+## Turns a movement along the shore, so nobody walks into deep water. [param reach] is how far in front the water is looked
+## for, in metres.
+func keep_dry(point: Vector3, movement: Vector3, reach: float) -> Vector3:
+	var way := Vector3(movement.x, 0.0, movement.z)
+	# Who is already in it can leave.
+	if not has_water or way.is_zero_approx() or not is_deep_at(point + way.normalized() * reach) or is_deep_at(point):
+		return movement
+	for turn in SHORE_TURNS:
+		for side: float in [1.0, -1.0]:
+			var other := way.rotated(Vector3.UP, deg_to_rad(turn) * side)
+			if not is_deep_at(point + other.normalized() * reach):
+				other *= cos(deg_to_rad(turn))
+				return Vector3(other.x, movement.y, other.z)
+	return Vector3(0.0, movement.y, 0.0)

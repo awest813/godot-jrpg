@@ -125,6 +125,7 @@ script = ExtResource("e8")
 commands = Array[ExtResource("e7")]([SubResource("teach")])
 
 [node name="Ruins" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
+allows_mount = false
 display_name = "The King's Rest"
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")

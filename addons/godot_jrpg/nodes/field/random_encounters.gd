@@ -37,7 +37,7 @@ func _on_player_walked(distance: float) -> void:
 	var table := get_table()
 	if table == null or table.get_possible().is_empty():
 		return
-	danger += distance / table.average_distance * GameManager.party.get_encounter_rate()
+	danger += distance / table.average_distance * GameManager.party.get_encounter_rate() * map.player.riding.get_encounter_rate()
 	if danger >= goal:
 		reset()
 		start(table)
@@ -47,5 +47,6 @@ func start(table: EncounterTable) -> void:
 	if is_instance_valid(event):
 		event.free()
 	event = MapEvent3D.new()
+	event.keeps_mount = true
 	event.commands = CommandList.new().add_command(command)
 	EventRunner.run_event(event)

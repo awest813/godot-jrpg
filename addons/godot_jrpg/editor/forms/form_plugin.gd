@@ -110,7 +110,7 @@ func make_editor(object: Object, entry: Dictionary) -> EditorProperty:
 	if entry.type != TYPE_OBJECT:
 		return null
 	if JRPGForms.SCENES.has(entry.name) and entry.hint_string == "PackedScene":
-		return PickProperty.new(JRPGForms.SCENES[entry.name], true)
+		return PickProperty.new(JRPGForms.SCENES_OF.get(JRPGLibrary.get_class_of(object), JRPGForms.SCENES[entry.name]), true)
 	if not is_game_type(type):
 		return null
 	var value := object.get(entry.name) as Resource

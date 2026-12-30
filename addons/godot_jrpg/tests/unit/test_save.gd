@@ -196,6 +196,21 @@ func test_save_from_version_1_is_migrated() -> void:
 	var party := loaded.restore_party(GameManager.starting_party)
 	check_eq(party.players[0].status.map(func(status: Status): return status.turns_left), [3, 1, -1], "turns left")
 
+func test_the_horse_is_saved() -> void:
+	var mount: Mount = load("res://addons/godot_jrpg/demo/mounts/clover.tres")
+	for given: Mount in [mount, null]:
+		GameManager.party.mount = given
+		var save := SaveState.new()
+		save.store_party(GameManager.party)
+		check_eq(save.restore_party(GameManager.starting_party).mount, given, "the horse")
+	var old := SaveState.new()
+	old.store_party(GameManager.party)
+	old.current_scene_path = "res://addons/godot_jrpg/demo/maps/road.tscn"
+	old.party_data.erase("mount")
+	old.version = 12
+	old.migrate()
+	check(old.is_compatible() and old.party_data.mount == "", "older saves have none")
+
 func test_player_without_all_equipment_slots() -> void:
 	var definition := PARTY.players[0].create_runtime_copy() as Player
 	definition.equip = EquipmentSlots.new()

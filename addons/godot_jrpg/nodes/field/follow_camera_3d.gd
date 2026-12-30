@@ -20,13 +20,20 @@ class_name FollowCamera3D extends Node
 ## How much closer or further the wheel can bring it. 1 is the length that the camera has in the map.
 @export var min_zoom: float = 0.6
 @export var max_zoom: float = 1.4
+## On a [Mount] the camera is this much further, and this much higher in metres.
+@export var riding_zoom: float = 1.3
+@export var riding_height: float = 0.5
 
 var time_since_turned: float = INF
 var reset_tween: Tween
 var zoom: float = 1.0
+## 0 on foot and 1 on a [Mount], and between them for a moment.
+var riding: float = 0.0
+@onready var offset: Vector3 = camera.follow_offset if camera else Vector3.ZERO
 @onready var length: float = camera.spring_length if camera else 0.0
 
 func _process(delta: float) -> void:
+	update_distance(delta)
 	if not can_turn():
 		return
 	var input := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
@@ -48,7 +55,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn(event.relative * mouse_speed)
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		zoom = clampf(zoom + (-0.1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.1), min_zoom, max_zoom)
-		camera.spring_length = length * zoom
+		update_length()
+
+func update_distance(delta: float) -> void:
+	var goal := 1.0 if player and player.riding.is_on() else 0.0
+	if riding != goal:
+		riding = move_toward(riding, goal, delta * 1.5)
+		update_length()
+
+func update_length() -> void:
+	var weight := smoothstep(0.0, 1.0, riding)
+	camera.spring_length = length * zoom * lerpf(1.0, riding_zoom, weight)
+	camera.follow_offset = offset + Vector3.UP * riding_height * weight
 
 func can_turn() -> bool:
 	return player != null and GameManager.can_act and not SceneFlow.is_changing

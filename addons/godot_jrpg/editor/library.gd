@@ -364,6 +364,10 @@ static func create_filled(type: StringName, title: String = "") -> Resource:
 		resource.set("panels", JRPGBoards.to_panels([panel]))
 		resource.set("last_id", 1)
 		resource.set("starting_points", 3)
+	elif type == &"Mount":
+		var example := load("res://addons/godot_jrpg/demo/mounts/clover.tres") as Resource
+		for shared: String in ["visual", "call_sound", "hoof_sound"]:
+			resource.set(shared, example.get(shared))
 	elif type == &"Party":
 		resource.set("inventory", create(&"Inventory"))
 	return resource

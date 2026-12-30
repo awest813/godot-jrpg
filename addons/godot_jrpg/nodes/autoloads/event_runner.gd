@@ -38,6 +38,9 @@ func show_menu(menu: Control) -> void:
 func run_event(event: MapEvent3D) -> void:
 	event.is_running = true
 	current_event = event
+	if not event.keeps_mount:
+		for player: FieldPlayer3D in get_tree().get_nodes_in_group("player"):
+			player.riding.stop_now()
 	GameManager.change_game_state(GameManager.GameStates.MAP_ACT)
 	var context := await run(event.get_commands(), event)
 	current_event = null

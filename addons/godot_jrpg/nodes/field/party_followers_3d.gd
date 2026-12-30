@@ -198,10 +198,10 @@ func show_faded(follower: Follower, fade: float) -> void:
 	follower.visual.set_fade(fade)
 	follower.shadow.strength = 0.7 * fade
 
-## Hidden during the scenes and inside the player, and partly seen in front of the camera.
+## Hidden during the scenes, while the player rides and inside the player, and partly seen in front of the camera.
 func get_fade(follower: Follower, length: float) -> float:
 	var map := get_parent() as Map3D
-	if length < follower.distance * 0.6 or map and map.scene_camera.is_active:
+	if length < follower.distance * 0.6 or player.riding.is_on() or map and map.scene_camera.is_active:
 		return 0.0
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:

@@ -137,6 +137,8 @@ func check_resource(resource: Resource) -> void:
 		for stuff: Resource in stock:
 			if stuff and stuff.get("price") <= 0:
 				add(Severity.WARNING, "%s is free, because it has no price" % JRPGLibrary.get_title(stuff))
+	elif JRPGLibrary.is_a(resource, &"Mount"):
+		check_mount(resource)
 	elif JRPGLibrary.is_a(resource, &"CommandList"):
 		check_commands(resource)
 
@@ -347,6 +349,18 @@ func check_equipment(player: Resource) -> void:
 		if is_closed or types and not (types as Array).has(item.get(slot_name + "_type")):
 			add(Severity.WARNING, "Wears %s, which the class %s can't use" % [JRPGLibrary.get_title(item), JRPGLibrary.get_title(player_class)])
 
+func check_mount(mount: Resource) -> void:
+	var visual: PackedScene = mount.get("visual")
+	if visual == null:
+		add(Severity.ERROR, "It has no \"Visual\", so nobody can see it")
+		return
+	var root := visual.instantiate()
+	if JRPGLibrary.is_a(root, &"MountVisual3D"):
+		check_visual(visual.resource_path)
+	else:
+		add(Severity.ERROR, "Its \"Visual\" needs a MountVisual3D as its root")
+	root.free()
+
 func check_visual(file: String) -> void:
 	if visuals.has(file):
 		return
@@ -359,7 +373,7 @@ func check_visual(file: String) -> void:
 	else:
 		var player := visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var missing: PackedStringArray = []
-		for animation in ["idle", "attack", "hit", "ko"]:
+		for animation: String in ["idle", "walk", "run"] if JRPGLibrary.is_a(visual, &"MountVisual3D") else ["idle", "attack", "hit", "ko"]:
 			if player == null or not player.has_animation(visual.get("animation_names").get(StringName(animation), animation)):
 				missing.append(animation)
 		if missing:

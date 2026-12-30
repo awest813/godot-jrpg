@@ -146,6 +146,9 @@ Each formula family has several built-in implementations (e.g. RPG Maker-style, 
 - `CommandTalk` has `TalkLine`s, which become a dialogue at runtime: `to_script_line()` keeps any words from being read as syntax. `PartyChat` (in each `Map3D`) plays the `PartyTalkList`s of the map and of `GameManager`.
 - Commands find characters by name with `context.find_character()` and move them with `CharacterMover`; `is_acting` tells the player and the events not to change their animation meanwhile.
 - `PartyFollowers3D` (`Map3D.followers`): the party behind the player. They have no bodies and only copy its trail; `Map3D.shows_party` turns them off.
+- `Mount` (`resources/field/`) is what `Party.mount` rides. `Riding3D` (`player.riding`) calls it, sits the player on it (`RiderPose3D`
+  bends the legs over any animation) and steers. `EventRunner` puts the player on foot for every event without `keeps_mount`.
+  `Encounter3D.be_trampled()` is for the weak ones. Whoever sets the position or rotation of `FieldPlayer3D.model` has to leave it alone while `is_on()`.
 - Physics layers: 1 World, 2 Events, 3 Characters.
 
 ### 3D look

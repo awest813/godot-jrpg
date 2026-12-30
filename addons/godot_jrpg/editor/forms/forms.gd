@@ -25,7 +25,9 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 		["What it is", ["name", "description"]],
 		["What it learns", ["levels", "mastery_traits", "traits", "grimoire"]],
 	],
-	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes"]]],
+	&"Party": [["Who is in it", ["players", "reserve", "max_active"]], ["What they carry", ["money", "inventory", "recipes", "mount"]]],
+	&"Mount": [["What it is", ["display_name", "description", "visual"]], ["How it moves", ["run_speed", "walk_speed", "turn_speed"]],
+			["Enemies", ["knocks_below", "encounter_rate"]], ["Sounds", ["call_sound", "hoof_sound"]]],
 	&"PartyOrder": [["What the player reads", ["display_name", "description"]], ["What they do", ["brain"]]],
 	&"BattleMoment": [["When", ["enemy", "when", "hp", "turns"]], ["What happens", ["arrivals", "skill", "music"]]],
 	&"BattleSettings": [
@@ -80,6 +82,7 @@ const LABELS: Dictionary[String, String] = {
 	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
 	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",
 	"loot": "Things it can leave", "money": "Money", "is_urgent": "Before the rest", "sfx": "Sound",
+	"mount": "Horse", "knocks_below": "Knocks over below", "encounter_rate": "Random battles",
 }
 ## What only makes sense to Godot.
 const HIDDEN: PackedStringArray = ["resource_local_to_scene", "resource_path", "resource_name"]
@@ -95,6 +98,8 @@ const CHOICES: Dictionary[StringName, Dictionary] = {&"BattleMoment": {"when": J
 const ACRONYMS: PackedStringArray = ["Hp", "Mp", "Xp", "Vfx", "Ai", "Id", "Npc"]
 ## A scene has to be of this class to be used in the property.
 const SCENES: Dictionary[String, StringName] = {"visual": &"CharacterVisual3D", "stage": &"BattleStage3D"}
+## The scene of these is another one.
+const SCENES_OF: Dictionary[StringName, StringName] = {&"Mount": &"MountVisual3D"}
 ## Classes that only hold a value for another one: the form shows the value and not the class.
 const HOLDERS: Dictionary[StringName, String] = {
 	&"TraitList": "entries", &"EffectList": "entries", &"Grimoire": "skills", &"WeaponSlot": "item", &"ArmorSlot": "item",

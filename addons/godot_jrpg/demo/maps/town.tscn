@@ -55,6 +55,16 @@
 [ext_resource type="Script" uid="uid://bqnjnie7rnhxn" path="res://addons/godot_jrpg/resources/time/npc_routine.gd" id="routine"]
 [ext_resource type="Resource" uid="uid://bpartytalktwn" path="res://addons/godot_jrpg/demo/dialogues/party_talks_town.tres" id="ptalks"]
 
+[ext_resource type="Script" uid="uid://d2dc40lsi0o22" path="res://addons/godot_jrpg/resources/events/commands/party/command_set_mount.gd" id="s_setmount"]
+[ext_resource type="Resource" uid="uid://bclovermnt1" path="res://addons/godot_jrpg/demo/mounts/clover.tres" id="s_clover"]
+[ext_resource type="PackedScene" uid="uid://bhorsescene1" path="res://addons/godot_jrpg/demo/mounts/horse.tscn" id="s_horse"]
+[ext_resource type="Script" uid="uid://d0vugyd3ji2ww" path="res://addons/godot_jrpg/resources/events/commands/system/command_talk.gd" id="s_talk"]
+[ext_resource type="Script" uid="uid://b5oxjvltgpimp" path="res://addons/godot_jrpg/resources/dialogue/talk_line.gd" id="s_line"]
+[ext_resource type="Script" uid="uid://rqicth75djca" path="res://addons/godot_jrpg/resources/events/conditions/condition_switch.gd" id="s_ifswitch"]
+[ext_resource type="Script" uid="uid://d3sv0nmxwouoe" path="res://addons/godot_jrpg/resources/events/commands/system/command_set_switch.gd" id="s_setswitch"]
+[ext_resource type="Script" uid="uid://b04drun4qqih" path="res://addons/godot_jrpg/resources/events/commands/camera/command_fade.gd" id="s_fade"]
+[ext_resource type="Script" uid="uid://dismxg2fngjbm" path="res://addons/godot_jrpg/nodes/events/map_event_3d.gd" id="s_mapevent"]
+
 [sub_resource type="Resource" id="cam1"]
 script = ExtResource("cam")
 target = "Overview"
@@ -354,8 +364,114 @@ from_hour = 6
 way = Array[String](["NorthDoor"])
 is_inside = true
 
+[sub_resource type="Resource" id="st1"]
+script = ExtResource("s_line")
+speaker = "Bram"
+text = "Off to the ruins, are you? On foot? Your boots will hate you."
+
+[sub_resource type="Resource" id="st2"]
+script = ExtResource("s_line")
+speaker = "Bram"
+text = "Take Clover. She is bored, and she bites my hat when she is bored."
+animation = &"item"
+
+[sub_resource type="Resource" id="st3"]
+script = ExtResource("s_line")
+speaker = "Bram"
+text = "I will leave her outside the gate. She comes when you call, and she waits where you get off."
+
+[sub_resource type="Resource" id="st4"]
+script = ExtResource("s_line")
+speaker = "Bram"
+text = "At full gallop she knocks the weak ones right over. The strong ones she leaves to you."
+
+[sub_resource type="Resource" id="st5"]
+script = ExtResource("s_line")
+speaker = "Bram"
+text = "Is she behaving? No? Good, then she likes you."
+animation = &"victory"
+
+[sub_resource type="Resource" id="st6"]
+script = ExtResource("s_line")
+speaker = "Bram"
+text = "No riding in town, mind. Last time she ate the elder's roses."
+
+[sub_resource type="Resource" id="st_t1"]
+script = ExtResource("s_talk")
+lines = Array[ExtResource("s_line")]([SubResource("st1"), SubResource("st2")])
+
+[sub_resource type="Resource" id="st_t2"]
+script = ExtResource("s_talk")
+lines = Array[ExtResource("s_line")]([SubResource("st3"), SubResource("st4")])
+
+[sub_resource type="Resource" id="st_t3"]
+script = ExtResource("s_talk")
+lines = Array[ExtResource("s_line")]([SubResource("st5"), SubResource("st6")])
+
+[sub_resource type="Resource" id="st_give"]
+script = ExtResource("s_setmount")
+mount = ExtResource("s_clover")
+
+[sub_resource type="Resource" id="st_out"]
+script = ExtResource("s_fade")
+
+[sub_resource type="Resource" id="st_in"]
+script = ExtResource("s_fade")
+kind = 1
+
+[sub_resource type="Resource" id="st_switch"]
+script = ExtResource("s_setswitch")
+switch_name = "clover"
+
+[sub_resource type="Resource" id="st_if"]
+script = ExtResource("s_ifswitch")
+switch_name = "clover"
+
+[sub_resource type="Resource" id="st_new"]
+script = ExtResource("s_ifswitch")
+switch_name = "clover"
+value = false
+
+[sub_resource type="Resource" id="st_first"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("st_t1"), SubResource("st_out"), SubResource("st_switch"), SubResource("st_in"), SubResource("st_give"), SubResource("st_t2")])
+
+[sub_resource type="Resource" id="st_then"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("st_t3")])
+
+[sub_resource type="Resource" id="st_choice"]
+script = ExtResource("if")
+condition = SubResource("st_if")
+then = SubResource("st_then")
+otherwise = SubResource("st_first")
+
+[sub_resource type="Resource" id="st_list"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("st_choice")])
+
+[sub_resource type="CapsuleShape3D" id="st_shape"]
+radius = 0.5
+height = 2.0
+
+[sub_resource type="Resource" id="cl1"]
+script = ExtResource("s_line")
+text = "Clover sniffs your hair. She decides that it is not hay."
+
+[sub_resource type="Resource" id="cl_t"]
+script = ExtResource("s_talk")
+lines = Array[ExtResource("s_line")]([SubResource("cl1")])
+
+[sub_resource type="Resource" id="cl_list"]
+script = ExtResource("e8")
+commands = Array[ExtResource("e7")]([SubResource("cl_t")])
+
+[sub_resource type="SphereShape3D" id="cl_place"]
+radius = 1.2
+
 [node name="Town" node_paths=PackedStringArray("default_spawn") instance=ExtResource("e1")]
 display_name = "Brackenford"
+allows_mount = false
 footstep = ExtResource("steps")
 ambience = ExtResource("ambience")
 party_talks = ExtResource("ptalks")
@@ -580,3 +696,38 @@ amount_min = 2
 amount_max = 3
 regrow_distance = 60
 finds = Array[ExtResource("loot")]([SubResource("water_well_water")])
+
+[node name="Bram" parent="Events" instance=ExtResource("e10")]
+position = Vector3(-4.1, 0, -11.9)
+commands = SubResource("st_list")
+gestures = Array[StringName]([&"item"])
+gesture_pause = 10.0
+remarks = PackedStringArray("Easy, girl.", "That's my hat, Clover.")
+news = SubResource("st_new")
+
+[node name="Visual" parent="Events/Bram" instance=ExtResource("e15")]
+rotation_degrees = Vector3(0, 50, 0)
+
+[node name="Clover" type="Area3D" parent="Events"]
+position = Vector3(-5.3, 0, -13.6)
+script = ExtResource("s_mapevent")
+switch_name = "clover"
+switch_value = false
+commands = SubResource("cl_list")
+prompt = "Pet"
+turns_to_player = false
+
+[node name="Place" type="CollisionShape3D" parent="Events/Clover"]
+position = Vector3(0, 1, 0)
+shape = SubResource("cl_place")
+
+[node name="Visual" parent="Events/Clover" instance=ExtResource("s_horse")]
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="Body" type="StaticBody3D" parent="Events/Clover"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Events/Clover/Body"]
+transform = Transform3D(0.5, -0.8660254, 0, 0, 0, -1, 0.8660254, 0.5, 0, 0, 0.9, 0)
+shape = SubResource("st_shape")

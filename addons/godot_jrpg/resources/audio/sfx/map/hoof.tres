@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SFX" format=3 uid="uid://bhoofsnd0a1"]
+
+[ext_resource type="Script" uid="uid://bv8reig1fhqiw" path="res://addons/godot_jrpg/resources/audio/sfx/sfx.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://bynhttoqbxifl" path="res://addons/godot_jrpg/assets/audio/sfx/map/hoof.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+volume_db = -7.0
+pitch_variation = 0.12

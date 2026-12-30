@@ -54,6 +54,9 @@ const ENTRANCE := &"entrance"
 @export_group("Head")
 ## The bone that turns to what the character looks at.
 @export var head_bone: StringName = &"head"
+@export_group("Riding")
+## The bone that is put on the saddle of a [Mount].
+@export var hips_bone: StringName = &"hips"
 @export_group("Moments")
 ## The second of each animation when it does its effect.
 @export var attack_moment: float = 0.45
@@ -68,6 +71,7 @@ var rest: StringName = IDLE
 var own_materials: Array[ShaderMaterial] = []
 var trails: Array[WeaponTrail3D] = []
 var head: HeadLook3D
+var rider_pose: RiderPose3D
 
 func _ready() -> void:
 	animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -209,6 +213,32 @@ func look_at_node(target: Node3D) -> void:
 	head.target = target
 	if target and head.bone >= 0:
 		head.active = true
+
+# --- Riding ---
+## Sits it on a [Mount]. The hands are free for the reins. A model with other bones uses [constant SIT].
+func set_riding(value: bool) -> void:
+	if value and rider_pose == null:
+		for skeleton: Skeleton3D in find_children("*", "Skeleton3D", true, false):
+			if RiderPose3D.can_pose(skeleton):
+				rider_pose = RiderPose3D.new()
+				rider_pose.visual = self
+				skeleton.add_child(rider_pose)
+				break
+	if rider_pose:
+		rider_pose.active = value
+	for bone: StringName in [weapon_bone, shield_bone]:
+		var hand := get_hand(bone)
+		if hand:
+			hand.visible = not value
+	play(SIT if value and rider_pose == null and has(SIT) else IDLE)
+
+## How far its hips are above its feet, in metres.
+func get_hips_height() -> float:
+	for skeleton: Skeleton3D in find_children("*", "Skeleton3D", true, false):
+		var bone := skeleton.find_bone(hips_bone)
+		if bone >= 0:
+			return (global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_rest(bone).origin).y
+	return 0.0
 
 ## Covers the model with a colour. The alpha is how much of it.
 func set_tint(color: Color) -> void:

@@ -62,10 +62,14 @@ var last_moment: float = 0.0
 ## After a cut to another camera, the stick means the same as before until it moves.
 var kept_yaw: float
 var kept_input: Vector2 = Vector2.ZERO
+## Its [Mount].
+var riding: Riding3D
 
 func _ready() -> void:
 	add_to_group("player")
 	ground = Ground3D.find_for(self)
+	riding = Riding3D.new(self)
+	add_child(riding)
 	if model == null:
 		GameManager.party.members_changed.connect(_on_members_changed)
 		show_leader()
@@ -97,6 +101,7 @@ func show_equipment() -> void:
 func set_model(new_model: Node3D) -> void:
 	model = new_model
 	animation_player = model.find_child("AnimationPlayer") as AnimationPlayer
+	riding.seat_model()
 	update_animation()
 
 func _on_members_changed() -> void:
@@ -104,6 +109,10 @@ func _on_members_changed() -> void:
 		show_leader()
 
 func _physics_process(delta: float) -> void:
+	if riding.is_busy():
+		velocity = Vector3.ZERO
+		wanted_velocity = Vector3.ZERO
+		return
 	if is_acting:
 		if not GameManager.can_act or CharacterMover.is_walking(self):
 			velocity = Vector3.ZERO
@@ -114,6 +123,8 @@ func _physics_process(delta: float) -> void:
 	if GameManager.can_act and not is_striking and not SceneFlow.is_changing:
 		input = Input.get_vector("left", "right", "up", "down")
 	var target := get_camera_direction(input) * get_target_speed(input)
+	if riding.is_on():
+		target = riding.steer(target, delta)
 	wanted_velocity = target
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - gravity * delta, flat.z)
@@ -143,14 +154,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		var map_event := find_event()
 		if map_event:
 			get_viewport().set_input_as_handled()
-			map_event.start(self)
+			riding.use(map_event)
 		elif can_strike():
 			get_viewport().set_input_as_handled()
 			strike()
 
 ## Only where there are enemies to hit.
 func can_strike() -> bool:
-	return not is_striking and not is_acting and model is CharacterVisual3D and model.has(CharacterVisual3D.ATTACK) \
+	return not is_striking and not is_acting and not riding.is_on() and not riding.is_busy() and model is CharacterVisual3D and model.has(CharacterVisual3D.ATTACK) \
 			and get_tree().get_nodes_in_group("foe").any(func(foe: Encounter3D): return foe.is_present)
 
 ## Swings the weapon. An [Encounter3D] that gets it starts the battle surprised.
@@ -215,9 +226,10 @@ func look_towards(direction: Vector3) -> void:
 func get_target_speed(input: Vector2) -> float:
 	if input.is_zero_approx():
 		return 0.0
+	var mount := riding.get_mount()
 	if input.length() < run_threshold or Input.is_action_pressed("walk"):
-		return walk_speed
-	return run_speed
+		return mount.walk_speed if mount else walk_speed
+	return mount.run_speed if mount else run_speed
 
 ## Turns the input into a direction on the ground, as seen from the current camera.
 func get_camera_direction(input: Vector2) -> Vector3:
@@ -246,6 +258,9 @@ func update_animation() -> void:
 	if animation_player == null or is_striking:
 		return
 	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	if riding.is_on():
+		riding.follow(speed)
+		return
 	if speed < 0.2:
 		play(idle_animation, 1.0)
 	elif speed < (walk_speed + run_speed) / 2.0:
@@ -261,11 +276,14 @@ func play_footsteps() -> void:
 		last_moment = -1.0
 		return
 	var moment := animation_player.current_animation_position / animation_player.current_animation_length
-	for landing in walk_landings if animation == String(walk_animation) else run_landings:
-		if last_moment >= 0.0 and fposmod(landing - last_moment, 1.0) <= fposmod(moment - last_moment, 1.0) and moment != last_moment:
-			Audio.play_sfx(get_footstep(), -5.0 if animation == String(walk_animation) else 0.0)
-			break
+	if has_landed(walk_landings if animation == String(walk_animation) else run_landings, last_moment, moment):
+		Audio.play_sfx(get_footstep(), -5.0 if animation == String(walk_animation) else 0.0)
 	last_moment = moment
+
+## Whether one of the landings is between two parts of an animation that repeats.
+static func has_landed(landings: Array[float], before: float, now: float) -> bool:
+	return before >= 0.0 and now != before and landings.any(func(landing: float):
+		return fposmod(landing - before, 1.0) <= fposmod(now - before, 1.0))
 
 func get_footstep() -> SFX:
 	if ground and Audio.sounds.wade and ground.get_depth_of(global_position) > WET:

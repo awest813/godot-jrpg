@@ -16,9 +16,13 @@ signal members_changed
 @export var money: int
 ## What they can make. See [CommandOpenMixing].
 @export var recipes: Array[Recipe] = []
+## What the player can call and ride on the maps. Empty if they have none.
+@export var mount: Mount
 
 ## Who left during the game. They keep their level and equipment for when they are back.
 var away: Array[Player] = []
+## The player is on the [member mount], so they also are on the next map.
+var is_riding: bool = false
 
 ## Adds money to the team.
 func add_money(amount: int):
@@ -40,6 +44,7 @@ func create_runtime_copy() -> Party:
 		copy.inventory.equippables = inventory.equippables.duplicate()
 	copy.money = money
 	copy.recipes = recipes.duplicate()
+	copy.mount = mount
 	return copy
 
 ## Returns false if it was already known.

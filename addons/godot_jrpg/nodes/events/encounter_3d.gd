@@ -9,6 +9,23 @@ const EDITOR_REQUIRED: PackedStringArray = ["settings"]
 const ALERT_TIME := 0.9
 ## The cosine of the angle from which someone is behind.
 const BEHIND := 0.4
+## What happens when a [Mount] runs into them.
+enum Trample {
+	## They are knocked over if they are weak: see [member Mount.knocks_below].
+	IF_WEAK,
+	ALWAYS,
+	## A battle starts, like for a boss.
+	NEVER,
+}
+
+## Knocked over: the time in the air, and the time until they get up, in seconds.
+const FALL_TIME := 0.55
+const DOWN_TIME := 5.0
+## How much faster than in a battle they fall.
+const FALL_SPEED := 1.6
+## In metres.
+const FALL_LENGTH := 3.2
+const FALL_HEIGHT := 1.3
 ## Between the blow and the battle, in seconds.
 const STRIKE_TIME := 0.18
 
@@ -26,6 +43,8 @@ const STRIKE_TIME := 0.18
 @export var rest_after_battle: float = 2.5
 ## They run away from a leader with this level or more. 0 is never.
 @export_range(0, 99) var flees_from_level: int = 0
+## When the player runs into them on a [Mount].
+@export var trample: Trample = Trample.IF_WEAK
 
 var home: Vector3
 var goal: Vector3
@@ -37,12 +56,16 @@ var is_alert: bool = false
 var alert: FloatingText3D
 var alert_time: float = 0.0
 var is_struck: bool = false
+## A [Mount] knocked them over, and they are still on the ground.
+var is_down: bool = false
+var falling: Tween
 var opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL
 
 func _ready() -> void:
 	trigger = Trigger.TOUCH
 	after = After.REPEAT if comes_back else After.VANISH
 	turns_to_player = false
+	keeps_mount = true
 	super()
 	home = global_position
 	goal = home
@@ -62,7 +85,7 @@ func _enter_tree() -> void:
 	is_alert = false
 
 func _physics_process(delta: float) -> void:
-	if is_acting:
+	if is_acting or is_down:
 		return
 	if not GameManager.can_act or SceneFlow.is_changing:
 		if visual:
@@ -73,7 +96,9 @@ func _physics_process(delta: float) -> void:
 	alert.visible = alert_time > 0.0
 	if rest <= 0.0:
 		super(delta)
-	move(delta)
+	# Touching the player can knock them over.
+	if not is_down:
+		move(delta)
 
 func move(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
@@ -119,7 +144,13 @@ func notice() -> void:
 func is_afraid() -> bool:
 	return flees_from_level > 0 and GameManager.party.players[0].level >= flees_from_level
 
+func can_start() -> bool:
+	return super() and not is_down
+
 func start(player: Node3D = null) -> void:
+	if can_start() and player is FieldPlayer3D and player.riding.can_trample(self):
+		be_trampled(player)
+		return
 	if can_start():
 		opening = get_opening(player)
 		is_struck = false
@@ -149,6 +180,57 @@ func be_struck(player: FieldPlayer3D) -> void:
 		visual.play_once(CharacterVisual3D.HIT)
 	Audio.play_sfx(Audio.sounds.hit)
 	EventRunner.run_event(self)
+
+# --- Knocked over ---
+## Whether the battle gives little to the party of now.
+func is_weak(mount: Mount) -> bool:
+	return settings != null and settings.get_xp() < GameManager.party.players[0].get_required_xp() * mount.knocks_below
+
+## They fly to the side, and get up after a while.
+func be_trampled(player: FieldPlayer3D) -> void:
+	is_down = true
+	alert.hide()
+	var ahead := player.get_facing()
+	var way := global_position - player.global_position
+	way.y = 0.0
+	var side := ahead.cross(Vector3.UP) * (1.0 if way.dot(ahead.cross(Vector3.UP)) >= 0.0 else -1.0)
+	var from := global_position
+	var to := get_landing(from, (side + ahead * 0.6).normalized())
+	Audio.play_sfx(Audio.sounds.hit)
+	if visual:
+		visual.play(CharacterVisual3D.KO, FALL_SPEED, 0.06)
+	falling = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	falling.tween_method(fly.bind(from, to), 0.0, 1.0, FALL_TIME)
+	falling.tween_interval(DOWN_TIME)
+	falling.tween_callback(get_up)
+
+## As far as nothing is in the way.
+func get_landing(from: Vector3, direction: Vector3) -> Vector3:
+	var ground := Ground3D.find_for(self)
+	var length := 0.0
+	while length < FALL_LENGTH:
+		var next := from + direction * (length + 0.4)
+		var start := from + Vector3.UP * 0.5
+		if not cast(start, next + Vector3.UP * 0.5 + direction * 0.4).is_empty() or ground and ground.is_deep_at(next):
+			break
+		length += 0.4
+	return CharacterMover.get_ground(self, from + direction * length)
+
+func fly(weight: float, from: Vector3, to: Vector3) -> void:
+	global_position = from.lerp(to, weight)
+	if visual:
+		visual.position.y = sin(weight * PI) * FALL_HEIGHT
+
+func get_up() -> void:
+	if visual:
+		visual.play_once(CharacterVisual3D.GET_UP if visual.has(CharacterVisual3D.GET_UP) else CharacterVisual3D.IDLE)
+	falling = create_tween()
+	falling.tween_interval(maxf(visual.get_length(CharacterVisual3D.GET_UP) if visual else 0.0, 0.1))
+	falling.tween_callback(func():
+		is_down = false
+		rest = rest_after_battle
+		goal = global_position
+		is_alert = false)
 
 func is_blocked(direction: Vector3) -> bool:
 	var from := global_position + Vector3.UP * 0.5

@@ -56,6 +56,8 @@ var was_started: bool = false
 ## The [ActionPrompt3D] is over it.
 var is_pointed: bool = false
 var turning: Tween
+## The player stays on their [Mount] while it runs. Otherwise they are on foot for it.
+var keeps_mount: bool = false
 
 func _ready() -> void:
 	add_to_group("event")

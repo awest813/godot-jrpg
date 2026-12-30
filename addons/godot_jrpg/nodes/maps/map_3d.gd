@@ -21,6 +21,8 @@ class_name Map3D extends Node3D
 @export_range(0.0, 60.0, 0.1) var time_speed: float = 0.0
 ## The rest of the party walks behind the player.
 @export var shows_party: bool = true
+## The player can ride here. Turn it off inside of houses and caves.
+@export var allows_mount: bool = true
 ## What the party says about this place. What they say anywhere is in the project settings.
 @export var party_talks: PartyTalkList
 ## Tells what the action button does, over the thing in front of the player.
@@ -84,6 +86,7 @@ func add_player() -> void:
 	player_camera.set_third_person_rotation(Vector3(player_camera.rotation.x, spawn.basis.get_euler().y, 0.0))
 	player_camera.teleport_position()
 	follow_camera.player = player
+	player.riding.start_on_map(allows_mount)
 	if shows_party:
 		followers = PartyFollowers3D.new()
 		followers.player = player

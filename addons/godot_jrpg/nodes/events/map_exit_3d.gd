@@ -12,6 +12,9 @@ const EDITOR_REQUIRED: PackedStringArray = ["target_map"]
 ## Like a door.
 @export var sound: SFX
 
+func _init() -> void:
+	keeps_mount = true
+
 ## "FromCave" is where someone who comes from the map "cave" appears.
 static func get_arrival_name(map_path: String) -> StringName:
 	return StringName("From" + map_path.get_file().get_basename().capitalize().to_pascal_case())

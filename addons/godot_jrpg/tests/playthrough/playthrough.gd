@@ -55,7 +55,10 @@ func play_town() -> void:
 	expect(GameManager.get_switch("mission"), "the elder gives the mission")
 	await walk([[3.4, 4.6], [4, 2], [4, -5], [8, -6.2]])
 	await use(12.7, -6.2)
-	await walk([[4, -6], [0, -10], [0, -26.5]])
+	await walk([[4, -6], [0, -10], [-2.6, -10.6]])
+	await use(-4.1, -11.9)
+	expect(GameManager.party.mount != null, "the stable gives a horse")
+	await walk([[0, -10], [0, -26.5]])
 	expect(director.current_scene.name == "Road", "the gate leads to the road")
 
 func play_road() -> void:
@@ -69,9 +72,13 @@ func play_road() -> void:
 	get_ready()
 	await use(8.2, -47.8)
 	expect(GameManager.party.players[0].current_hp == GameManager.party.players[0].get_max_hp(), "a night at the camp heals")
-	await walk([[3, -46.4], [0, -48], [0, -59.5]])
+	await walk([[3, -46.4], [0, -48]])
+	await press("mount")
+	await wait_until(func(): return (director.current_scene as Map3D).player.riding.is_on())
+	await walk([[0, -59.5]])
 	expect(battle_count >= 3, "there are battles on the road")
 	expect(director.current_scene.name == "Ruins", "the road leads to the ruins")
+	expect(not GameManager.party.is_riding, "nobody rides in the ruins")
 
 func play_ruins() -> void:
 	await walk([[3, 16], [3, 13]])

@@ -153,6 +153,24 @@ def step_water():
     return mix(0.32, (0, 0.5, tone(0.09, 120, 60) * fall(0.09, 4)), (0, 0.9, band(noise(0.26), 500, np.linspace(5200, 1100, round(0.26 * RATE))) * arch(0.26, 0.18)), *drops)
 
 
+def hoof():
+    """Two knocks of wood on the ground, so close that they are one."""
+    knock = lambda pitch: tone(0.05, pitch, pitch * 0.6) * fall(0.05, 5)
+    return mix(0.14, (0, 1, knock(330)), (0.012, 0.6, knock(210)), (0, 0.8, tone(0.08, 95, 55) * fall(0.08, 4)), (0.004, 0.35, band(noise(0.07), 700, 3200) * fall(0.07, 5)))
+
+
+def horse_call():
+    """A whistle, and the horse answers."""
+    whistle = lambda seconds, start, end: tone(seconds, start, end) * arch(seconds, 0.3)
+    seconds = 0.75
+    t = time(seconds)
+    pitch = np.interp(t / seconds, [0, 0.12, 0.45, 1], [700, 1150, 900, 420]) * (1 + 0.07 * np.sin(2 * np.pi * 13 * t))
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    neigh = sum(np.sin(phase * k) / k ** 1.1 for k in range(1, 7)) * (0.65 + 0.35 * np.sin(2 * np.pi * 13 * t + 1)) * arch(seconds, 0.2)
+    breath = band(noise(seconds), 900, 4200) * arch(seconds, 0.3)
+    return echo(mix(1.5, (0, 0.4, whistle(0.16, 1500, 2300)), (0.17, 0.45, whistle(0.24, 2350, 1900)), (0.55, 0.55, neigh), (0.55, 0.25, breath)), 0.5, 0.2)
+
+
 def chest():
     creak = tone(0.45, 210, 330, "saw") * (0.4 + 0.6 * np.sin(2 * np.pi * np.cumsum(sweep(0.45, 22, 48)) / RATE) ** 2)
     return echo(mix(0.8, (0, 0.7, metal(0.12, 900, 7)), (0, 0.8, tone(0.08, 150, 80) * fall(0.08)), (0.07, 0.4, band(creak, 300, 2600) * arch(0.45, 0.4)), (0.5, 0.9, tone(0.12, 120, 60) * fall(0.12)), (0.5, 0.4, band(noise(0.08), 300, 2500) * fall(0.08))), 0.4, 0.2)
@@ -310,7 +328,7 @@ def torch():
 # The folder, and how loud the loudest moment is.
 SOUNDS = {
     "ui": (0.4, [denied, text, equip, buy, save]),
-    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water]),
+    "map": (0.6, [step_grass, step_dirt, step_stone, chest, door, encounter, step_water, hoof, horse_call]),
     "battle": (0.75, [hit, hit_blade, hit_axe, hit_blunt, hit_dagger, critical, miss, block, defend, fall_down, enemy_down, turn, escape, swap,
                       cast, fire, light, dark, bone, heal, boost, weaken, focus, strong_move, glass_crack, glass_break]),
     "ambience": (0.5, [birds, cave, torch, crickets]),

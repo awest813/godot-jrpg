@@ -14,3 +14,7 @@ class_name BattleSettings extends Resource
 @export var allows_surprise: bool = true
 ## The rules of this battle. Leave it empty to use the default ones.
 @export var rules: BattleRules
+
+## What each member gets for winning, without the ones who arrive later.
+func get_xp() -> int:
+	return enemies.reduce(func(total: int, entry: EnemySettings): return total + (entry.enemy.xp if entry and entry.enemy else 0), 0)

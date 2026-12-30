@@ -130,6 +130,22 @@ panels **Event**, **Pieces** and **Ground** at the bottom, and the buttons **Add
 - *Lake*, *Sea* and *Swamp* are looks. For your own, copy a file of `demo/world/waters/` to a folder called `waters` of your game.
 - *Lake and river* of *New map* has all of this to start from.
 
+## Horses
+
+*Database > Characters > Horses* has what the party can ride: how fast it is, how it turns and how it sounds. A new one looks
+like Clover, the horse of the demo. The party has one at a time.
+
+- The command *Party > Give a horse* gives it, and tells the player which button calls it (**F**, or the left button of a gamepad:
+  the action `mount` of the project). A party can also start with one.
+- It comes when it is called, and waits where the player gets off. Talking, reading and opening chests make the player get off.
+- Turn off *Allows Mount* of a map where nobody rides, like a house or a cave.
+- At full speed it knocks over the enemies who are weak: the ones whose battle gives less than a part of the XP that the leader needs for the
+  next level (*Knocks over below*, 0.2). *Trample* of an enemy on the map decides it for that one: always, or never.
+- *Random battles* is how often they start while riding: 0.5 is half as often.
+- For another animal, make a scene with a `MountVisual3D` and the model below it, looking to +Z, with the animations `idle`, `walk` and
+  `run`, and a bone `saddle` where the rider sits. People need no animation to ride, if their bones have the names of KayKit's.
+  `demo/mounts/source/make_horse.py` makes the horse.
+
 ## Skill boards
 
 Database > **Skill boards** draws the hexagons that a character learns with skill points. Put the board in *Skill Board* of the character.

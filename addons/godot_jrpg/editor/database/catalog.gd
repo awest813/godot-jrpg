@@ -19,6 +19,8 @@ const GROUPS: Array[Dictionary] = [
 				about = "What the player can tell the members to do alone, like \"Heal first\"."},
 		{title = "Orders of the game", one = "list of orders", type = &"PartyOrderList", folder = "battle/orders", icon = "party_order_list",
 				about = "Which orders the player can choose, and in what order."},
+		{title = "Horses", one = "horse", type = &"Mount", folder = "field", icon = "mount",
+				about = "What the party can ride on the maps, and how fast it is. The command \"Give a horse\" gives it."},
 	]},
 	{title = "Battle", tabs = [
 		{title = "Enemies", one = "enemy", type = &"Enemy", folder = "actors/enemies", icon = "enemy",

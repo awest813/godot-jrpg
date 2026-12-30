@@ -19,9 +19,13 @@ enemy = ExtResource("3_x51d1")
 script = ExtResource("1_bj74a")
 enemy = ExtResource("2_35cn1")
 
+[sub_resource type="Resource" id="guard_2"]
+script = ExtResource("1_bj74a")
+enemy = ExtResource("3_x51d1")
+
 [resource]
 script = ExtResource("4_xugeb")
 expected_level = 5
 stage = ExtResource("5_nlma4")
 transition = ExtResource("transition")
-enemies = Array[ExtResource("1_bj74a")]([SubResource("Resource_co2dd"), SubResource("Resource_n47uw"), SubResource("Resource_qjumu")])
+enemies = Array[ExtResource("1_bj74a")]([SubResource("Resource_co2dd"), SubResource("Resource_n47uw"), SubResource("Resource_qjumu"), SubResource("guard_2")])

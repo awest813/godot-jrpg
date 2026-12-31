@@ -42,7 +42,7 @@ const GROUPS: Array[Dictionary] = [
 		{title = "Difficulties of the game", one = "list of difficulties", type = &"DifficultyList", folder = "battle/difficulty", icon = "difficulty_list",
 				about = "What the player can choose when a game starts."},
 		{title = "Team attacks", one = "team attack", type = &"TeamSkill", folder = "skills/team", icon = "team_skill",
-				about = "What two or more members of the party do together. A bond can teach it."},
+				about = "What two or more members of the party do together, or two or more monsters of the player. A bond can teach it, and a monster that joins knows its own."},
 		{title = "Skills", one = "skill", type = &"Skill", folder = "skills", icon = "skill",
 				about = "Attacks, spells and healing for players and enemies."},
 		{title = "Status", one = "status", type = &"Status", folder = "status", icon = "status",

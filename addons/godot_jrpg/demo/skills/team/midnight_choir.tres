@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="TeamSkill" format=3 uid="uid://bteammidnigh"]
+
+[ext_resource type="Script" uid="uid://b3tk2yldxqkfs" path="res://addons/godot_jrpg/resources/skills/team/team_skill.gd" id="x1"]
+[ext_resource type="Script" uid="uid://dbc6pnas4tbud" path="res://addons/godot_jrpg/resources/skills/team/team_part.gd" id="x2"]
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="x3"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="x4"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="x5"]
+[ext_resource type="Script" uid="uid://b6ofka062hcd0" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_rpg_maker.gd" id="x6"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="x7"]
+[ext_resource type="Resource" uid="uid://b4pgy01ukk30" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="x8"]
+[ext_resource type="Resource" uid="uid://bkgmfns56elv" path="res://addons/godot_jrpg/demo/skills/grave_wave.tres" id="x9"]
+[ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="x10"]
+[ext_resource type="Resource" uid="uid://ctwinfangsab" path="res://addons/godot_jrpg/demo/skills/twin_fangs.tres" id="x11"]
+[ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="x12"]
+[ext_resource type="Resource" uid="uid://baffdbj2w2ji" path="res://addons/godot_jrpg/resources/vfx/vfx_dark.tres" id="x13"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("x6")
+base_damage = 30
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("x7")
+damage_formula = SubResource("f0")
+
+[sub_resource type="Resource" id="effects"]
+script = ExtResource("x4")
+entries = Array[ExtResource("x3")]([SubResource("e0")])
+
+[sub_resource type="Resource" id="targets"]
+script = ExtResource("x5")
+scope = 1
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("x2")
+player = ExtResource("x8")
+skill = ExtResource("x9")
+power = 1.2
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("x2")
+player = ExtResource("x10")
+skill = ExtResource("x11")
+power = 0.6
+
+[resource]
+script = ExtResource("x1")
+leader = ExtResource("x12")
+partners = Array[ExtResource("x2")]([SubResource("p0"), SubResource("p1")])
+display_name = "Midnight Choir"
+description = "One sings, one beats the drum, and one deals with whoever leaves early."
+used_on = 1
+effects = SubResource("effects")
+targets = SubResource("targets")
+is_strong = true
+animation = &"cast_long"
+vfx = ExtResource("x13")
+rank = 4

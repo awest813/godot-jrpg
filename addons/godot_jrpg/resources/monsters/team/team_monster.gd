@@ -10,6 +10,8 @@ const EDITOR_REQUIRED: PackedStringArray = ["enemy"]
 @export var enemy: Enemy
 ## How it fights in the team. Empty is like the enemy.
 @export var brain: Brain
+## What it does with others when all of them are in the team. It is enough that one of them has it here.
+@export var team_skills: Array[TeamSkill] = []
 @export_group("Levels")
 ## A new level needs one more victory than the one before.
 @export_range(1, 99) var max_level: int = 10
@@ -34,6 +36,8 @@ func get_level(wins: int) -> int:
 func create_fighter(level: int) -> Player:
 	var fighter := Player.new()
 	fighter.name = get_title()
+	# The kind: what they do together asks for it.
+	fighter.definition_path = enemy.resource_path
 	fighter.description = description
 	fighter.face = enemy.face
 	fighter.visual = enemy.visual
@@ -50,7 +54,7 @@ func create_fighter(level: int) -> Player:
 		fighter.grimoire = enemy.grimoire.create_runtime_copy()
 	fighter.dead_status = enemy.dead_status
 	var controller := PlayerNPCController.new()
-	controller.brain = get_brain()
+	controller.brain = BrainTeamwork.create(get_brain())
 	fighter.controller = controller
 	fighter.refresh_traits()
 	fighter.fill_up()

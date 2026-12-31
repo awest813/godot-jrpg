@@ -124,6 +124,7 @@ names, characters, art or music.
 | | An arena with ranks and prizes | Done, one for the party and one for its monsters |
 | | Recruiting monsters that are seen on the maps | Done |
 | | Calling the monster team in a normal battle, where it takes the place of the party for some turns | Done |
+| | Attacks for certain groups of monsters, like two skeletons | Done |
 | Atelier | Gathering on the maps, and ingredients from enemies | Done |
 | | Recipes where better ingredients give better results | Done |
 | | Requests from people, with a list of what they ask for | Done, with the notice board |

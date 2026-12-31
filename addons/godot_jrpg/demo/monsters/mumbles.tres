@@ -2,10 +2,14 @@
 
 [ext_resource type="Script" uid="uid://crd73hho3aaod" path="res://addons/godot_jrpg/resources/monsters/team/team_monster.gd" id="monster"]
 [ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="enemy"]
+[ext_resource type="Script" uid="uid://b3tk2yldxqkfs" path="res://addons/godot_jrpg/resources/skills/team/team_skill.gd" id="team"]
+[ext_resource type="Resource" uid="uid://bteamcutlery" path="res://addons/godot_jrpg/demo/skills/team/cutlery_storm.tres" id="cutlery_storm"]
+[ext_resource type="Resource" uid="uid://bteammidnigh" path="res://addons/godot_jrpg/demo/skills/team/midnight_choir.tres" id="midnight_choir"]
 
 [resource]
 script = ExtResource("monster")
 display_name = "Mumbles"
 description = "Knows a hundred songs, and the words of none."
 enemy = ExtResource("enemy")
+team_skills = Array[ExtResource("team")]([ExtResource("cutlery_storm"), ExtResource("midnight_choir")])
 growth = 0.09

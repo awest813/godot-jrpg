@@ -217,5 +217,8 @@ func test_the_ones_of_the_demo() -> void:
 	GameManager.start_new_game()
 	for file in JRPGLibrary.find_resources(&"TeamSkill"):
 		var made: TeamSkill = load(file)
-		check(made.get_members().all(func(member: Player): return GameManager.party.find_member(member) != null), "%s has who does it" % file)
+		if made.leader is Enemy:
+			# See test_monster_combinations.gd.
+			continue
+		check(made.get_members().all(func(member: Battler): return GameManager.party.find_member(member) != null), "%s has who does it" % file)
 		check(made.icon != null and made.get_others_text(GameManager.party.find_member(made.leader)) != "", "%s can be shown" % file)

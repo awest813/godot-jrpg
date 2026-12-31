@@ -353,12 +353,13 @@ func make_request(actor: Battler) -> BattleRequest:
 	for skill in actor.get_skills():
 		if skill.used_on != Skill.USED_ON.MAP:
 			request.actions.append(BattleActionSkill.new(actor, skill))
-	# The helpers only fight.
-	if actor is Player and hosts.is_empty():
+	if actor is Player:
 		for skill: TeamSkill in actor.team_skills:
 			var members: Array[Battler] = skill.find_members(party, players)
 			if members:
 				request.actions.append(BattleActionTeam.new(actor, skill, members))
+	# The helpers only fight.
+	if actor is Player and hosts.is_empty():
 		for item: Item in party.inventory.items:
 			if item.used_on != Item.USED_ON.MAP:
 				request.actions.append(BattleActionItem.new(actor, item, party.inventory))
@@ -577,6 +578,10 @@ func call_helpers() -> void:
 	hosts = players
 	players = helpers
 	helpers = []
+	# They don't stay long enough to charge what they do together.
+	for player in players:
+		if player.has_strong_move():
+			player.charge = Battler.MAX_CHARGE
 	add_side_event(hosts, action.get_turns(rules))
 
 ## Does nothing if the party is there.

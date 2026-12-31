@@ -243,7 +243,7 @@ text = "There are more outside, off the roads. One steals spoons west of the cro
 [sub_resource type="Resource" id="f13"]
 script = ExtResource("line")
 speaker = "Fenn"
-text = "Three of them fight at a time. Each round they win makes them stronger. And if your own battles go badly, call them: they take your place for a while."
+text = "Three of them fight at a time. Each round they win makes them stronger. And if your own battles go badly, call them: they take your place for a while. Oh, and some of them have tricks for two or three. Try who gets along!"
 
 [sub_resource type="Resource" id="f14"]
 script = ExtResource("talk")

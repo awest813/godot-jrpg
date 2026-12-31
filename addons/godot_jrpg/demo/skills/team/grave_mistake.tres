@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="TeamSkill" format=3 uid="uid://bteamgravemi"]
+
+[ext_resource type="Script" uid="uid://b3tk2yldxqkfs" path="res://addons/godot_jrpg/resources/skills/team/team_skill.gd" id="x1"]
+[ext_resource type="Script" uid="uid://dbc6pnas4tbud" path="res://addons/godot_jrpg/resources/skills/team/team_part.gd" id="x2"]
+[ext_resource type="Script" uid="uid://b0ddfb3bie0e8" path="res://addons/godot_jrpg/resources/effects/effect.gd" id="x3"]
+[ext_resource type="Script" uid="uid://dt05mo88hqdmw" path="res://addons/godot_jrpg/resources/effects/effect_list.gd" id="x4"]
+[ext_resource type="Script" uid="uid://b4bobc0pjnhrd" path="res://addons/godot_jrpg/resources/actors/battlers/target/target.gd" id="x5"]
+[ext_resource type="Script" uid="uid://ckmof5eamjrxb" path="res://addons/godot_jrpg/resources/formulas/effect_damage/formula_effect_damage_attack.gd" id="x6"]
+[ext_resource type="Script" uid="uid://be5bac0p75k8g" path="res://addons/godot_jrpg/resources/effects/effect_damage.gd" id="x7"]
+[ext_resource type="Script" uid="uid://dp281065k4vlo" path="res://addons/godot_jrpg/resources/effects/effect_stat_modifier.gd" id="x8"]
+[ext_resource type="Resource" uid="uid://br2l6wrxe0ne" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="x9"]
+[ext_resource type="Resource" uid="uid://ctwinfangsab" path="res://addons/godot_jrpg/demo/skills/twin_fangs.tres" id="x10"]
+[ext_resource type="Resource" uid="uid://b4pgy01ukk30" path="res://addons/godot_jrpg/demo/actors/enemies/grave_guard.tres" id="x11"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("x6")
+multiplier = 1.3
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("x7")
+damage_formula = SubResource("f0")
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("x8")
+stat_name = "Defense"
+effect_id = &"sunder"
+value_multiply = 0.7
+duration = 3
+
+[sub_resource type="Resource" id="effects"]
+script = ExtResource("x4")
+entries = Array[ExtResource("x3")]([SubResource("e0"), SubResource("e1")])
+
+[sub_resource type="Resource" id="targets"]
+script = ExtResource("x5")
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("x2")
+player = ExtResource("x9")
+skill = ExtResource("x10")
+power = 0.8
+
+[resource]
+script = ExtResource("x1")
+leader = ExtResource("x11")
+partners = Array[ExtResource("x2")]([SubResource("p0")])
+display_name = "Grave Mistake"
+description = "The guard drops the stone on somebody, and the skeleton jumps on it."
+used_on = 1
+effects = SubResource("effects")
+targets = SubResource("targets")
+is_strong = true
+animation = &"slam"
+is_melee = true
+rank = 4

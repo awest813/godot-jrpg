@@ -122,7 +122,7 @@ func get_members() -> Array[Player]:
 func find_member(definition: Player) -> Player:
 	return find_in(get_members(), definition)
 
-func find_in(list: Array[Player], definition: Player) -> Player:
+func find_in(list: Array[Player], definition: Battler) -> Player:
 	for player in list:
 		if player == definition or player.definition_path != "" and player.definition_path == definition.resource_path:
 			return player

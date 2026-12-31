@@ -431,7 +431,9 @@ The button **Scene**, in the panel *Event*, shows the commands of an event in ti
 - In a battle, *Party > Monster team* calls the ones that fight: they take the place of the party for some turns, once per battle, and the
   party rests meanwhile. How many turns and how much rest are in the group *Monster team* of the battle rules. Turn off *The monster team
   can be called* in a battle that the party must win alone.
-- The demo has five of them, and the Bone League of Fenn in the pit.
+- What certain monsters do together is a *Team attack* too: choose enemies in *Leader* and in each partner, also the same one twice, and
+  add it to *What it does with others* of one of the monsters. The menu of the team tells the player which ones are possible.
+- The demo has five of them, with four attacks for two or three, and the Bone League of Fenn in the pit.
 
 ## Adding to the tools
 

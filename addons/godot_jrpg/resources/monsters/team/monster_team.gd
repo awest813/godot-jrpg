@@ -42,6 +42,35 @@ func get_wins_left(monster: Variant) -> int:
 func is_full() -> bool:
 	return fighters.size() >= SIZE
 
+# --- Together ---
+## What the ones that fight can do together, the ones for more of them first.
+func get_team_skills() -> Array[TeamSkill]:
+	var found: Array[TeamSkill] = []
+	for monster in fighters:
+		for skill in monster.team_skills:
+			if skill and skill not in found and can_do(skill):
+				found.append(skill)
+	found.sort_custom(func(skill: TeamSkill, other: TeamSkill): return skill.partners.size() > other.partners.size())
+	return found
+
+## Everything that a monster does with others, also when it is another one that has it in its list.
+func get_team_skills_of(monster: TeamMonster) -> Array[TeamSkill]:
+	var found: Array[TeamSkill] = []
+	for member: TeamMonster in members.keys():
+		for skill in member.team_skills:
+			if skill and skill not in found and skill.get_members().has(monster.enemy):
+				found.append(skill)
+	return found
+
+## Whether everybody it needs is fighting.
+func can_do(skill: TeamSkill) -> bool:
+	var left := fighters.map(func(monster: TeamMonster): return monster.enemy)
+	for kind in skill.get_members():
+		if not left.has(kind):
+			return false
+		left.erase(kind)
+	return true
+
 # --- Changes ---
 ## It also fights, if there is a place. Returns false if it was already there.
 func recruit(monster: TeamMonster) -> bool:
@@ -79,4 +108,7 @@ func create_party() -> Party:
 	party.inventory = Inventory.new()
 	for monster in fighters:
 		party.add_member(monster.create_fighter(get_level(monster)))
+	party.team_skills = get_team_skills()
+	for player in party.players:
+		player.team_skills = party.get_team_skills(player)
 	return party

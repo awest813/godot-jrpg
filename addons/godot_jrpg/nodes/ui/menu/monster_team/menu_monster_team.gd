@@ -38,6 +38,13 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	MenuManager.unregister_menu(self)
 
+## A long page moves with the buttons that change the page elsewhere.
+func _unhandled_input(event: InputEvent) -> void:
+	if not UI.is_locked and (event.is_action_pressed("previous") or event.is_action_pressed("next")):
+		get_viewport().set_input_as_handled()
+		var bar := details.get_v_scroll_bar()
+		bar.value += bar.page * (0.5 if event.is_action_pressed("next") else -0.5)
+
 ## The number is the place in the team.
 func update_rows() -> void:
 	count.text = "%d/%d" % [team.fighters.size(), MonsterTeam.SIZE]
@@ -51,7 +58,6 @@ func update_rows() -> void:
 
 func show_monster(monster: TeamMonster) -> void:
 	message.text = ""
-	show_hints(monster)
 	view.show_body(monster.enemy.visual)
 	name_label.text = tr(monster.get_title())
 	var level := team.get_level(monster)
@@ -60,7 +66,6 @@ func show_monster(monster: TeamMonster) -> void:
 	details.scroll_to_line(0)
 	if monster.description:
 		details.add_text(tr(monster.description))
-		details.newline()
 	add_line(tr("Kind"), tr(monster.enemy.name))
 	add_line(tr("Level"), str(level))
 	var left := team.get_wins_left(monster)
@@ -83,8 +88,23 @@ func show_monster(monster: TeamMonster) -> void:
 	if skills:
 		add_line(tr("Skills"), ", ".join(skills.map(func(skill: Skill): return tr(skill.display_name))))
 
+	for skill in team.get_team_skills_of(monster):
+		details.newline()
+		var is_ready := team.fighters.has(monster) and team.can_do(skill)
+		details.push_color(MenuMonsters.TITLE_COLOR if is_ready else MenuMonsters.DIM)
+		details.add_text("%s  " % tr(skill.display_name))
+		details.pop()
+		var others := skill.get_members()
+		others.erase(monster.enemy)
+		details.push_color(Color.WHITE if is_ready else MenuMonsters.DIM)
+		details.add_text(tr("with %s") % ", ".join(others.map(func(kind: Battler): return tr(kind.name))))
+		details.pop()
+	show_hints(monster)
+
 func show_hints(monster: TeamMonster) -> void:
 	hints.pattern = "{ui_accept}: take out   {cancel}: back" if team.fighters.has(monster) else "{ui_accept}: put in the team   {cancel}: back"
+	if details.get_content_height() > details.size.y:
+		hints.pattern = "{next}: more   " + hints.pattern
 
 func add_line(label: String, text: String) -> void:
 	details.newline()
@@ -97,12 +117,17 @@ func add_pair(label: String, text: String) -> void:
 	details.add_text(text)
 
 func _on_row_pressed(monster: TeamMonster) -> void:
+	var known := team.get_team_skills()
 	if not team.toggle(monster):
 		Audio.play_sfx(Audio.sounds.denied)
 		message.text = tr("The team is full. Take somebody out first.")
 		return
 	message.text = ""
 	update_rows()
-	show_hints(monster)
+	show_monster(monster)
+	var learned := team.get_team_skills().filter(func(skill: TeamSkill): return skill not in known)
+	if learned:
+		Audio.play_sfx(Audio.sounds.panel_learned)
+		message.text = tr("Together: %s!") % ", ".join(learned.map(func(skill: TeamSkill): return tr(skill.display_name)))
 	if team.fighters.has(monster):
 		view.play_gesture()

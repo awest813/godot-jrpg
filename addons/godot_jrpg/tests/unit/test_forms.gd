@@ -54,6 +54,7 @@ func test_names() -> void:
 	check_eq(JRPGForms.get_class_title(&"TraitStatusCancel", &"Trait"), "Status cancel", "without the name of its base")
 	check_eq(JRPGForms.get_class_group(&"TraitStat"), "Value traits", "its folder")
 	check_eq(JRPGForms.get_item_class("24/17:Skill"), &"Skill", "what an array has")
+	check(JRPGForms.is_file_class(&"Battler"), "a player or an enemy")
 	check(JRPGForms.is_file_class(&"Skill") and not JRPGForms.is_file_class(&"Trait"), "a file, and a part")
 
 func test_explanations() -> void:

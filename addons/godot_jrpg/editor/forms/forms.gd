@@ -123,7 +123,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"SlotMachine": [["What it is", ["display_name", "line_bet"]], ["The reels", ["symbols"]]],
 	&"PokerTable": [["What it is", ["display_name", "bets"]], ["What it gives", ["prizes", "max_doubles"]]],
 	&"Arena": [["What it is", ["display_name", "fighters", "ranks"]]],
-	&"TeamMonster": [["What it is", ["display_name", "description", "enemy", "brain"]], ["Levels", ["max_level", "growth"]]],
+	&"TeamMonster": [["What it is", ["display_name", "description", "enemy", "brain"]], ["What it does with others", ["team_skills"]], ["Levels", ["max_level", "growth"]]],
 	&"EnemySettings": [["", ["enemy", "nickname", "offset", "model_scale"]]],
 	&"ArenaRank": [["What the player reads", ["display_name", "description"]], ["The battles", ["battles", "rest"]], ["To enter", ["fee", "condition"]],
 			["The first prize", ["prize", "money", "tokens"]], ["Every other time", ["again_money", "again_tokens"]]],
@@ -186,7 +186,7 @@ const HOLDERS: Dictionary[StringName, String] = {
 ## Labels that only one class has.
 const LABELS_OF: Dictionary[StringName, Dictionary] = {&"Arena": {"fighters": "Who fights"}, &"TeamMonster": {"growth": "Stronger with each level"},
 		&"Difficulty": {"xp_rate": "XP"}, &"TeamSkill": {"is_strong": "Everybody needs a full charge", "effects": "What they do"},
-		&"TeamPart": {"power": "Times stronger", "rank": "Extra wait"}}
+		&"TeamPart": {"power": "Times stronger", "rank": "Extra wait", "player": "Who"}}
 ## Parts that are always open in the form, because they are most of what there is to say.
 const OPEN_PARTS: Array[StringName] = [&"Target", &"BattlerController", &"Brain", &"EquipmentSlots", &"Inventory"]
 
@@ -259,7 +259,7 @@ static func get_item_class(hint_string: String) -> StringName:
 
 ## Whether each one is a file of its own, which many others use, instead of a part of what is being edited.
 static func is_file_class(type: StringName) -> bool:
-	return not JRPGCatalog.find_tab(type).is_empty() or type in [&"Stuff", &"Player", &"Element", &"Status", &"SFX",
+	return not JRPGCatalog.find_tab(type).is_empty() or type in [&"Stuff", &"Battler", &"Player", &"Element", &"Status", &"SFX",
 			&"ArmorType", &"ShieldType", &"HeadType", &"AccessoryType", &"VFX", &"PartyOrder"]
 
 ## The entry of a property in the list that Godot gives, or an empty dictionary. It works without an object.

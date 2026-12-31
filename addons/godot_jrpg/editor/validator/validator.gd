@@ -359,8 +359,13 @@ func check_team_skill(skill: Resource) -> void:
 	elif members.has(null):
 		add(Severity.ERROR, "It doesn't say who does each part")
 	for i in members.size():
-		if members[i] and members.find(members[i]) < i:
+		if members[i] and JRPGLibrary.is_a(members[i], &"Player") and members.find(members[i]) < i:
 			add(Severity.ERROR, "%s is there more than once" % members[i].get("name"))
+
+	var kinds := members.filter(func(member: Resource): return member != null)
+	var enemies := kinds.filter(func(member: Resource): return JRPGLibrary.is_a(member, &"Enemy")).size()
+	if enemies > 0 and enemies < kinds.size():
+		add(Severity.ERROR, "The party and the monsters never fight together: choose only players, or only enemies")
 
 func learn_team_skill(skill: Resource) -> void:
 	if skill:
@@ -608,6 +613,10 @@ func check_arena(arena: Resource) -> void:
 
 func check_team_monster(monster: Resource) -> void:
 	var enemy: Resource = monster.get("enemy")
+	for skill: Resource in monster.get("team_skills"):
+		learn_team_skill(skill)
+		if skill and skill.get("leader") != enemy and not skill.get("partners").any(func(part: Resource): return part and part.get("player") == enemy):
+			add(Severity.WARNING, "\"%s\" needs others, but not one like this" % JRPGLibrary.get_title(skill))
 	if enemy == null:
 		add(Severity.ERROR, "It has no \"Enemy\", so it has no body and can't fight")
 		return

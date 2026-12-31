@@ -4,7 +4,8 @@ class_name TeamPart extends Resource
 const EDITOR_TEXT := "{player}: {skill}[, x{power}]"
 const EDITOR_REQUIRED: PackedStringArray = ["player", "skill"]
 
-@export var player: Player
+## A [Player], or an [Enemy] for what the monsters of the player do.
+@export var player: Battler
 ## Its effects, its animation and how it looks. Its cost and its targets don't matter here.
 @export var skill: Skill
 ## How many times stronger it is than when they do it alone.

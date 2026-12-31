@@ -5,6 +5,7 @@ const FACE_SIZE := 28.0
 const FONT_SIZES := Vector2i(14, 20)
 ## The icon and the margins around the name.
 const AROUND := 62.0
+const TEAM_ICON := preload("res://addons/godot_jrpg/assets/sprites/ui/menu/party.png")
 const COST_COLOR := Color(0.6, 0.78, 1.0)
 
 @export var face_scene: PackedScene
@@ -14,11 +15,14 @@ const COST_COLOR := Color(0.6, 0.78, 1.0)
 
 func show_action(action: BattleAction, is_ready: bool) -> void:
 	set(&"text", tr(action.get_label()))
-	set(&"icon", action.member.face if action is BattleActionSwap else action.get_data().icon)
+	set(&"icon", action.member.face if action is BattleActionSwap else TEAM_ICON if action is BattleActionCallTeam else action.get_data().icon)
 	disabled = not action.can_use()
 	if action is BattleActionTeam:
 		for member: Battler in action.get_others():
 			add_face(member)
+	elif action is BattleActionCallTeam:
+		for helper: Battler in action.helpers:
+			add_face(helper)
 	cost_label.text = get_cost(action)
 	cost_label.modulate = COST_COLOR if action is BattleActionSkill and not action.skill.is_strong else Color.WHITE
 	if is_ready:
@@ -49,7 +53,7 @@ func add_face(battler: Battler) -> void:
 	face.modulate.a = 0.6 if disabled else 1.0
 
 func get_cost(action: BattleAction) -> String:
-	if action is BattleActionTeam:
+	if action is BattleActionTeam or action is BattleActionCallTeam:
 		# The faces are there, and the message says what is missing.
 		return ""
 	if action is BattleActionSkill:

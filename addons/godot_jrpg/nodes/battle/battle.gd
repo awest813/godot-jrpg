@@ -23,6 +23,8 @@ func _ready() -> void:
 func setup(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL, team: Party = null) -> void:
 	engine = BattleEngine.new(settings, team if team else GameManager.party, BattleUIPresenter.new(ui), -1, GameManager.difficulty)
 	engine.gives_rewards = team == null
+	if team == null and settings.allows_monster_team:
+		engine.helpers = GameManager.monster_team.create_party().players
 	if settings.allows_surprise:
 		engine.opening = opening
 	stage = (settings.stage if settings.stage else default_stage).instantiate() as BattleStage3D

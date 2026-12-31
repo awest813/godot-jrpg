@@ -15,6 +15,8 @@ const LAST_FALL_SPEED := 0.55
 ## are, in metres.
 const GHOST := 0.12
 const SIGHT_WIDTH := 0.9
+## The others come in this long after the first ones began to leave. Longer than leaving takes, in seconds.
+const CHANGE_TIME := 0.7
 
 ## Used by a battler without a [member Actor.visual].
 @export var fallback_visual: PackedScene
@@ -29,6 +31,8 @@ const SIGHT_WIDTH := 0.9
 @onready var camera: BattleCamera3D = %BattleCamera
 
 var views: Dictionary[Battler, BattlerView3D] = {}
+## Who is outside now, and may come back. See [method replace_party].
+var waiting: Dictionary[Battler, BattlerView3D] = {}
 var is_surprised: bool = false
 var cursors: Array[TargetCursor3D] = []
 var ghosts: Array[BattlerView3D] = []
@@ -159,7 +163,7 @@ func start_action(action: BattleAction, is_prepared: bool = false) -> void:
 		camera.show_action(view.global_position, get_points(action.targets))
 		await view.gather_focus()
 		return
-	if action is BattleActionEscape:
+	if action is BattleActionEscape or action is BattleActionCallTeam:
 		return
 	var skill: Skill = action.skill if action is BattleActionSkill else null
 	var targets := get_views(action.targets)
@@ -257,6 +261,31 @@ func swap(old: Battler, member: Battler) -> void:
 	camera.show_all()
 	leave(old_view)
 	await view.arrive()
+
+## Everybody on the side of the party runs out, and the others run in. Who left keeps its body, and its place.
+func replace_party(old: Array[Player], new: Array[Player]) -> void:
+	set_watched(null)
+	camera.show_all()
+	for battler in old:
+		waiting[battler] = views[battler]
+		views.erase(battler)
+		step_out(waiting[battler])
+	await create_tween().tween_interval(CHANGE_TIME).finished
+	for i in new.size():
+		var view: BattlerView3D = waiting.get(new[i])
+		if view:
+			waiting.erase(new[i])
+			views[new[i]] = view
+			view.step_in()
+		else:
+			view = add_view(new[i], party_center, BattleFormation.get_slot(i, new.size(), spacing, curve), 1.0)
+		if not view.is_down:
+			view.arrive()
+	await create_tween().tween_interval(BattlerView3D.ARRIVE_TIME).finished
+
+func step_out(view: BattlerView3D) -> void:
+	await view.flee()
+	view.hide()
 
 func leave(view: BattlerView3D) -> void:
 	await view.flee()

@@ -56,6 +56,8 @@ var stage: BattleStage3D
 var players: Array[Player] = []
 ## The row of each player.
 var player_uis: Dictionary[Battler, BattlePlayerUI] = {}
+## The rows of who is outside now. See [method replace_players].
+var waiting_uis: Dictionary[Battler, BattlePlayerUI] = {}
 ## The question being answered, or null.
 var request: BattleRequest
 ## The groups of targets being chosen. Empty when no target is being chosen.
@@ -131,6 +133,22 @@ func replace_player(old: Player, member: Player) -> void:
 	players_container.move_child(player_uis[member], old_ui.get_index())
 	player_uis.erase(old)
 	old_ui.queue_free()
+	show_take_over()
+
+## Everybody on the side of the party changes. The rows of the ones who left wait, because they may come back.
+func replace_players(arrived: Array[Player]) -> void:
+	for player in players:
+		player_uis[player].hide()
+		waiting_uis[player] = player_uis[player]
+		player_uis.erase(player)
+	players = arrived.duplicate()
+	for player in players:
+		if waiting_uis.has(player):
+			player_uis[player] = waiting_uis[player]
+			waiting_uis.erase(player)
+			player_uis[player].show()
+		else:
+			add_player_ui(player)
 	show_take_over()
 
 func set_active(battler: Battler) -> void:
@@ -235,6 +253,14 @@ func play_event(event: BattleEvent, view: BattlerView3D, has_twin: bool, pause: 
 			show_message(tr("%s takes the place of %s.") % [battler_name, event.other.name])
 			Audio.play_sfx(Audio.sounds.swap)
 			await stage.swap(event.other, event.battler)
+		BattleEvent.Type.SIDE_CHANGED:
+			await finish_actions()
+			replace_players(event.arrived)
+			set_active(null)
+			show_message(tr("The monsters take the place of the party!") if event.amount > 0 else tr("The party is back!"))
+			Audio.play_sfx(Audio.sounds.swap)
+			await stage.replace_party(event.left, event.arrived)
+			await wait(0.4)
 		BattleEvent.Type.TURN_SKIPPED:
 			await show_message(tr("%s can't act.") % battler_name, 1.0)
 		BattleEvent.Type.ACTION_STARTED:
@@ -474,6 +500,9 @@ func play_action(action: BattleAction, team_title: String = "") -> void:
 		messenger.hide()
 	elif action is BattleActionEscape:
 		await show_message(tr("%s looks for a way out...") % action.actor.name, 0.8)
+	elif action is BattleActionCallTeam:
+		Audio.play_sfx(Audio.sounds.strong_move)
+		await show_message(tr("%s calls the monster team!") % action.actor.name, 0.8)
 	else:
 		show_message(team_title if team_title else tr(action.get_label()))
 	var vfx := get_vfx(action)
@@ -631,7 +660,7 @@ func set_fight_menu_enabled(is_enabled: bool) -> void:
 		button.disabled = not is_enabled
 	focus_button.visible = find_action(BattleActionFocus) != null
 	orders_button.visible = not PartyOrderList.get_for_game().orders.is_empty()
-	swap_button.visible = not GameManager.party.reserve.is_empty()
+	swap_button.visible = not GameManager.party.reserve.is_empty() or find_action(BattleActionCallTeam) != null
 	if is_enabled:
 		swap_button.disabled = get_menu_actions(Step.PARTY).is_empty()
 		skills_button.disabled = get_menu_actions(Step.SKILLS).is_empty()
@@ -642,7 +671,7 @@ func set_fight_menu_enabled(is_enabled: bool) -> void:
 
 func get_menu_actions(menu: Step) -> Array[BattleAction]:
 	if menu == Step.PARTY:
-		return request.actions.filter(func(action: BattleAction): return action is BattleActionSwap)
+		return request.actions.filter(func(action: BattleAction): return action is BattleActionSwap or action is BattleActionCallTeam)
 	if menu == Step.SKILLS:
 		# The strong ones go first when they are ready, and last while they charge.
 		var skills := request.actions.filter(func(action: BattleAction): return action is BattleActionSkill)
@@ -682,7 +711,8 @@ func show_take_over() -> void:
 ## Returns the action with the chosen targets, or null when the player went back.
 func ask_targets(action: BattleAction) -> BattleAction:
 	var groups := request.get_target_groups(action)
-	if action is BattleActionDefend or action is BattleActionFocus or action is BattleActionEscape or action is BattleActionSwap:
+	if action is BattleActionDefend or action is BattleActionFocus or action is BattleActionEscape or action is BattleActionSwap \
+			or action is BattleActionCallTeam:
 		return action
 	set_fight_menu_enabled(false)
 	action_menu.hide()
@@ -788,8 +818,12 @@ func _on_action_chosen(action: BattleAction) -> void:
 func _on_action_focused(action: BattleAction) -> void:
 	var others: Array[Battler] = action.get_others() if action is BattleActionTeam else ([] as Array[Battler])
 	highlight_players(others)
-	show_message(get_team_text(action) if action is BattleActionTeam else tr(action.get_data().description))
+	show_message(get_team_text(action) if action is BattleActionTeam else get_call_text(action) if action is BattleActionCallTeam \
+			else tr(action.get_data().description))
 	preview(action)
+
+func get_call_text(action: BattleActionCallTeam) -> String:
+	return tr("They fight in your place for %d turns, once per battle.") % action.get_turns(request.rules)
 
 ## With whom it is done, and who isn't ready.
 func get_team_text(action: BattleActionTeam) -> String:

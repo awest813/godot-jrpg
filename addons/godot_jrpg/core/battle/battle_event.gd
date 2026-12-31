@@ -10,6 +10,7 @@ enum Type {
 	ARRIVED, ## An enemy joins the battle, as [member entry] says.
 	TURN_STARTED, ## [member turn_order] has the turns that follow, when the presenter shows them.
 	SWAPPED, ## The battler took the place of [member other], and it is its turn now.
+	SIDE_CHANGED, ## [member arrived] fight in the place of [member left] from now on. [member amount] is for how many turns, or 0 for the party that comes back.
 	TURN_SKIPPED, ## The battler can't act.
 	ACTION_STARTED, ## See [member action].
 	JOINED_IN, ## The battler does its part of what someone else started. See [member action] and [BattleActionTeam].
@@ -58,6 +59,9 @@ var moment: BattleMoment
 var entry: EnemySettings
 var player_class: PlayerClass
 var skills: Array[Skill] = []
+## Everybody on the side of the party, when they all change at once.
+var arrived: Array[Player] = []
+var left: Array[Player] = []
 ## Of everybody who got XP.
 var growths: Array[BattleGrowth] = []
 ## A value of [enum BattleEngine.Result].
@@ -102,6 +106,8 @@ func _to_string() -> String:
 		parts.append(stat.display_name)
 	if player_class:
 		parts.append("%s %s" % [player_class.name, skills.map(func(skill: Skill): return skill.display_name)])
+	if arrived:
+		parts.append(str(arrived.map(func(player: Player): return player.name)))
 	if stuff:
 		parts.append(stuff.display_name)
 	if amount != 0:

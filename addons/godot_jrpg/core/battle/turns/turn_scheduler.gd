@@ -12,6 +12,19 @@
 ## Someone takes the place of another battler, and their next turn.
 @abstract func replace(old: Battler, new: Battler) -> void
 
+## [param guests] take the turns of [param hosts], who wait outside until the guests have had [param turns] of them between
+## all, or until [method end_visit].
+@abstract func start_visit(hosts: Array[Battler], guests: Array[Battler], turns: int) -> void
+
+@abstract func end_visit() -> void
+
+@abstract func is_visited() -> bool
+
+## Everyone who takes turns, also the fallen.
+@abstract func get_battlers() -> Array[Battler]
+
+@abstract func get_rules() -> BattleRules
+
 ## Looks again at who is alive and how fast everyone is. Call it after anything that can change them.
 @abstract func refresh() -> void
 

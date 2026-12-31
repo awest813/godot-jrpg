@@ -37,6 +37,12 @@ class_name BattleRules extends Resource
 ## Stealing from someone who can't act, like one asleep, is this many times easier.
 @export_range(1.0, 5.0, 0.1) var helpless_steal_rate: float = 2.0
 
+@export_group("Monster team")
+## The turns that each monster has when the party calls them. The quick ones may take some of the others.
+@export_range(1, 10) var helper_turns: int = 2
+## The party catches its breath meanwhile: the part of the HP that whoever stands gets back.
+@export_range(0.0, 1.0, 0.05) var helper_rest: float = 0.4
+
 @export_group("End")
 ## Players who fell get up with 1 HP after a victory, or when the others escaped.
 @export var fallen_recover: bool = true

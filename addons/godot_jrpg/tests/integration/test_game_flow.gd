@@ -148,6 +148,35 @@ func test_changing_places_in_battle() -> void:
 	check(await wait_until(func(): return find_battle() == null, 20.0), "the battle ends")
 	check_eq(GameManager.party.players, order, "the party is as before")
 
+func test_calling_the_monsters_in_battle() -> void:
+	if not await start_game(): return
+	var skeleton := TeamMonster.new()
+	skeleton.display_name = "Clatter"
+	skeleton.enemy = make_settings(1).enemies[0].enemy
+	GameManager.monster_team.recruit(skeleton)
+	var settings := make_settings(1)
+	settings.enemies[0] = settings.enemies[0].duplicate()
+	settings.enemies[0].enemy = settings.enemies[0].enemy.create_runtime_copy()
+	settings.enemies[0].enemy.stats.hp.base_value = 5000
+	var battle := await start_battle(settings)
+	var ui := get_ui(battle)
+	var order := GameManager.party.players.duplicate()
+	check(await wait_until(func(): return ui.request != null, 20.0), "a turn of the party")
+	ui.swap_button.pressed.emit()
+	var rows := ui.action_menu.grid.get_children()
+	rows.back().grab_focus()
+	check("2 turns" in ui.messenger_label.text, "it tells for how long")
+	(rows.back() as Button).pressed.emit()
+	check(await wait_until(func(): return ui.players.size() == 1 and battle.stage.views.has(ui.players[0]), 20.0), "it is there")
+	check_eq([ui.player_uis.size(), battle.stage.views.size()], [1, 2], "alone against the enemy")
+	check(await wait_until(func(): return ui.request != null, 30.0), "the party is back")
+	check_eq([ui.players, ui.player_uis.keys(), battle.stage.views.has(order[0])], [order, order, true], "in its places")
+	check(ui.find_action(BattleActionCallTeam) == null, "once per battle")
+	battle.engine.enemies[0].current_hp = 1
+	play_battle(battle)
+	check(await wait_until(func(): return find_battle() == null, 20.0), "the battle ends")
+	check(GameManager.monster_team.has(skeleton), "it is still in the team")
+
 func test_a_moment_in_a_battle() -> void:
 	if not await start_game():
 		return

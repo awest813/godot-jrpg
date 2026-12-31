@@ -4,6 +4,11 @@ extends TestCase
 const FOLDER := "user://tests/world"
 const LAND := "res://addons/godot_jrpg/demo/maps/kingdom.tscn"
 
+## A file that an earlier run left would give the new ones another name.
+func before_each() -> void:
+	for file in DirAccess.get_files_at(FOLDER) if DirAccess.dir_exists_absolute(FOLDER) else PackedStringArray():
+		DirAccess.remove_absolute(FOLDER.path_join(file))
+
 func make_map() -> Node3D:
 	var map := Node3D.new()
 	var ground := JRPGGround.create(Vector2i(32, 32))

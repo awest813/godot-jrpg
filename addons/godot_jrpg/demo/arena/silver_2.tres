@@ -31,5 +31,6 @@ expected_level = 4
 transition = ExtResource("transition")
 enemies = Array[ExtResource("entry")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])
 can_escape = false
+allows_monster_team = false
 allows_surprise = false
 can_retry = false

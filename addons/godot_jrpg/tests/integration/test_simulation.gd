@@ -9,6 +9,8 @@ const ITEMS := "res://addons/godot_jrpg/resources/stuff/items/"
 class CheckingPresenter extends HeadlessPresenter:
 	var expected: Array[Battler] = []
 	var checked: int = 0
+	var visits: int = 0
+	var is_visited: bool = false
 	var problems: PackedStringArray = []
 
 	func get_turn_order_size() -> int:
@@ -19,6 +21,12 @@ class CheckingPresenter extends HeadlessPresenter:
 		for event in new_events:
 			if event.type == BattleEvent.Type.REFLECTED:
 				# Chance, like a miss: the preview shows what happens without it.
+				expected = []
+			if event.type == BattleEvent.Type.SIDE_CHANGED:
+				is_visited = event.amount > 0
+				visits += int(is_visited)
+			if event.type == BattleEvent.Type.DIED and event.battler is Player and is_visited:
+				# The others get its turns, so the party comes back at another time.
 				expected = []
 			if event.type == BattleEvent.Type.TURN_STARTED and expected:
 				# The preview can't know who dies, and only that can change it.
@@ -72,8 +80,19 @@ func play_battle(rng_seed: int, presenter: HeadlessPresenter) -> BattleEngine:
 	settings.can_escape = setup.randi_range(0, 3) == 0
 	var engine := BattleEngine.new(settings, party, presenter, rng_seed)
 	engine.max_turns = 5000
+	if setup.randi_range(0, 1) == 0:
+		for i in setup.randi_range(1, 3):
+			engine.helpers.append(make_helper(setup.randi_range(1, 40)))
 	await engine.run()
 	return engine
+
+func make_helper(speed: int) -> Player:
+	var monster := TeamMonster.new()
+	monster.enemy = make_enemy()
+	monster.enemy.stats.speed.base_value = speed
+	monster.enemy.skills = get_all(SKILLS, "Skill")
+	monster.brain = CheckingBrain.new()
+	return monster.create_fighter(1)
 
 var cache: Dictionary = {}
 

@@ -326,6 +326,12 @@ func flee(distance: float = 6.0) -> void:
 	visual.play(CharacterVisual3D.RUN, 1.4)
 	await move_to(goal)
 
+## Back in its place after waiting outside.
+func step_in() -> void:
+	global_position = home
+	global_rotation.y = home_rotation
+	show()
+
 ## Someone who takes a place comes from behind.
 func arrive(distance: float = 4.0) -> void:
 	global_position -= Vector3.BACK.rotated(Vector3.UP, home_rotation) * distance

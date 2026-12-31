@@ -428,6 +428,9 @@ The button **Scene**, in the panel *Event*, shows the commands of an event in ti
   give it another one in *Settings*. *Recruit a monster* does the same from any event, also without a fight.
 - In an arena, *Who fights* says whether it is for the party or for the monsters. They fight three at a time and alone, and
   only their victories there give them levels.
+- In a battle, *Party > Monster team* calls the ones that fight: they take the place of the party for some turns, once per battle, and the
+  party rests meanwhile. How many turns and how much rest are in the group *Monster team* of the battle rules. Turn off *The monster team
+  can be called* in a battle that the party must win alone.
 - The demo has five of them, and the Bone League of Fenn in the pit.
 
 ## Adding to the tools

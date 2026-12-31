@@ -33,7 +33,7 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"BattleSettings": [
 		["Who is there", ["enemies"]],
 		["How it looks and sounds", ["stage", "music", "transition"]],
-		["What can happen", ["can_escape", "allows_surprise", "can_retry", "rules"]],
+		["What can happen", ["can_escape", "allows_surprise", "allows_monster_team", "can_retry", "rules"]],
 	],
 	&"MonsterBook": [["What the player opens", ["display_name"]], ["Its pages, by number", ["enemies"]]],
 	&"Bond": [
@@ -137,7 +137,7 @@ const LABELS: Dictionary[String, String] = {
 	"player_class": "Class", "xp_formula": "XP for each level", "equip": "Equipment", "is_key": "Can't be sold",
 	"is_consumable": "Used up", "stats_modifiers": "Adds to the stats", "is_two_handed": "Needs both hands",
 	"max_active": "How many fight", "players": "Fight", "reserve": "Wait", "can_escape": "The party can run away",
-	"allows_surprise": "Can start with a surprise", "can_retry": "Can be tried again", "average_distance": "Metres between battles",
+	"allows_surprise": "Can start with a surprise", "can_retry": "Can be tried again", "allows_monster_team": "The monster team can be called", "average_distance": "Metres between battles",
 	"party_first_chance": "The party goes first", "enemies_first_chance": "The enemies go first",
 	"is_main": "Main story", "giver": "Who asks for it", "stock": "Things", "is_dead_state": "Out of the battle",
 	"is_battle_only": "Ends with the battle", "action_restriction": "What it can't do", "is_wait": "Wait until it ends",

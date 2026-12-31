@@ -5,6 +5,9 @@
 ## [TraitTurnDelay], used by haste and slow. A change in speed also moves the turn that is already waiting.
 class_name CTBScheduler extends TurnScheduler
 
+## Those who come in all at once wait this many ranks for their first turn: less than normal, or the others would have several.
+const VISIT_RANK := 1
+
 var rules: BattleRules
 ## In the order that breaks ties: the party first, then the enemies.
 var battlers: Array[Battler] = []
@@ -12,6 +15,10 @@ var battlers: Array[Battler] = []
 var counters: Dictionary[Battler, int] = {}
 ## The delay used in each counter, to notice when it changes.
 var delays: Dictionary[Battler, int] = {}
+## Who waits outside while [member guests] fight in their place, and the turns that these still have between all of them.
+var hosts: Array[Battler] = []
+var guests: Array[Battler] = []
+var guest_turns: int = 0
 ## The battler taking its turn, or null between turns.
 var current: Battler
 var delay_param := FormulaTurnDelayParameter.new()
@@ -45,7 +52,12 @@ func end_turn(rank: int) -> void:
 	if counters.has(current):
 		delays[current] = get_delay(current)
 		counters[current] += delays[current] * rank
+	var is_guest := current in guests
 	current = null
+	if is_guest:
+		guest_turns -= 1
+		if guest_turns <= 0:
+			end_visit()
 
 func replace(old: Battler, new: Battler) -> void:
 	battlers[battlers.find(old)] = new
@@ -55,6 +67,39 @@ func replace(old: Battler, new: Battler) -> void:
 	delays.erase(old)
 	if current == old:
 		current = new
+
+func start_visit(_hosts: Array[Battler], _guests: Array[Battler], turns: int) -> void:
+	hosts = _hosts
+	guests = _guests
+	guest_turns = turns
+	replace_all(hosts, guests)
+
+func end_visit() -> void:
+	if is_visited():
+		replace_all(guests, hosts)
+		hosts = []
+		guests = []
+
+func is_visited() -> bool:
+	return not guests.is_empty()
+
+func get_battlers() -> Array[Battler]:
+	return battlers
+
+func get_rules() -> BattleRules:
+	return rules
+
+## The new ones go first, where the party is.
+func replace_all(old: Array[Battler], new: Array[Battler]) -> void:
+	for battler in old:
+		battlers.erase(battler)
+		counters.erase(battler)
+		delays.erase(battler)
+	for i in new.size():
+		battlers.insert(i, new[i])
+		if read(new[i]).is_alive():
+			delays[new[i]] = get_delay(new[i])
+			counters[new[i]] = delays[new[i]] * VISIT_RANK
 
 func refresh() -> void:
 	for battler in battlers:
@@ -105,7 +150,10 @@ func preview(count: int, action: BattleAction = null, targets: Array[Battler] = 
 	fork.counters = counters.duplicate()
 	fork.delays = delays.duplicate()
 	fork.current = current
-	for battler in counters:
+	fork.hosts = hosts
+	fork.guests = guests
+	fork.guest_turns = guest_turns
+	for battler: Battler in counters.keys() + hosts:
 		if battler.has_temporary_changes():
 			fork.get_draft(battler)
 
@@ -126,7 +174,8 @@ func preview(count: int, action: BattleAction = null, targets: Array[Battler] = 
 	return order
 
 func finish_draft_turn(rank: int) -> void:
-	if drafts.has(current):
+	# Who left in its own turn doesn't end it.
+	if drafts.has(current) and counters.has(current):
 		drafts[current].end_turn()
 	end_turn(rank)
 

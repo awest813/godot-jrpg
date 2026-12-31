@@ -54,6 +54,10 @@ var last_words: Array[BattleEvent] = []
 ## Everyone who was in the battle, also the ones who left their place. They get all the XP.
 var fought: Array[Player] = []
 var has_swapped: bool = false
+## The monsters that the party can call. Set them before [method run]. See [BattleActionCallTeam].
+var helpers: Array[Player] = []
+## The party, while the helpers fight in its place.
+var hosts: Array[Player] = []
 ## What each battler did.
 var history: Dictionary[Battler, Array] = {}
 var result: Result = Result.NONE
@@ -137,6 +141,9 @@ func run() -> Result:
 	check_result()
 	while result == Result.NONE:
 		await take_turn()
+	# The party celebrates, and not only its monsters.
+	call_party_back()
+	await present()
 	finish()
 	await present()
 	return result
@@ -170,13 +177,16 @@ func take_turn() -> void:
 	await play_moments()
 	check_result()
 
-	if result == Result.NONE and current_battler.is_alive():
+	# Who called the helpers isn't there anymore.
+	if result == Result.NONE and current_battler.is_alive() and current_battler in battlers:
 		regenerate(current_battler)
 	scheduler.refresh()
-	if current_battler.is_alive():
+	if current_battler.is_alive() and current_battler in battlers:
 		for status in current_battler.end_turn():
 			add_event(BattleEvent.Type.STATUS_REMOVED, current_battler).status = status
 	scheduler.end_turn(rank)
+	if not scheduler.is_visited():
+		call_party_back()
 	await present()
 	if result == Result.NONE:
 		await play_moments()
@@ -185,6 +195,7 @@ func take_turn() -> void:
 # --- Moments ---
 ## What the [BattleMoment]s wait for may have happened. Nothing does once the party has lost.
 func play_moments() -> void:
+	replace_fallen_helpers()
 	while last_words:
 		var event := last_words.pop_front() as BattleEvent
 		await follow_moment(event.moment, event.battler)
@@ -205,6 +216,7 @@ func has_party_left() -> bool:
 
 ## What happens after the lines.
 func follow_moment(moment: BattleMoment, enemy: Enemy) -> void:
+	replace_fallen_helpers()
 	if not has_party_left():
 		return
 	for entry in moment.arrivals:
@@ -341,7 +353,8 @@ func make_request(actor: Battler) -> BattleRequest:
 	for skill in actor.get_skills():
 		if skill.used_on != Skill.USED_ON.MAP:
 			request.actions.append(BattleActionSkill.new(actor, skill))
-	if actor is Player:
+	# The helpers only fight.
+	if actor is Player and hosts.is_empty():
 		for skill: TeamSkill in actor.team_skills:
 			var members: Array[Battler] = skill.find_members(party, players)
 			if members:
@@ -355,9 +368,12 @@ func make_request(actor: Battler) -> BattleRequest:
 			for member in party.get_members():
 				if member not in players and member.is_alive():
 					request.actions.append(BattleActionSwap.new(actor, member))
+		if helpers:
+			request.actions.append(BattleActionCallTeam.new(actor, helpers))
 	return request
 
 func check_result() -> void:
+	replace_fallen_helpers()
 	if not players.any(func(player: Player): return player.is_alive()):
 		result = Result.DEFEAT
 	elif not enemies.any(func(enemy: Enemy): return enemy.is_alive()):
@@ -553,6 +569,44 @@ func swap(member: Player) -> void:
 		add_event(BattleEvent.Type.STATUS_REMOVED, member).status = status
 	scheduler.refresh()
 	event.turn_order = scheduler.preview(presenter.get_turn_order_size())
+
+## The helpers take the place of the whole party, which waits outside as it is.
+func call_helpers() -> void:
+	var action := BattleActionCallTeam.new(current_battler, helpers)
+	action.forecast(scheduler, [])
+	hosts = players
+	players = helpers
+	helpers = []
+	add_side_event(hosts, action.get_turns(rules))
+
+## Does nothing if the party is there.
+func call_party_back() -> void:
+	if hosts.is_empty():
+		return
+	scheduler.end_visit()
+	var old := players
+	players = hosts
+	hosts = []
+	add_side_event(old)
+	if result != Result.NONE:
+		return
+	for player in players:
+		var hp_before := player.current_hp
+		if player.is_alive():
+			player.current_hp += roundi(player.get_max_hp() * rules.helper_rest)
+		if player.current_hp > hp_before:
+			add_event(BattleEvent.Type.HEALED, player).amount = player.current_hp - hp_before
+
+func add_side_event(old: Array[Player], turns: int = 0) -> void:
+	var event := add_event(BattleEvent.Type.SIDE_CHANGED)
+	event.arrived = players.duplicate()
+	event.left = old.duplicate()
+	event.amount = turns
+
+## When all of them are down, the battle isn't lost.
+func replace_fallen_helpers() -> void:
+	if hosts and not has_party_left():
+		call_party_back()
 
 func try_to_escape() -> void:
 	var param := FormulaEscapeChanceParameter.new()

@@ -47,6 +47,10 @@ func get_entries() -> Array[Dictionary]:
 	for path in sort_files(JRPGLibrary.find_resources(&"BattleSettings")):
 		add_entry("Enemy", {title = get_file_title(path), scene = EVENTS + "encounter_3d.tscn", battle = path, icon = "enemy",
 				note = JRPGCatalog.get_note(load(path))})
+	for path in sort_files(JRPGLibrary.find_resources(&"TeamMonster")):
+		if load(path).get("enemy"):
+			add_entry("Monster that joins", {title = get_file_title(path), scene = EVENTS + "encounter_3d.tscn", monster = path, icon = "team_monster",
+					note = JRPGCatalog.get_note(load(path)), tooltip = "The player fights it, and then can take it along for the arenas."})
 	add_entry("Enemy", {title = "Area of random battles", scene = EVENTS + "encounter_zone_3d.tscn", node_name = "BattleArea", is_editable = true, icon = "encounter_table",
 			tooltip = "It has its own list of battles. Without a list it is a safe place."})
 	for path in sort_files(JRPGLibrary.find_scenes(&"Map3D")):
@@ -112,6 +116,14 @@ func place(entry: Dictionary, point: Vector3) -> Node3D:
 	if entry.has("battle"):
 		var settings := load(entry.battle) as Resource
 		node.set("settings", settings)
+		visual_path = get_battle_visual(settings)
+	if entry.has("monster"):
+		var monster := load(entry.monster) as Resource
+		var settings := JRPGPeople.make_monster_battle(monster)
+		node.set("settings", settings)
+		node.set("comes_back", false)
+		node.set("trample", Encounter3D.Trample.NEVER)
+		node.set("commands", JRPGPeople.make_list([JRPGPeople.make(&"CommandRecruitMonster", {monster = monster})]))
 		visual_path = get_battle_visual(settings)
 	if entry.has("map"):
 		node.set("target_map", entry.map)

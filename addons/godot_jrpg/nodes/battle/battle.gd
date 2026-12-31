@@ -19,8 +19,10 @@ func _ready() -> void:
 		setup(test_settings)
 		run()
 
-func setup(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL) -> void:
-	engine = BattleEngine.new(settings, GameManager.party, BattleUIPresenter.new(ui), -1, GameManager.difficulty)
+## [param team] fights in the place of the party, and earns nothing.
+func setup(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL, team: Party = null) -> void:
+	engine = BattleEngine.new(settings, team if team else GameManager.party, BattleUIPresenter.new(ui), -1, GameManager.difficulty)
+	engine.gives_rewards = team == null
 	if settings.allows_surprise:
 		engine.opening = opening
 	stage = (settings.stage if settings.stage else default_stage).instantiate() as BattleStage3D

@@ -153,7 +153,10 @@ func play(events: Array[BattleEvent]) -> void:
 			await stage.get_view(current_action.actor).repeat_attack()
 		await play_event(event, stage.get_view(event.battler), i + 1 < events.size() and is_same_moment(event, events[i + 1]), get_pause(events, i))
 		if event.type == BattleEvent.Type.BATTLE_ENDED and event.result == BattleEngine.Result.VICTORY:
-			await show_rewards(events.slice(i + 1))
+			if i + 1 < events.size():
+				await show_rewards(events.slice(i + 1))
+			else:
+				await show_message(tr("Victory!"), 1.2)
 			break
 	current_action = null
 	await finish_actions()

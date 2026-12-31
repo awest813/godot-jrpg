@@ -30,6 +30,10 @@
 [ext_resource type="PackedScene" uid="uid://b85ltg705pgm" path="res://addons/godot_jrpg/demo/characters/villager.tscn" id="villager"]
 [ext_resource type="PackedScene" uid="uid://bydwvd812c52" path="res://addons/godot_jrpg/demo/characters/scholar.tscn" id="scholar"]
 [ext_resource type="PackedScene" uid="uid://b3srj8eq3siq" path="res://addons/godot_jrpg/demo/characters/traveler.tscn" id="traveler"]
+[ext_resource type="Resource" uid="uid://bbonleaguea" path="res://addons/godot_jrpg/demo/arena/bone_league.tres" id="league"]
+[ext_resource type="Resource" uid="uid://bmonsterrattl" path="res://addons/godot_jrpg/demo/monsters/rattles.tres" id="rattles"]
+[ext_resource type="Script" uid="uid://bitsnl7uuu73l" path="res://addons/godot_jrpg/resources/events/commands/party/command_recruit_monster.gd" id="recruit"]
+[ext_resource type="PackedScene" uid="uid://b2v75rqt18lc" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn" id="minion"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("open")
@@ -180,6 +184,89 @@ size = Vector3(2.4, 3, 0.2)
 
 [sub_resource type="BoxShape3D" id="doorway"]
 size = Vector3(1.6, 2.4, 0.8)
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("sw")
+switch_name = "met_fenn"
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "Some of them still wander outside: one steals spoons west of the crossroads, one digs by the lake, one sings at the edge of the wood, and one stands guard up in the Heights."
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "Beat them first. They respect that. Now, does your team want to play?"
+
+[sub_resource type="Resource" id="f4"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("f2"), SubResource("f3")])
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("f4")])
+
+[sub_resource type="Resource" id="f6"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "Careful, don't step on the little one!"
+
+[sub_resource type="Resource" id="f7"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "Everybody comes here to break bones. I put them together. Mine fight in the Bone League, and they fight alone: you only choose who goes in."
+
+[sub_resource type="Resource" id="f8"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "You need a team of your own. Here, take Rattles. One alone won't last long, so find it some friends."
+
+[sub_resource type="Resource" id="f9"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("f6"), SubResource("f7"), SubResource("f8")])
+
+[sub_resource type="Resource" id="f10"]
+script = ExtResource("recruit")
+monster = ExtResource("rattles")
+asks = false
+
+[sub_resource type="Resource" id="f11"]
+script = ExtResource("switch")
+switch_name = "met_fenn"
+
+[sub_resource type="Resource" id="f12"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "There are more outside, off the roads. One steals spoons west of the crossroads, one digs by the lake, one sings at the edge of the wood, and one stands guard up in the Heights."
+
+[sub_resource type="Resource" id="f13"]
+script = ExtResource("line")
+speaker = "Fenn"
+text = "Three of them fight at a time. Each round they win makes them stronger."
+
+[sub_resource type="Resource" id="f14"]
+script = ExtResource("talk")
+lines = Array[ExtResource("line")]([SubResource("f12"), SubResource("f13")])
+
+[sub_resource type="Resource" id="f15"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("f9"), SubResource("f10"), SubResource("f11"), SubResource("f14")])
+
+[sub_resource type="Resource" id="f16"]
+script = ExtResource("iff")
+condition = SubResource("f1")
+then = SubResource("f5")
+otherwise = SubResource("f15")
+
+[sub_resource type="Resource" id="f17"]
+script = ExtResource("open")
+arena = ExtResource("league")
+speaker = "Fenn"
+
+[sub_resource type="Resource" id="f18"]
+script = ExtResource("list")
+commands = Array[ExtResource("cmd")]([SubResource("f16"), SubResource("f17")])
 
 [node name="Pit" node_paths=PackedStringArray("default_spawn") instance=ExtResource("map")]
 display_name = "The Pit"
@@ -472,6 +559,11 @@ rotation_degrees = Vector3(0, -100, 0)
 position = Vector3(-3.4, 0, -7.4)
 rotation_degrees = Vector3(0, 10, 0)
 
+[node name="Pet" parent="Crowd" instance=ExtResource("minion")]
+position = Vector3(-5.6, 0, 3.4)
+rotation_degrees = Vector3(0, 70, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
 [node name="ToHall" parent="Events" instance=ExtResource("exit")]
 position = Vector3(0, 0, 7.8)
 target_map = "res://addons/godot_jrpg/demo/maps/hall.tscn"
@@ -504,5 +596,13 @@ remarks = PackedStringArray("Bones. Always the bones.")
 
 [node name="Visual" parent="Events/Gambler" instance=ExtResource("scholar")]
 rotation_degrees = Vector3(0, 150, 0)
+
+[node name="Fenn" parent="Events" instance=ExtResource("npc")]
+position = Vector3(-4.6, 0, 4.6)
+commands = SubResource("f18")
+remarks = PackedStringArray("Sit, Rattles. Sit. No, whole.", "Who wants a bone? Other than their own?")
+
+[node name="Visual" parent="Events/Fenn" instance=ExtResource("villager")]
+rotation_degrees = Vector3(0, 110, 0)
 
 [editable path="Events/ToHall"]

@@ -6,8 +6,15 @@
 class_name Arena extends Resource
 
 enum State {OPEN, WON, CLOSED}
+## Who fights there.
+enum Fighters {
+	PARTY,
+	## The [MonsterTeam] of the player, which fights alone.
+	MONSTERS,
+}
 
 @export var display_name: String = "Arena"
+@export var fighters: Fighters = Fighters.PARTY
 @export var ranks: Array[ArenaRank] = []
 
 func get_switch(rank: ArenaRank) -> String:
@@ -26,8 +33,15 @@ func get_before(rank: ArenaRank) -> ArenaRank:
 	var place := ranks.find(rank)
 	return ranks[place - 1] if place > 0 else null
 
+func is_for_monsters() -> bool:
+	return fighters == Fighters.MONSTERS
+
+## Whether there is somebody to fight.
+func has_fighters() -> bool:
+	return not is_for_monsters() or not GameManager.monster_team.fighters.is_empty()
+
 func can_enter(rank: ArenaRank, party: Party) -> bool:
-	return get_state(rank) != State.CLOSED and rank.battles.size() > 0 and party.money >= rank.fee
+	return get_state(rank) != State.CLOSED and rank.battles.size() > 0 and party.money >= rank.fee and has_fighters()
 
 ## Takes the money. Returns whether the party is in.
 func enter(rank: ArenaRank, party: Party) -> bool:

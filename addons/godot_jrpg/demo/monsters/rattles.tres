@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TeamMonster" format=3 uid="uid://bmonsterrattl"]
+
+[ext_resource type="Script" uid="uid://crd73hho3aaod" path="res://addons/godot_jrpg/resources/monsters/team/team_monster.gd" id="monster"]
+[ext_resource type="Resource" uid="uid://br2l6wrxe0ne" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="enemy"]
+
+[resource]
+script = ExtResource("monster")
+display_name = "Rattles"
+description = "Fell apart on the first day, and was put together with two left feet."
+enemy = ExtResource("enemy")
+growth = 0.12

@@ -183,6 +183,11 @@ static func make_shopkeeper(shop: Resource) -> Array:
 static func make_arena_master(arena: Resource) -> Array:
 	return [make(&"CommandOpenArena", {arena = arena})]
 
+## A battle against this monster alone, on the map where it lives. It joins the player after that.
+static func make_monster_battle(monster: Resource) -> Resource:
+	var entry := make(&"EnemySettings", {enemy = monster.get("enemy"), nickname = monster.get("display_name")})
+	return make(&"BattleSettings", {enemies = Array([entry], TYPE_OBJECT, &"Resource", JRPGLibrary.get_script_of(&"EnemySettings"))})
+
 static func make_innkeeper() -> Array:
 	return [make(&"CommandStayAtInn", {wakes_at = 7})]
 

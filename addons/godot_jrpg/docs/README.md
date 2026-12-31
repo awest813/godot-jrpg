@@ -1049,6 +1049,10 @@ Put a `FishingSpot3D` at the edge of the water, and its marker *Water* where the
 
 - `Arena` is a list of `ArenaRank`s and has the rules: `get_state()`, `enter()`, `rest()` and `win()`. `MenuArena` shows them, and `CommandOpenArena` plays the battles of the chosen one.
 - `SceneFlow.start_battle(settings, opening, true)` is a battle that can be lost: a defeat returns to the map instead of the game over, and the caller has to heal the party.
+- An arena with `fighters` set to `MONSTERS` is for the monsters of the player. They fight alone, and the party only gets the prize.
+- `TeamMonster` is a monster that can join: an `Enemy` with a name of its own, and how it grows. `CommandRecruitMonster` recruits it, usually in the `commands` of an `Encounter3D`, which run after a victory. If the player says no, the monster stays on the map.
+- `GameManager.monster_team` is the `MonsterTeam`: who joined, how many victories each one has, and the three that fight. `create_party()` makes a `Party` for `SceneFlow.start_battle(settings, opening, true, party)`. `ConditionMonsterTeam` asks who joined, also for a step of a quest.
+- `EnemySettings.nickname` gives a name to one enemy of a battle.
 - `Crowd3D` makes its `CharacterVisual3D`s cheer from time to time, on a map or on a battle stage.
 
 ### 15. Skill Boards

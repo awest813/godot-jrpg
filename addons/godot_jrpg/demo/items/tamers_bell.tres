@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Accessory" format=3 uid="uid://bitambellab"]
+
+[ext_resource type="Script" uid="uid://ck34vnnmgp4fr" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/accessory.gd" id="accessory"]
+[ext_resource type="Texture2D" uid="uid://ckoe7v4yju4c2" path="res://addons/godot_jrpg/demo/items/icons/tamers_bell.png" id="icon"]
+[ext_resource type="Resource" uid="uid://bm2mnyfo2sqo" path="res://addons/godot_jrpg/resources/stuff/equippable/accessories/types/charm.tres" id="charm"]
+[ext_resource type="Resource" uid="uid://c30y5nkac2ce3" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/speed.tres" id="speed"]
+[ext_resource type="Resource" uid="uid://byogchqadd1y" path="res://addons/godot_jrpg/resources/actors/battlers/stats/main_stats/evasion.tres" id="evasion"]
+[ext_resource type="Script" uid="uid://cuqvw14m0anvs" path="res://addons/godot_jrpg/resources/traits/value_traits/trait_stat.gd" id="trait_stat"]
+[ext_resource type="Script" uid="uid://bquvjaspk3x0y" path="res://addons/godot_jrpg/resources/traits/trait.gd" id="trait"]
+[ext_resource type="Script" uid="uid://e4p3e8vukja" path="res://addons/godot_jrpg/resources/traits/trait_list.gd" id="trait_list"]
+[sub_resource type="Resource" id="gives_t0"]
+script = ExtResource("trait_stat")
+stat = ExtResource("speed")
+sum = 3
+
+[sub_resource type="Resource" id="gives_t1"]
+script = ExtResource("trait_stat")
+stat = ExtResource("evasion")
+sum = 3
+
+[sub_resource type="Resource" id="gives"]
+script = ExtResource("trait_list")
+entries = Array[ExtResource("trait")]([SubResource("gives_t0"), SubResource("gives_t1")])
+
+[resource]
+script = ExtResource("accessory")
+display_name = "Tamer's Bell"
+description = "Old bones stop to listen, and so miss their turn to hit."
+icon = ExtResource("icon")
+price = 500
+accessory_type = ExtResource("charm")
+traits = SubResource("gives")

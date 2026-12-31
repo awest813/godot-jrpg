@@ -40,6 +40,8 @@ var battlers: Array[Battler] = []
 var current_battler: Battler
 var turn_number: int = 0
 var can_escape: bool = true
+## Without them there is no XP, money or things to win, or to steal, like when a [MonsterTeam] fights.
+var gives_rewards: bool = true
 ## Set it before [method run].
 var opening: Opening = Opening.NORMAL
 var failed_escapes: int = 0
@@ -93,6 +95,8 @@ func _init(settings: BattleSettings, _party: Party, _presenter: BattlePresenter,
 
 func create_enemy(entry: EnemySettings) -> Enemy:
 	var enemy: Enemy = entry.enemy.create_runtime_copy()
+	if entry.nickname:
+		enemy.name = entry.nickname
 	if difficulty and difficulty.enemy_traits:
 		enemy.added_traits.append(difficulty.enemy_traits)
 		enemy.refresh_traits()
@@ -116,6 +120,9 @@ func name_enemies() -> void:
 # --- Flow ---
 ## Plays the whole battle, gives the rewards and returns how it ended.
 func run() -> Result:
+	if not gives_rewards:
+		for enemy in enemies:
+			enemy.pockets.clear()
 	for battler in battlers:
 		if battler.current_hp <= 0 and battler.is_alive():
 			battler.die()
@@ -216,7 +223,9 @@ func follow_moment(moment: BattleMoment, enemy: Enemy) -> void:
 
 func add_enemy(entry: EnemySettings) -> void:
 	var enemy := create_enemy(entry)
-	var twins := enemies.filter(func(other: Enemy): return files[other].name == enemy.name).size()
+	if not gives_rewards:
+		enemy.pockets.clear()
+	var twins := enemies.filter(func(other: Enemy): return not entry.nickname and files[other].name == enemy.name).size()
 	if twins > 0:
 		enemy.name = "%s %s" % [enemy.name, String.chr("A".unicode_at(0) + twins)]
 	enemies.append(enemy)
@@ -360,7 +369,7 @@ func finish() -> void:
 	add_event(BattleEvent.Type.BATTLE_ENDED).result = result
 	for player in fought:
 		player.end_battle()
-	if result == Result.VICTORY:
+	if result == Result.VICTORY and gives_rewards:
 		give_rewards()
 	if rules.fallen_recover and result in [Result.VICTORY, Result.ESCAPED]:
 		for player in fought:

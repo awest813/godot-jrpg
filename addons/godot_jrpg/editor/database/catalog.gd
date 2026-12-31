@@ -35,6 +35,8 @@ const GROUPS: Array[Dictionary] = [
 				about = "The battles that can start while the player walks."},
 		{title = "Monster book", one = "monster book", type = &"MonsterBook", folder = "battle", icon = "monster_book",
 				about = "The enemies that the player can read about, by number. Its pages fill themselves as they fight."},
+		{title = "Monsters that join", one = "monster that joins", type = &"TeamMonster", folder = "monsters", icon = "team_monster",
+				about = "Who the player can recruit for the arenas of monsters. Each one is an enemy with a name of its own."},
 		{title = "Difficulties", one = "difficulty", type = &"Difficulty", folder = "battle/difficulty", icon = "difficulty",
 				about = "How strong the enemies are in an easy or a hard game."},
 		{title = "Difficulties of the game", one = "list of difficulties", type = &"DifficultyList", folder = "battle/difficulty", icon = "difficulty_list",
@@ -152,6 +154,8 @@ static func get_note(resource: Resource) -> String:
 	match find_tab(JRPGLibrary.get_class_of(resource)).get("type", &""):
 		&"Enemy":
 			return "%d HP" % get_stat(resource, "hp")
+		&"TeamMonster":
+			return JRPGLibrary.get_title(resource.get("enemy")) if resource.get("enemy") else ""
 		&"Player":
 			return "level %d" % resource.get("level")
 		&"PlayerClass":

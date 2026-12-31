@@ -43,7 +43,7 @@ var place: String = ""
 
 func check_project() -> Array[Dictionary]:
 	check_files()
-	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"HallGame", &"Arena", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
+	for type: StringName in [&"Quest", &"QuestBoard", &"Recipe", &"BattleSettings", &"Battler", &"Status", &"Skill", &"Stuff", &"PlayerClass", &"SkillBoard", &"Party", &"Shop", &"HallGame", &"Arena", &"TeamMonster", &"CommandList", &"SpeakerCast", &"PartyTalkList", &"EncounterTable", &"Music", &"SFX", &"WorldMap", &"MonsterBook", &"FishBook", &"Bond", &"BondBook", &"Difficulty", &"DifficultyList"]:
 		for file in JRPGLibrary.find_resources(type):
 			# What is broken was already found in the files.
 			path = file
@@ -166,6 +166,8 @@ func check_resource(resource: Resource) -> void:
 			add(Severity.ERROR, "The counter has no prizes, or there is an empty one")
 	elif JRPGLibrary.is_a(resource, &"Arena"):
 		check_arena(resource)
+	elif JRPGLibrary.is_a(resource, &"TeamMonster"):
+		check_team_monster(resource)
 	elif JRPGLibrary.is_a(resource, &"HallGame"):
 		check_game(resource)
 	elif JRPGLibrary.is_a(resource, &"Shop"):
@@ -604,6 +606,15 @@ func check_arena(arena: Resource) -> void:
 		if rank.get("prize") == null and rank.get("money") <= 0 and rank.get("tokens") <= 0:
 			add(Severity.WARNING, "%s gives nothing to who wins it" % title)
 
+func check_team_monster(monster: Resource) -> void:
+	var enemy: Resource = monster.get("enemy")
+	if enemy == null:
+		add(Severity.ERROR, "It has no \"Enemy\", so it has no body and can't fight")
+		return
+	var controller: Resource = enemy.get("controller")
+	if monster.get("brain") == null and (controller == null or controller.get("brain") == null):
+		add(Severity.WARNING, "%s has no brain, so it will only attack somebody" % JRPGLibrary.get_title(enemy))
+
 func check_game(game: Resource) -> void:
 	if JRPGLibrary.is_a(game, &"SlotMachine"):
 		var symbols: Array = game.get("symbols")
@@ -894,7 +905,7 @@ func check_parts(object: Object) -> void:
 	check_required(object)
 	if JRPGLibrary.is_a(object, &"ConditionBeaten") and object.get("enemy") == null:
 		check_book_goal(object.get("amount"))
-	for property: String in ["player", "player_class", "quest", "recipe"]:
+	for property: String in ["player", "player_class", "quest", "recipe", "monster"]:
 		var used := object.get(property) as Resource
 		if used and JRPGLibrary.is_local(used):
 			add(Severity.ERROR, "%s needs a file of its own: make it in the Database" % JRPGLibrary.get_title(used))

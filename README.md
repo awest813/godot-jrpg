@@ -89,6 +89,7 @@ The project is structured in:
 - Fast travel from the world map, with a spell or with an item
 - A hall with slot machines, poker and a counter with prizes
 - An arena with ranks of battles in a row
+- Monsters that join after losing a battle, and fight in a league of their own
 - Notice boards with requests: hunts, things to bring and dishes to cook
 - Events made of commands, switches, and dialogues with choices
 - Cutscenes on a timeline, with a preview in the editor: shots taken from the 3D view, and walks drawn on the map

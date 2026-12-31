@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TeamMonster" format=3 uid="uid://bmonsterpickl"]
+
+[ext_resource type="Script" uid="uid://crd73hho3aaod" path="res://addons/godot_jrpg/resources/monsters/team/team_monster.gd" id="monster"]
+[ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="enemy"]
+
+[resource]
+script = ExtResource("monster")
+display_name = "Pickles"
+description = "Steals spoons. Only spoons."
+enemy = ExtResource("enemy")
+growth = 0.09

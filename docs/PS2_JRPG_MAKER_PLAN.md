@@ -121,7 +121,8 @@ names, characters, art or music.
 | | Exploring a wide land with chests, a day and a night, and enemies that can be seen | Chests and enemies done, the rest later |
 | | Making equipment out of other equipment | Done, with the recipes |
 | | A hall of games, with tokens and rare prizes | Done, with slot machines and poker |
-| | An arena with ranks and prizes | Done; the party fights, not its monsters |
+| | An arena with ranks and prizes | Done, one for the party and one for its monsters |
+| | Recruiting monsters that are seen on the maps | Done; calling them to help in a normal battle is for later |
 | Atelier | Gathering on the maps, and ingredients from enemies | Done |
 | | Recipes where better ingredients give better results | Done |
 | | Requests from people, with a list of what they ask for | Done, with the notice board |

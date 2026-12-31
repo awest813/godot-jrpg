@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://bmonsterteama"]
+
+[ext_resource type="Script" uid="uid://c128mwv2ihgg4" path="res://addons/godot_jrpg/nodes/ui/menu/monster_team/menu_monster_team.gd" id="main"]
+[ext_resource type="Script" uid="uid://bkeyhintsabc" path="res://addons/godot_jrpg/nodes/ui/key_hints.gd" id="hints"]
+[ext_resource type="PackedScene" uid="uid://bmonsterviewa" path="res://addons/godot_jrpg/nodes/ui/menu/monsters/monster_view.tscn" id="view"]
+[ext_resource type="PackedScene" uid="uid://bdsuq53s7yei" path="res://addons/godot_jrpg/nodes/ui/menu/shop/shop_row.tscn" id="row"]
+
+[node name="MenuMonsterTeam" type="Control"]
+z_index = 99
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+row_scene = ExtResource("row")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 352.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Side" type="VBoxContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+custom_minimum_size = Vector2(196, 0)
+
+[node name="Head" type="HBoxContainer" parent="Panel/Rows/Columns/Side"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Rows/Columns/Side/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+text = "Your monsters"
+
+[node name="Count" type="Label" parent="Panel/Rows/Columns/Side/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ListPanel" type="PanelContainer" parent="Panel/Rows/Columns/Side"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Box"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Columns/Side/ListPanel"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Panel/Rows/Columns/Side/ListPanel/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="View" parent="Panel/Rows/Columns" instance=ExtResource("view")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Page" type="VBoxContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="DetailPanel" type="PanelContainer" parent="Panel/Rows/Columns/Page"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Box"
+
+[node name="Details" type="RichTextLabel" parent="Panel/Rows/Columns/Page/DetailPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/table_h_separation = 0
+theme_override_constants/table_v_separation = 0
+
+[node name="Foot" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Message" type="Label" parent="Panel/Rows/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="Hints" type="Label" parent="Panel/Rows/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("hints")
+modulate = Color(1, 1, 1, 0.55)

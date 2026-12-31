@@ -6,7 +6,7 @@
 class_name SaveState extends Resource
 
 ## Increase this when the format changes, and add a step to [method migrate].
-const CURRENT_VERSION := 20
+const CURRENT_VERSION := 21
 
 const PARTY_KEYS := ["money", "items", "equippables", "players", "reserve", "away", "recipes", "mount", "meal", "works", "team_skills", "tokens"]
 const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth", "modifiers", "equip", "status", "skills", "grimoire",
@@ -25,6 +25,8 @@ const PLAYER_KEYS := ["id", "name", "level", "xp", "hp", "mp", "charge", "growth
 @export var bond_data: Dictionary
 ## How many the player caught of each fish and the longest one, by identifier.
 @export var fish_data: Dictionary
+## The victories of each monster that joined, by identifier, and the ones that fight.
+@export var team_data: Dictionary = {"members": {}, "fighters": []}
 @export var current_scene_path: String
 ## What the player reads. Older files don't have it.
 @export var place: String
@@ -140,6 +142,10 @@ func migrate() -> void:
 		# Version 20 has the tokens of the games.
 		party_data["tokens"] = 0
 		version = 20
+	if version == 20:
+		# Version 21 has the monsters that joined. Nobody did.
+		team_data = {"members": {}, "fighters": []}
+		version = 21
 
 ## Version 2 counts the turns a status has left, instead of the ones that passed.
 func migrate_1_to_2() -> void:
@@ -417,6 +423,24 @@ func restore_fish() -> FishLog:
 		if kind:
 			fish.add(kind, fish_data[id][1], fish_data[id][0])
 	return fish
+
+# --- Monsters that joined ---
+func store_monster_team(team: MonsterTeam) -> void:
+	team_data = {"members": {}, "fighters": team.fighters.map(get_id)}
+	for monster in team.members:
+		team_data.members[get_id(monster)] = team.members[monster]
+
+func restore_monster_team() -> MonsterTeam:
+	var team := MonsterTeam.new()
+	for id: String in team_data.get("members", {}):
+		var monster := load_id(id) as TeamMonster
+		if monster:
+			team.members[monster] = team_data.members[id]
+	for id: String in team_data.get("fighters", []):
+		var monster := load_id(id) as TeamMonster
+		if monster in team.members and not team.is_full():
+			team.fighters.append(monster)
+	return team
 
 # --- Quests ---
 func store_quests(quests: QuestLog) -> void:

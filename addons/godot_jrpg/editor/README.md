@@ -420,6 +420,16 @@ The button **Scene**, in the panel *Event*, shows the commands of an event in ti
 - A rank that was won is the switch `arena/<file>/<number>`, from 1, for the people who talk about it. Add new ranks at the end.
 - The demo has one in `demo/maps/pit.tscn`, down the stairs of the Lucky Hare.
 
+### Arenas of monsters
+
+- Database > **Monsters that join** has who the player can recruit. Each one is an enemy with a name of its own: it looks, fights and
+  is as strong as that enemy, and grows a bit with its victories.
+- *Add event > Monster that joins* puts one on a map: the player fights it, and then can take it along. To make its battle harder,
+  give it another one in *Settings*. *Recruit a monster* does the same from any event, also without a fight.
+- In an arena, *Who fights* says whether it is for the party or for the monsters. They fight three at a time and alone, and
+  only their victories there give them levels.
+- The demo has five of them, and the Bone League of Fenn in the pit.
+
 ## Adding to the tools
 
 They are made from the classes of the project, so most things need no change here.

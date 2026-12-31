@@ -5,6 +5,8 @@ signal rank_chosen(rank: ArenaRank)
 
 const STATES: Dictionary[Arena.State, String] = {Arena.State.OPEN: "", Arena.State.WON: "Won", Arena.State.CLOSED: "Closed"}
 
+const TEAM_MENU := "res://addons/godot_jrpg/nodes/ui/menu/monster_team/menu_monster_team.tscn"
+
 @export var row_scene: PackedScene
 
 @onready var title: Label = %Title
@@ -18,6 +20,8 @@ const STATES: Dictionary[Arena.State, String] = {Arena.State.OPEN: "", Arena.Sta
 
 var arena: Arena
 var party: Party = GameManager.party
+## Where the player chooses the monsters that fight, if this is their arena.
+var team_row: Button
 
 func _ready() -> void:
 	MenuManager.register_menu(self)
@@ -37,12 +41,40 @@ func _ready() -> void:
 		# The next one to win.
 		if first == null or state == Arena.State.OPEN:
 			first = row
+	if arena.is_for_monsters():
+		add_team_row()
 	MemberMenu.close_list(list)
 	if first:
 		first.grab_focus()
 
 func _exit_tree() -> void:
 	MenuManager.unregister_menu(self)
+
+func add_team_row() -> void:
+	team_row = row_scene.instantiate()
+	team_row.text = tr("Your team")
+	team_row.focus_entered.connect(show_team)
+	team_row.pressed.connect(_on_team_pressed)
+	list.add_child(team_row)
+	count_team()
+
+func count_team() -> void:
+	(team_row.get_node("Price") as Label).text = "%d/%d" % [GameManager.monster_team.fighters.size(), MonsterTeam.SIZE]
+
+func show_team() -> void:
+	message.text = ""
+	hints.pattern = "{ui_accept}: choose   {cancel}: leave"
+	name_label.text = tr("Your team")
+	stamp.hide()
+	details.clear()
+	var team: MonsterTeam = GameManager.monster_team
+	for monster in team.fighters:
+		add_text(tr("%s, level %d") % [tr(monster.get_title()), team.get_level(monster)] + "\n", MenuBoard.INK)
+	if team.fighters.is_empty():
+		add_text(tr("Nobody. Your monsters fight here, not you.") + "\n", MenuBoard.RED_INK)
+	var waiting := team.get_count() - team.fighters.size()
+	if waiting > 0:
+		add_text("\n" + tr("Waiting: %d") % waiting, MenuBoard.INK)
 
 func show_rank(rank: ArenaRank) -> void:
 	var state := arena.get_state(rank)
@@ -80,9 +112,18 @@ func add_text(text: String, color: Color) -> void:
 func _on_rank_pressed(rank: ArenaRank) -> void:
 	if not arena.can_enter(rank, party):
 		Audio.play_sfx(Audio.sounds.denied)
-		message.text = tr("It isn't open yet.") if arena.get_state(rank) == Arena.State.CLOSED else tr("You can't pay for it.")
+		message.text = tr("It isn't open yet.") if arena.get_state(rank) == Arena.State.CLOSED else tr("You need a monster in your team.") if not arena.has_fighters() \
+				else tr("You can't pay for it.")
 		return
 	if await MenuAsk.ask(tr("%d battles in a row. Ready?") % rank.battles.size(), ["Yes", "No"]) != 0:
 		return
 	rank_chosen.emit(rank)
 	queue_free()
+
+func _on_team_pressed() -> void:
+	var menu := (load(TEAM_MENU) as PackedScene).instantiate() as MenuMonsterTeam
+	get_tree().root.add_child(menu)
+	await menu.tree_exited
+	if is_inside_tree():
+		count_team()
+		show_team()

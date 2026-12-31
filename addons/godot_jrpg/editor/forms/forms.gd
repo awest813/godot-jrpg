@@ -122,7 +122,9 @@ const LAYOUTS: Dictionary[StringName, Array] = {
 	&"Lock": [["What opens it", ["level", "key", "uses_up_key"]], ["What the player reads", ["text"]]],
 	&"SlotMachine": [["What it is", ["display_name", "line_bet"]], ["The reels", ["symbols"]]],
 	&"PokerTable": [["What it is", ["display_name", "bets"]], ["What it gives", ["prizes", "max_doubles"]]],
-	&"Arena": [["What it is", ["display_name", "ranks"]]],
+	&"Arena": [["What it is", ["display_name", "fighters", "ranks"]]],
+	&"TeamMonster": [["What it is", ["display_name", "description", "enemy", "brain"]], ["Levels", ["max_level", "growth"]]],
+	&"EnemySettings": [["", ["enemy", "nickname", "offset", "model_scale"]]],
 	&"ArenaRank": [["What the player reads", ["display_name", "description"]], ["The battles", ["battles", "rest"]], ["To enter", ["fee", "condition"]],
 			["The first prize", ["prize", "money", "tokens"]], ["Every other time", ["again_money", "again_tokens"]]],
 	&"PrizeCounter": [["What it gives", ["display_name", "prizes"]]],
@@ -169,7 +171,8 @@ const ONLY_WITH: Dictionary[StringName, Dictionary] = {&"BattleMoment": {
 }, &"Bond": {"romance_level": ["can_romance", [true]], "romance_description": ["can_romance", [true]]
 }, &"EncounterTable": {"visible_count": ["is_visible", [true]], "average_distance": ["is_visible", [false]]}}
 ## Better words for the values of an enum.
-const CHOICES: Dictionary[StringName, Dictionary] = {&"BattleMoment": {"when": JRPGMoments.NAMES}}
+const CHOICES: Dictionary[StringName, Dictionary] = {&"BattleMoment": {"when": JRPGMoments.NAMES},
+		&"Arena": {"fighters": {0: "The party", 1: "The monsters that joined"}}}
 const ACRONYMS: PackedStringArray = ["Hp", "Mp", "Xp", "Vfx", "Ai", "Id", "Npc"]
 ## A scene has to be of this class to be used in the property.
 const SCENES: Dictionary[String, StringName] = {"visual": &"CharacterVisual3D", "stage": &"BattleStage3D"}
@@ -181,7 +184,8 @@ const HOLDERS: Dictionary[StringName, String] = {
 	&"ShieldSlot": "item", &"HeadSlot": "item", &"AccessorySlot": "item",
 }
 ## Labels that only one class has.
-const LABELS_OF: Dictionary[StringName, Dictionary] = {&"Difficulty": {"xp_rate": "XP"}, &"TeamSkill": {"is_strong": "Everybody needs a full charge", "effects": "What they do"},
+const LABELS_OF: Dictionary[StringName, Dictionary] = {&"Arena": {"fighters": "Who fights"}, &"TeamMonster": {"growth": "Stronger with each level"},
+		&"Difficulty": {"xp_rate": "XP"}, &"TeamSkill": {"is_strong": "Everybody needs a full charge", "effects": "What they do"},
 		&"TeamPart": {"power": "Times stronger", "rank": "Extra wait"}}
 ## Parts that are always open in the form, because they are most of what there is to say.
 const OPEN_PARTS: Array[StringName] = [&"Target", &"BattlerController", &"Brain", &"EquipmentSlots", &"Inventory"]

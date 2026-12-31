@@ -84,6 +84,20 @@
 [ext_resource type="Resource" uid="uid://brecgrilled" path="res://addons/godot_jrpg/demo/recipes/grilled_fish.tres" id="rec_grilled_fish"]
 [ext_resource type="Resource" uid="uid://brecmoonpie" path="res://addons/godot_jrpg/demo/recipes/moonlit_pie.tres" id="rec_moonlit_pie"]
 [ext_resource type="Resource" uid="uid://bfishtroutb" path="res://addons/godot_jrpg/demo/items/silver_trout.tres" id="silver_trout"]
+[ext_resource type="PackedScene" uid="uid://b5ao5i0yjjy7" path="res://addons/godot_jrpg/nodes/events/encounter_3d.tscn" id="foe"]
+[ext_resource type="Script" uid="uid://bitsnl7uuu73l" path="res://addons/godot_jrpg/resources/events/commands/party/command_recruit_monster.gd" id="recruit"]
+[ext_resource type="Resource" uid="uid://bmonsterpickl" path="res://addons/godot_jrpg/demo/monsters/pickles.tres" id="pickles"]
+[ext_resource type="Resource" uid="uid://bmobattlepick" path="res://addons/godot_jrpg/demo/monsters/pickles_battle.tres" id="pickles_battle"]
+[ext_resource type="PackedScene" uid="uid://b2uknhru5t25" path="res://addons/godot_jrpg/demo/characters/skeleton_rogue.tscn" id="skeleton_rogue"]
+[ext_resource type="Resource" uid="uid://bmonsterbiscu" path="res://addons/godot_jrpg/demo/monsters/biscuit.tres" id="biscuit"]
+[ext_resource type="Resource" uid="uid://bmobattlebisc" path="res://addons/godot_jrpg/demo/monsters/biscuit_battle.tres" id="biscuit_battle"]
+[ext_resource type="PackedScene" uid="uid://b2v75rqt18lc" path="res://addons/godot_jrpg/demo/characters/skeleton_minion.tscn" id="skeleton_minion"]
+[ext_resource type="Resource" uid="uid://bmonstermumbl" path="res://addons/godot_jrpg/demo/monsters/mumbles.tres" id="mumbles"]
+[ext_resource type="Resource" uid="uid://bmobattlemumb" path="res://addons/godot_jrpg/demo/monsters/mumbles_battle.tres" id="mumbles_battle"]
+[ext_resource type="PackedScene" uid="uid://bckln232j4eo" path="res://addons/godot_jrpg/demo/characters/skeleton_mage.tscn" id="skeleton_mage"]
+[ext_resource type="Resource" uid="uid://bmonstergrave" path="res://addons/godot_jrpg/demo/monsters/gravel.tres" id="gravel"]
+[ext_resource type="Resource" uid="uid://bmobattlegrav" path="res://addons/godot_jrpg/demo/monsters/gravel_battle.tres" id="gravel_battle"]
+[ext_resource type="PackedScene" uid="uid://bs083vjxua4e" path="res://addons/godot_jrpg/demo/characters/skeleton_warrior.tscn" id="skeleton_warrior"]
 
 [sub_resource type="Resource" id="Resource_khcks"]
 script = ExtResource("8_rd2yy")
@@ -396,6 +410,38 @@ radius = 38.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2vf6i"]
 size = Vector3(220, 60, 64)
+
+[sub_resource type="Resource" id="recruit_pickles"]
+script = ExtResource("recruit")
+monster = ExtResource("pickles")
+
+[sub_resource type="Resource" id="list_pickles"]
+script = ExtResource("19_adf1p")
+commands = Array[ExtResource("16_mgx3g")]([SubResource("recruit_pickles")])
+
+[sub_resource type="Resource" id="recruit_biscuit"]
+script = ExtResource("recruit")
+monster = ExtResource("biscuit")
+
+[sub_resource type="Resource" id="list_biscuit"]
+script = ExtResource("19_adf1p")
+commands = Array[ExtResource("16_mgx3g")]([SubResource("recruit_biscuit")])
+
+[sub_resource type="Resource" id="recruit_mumbles"]
+script = ExtResource("recruit")
+monster = ExtResource("mumbles")
+
+[sub_resource type="Resource" id="list_mumbles"]
+script = ExtResource("19_adf1p")
+commands = Array[ExtResource("16_mgx3g")]([SubResource("recruit_mumbles")])
+
+[sub_resource type="Resource" id="recruit_gravel"]
+script = ExtResource("recruit")
+monster = ExtResource("gravel")
+
+[sub_resource type="Resource" id="list_gravel"]
+script = ExtResource("19_adf1p")
+commands = Array[ExtResource("16_mgx3g")]([SubResource("recruit_gravel")])
 
 [node name="Kingdom" unique_id=218566350 node_paths=PackedStringArray("default_spawn") instance=ExtResource("1")]
 display_name = "The Land of Brackenford"
@@ -3746,6 +3792,62 @@ transform = Transform3D(-1.1426243, 0, 0.30555668, 0, 1.1827743, 0, -0.30555668,
 
 [node name="Grass212" parent="Pieces" index="1057" unique_id=1379603609 instance=ExtResource("56_dyc8g")]
 transform = Transform3D(0.4658632, 0, 0.8235281, 0, 0.94616437, 0, -0.8235281, 0, 0.4658632, -68.86, 0.79999995, 19.4)
+
+[node name="Pickles" parent="Events" instance=ExtResource("foe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 1.15, 34)
+settings = ExtResource("pickles_battle")
+comes_back = false
+walk_speed = 0.8
+chase_speed = 2.6
+sight = 5.0
+leash = 6.0
+trample = 2
+commands = SubResource("list_pickles")
+switch_name = "met_fenn"
+
+[node name="Visual" parent="Events/Pickles" instance=ExtResource("skeleton_rogue")]
+
+[node name="Biscuit" parent="Events" instance=ExtResource("foe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2.62, 38)
+settings = ExtResource("biscuit_battle")
+comes_back = false
+walk_speed = 0.8
+chase_speed = 2.6
+sight = 5.0
+leash = 6.0
+trample = 2
+commands = SubResource("list_biscuit")
+switch_name = "met_fenn"
+
+[node name="Visual" parent="Events/Biscuit" instance=ExtResource("skeleton_minion")]
+
+[node name="Mumbles" parent="Events" instance=ExtResource("foe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.02, -2)
+settings = ExtResource("mumbles_battle")
+comes_back = false
+walk_speed = 0.8
+chase_speed = 2.6
+sight = 5.0
+leash = 6.0
+trample = 2
+commands = SubResource("list_mumbles")
+switch_name = "met_fenn"
+
+[node name="Visual" parent="Events/Mumbles" instance=ExtResource("skeleton_mage")]
+
+[node name="Gravel" parent="Events" instance=ExtResource("foe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.94, -74)
+settings = ExtResource("gravel_battle")
+comes_back = false
+walk_speed = 0.8
+chase_speed = 2.6
+sight = 5.0
+leash = 6.0
+trample = 2
+commands = SubResource("list_gravel")
+switch_name = "met_fenn"
+
+[node name="Visual" parent="Events/Gravel" instance=ExtResource("skeleton_warrior")]
 
 [node name="Regions" type="Node3D" parent="." index="11" unique_id=396020309]
 

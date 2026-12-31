@@ -39,6 +39,6 @@ func get_enemy_text(battle: int, hides_unknown: bool = false) -> String:
 	var names: Dictionary[String, int] = {}
 	for entry in battles[battle].enemies:
 		var is_hidden := hides_unknown and not GameManager.monsters.is_known(entry.enemy)
-		var title := "???" if is_hidden else tr(entry.enemy.name)
+		var title := "???" if is_hidden else tr(entry.nickname if entry.nickname else entry.enemy.name)
 		names[title] = names.get(title, 0) + 1
 	return ", ".join(names.keys().map(func(title: String): return title if names[title] == 1 or title == "???" else "%s x%d" % [title, names[title]]))

@@ -84,8 +84,9 @@ func open_saved_map(path: String, player_position: Vector3, player_rotation: flo
 ## Plays a battle and returns how it ended. The map waits outside the tree and comes back after a
 ## victory or an escape. A defeat opens the game over screen instead, where the player can try again: then the party
 ## is as before, and this goes on until the battle ends in another way. [param opening] tells who acts first. With
-## [param can_be_lost] a defeat comes back to the map too, with everybody down, and the caller has to heal somebody.
-func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL, can_be_lost: bool = false) -> BattleEngine.Result:
+## [param can_be_lost] a defeat comes back to the map too, with everybody down, and the caller has to heal somebody. [param team] fights in the place of
+## the party, like the one of a [MonsterTeam]: nothing happens to the party then.
+func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = BattleEngine.Opening.NORMAL, can_be_lost: bool = false, team: Party = null) -> BattleEngine.Result:
 	if not begin_transition():
 		return BattleEngine.Result.NONE
 	var previous_state: GameManager.GameStates = GameManager.game_state
@@ -95,7 +96,7 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 	var parent: Node = Director.instance if Director.instance else get_tree().root
 	var map := get_active_scene()
 	var place := get_place_name(map)
-	var battle := await open_battle(settings, opening)
+	var battle := await open_battle(settings, opening, team)
 	var result: BattleEngine.Result = await battle.run()
 	while result == BattleEngine.Result.DEFEAT and not can_be_lost:
 		keep_waiting(map)
@@ -112,7 +113,7 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 		GameManager.change_game_state(GameManager.GameStates.BATTLE)
 		begin_transition()
 		# Losing once is enough of a surprise.
-		battle = await open_battle(settings, BattleEngine.Opening.NORMAL if opening == BattleEngine.Opening.ENEMIES_FIRST else opening)
+		battle = await open_battle(settings, BattleEngine.Opening.NORMAL if opening == BattleEngine.Opening.ENEMIES_FIRST else opening, team)
 		game_over.queue_free()
 		if Director.instance:
 			Director.instance.current_scene = map
@@ -121,11 +122,12 @@ func start_battle(settings: BattleSettings, opening: BattleEngine.Opening = Batt
 
 	var enemies: Array[Enemy] = []
 	enemies.assign(battle.engine.files.values())
-	GameManager.monsters.add_battle(enemies, place, result == BattleEngine.Result.VICTORY)
-	if result == BattleEngine.Result.VICTORY:
+	GameManager.monsters.add_battle(enemies, place, result == BattleEngine.Result.VICTORY and team == null)
+	if result == BattleEngine.Result.VICTORY and team == null:
 		GameManager.quests.count_defeated(enemies)
 		GameManager.bonds.add_battle(battle.engine.fought)
-	GameManager.party.digest()
+	if team == null:
+		GameManager.party.digest()
 	begin_transition()
 	await Fade.fade_out(BATTLE_END_TIME).finished
 	Audio.restore_music(music)
@@ -185,7 +187,7 @@ func keep_waiting(map: Node) -> void:
 		Director.instance.current_scene = null
 
 ## Takes the active scene out of the tree, without freeing it, and puts a battle in its place.
-func open_battle(settings: BattleSettings, opening: BattleEngine.Opening) -> Battle:
+func open_battle(settings: BattleSettings, opening: BattleEngine.Opening, team: Party = null) -> Battle:
 	Audio.stop_music(0.4)
 	var transition := get_battle_transition(settings)
 	Audio.play_sfx(transition.sound if transition.sound else Audio.sounds.encounter)
@@ -198,7 +200,7 @@ func open_battle(settings: BattleSettings, opening: BattleEngine.Opening) -> Bat
 	parent.add_child(battle)
 	if not Director.instance:
 		get_tree().current_scene = battle
-	battle.setup(settings, opening)
+	battle.setup(settings, opening, team)
 	Audio.play_sfx(transition.reveal_sound)
 	await screen.reveal()
 	end_transition()

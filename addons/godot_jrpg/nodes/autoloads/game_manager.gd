@@ -38,6 +38,7 @@ var quests := QuestLog.new()
 var fish := FishLog.new()
 var monsters := MonsterLog.new()
 var bonds := BondLog.new()
+var monster_team := MonsterTeam.new()
 ## Always the same object, so nodes can listen to it.
 var clock := GameClock.new()
 var steps_walked: int = 0
@@ -121,6 +122,7 @@ func start_new_game() -> void:
 	quests = QuestLog.new()
 	monsters = MonsterLog.new()
 	fish = FishLog.new()
+	monster_team = MonsterTeam.new()
 	bonds = BondLog.new(bond_book)
 	bonds.apply_to(party)
 	difficulty = DifficultyList.get_for_game().get_default()
@@ -163,6 +165,7 @@ func save_game(path: String):
 	save.store_monsters(monsters)
 	save.store_bonds(bonds)
 	save.store_fish(fish)
+	save.store_monster_team(monster_team)
 	save.language = language
 	save.difficulty_id = save.get_id(difficulty)
 	save.steps_walked = steps_walked
@@ -204,6 +207,7 @@ func load_game(path: String) -> bool:
 	monsters = save.restore_monsters()
 	bonds = saved_bonds
 	fish = save.restore_fish()
+	monster_team = save.restore_monster_team()
 	language = save.language as Languages
 	difficulty = save.load_id(save.difficulty_id) as Difficulty
 	if difficulty == null:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TeamMonster" format=3 uid="uid://bmonstermumbl"]
+
+[ext_resource type="Script" uid="uid://crd73hho3aaod" path="res://addons/godot_jrpg/resources/monsters/team/team_monster.gd" id="monster"]
+[ext_resource type="Resource" uid="uid://bblcx1xuuajb" path="res://addons/godot_jrpg/demo/actors/enemies/hollow_mage.tres" id="enemy"]
+
+[resource]
+script = ExtResource("monster")
+display_name = "Mumbles"
+description = "Knows a hundred songs, and the words of none."
+enemy = ExtResource("enemy")
+growth = 0.09

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BattleSettings" format=3 uid="uid://bmobattlepick"]
+
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="battle"]
+[ext_resource type="Script" uid="uid://dwf8a545xaiwc" path="res://addons/godot_jrpg/resources/battle/settings/enemy_settings.gd" id="entry"]
+[ext_resource type="PackedScene" uid="uid://buiohfm87b4x" path="res://addons/godot_jrpg/demo/battle/stage_field.tscn" id="stage"]
+[ext_resource type="Resource" uid="uid://b2vjjlqqoeku" path="res://addons/godot_jrpg/demo/actors/enemies/bone_thief.tres" id="bone_thief"]
+[ext_resource type="Resource" uid="uid://br2l6wrxe0ne" path="res://addons/godot_jrpg/demo/actors/enemies/skeleton.tres" id="skeleton"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("entry")
+enemy = ExtResource("bone_thief")
+nickname = "Pickles"
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("entry")
+enemy = ExtResource("skeleton")
+
+[resource]
+script = ExtResource("battle")
+stage = ExtResource("stage")
+expected_level = 1
+enemies = Array[ExtResource("entry")]([SubResource("e0"), SubResource("e1")])

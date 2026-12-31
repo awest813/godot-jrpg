@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="Arena" format=3 uid="uid://bbonleaguea"]
+
+[ext_resource type="Script" uid="uid://swy2ha4va5gy" path="res://addons/godot_jrpg/resources/arena/arena.gd" id="arena"]
+[ext_resource type="Script" uid="uid://btrbaubsyd3gy" path="res://addons/godot_jrpg/resources/arena/arena_rank.gd" id="rank"]
+[ext_resource type="Script" uid="uid://bslf8ke3u3ub5" path="res://addons/godot_jrpg/resources/battle/settings/battle_settings.gd" id="battle"]
+[ext_resource type="Resource" uid="uid://bleaguepupb" path="res://addons/godot_jrpg/demo/arena/pup_1.tres" id="pup_1"]
+[ext_resource type="Resource" uid="uid://bleaguepupc" path="res://addons/godot_jrpg/demo/arena/pup_2.tres" id="pup_2"]
+[ext_resource type="Resource" uid="uid://bleaguehoundb" path="res://addons/godot_jrpg/demo/arena/hound_1.tres" id="hound_1"]
+[ext_resource type="Resource" uid="uid://bleaguehoundc" path="res://addons/godot_jrpg/demo/arena/hound_2.tres" id="hound_2"]
+[ext_resource type="Resource" uid="uid://bleaguehoundd" path="res://addons/godot_jrpg/demo/arena/hound_3.tres" id="hound_3"]
+[ext_resource type="Resource" uid="uid://bleaguewolfb" path="res://addons/godot_jrpg/demo/arena/wolf_1.tres" id="wolf_1"]
+[ext_resource type="Resource" uid="uid://bleaguewolfc" path="res://addons/godot_jrpg/demo/arena/wolf_2.tres" id="wolf_2"]
+[ext_resource type="Resource" uid="uid://bleaguewolfd" path="res://addons/godot_jrpg/demo/arena/wolf_3.tres" id="wolf_3"]
+[ext_resource type="Resource" uid="uid://bitambellab" path="res://addons/godot_jrpg/demo/items/tamers_bell.tres" id="bell"]
+
+[sub_resource type="Resource" id="pup"]
+script = ExtResource("rank")
+display_name = "Pup rank"
+description = "Small, and they still bite."
+battles = Array[ExtResource("battle")]([ExtResource("pup_1"), ExtResource("pup_2")])
+rest = 0.5
+money = 100
+tokens = 20
+again_tokens = 10
+
+[sub_resource type="Resource" id="hound"]
+script = ExtResource("rank")
+display_name = "Hound rank"
+description = "Three rounds. Think about who goes in."
+battles = Array[ExtResource("battle")]([ExtResource("hound_1"), ExtResource("hound_2"), ExtResource("hound_3")])
+rest = 0.5
+fee = 30
+money = 200
+tokens = 80
+again_tokens = 30
+
+[sub_resource type="Resource" id="wolf"]
+script = ExtResource("rank")
+display_name = "Wolf rank"
+description = "The last round is against my own four. They get fed twice a day."
+battles = Array[ExtResource("battle")]([ExtResource("wolf_1"), ExtResource("wolf_2"), ExtResource("wolf_3")])
+rest = 0.5
+fee = 60
+prize = ExtResource("bell")
+tokens = 200
+again_tokens = 80
+
+[resource]
+script = ExtResource("arena")
+display_name = "The Bone League"
+fighters = 1
+ranks = Array[ExtResource("rank")]([SubResource("pup"), SubResource("hound"), SubResource("wolf")])
